@@ -19,7 +19,8 @@
       "myPlatform": "My platform",
       "menu": "Menu",
       "pricing": "Pricing",
-      "legal": "Legal"
+      "legal": "Legal",
+      "portfolio": "Portfolio"
     },
     "hero": {
       "eyebrow": "AI Architecture & Advisory",
@@ -317,6 +318,178 @@
         }
       },
       "cta": "See required documents"
+    },
+    "portfolio": {
+      "meta": {
+        "title": "Portfolio | VoyagerSS.AI",
+        "description": "Architecture and operations case studies in finance, care, education and vision AI"
+      },
+      "eyebrow": "Portfolio",
+      "title": "Systems we designed, shipped and run",
+      "subtitle": "From legacy migration and AI adoption to multi-tenant SaaS and edge vision — how real production systems are built and operated.",
+      "anonNote": "Client and product names and real screens are withheld. Screenshots are mockups that illustrate the setup.",
+      "archTitle": "Architecture",
+      "challenge": "Challenge",
+      "solution": "Design & build",
+      "ops": "Operations",
+      "ctaTitle": "Facing a similar challenge?",
+      "ctaDesc": "Share your current setup and we will propose a diagnosis and improvement path first.",
+      "layers": {
+        "client": "Client",
+        "edge": "Edge",
+        "api": "API",
+        "ai": "AI",
+        "data": "Data",
+        "integration": "Integration",
+        "device": "Device",
+        "ops": "Ops"
+      },
+      "cases": {
+        "finance": {
+          "industry": "Asset management · Finance",
+          "title": "CRM & research platform with an in-house AI Copilot",
+          "summary": "Unified the sales CRM and research portal into one monorepo, then added a RAG Copilot grounded in internal documents and market data, plus speech-to-text call records.",
+          "shot": "CRM dashboard + Copilot panel (mockup)",
+          "challenge": "Client, product and research data lived across a legacy API and spreadsheets, and filings and price data were entered by hand. Every new feature touched the legacy API, making releases risky.",
+          "solution": [
+            "pnpm monorepo for web, new API (NestJS + Prisma) and legacy API, migrating gradually to /api/v2",
+            "Scheduled batches sync filings and prices; Flyway baseline tracks schema history",
+            "pgvector RAG Copilot answers with sources from internal documents and securities knowledge",
+            "Calls and meetings transcribed (STT) and linked to client history; directory (LDAP) SSO"
+          ],
+          "ops": [
+            "Docker Compose split into infra / service so services deploy without restarting databases",
+            "OpenTelemetry Collector gathers API and batch traces in one place",
+            "Maturity checklists and Excel export turn business routines into the system"
+          ],
+          "metrics": [
+            {
+              "label": "Services",
+              "value": "Web + 4 APIs"
+            },
+            {
+              "label": "Commits",
+              "value": "800+"
+            },
+            {
+              "label": "Data sources",
+              "value": "2 external + internal"
+            },
+            {
+              "label": "AI",
+              "value": "RAG · STT"
+            }
+          ]
+        },
+        "care": {
+          "industry": "Elderly care services",
+          "title": "Running legacy and new systems side by side",
+          "summary": "Kept a public-framework legacy system with thousands of screens running while moving step by step to a new API and front end (v3).",
+          "shot": "Unified monitoring dashboard (mockup)",
+          "challenge": "Legacy web, mobile, batch, new API and new front end each deployed differently, and outages were often discovered through user reports. Downtime during the v1→v2 transition was not acceptable.",
+          "solution": [
+            "Containerised legacy JSP, batch, Spring Boot API and React/Vue front ends; Compose split into infra / frontend / backend",
+            "v1 and v2 run side by side via Compose profiles, with a cutover checklist and config-sync pipeline",
+            "nginx configs as envsubst templates so staging and production share one layout",
+            "Admin-only APIs guarded consistently with annotation-based checks"
+          ],
+          "ops": [
+            "CI → private registry: env-sha tags, automatic tag pruning, pre-deploy verification",
+            "Prometheus · Grafana · Tempo · Blackbox for metrics, traces and external availability",
+            "Alerts flow into the issue tracker so every incident becomes a ticket"
+          ],
+          "metrics": [
+            {
+              "label": "Legacy URL mappings",
+              "value": "3,600+"
+            },
+            {
+              "label": "Apps operated",
+              "value": "6"
+            },
+            {
+              "label": "Environments",
+              "value": "STG = PRD layout"
+            },
+            {
+              "label": "Monitoring",
+              "value": "Metrics · Traces · Probes"
+            }
+          ]
+        },
+        "edu": {
+          "industry": "EdTech · Multi-country SaaS",
+          "title": "Multi-country 1:1 video language tutoring platform",
+          "summary": "Designed a multi-tenant architecture serving country-specific domains, languages and payments from one codebase, and automated booking, payment, notifications and content publishing.",
+          "shot": "Video lesson + booking calendar (mockup)",
+          "challenge": "Each country ran a cloned service, so features shipped late and data was split. Payment and messaging providers also differed by country, multiplying integration code.",
+          "solution": [
+            "Tenant resolved from host or user nationality, passed as a header and routed to a per-tenant DB schema",
+            "Spring Boot multi-module (core / external / api / batch) isolates integrations and batches",
+            "Three payment gateways, messenger bots, calendar and storage unified as adapters in the external module",
+            "Batches auto-publish learning content to social media and sync commerce orders"
+          ],
+          "ops": [
+            "GHCR images + Docker Compose; nginx gateway handles TLS and domain routing",
+            "vue-i18n for per-country copy; adding a tenant is config plus a schema",
+            "Lesson and payment events pushed to the ops team via messenger alerts"
+          ],
+          "metrics": [
+            {
+              "label": "Tenants",
+              "value": "Multi-country"
+            },
+            {
+              "label": "Payments",
+              "value": "3 PGs"
+            },
+            {
+              "label": "Backend modules",
+              "value": "4"
+            },
+            {
+              "label": "Alert channels",
+              "value": "3 messengers"
+            }
+          ]
+        },
+        "vision": {
+          "industry": "Vision AI · Own platform",
+          "title": "Edge camera + VLM judgement + automation platform",
+          "summary": "Our own platform: edge cameras and a pan/tilt rig collect video, a vision-language model judges it, and results stream live. Permissions, scheduling and Auto-PR modules run on the same backend.",
+          "shot": "Live detection + event log (mockup)",
+          "challenge": "Camera, model and web ran on different runtimes (Python · Node · firmware), creating many integration and failure points, and several domains needed one permission model.",
+          "solution": [
+            "Frame pipeline: OpenCV capture → FastAPI VLM judge → NestJS backend",
+            "ESP32 pan/tilt firmware tracks targets from judged coordinates",
+            "Five Prisma schemas on one DB connection; Redis Bull queues and SSE for async work and live push",
+            "Scheduling and Auto-PR domain modules built on shared RBAC / identity"
+          ],
+          "ops": [
+            "CI builds GHCR images and runs post-deploy smoke tests",
+            "Runtime config and keys stored encrypted in the DB, changeable without redeploy",
+            "One command starts backend, front end and vision processes for local development"
+          ],
+          "metrics": [
+            {
+              "label": "Runtimes",
+              "value": "Node · Python · C++"
+            },
+            {
+              "label": "DB schemas",
+              "value": "5"
+            },
+            {
+              "label": "Realtime",
+              "value": "SSE · Stream"
+            },
+            {
+              "label": "Hardware",
+              "value": "Edge Cam + Gimbal"
+            }
+          ]
+        }
+      }
     }
   }
 }

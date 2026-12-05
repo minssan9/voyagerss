@@ -11,6 +11,7 @@
           :class="{ 'cl-nav__link--active': activeId === id }"
           @click.prevent="goSection(id)"
         >{{ t(`consulting.nav.${id}`) }}</a>
+        <router-link to="/portfolio" active-class="cl-nav__link--active">{{ t('consulting.nav.portfolio') }}</router-link>
         <router-link to="/consulting/documents" active-class="cl-nav__link--active">{{ t('consulting.nav.documents') }}</router-link>
       </nav>
 
@@ -51,6 +52,7 @@
         </div>
         <div class="cl-menu__group">
           <router-link to="/consulting/documents" class="cl-menu__link" @click="menuOpen = false">{{ t('consulting.nav.documents') }}</router-link>
+          <router-link to="/portfolio" class="cl-menu__link" @click="menuOpen = false">{{ t('consulting.nav.portfolio') }}</router-link>
           <router-link to="/about" class="cl-menu__link" @click="menuOpen = false">{{ t('consulting.nav.about') }}</router-link>
           <router-link to="/platform" class="cl-menu__link" @click="menuOpen = false">{{ t('consulting.nav.platform') }}</router-link>
           <router-link :to="accountLink.to" class="cl-menu__link" @click="menuOpen = false">{{ accountLink.label }}</router-link>
@@ -69,7 +71,7 @@
 /**
  * AI 컨설팅 사이트 공통 헤더 (랜딩 `/`, 문서 안내 `/consulting/documents`)
  * - 섹션 링크: 랜딩에서는 부드럽게 스크롤, 다른 페이지에서는 `/#섹션`으로 이동
- * - 홈 · 소개 · 문서 제출 · 플랫폼 · 로그인(로그인 시 내 플랫폼) 진입점 제공
+ * - 홈 · 소개 · 포트폴리오 · 문서 제출 · 플랫폼 · 로그인(로그인 시 내 플랫폼) 진입점 제공
  *
  * 사용 예) <ConsultingHeader :active-id="currentSectionId" :scrolled="y > 0" />
  */
