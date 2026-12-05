@@ -16,7 +16,7 @@
     </nav>
 
     <!-- 1. Hero : 3D 뉴럴 글로브 -->
-    <section id="top" class="cl-snap cl-hero" data-section>
+    <section id="top" class="cl-snap cl-hero" data-section @pointermove="onHeroMove" @pointerleave="onHeroLeave">
       <NeuralGlobe class="cl-hero__globe" />
       <div class="cl-hero__content">
         <p class="cl-eyebrow cl-reveal" style="--i: 0">{{ t('consulting.hero.eyebrow') }}</p>
@@ -24,6 +24,7 @@
         <p class="cl-hero__subtitle cl-reveal" style="--i: 2">{{ t('consulting.hero.subtitle') }}</p>
         <div class="cl-hero__actions cl-reveal" style="--i: 3">
           <a v-if="mailtoHref" :href="mailtoHref" class="cl-btn cl-btn--primary">{{ t('consulting.hero.ctaPrimary') }}</a>
+          <router-link v-else to="/consulting/documents" class="cl-btn cl-btn--primary">{{ t('consulting.nav.documents') }}</router-link>
           <a href="#services" class="cl-btn cl-btn--ghost" @click.prevent="goTo('services')">{{ t('consulting.hero.ctaSecondary') }} →</a>
         </div>
         <ul class="cl-stats">
@@ -172,6 +173,7 @@
           <a :href="mailtoHref" class="cl-btn cl-btn--light cl-reveal" style="--i: 2">{{ t('consulting.cta.button') }}</a>
           <p class="cl-cta__email cl-reveal" style="--i: 3">{{ contactEmail }}</p>
         </template>
+        <router-link v-else to="/consulting/documents" class="cl-btn cl-btn--light cl-reveal" style="--i: 2">{{ t('consulting.nav.documents') }}</router-link>
       </div>
       <ConsultingFooter />
     </section>
@@ -268,6 +270,22 @@ function onTilt(e: PointerEvent) {
   el.style.setProperty('--ry', `${(px - 0.5) * 14}deg`)
   el.style.setProperty('--gx', `${px * 100}%`)
   el.style.setProperty('--gy', `${py * 100}%`)
+}
+
+// ─── 히어로 패럴랙스 (마우스 위치에 따라 글로브/본문이 반대로 이동) ──
+const reduceMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+function onHeroMove(e: PointerEvent) {
+  if (e.pointerType !== 'mouse' || reduceMotion) return
+  const el = e.currentTarget as HTMLElement
+  el.style.setProperty('--mx', (e.clientX / window.innerWidth - 0.5).toFixed(3))
+  el.style.setProperty('--my', (e.clientY / window.innerHeight - 0.5).toFixed(3))
+}
+
+function onHeroLeave(e: PointerEvent) {
+  const el = e.currentTarget as HTMLElement
+  el.style.setProperty('--mx', '0')
+  el.style.setProperty('--my', '0')
 }
 
 function onTiltLeave(e: PointerEvent) {

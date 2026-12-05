@@ -471,7 +471,7 @@
     }
 
     &--gray {
-        background-color: #f5f5f7;
+        background-color: var(--voy-bg);
         color: $text-dark;
     }
 

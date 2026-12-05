@@ -91,7 +91,6 @@ $gradient-warm: linear-gradient(135deg, $warning-color 0%, $error-color 100%);
 $gradient-navy: linear-gradient(180deg, $brand-navy 0%, #000033 100%);
 
 // Additional Typography
-$font-secondary: 'Lato', 'Roboto', sans-serif;
 
 // --------------------------------------------
 // Layout Variables
@@ -106,8 +105,9 @@ $sidebar-width: 260px;
 // --------------------------------------------
 // Typography Scale
 // --------------------------------------------
-$font-family: 'Poppins', 'Objective', 'Inter', sans-serif; // Poppins as proxy for Objective
+$font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Apple SD Gothic Neo', 'Hiragino Sans', 'Noto Sans KR', 'Noto Sans JP', system-ui, sans-serif;
 $font-primary: $font-family;
+$font-secondary: $font-family;
 $font-family-mono: 'JetBrains Mono', 'Courier New', monospace;
 
 // Font Sizes

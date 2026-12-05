@@ -2,9 +2,9 @@
 // Workschd / Aviation / AIPR / Vision
 
 .lp-page {
-  background: #f5f5f7;
+  background: var(--voy-bg);
   min-height: 100vh;
-  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, sans-serif;
+  font-family: var(--voy-font);
 }
 
 .lp-container {
@@ -35,7 +35,7 @@
 .lp-title {
   font-size: 52px;
   font-weight: 700;
-  color: #1d1d1f;
+  color: var(--voy-text);
   line-height: 1.08;
   letter-spacing: -1.5px;
   margin: 0 0 18px;
@@ -48,7 +48,7 @@
 
 .lp-subtitle {
   font-size: 18px;
-  color: #6e6e73;
+  color: var(--voy-text-secondary);
   line-height: 1.6;
   margin: 0 auto 40px;
   max-width: 520px;
@@ -66,7 +66,7 @@
 }
 
 .lp-btn-primary {
-  background: #1d1d1f !important;
+  background: var(--voy-primary) !important;
   color: #fff !important;
   border-radius: 12px !important;
   padding: 0 28px !important;
@@ -79,7 +79,7 @@
 
 .lp-btn-secondary {
   background: transparent !important;
-  color: #1d1d1f !important;
+  color: var(--voy-text) !important;
   border-color: rgba(0,0,0,0.18) !important;
   border-radius: 12px !important;
   padding: 0 28px !important;
@@ -107,7 +107,7 @@
 }
 
 .lp-stat {
-  background: #fff;
+  background: var(--voy-surface);
   padding: 24px 20px;
   text-align: center;
 }
@@ -119,21 +119,21 @@
 .lp-stat__value {
   font-size: 28px;
   font-weight: 700;
-  color: #1d1d1f;
+  color: var(--voy-text);
   line-height: 1;
   margin-bottom: 4px;
 }
 
 .lp-stat__label {
   font-size: 12px;
-  color: #86868b;
+  color: var(--voy-text-muted);
   font-weight: 500;
 }
 
 // ─── Cards ─────────────────────────────────────────────────────────────────
 
 .lp-card {
-  background: #fff;
+  background: var(--voy-surface);
   border-radius: 16px;
   border: 1px solid rgba(0,0,0,0.06);
   box-shadow: 0 2px 12px rgba(0,0,0,0.04);
@@ -150,7 +150,7 @@
 .lp-card__title {
   font-size: 15px;
   font-weight: 600;
-  color: #1d1d1f;
+  color: var(--voy-text);
 }
 
 // ─── Feature cards ─────────────────────────────────────────────────────────
@@ -168,13 +168,13 @@
 .lp-feature-title {
   font-size: 17px;
   font-weight: 600;
-  color: #1d1d1f;
+  color: var(--voy-text);
   margin-bottom: 8px;
 }
 
 .lp-feature-desc {
   font-size: 13.5px;
-  color: #6e6e73;
+  color: var(--voy-text-secondary);
   line-height: 1.6;
   margin-bottom: 16px;
 }
@@ -189,7 +189,7 @@
     align-items: center;
     gap: 6px;
     font-size: 13px;
-    color: #6e6e73;
+    color: var(--voy-text-secondary);
   }
 }
 
@@ -214,14 +214,14 @@
 .lp-schedule__day {
   font-size: 12px;
   font-weight: 600;
-  color: #86868b;
+  color: var(--voy-text-muted);
   width: 36px;
   flex-shrink: 0;
 }
 
 .lp-schedule__name {
   font-size: 14px;
-  color: #1d1d1f;
+  color: var(--voy-text);
 }
 
 .lp-empty {
@@ -230,7 +230,7 @@
   align-items: center;
   gap: 8px;
   padding: 32px 0;
-  color: #86868b;
+  color: var(--voy-text-muted);
   font-size: 13px;
 }
 
@@ -248,7 +248,7 @@
 }
 
 .lp-nav-card {
-  background: #fff;
+  background: var(--voy-surface);
   border-radius: 14px;
   border: 1px solid rgba(0,0,0,0.06);
   padding: 20px;
@@ -278,13 +278,13 @@
 .lp-nav-card__title {
   font-size: 15px;
   font-weight: 600;
-  color: #1d1d1f;
+  color: var(--voy-text);
   margin-bottom: 4px;
 }
 
 .lp-nav-card__desc {
   font-size: 12px;
-  color: #86868b;
+  color: var(--voy-text-muted);
   line-height: 1.4;
 }
 
@@ -298,7 +298,7 @@
 // ─── Inline data cards ─────────────────────────────────────────────────────
 
 .lp-data-card {
-  background: #fff;
+  background: var(--voy-surface);
   border-radius: 16px;
   border: 1px solid rgba(0,0,0,0.06);
   box-shadow: 0 2px 12px rgba(0,0,0,0.04);
@@ -309,7 +309,7 @@
 .lp-data-label {
   font-size: 12px;
   font-weight: 600;
-  color: #86868b;
+  color: var(--voy-text-muted);
   text-transform: uppercase;
   letter-spacing: 0.5px;
   margin-bottom: 8px;
@@ -318,14 +318,14 @@
 .lp-data-value {
   font-size: 36px;
   font-weight: 700;
-  color: #1d1d1f;
+  color: var(--voy-text);
   line-height: 1;
   margin-bottom: 4px;
 }
 
 .lp-data-sub {
   font-size: 13px;
-  color: #86868b;
+  color: var(--voy-text-muted);
 }
 
 .lp-chart-container {
@@ -368,7 +368,7 @@
 }
 
 .lp-component-item {
-  background: #f5f5f7;
+  background: var(--voy-bg);
   border-radius: 12px;
   padding: 16px 12px;
   text-align: center;
@@ -376,7 +376,7 @@
 
 .lp-component-name {
   font-size: 11px;
-  color: #86868b;
+  color: var(--voy-text-muted);
   font-weight: 500;
   margin-bottom: 6px;
 }
@@ -384,7 +384,7 @@
 .lp-component-value {
   font-size: 24px;
   font-weight: 700;
-  color: #1d1d1f;
+  color: var(--voy-text);
 }
 
 .lp-market-grid {
@@ -399,7 +399,7 @@
 
 // ─── Icon / badge tones ────────────────────────────────────────────────────
 
-.lp-tone--blue  { color: #0071e3; --lp-tone-bg: rgba(0, 113, 227, 0.08); }
+.lp-tone--blue  { color: var(--voy-primary); --lp-tone-bg: var(--voy-primary-muted); }
 .lp-tone--green { color: #34a853; --lp-tone-bg: rgba(52, 168, 83, 0.08); }
 .lp-tone--amber { color: #f5a623; --lp-tone-bg: rgba(251, 188, 5, 0.08); }
 .lp-tone--teal  { color: #30b88a; --lp-tone-bg: rgba(48, 184, 138, 0.08); }
