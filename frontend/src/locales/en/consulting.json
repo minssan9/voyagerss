@@ -490,6 +490,239 @@
           ]
         }
       }
+    },
+    "checkout": {
+      "hours": "Hours",
+      "bookHours": "Book {hours} h · {total}",
+      "loginRequired": "Please sign in to continue to payment",
+      "success": "Payment complete. A receipt has been emailed to you",
+      "error": "Could not start checkout. Please try again shortly",
+      "renewNote": "Renews every year. Cancel anytime from Billing",
+      "manage": "Manage billing",
+      "agree": "By paying, you agree to the {terms} and {refund}."
+    },
+    "legal": {
+      "eyebrow": "LEGAL",
+      "effective": "Effective {date}",
+      "effectiveDate": "December 6, 2026",
+      "terms": {
+        "title": "Terms of Service",
+        "intro": "These terms govern your use of the AI architecture consulting services and membership (the \"Services\") provided by {company} (\"we\", \"us\").",
+        "sections": [
+          {
+            "title": "Services",
+            "body": [
+              "We provide hourly consulting, including AI strategy and architecture advisory, design sprints and build partnerships, and an annual membership with content.",
+              "The exact scope, schedule and deliverables are agreed in consultation or in a separate contract."
+            ]
+          },
+          {
+            "title": "Accounts",
+            "body": [
+              "You can sign up with Google, Kakao or email. Signing in is required to purchase.",
+              "You must provide accurate information and keep your account secure. You are responsible for activity under your account."
+            ]
+          },
+          {
+            "title": "Payments and reseller",
+            "body": [
+              "Our order process is conducted by our online reseller Paddle.com. Paddle.com is the Merchant of Record for all our orders. Paddle provides all customer service inquiries and handles returns.",
+              "Prices are shown in US dollars (USD). Sales tax or VAT may be added at checkout depending on your country."
+            ]
+          },
+          {
+            "title": "Membership and auto-renewal",
+            "body": [
+              "The annual membership runs for one year from the payment date and renews automatically every year at the same price unless canceled.",
+              "You can cancel renewal anytime from the Billing page. You keep access until the end of the period you have paid for.",
+              "We will email you at least 30 days before the next renewal if the price changes."
+            ]
+          },
+          {
+            "title": "Hourly consulting",
+            "body": [
+              "Purchased hours must be used within 6 months of payment. We schedule sessions with you by email after payment.",
+              "Sessions can be canceled or rescheduled up to 48 hours before they start."
+            ]
+          },
+          {
+            "title": "Refunds",
+            "body": [
+              "Refunds are governed by our Refund Policy."
+            ]
+          },
+          {
+            "title": "Intellectual property",
+            "body": [
+              "You keep all rights to materials you provide.",
+              "Unless a separate contract says otherwise, you may freely use consulting deliverables for internal purposes. Membership reports and templates are for use within your organization only and may not be redistributed or resold."
+            ]
+          },
+          {
+            "title": "Confidentiality",
+            "body": [
+              "We use materials you share in consultations and document submissions only to provide consulting, and do not disclose them to third parties except as required by law."
+            ]
+          },
+          {
+            "title": "Prohibited use",
+            "body": [
+              "You may not impersonate others, disrupt the Services, copy or redistribute content without permission, or use the Services for unlawful purposes. We may restrict access if you do."
+            ]
+          },
+          {
+            "title": "Limitation of liability",
+            "body": [
+              "Consulting is professional advice and does not guarantee specific business results. You are responsible for your final decisions and their outcomes.",
+              "Except for our willful misconduct or gross negligence, our liability is limited to the amount you paid us in the 12 months before the claim arose."
+            ]
+          },
+          {
+            "title": "Changes to these terms",
+            "body": [
+              "We will post changes on this site 7 days before they take effect, or 30 days before for changes that are unfavorable to you."
+            ]
+          },
+          {
+            "title": "Governing law",
+            "body": [
+              "These terms are governed by the laws of the Republic of Korea, and disputes will be resolved by the competent court under the Korean Civil Procedure Act. Mandatory consumer protection laws of your country of residence still apply where they give you more rights."
+            ]
+          },
+          {
+            "title": "Contact",
+            "body": [
+              "{company} · {address}",
+              "Email: {email}"
+            ]
+          }
+        ]
+      },
+      "refund": {
+        "title": "Refund Policy",
+        "intro": "Payments for {company} services are processed by Paddle.com, our Merchant of Record. This policy sets out how cancellations and refunds work for the annual membership and hourly consulting.",
+        "sections": [
+          {
+            "title": "Annual membership",
+            "body": [
+              "Request a refund within 14 days of payment for a full refund.",
+              "After 14 days, payments are non-refundable. If you cancel renewal, you keep access until the end of the paid period."
+            ]
+          },
+          {
+            "title": "Renewal payments",
+            "body": [
+              "Cancel from the Billing page before the renewal date and you won't be charged again.",
+              "Request a refund within 14 days of a renewal payment for a full refund of that renewal."
+            ]
+          },
+          {
+            "title": "Hourly consulting",
+            "body": [
+              "Cancel at least 48 hours before a session starts for a full refund of those hours.",
+              "Hours already delivered and sessions canceled less than 48 hours before they start are non-refundable.",
+              "If you bought several hours and used only some, we refund the unused hours."
+            ]
+          },
+          {
+            "title": "Cancellation by us",
+            "body": [
+              "If we cannot deliver a service, we refund the undelivered part in full."
+            ]
+          },
+          {
+            "title": "How to request a refund",
+            "body": [
+              "Email {email} with the email address you paid with and the transaction number shown on your receipt. You can also use the Paddle link in your receipt email.",
+              "We reply within 5 business days. Approved refunds are returned to your original payment method through Paddle and may take 5–10 business days to appear, depending on your bank."
+            ]
+          },
+          {
+            "title": "Your statutory rights",
+            "body": [
+              "Where consumer protection laws give you more rights than this policy, those laws apply."
+            ]
+          }
+        ]
+      },
+      "privacy": {
+        "title": "Privacy Policy",
+        "intro": "{company} (\"we\") complies with the Korean Personal Information Protection Act and other applicable laws, and handles your personal information as described below.",
+        "sections": [
+          {
+            "title": "Information we collect",
+            "body": [
+              "Sign-up and sign-in: email, name (nickname), social login identifier (Google, Kakao)",
+              "Document submission and consultations: company name, contact name, email, phone (optional), message, attached files, IP address",
+              "Payments: email, transaction number, product, amount, payment and refund status. Card numbers and other payment details are handled directly by Paddle and are not stored by us.",
+              "Collected automatically: access logs, browser information, cookies and browser storage (sign-in state, language preference)"
+            ]
+          },
+          {
+            "title": "How we use it",
+            "body": [
+              "To identify you and sign you in, provide consulting, manage payments and subscriptions, process refunds, answer inquiries, improve the Services and prevent abuse"
+            ]
+          },
+          {
+            "title": "How long we keep it",
+            "body": [
+              "Account information: until you delete your account",
+              "Document submissions and consultation materials: 1 year after the consultation or contract ends",
+              "Payment and refund records: 5 years (Korean E-Commerce Act)",
+              "Access logs: 3 months (Korean Protection of Communications Secrets Act)",
+              "We delete information without delay when its retention period ends."
+            ]
+          },
+          {
+            "title": "Processors and international transfers",
+            "body": [
+              "Paddle.com Market Ltd (United Kingdom): payment processing, tax calculation, receipts and refunds. Email and payment details are sent at checkout and kept for the period required by law.",
+              "Google LLC (United States): Google sign-in",
+              "Kakao Corp. (Republic of Korea): Kakao sign-in",
+              "Cloud hosting and database providers: storing service data",
+              "You may refuse international transfers, but you then cannot make payments or use the related social sign-in."
+            ]
+          },
+          {
+            "title": "How we delete it",
+            "body": [
+              "Electronic files are deleted so they cannot be recovered. Printed materials are shredded or incinerated."
+            ]
+          },
+          {
+            "title": "Your rights",
+            "body": [
+              "You can ask to access, correct, delete or stop processing your personal information at any time. Email {email} and we will act within 10 days."
+            ]
+          },
+          {
+            "title": "Cookies and browser storage",
+            "body": [
+              "We use cookies and browser storage to keep you signed in and remember your language. You can block them in your browser settings, but sign-in and some features may not work."
+            ]
+          },
+          {
+            "title": "Security",
+            "body": [
+              "Encryption in transit (HTTPS), encrypted storage of passwords and keys, restricted administrator access and access logging"
+            ]
+          },
+          {
+            "title": "Privacy officer",
+            "body": [
+              "{company} Privacy Officer",
+              "Email: {email}"
+            ]
+          },
+          {
+            "title": "Changes",
+            "body": [
+              "We will post changes to this policy on this site 7 days before they take effect."
+            ]
+          }
+        ]
+      }
     }
   }
 }

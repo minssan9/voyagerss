@@ -121,5 +121,89 @@
       "bug": "Issue",
       "improvement": "Improvement"
     }
+  },
+  "billing": {
+    "title": "Billing",
+    "refresh": "Refresh",
+    "membership": "Membership",
+    "noMembership": "You have no membership.",
+    "join": "Join membership",
+    "endedAt": "Ended on {date}",
+    "endsAt": "Ends on {date} (renewal canceled)",
+    "renewsAt": "Renews on {date}",
+    "cancelRenewal": "Cancel renewal",
+    "resumeRenewal": "Resume renewal",
+    "cancelConfirm": "After canceling renewal you keep access until {date}, and you won't be charged again.",
+    "canceled": "Renewal canceled",
+    "resumed": "Renewal resumed",
+    "history": "Payment history",
+    "noPayments": "No payments yet",
+    "refundHelp": "Need a refund? Email us with the payment details. Approved refunds go back to your original payment method.",
+    "loadError": "Could not load data",
+    "actionError": "Could not complete the request",
+    "col": {
+      "date": "Date",
+      "product": "Product",
+      "amount": "Amount",
+      "status": "Status"
+    },
+    "product": {
+      "MEMBERSHIP": "Annual membership",
+      "HOURLY": "Consulting {n} h",
+      "OTHER": "Other"
+    },
+    "status": {
+      "COMPLETED": "Paid",
+      "REFUND_PENDING": "Refund pending",
+      "REFUNDED": "Refunded",
+      "REFUND_REJECTED": "Refund rejected"
+    },
+    "subStatus": {
+      "active": "Active",
+      "trialing": "Trial",
+      "past_due": "Payment failed",
+      "paused": "Paused",
+      "canceled": "Ended",
+      "scheduled_cancel": "Ending"
+    }
+  },
+  "paymentAdmin": {
+    "title": "Consulting payments",
+    "subtitle": "Paddle payments, subscriptions and refunds",
+    "refresh": "Refresh",
+    "all": "All",
+    "statusFilter": "Status",
+    "search": "Email / transaction ID",
+    "tab": {
+      "payments": "Payments",
+      "subscriptions": "Subscriptions"
+    },
+    "col": {
+      "email": "Email",
+      "started": "Started",
+      "nextBilled": "Next billing"
+    },
+    "refund": "Refund",
+    "refundTitle": "Full refund",
+    "refundReason": "Reason (may be shown to the customer)",
+    "refundHelp": "The status changes to Refunded once Paddle approves it.",
+    "refundRequested": "Refund requested",
+    "close": "Close",
+    "cancelConfirm": "Cancel renewal for {email}. It ends at the end of the current period."
+  },
+  "contentAdmin": {
+    "title": "Consulting site text",
+    "subtitle": "Edit the landing, portfolio and document pages as JSON per language",
+    "preview": "View site",
+    "sourceDb": "From DB",
+    "sourceDefault": "Default text (not saved)",
+    "updated": "{date} · {by}",
+    "notObject": "Must be a JSON object",
+    "format": "Format",
+    "save": "Save",
+    "saved": "Saved. The site updates immediately",
+    "reset": "Restore defaults",
+    "resetConfirm": "Delete the DB text and restore the default text.",
+    "resetDone": "Defaults restored"
   }
 }

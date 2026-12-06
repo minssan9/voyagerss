@@ -24,6 +24,7 @@ import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { useQuasar } from 'quasar'
 import { useUserStore } from '@/stores/common/store_user'
+import { takePostLoginRedirect } from '@/utils/post-login-redirect'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -54,7 +55,7 @@ onMounted(async () => {
     await userStore.fetchUser()
 
     $q.notify({ type: 'positive', message: t('callback.success'), position: 'top' })
-    router.replace('/')
+    router.replace(takePostLoginRedirect() || '/')
   } catch (err) {
     console.error('Auth callback error:', err)
     $q.notify({ type: 'negative', message: t('callback.processError'), position: 'top' })

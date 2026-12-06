@@ -32,7 +32,7 @@
   // Text
   --voy-text: #1d1d1f;
   --voy-text-secondary: #6e6e73;
-  --voy-text-muted: #9ca3af;
+  --voy-text-muted: #6b7280;
   --voy-text-inverse: #ffffff;
 
   // Sidebar (dark theme, kept across light/dark)
@@ -90,7 +90,14 @@ body.body--dark {
 
   --voy-text: #f5f5f7;
   --voy-text-secondary: #a1a1a6;
-  --voy-text-muted: #6e6e73;
+  --voy-text-muted: #8e8e93;
+
+  // #0037EB 는 어두운 표면에서 2.3:1. 글자·배경 겸용이라 양쪽 4:1 이상인 값 사용
+  --voy-primary: #4d6efc;
+  --voy-primary-light: #7da0ff;
+  --voy-primary-muted: rgba(77, 110, 252, 0.16);
+  --voy-accent: #9b7dfa;
+  --voy-info: #7da0ff;
 
   --voy-header-bg: rgba(26, 26, 26, 0.9);
   --voy-header-border: rgba(255, 255, 255, 0.06);

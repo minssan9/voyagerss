@@ -45,3 +45,62 @@ model ConsultingSubmissionFile {
   @@index([submissionId], map: "idx_consulting_submission_file_submission")
   @@map("consulting_submission_file")
 }
+
+/// AI 컨설팅 멤버십 구독 — Paddle webhook 으로 동기화 (db/migration/V9)
+model ConsultingSubscription {
+  id                   Int       @id @default(autoincrement())
+  paddleSubscriptionId String    @unique(map: "uk_consulting_subscription_paddle") @map("paddle_subscription_id") @db.VarChar(64)
+  identityUserId       String?   @map("identity_user_id") @db.VarChar(64)
+  email                String?   @db.VarChar(255)
+  /// Paddle status: active / trialing / past_due / paused / canceled
+  status               String    @db.VarChar(20)
+  priceId              String?   @map("price_id") @db.VarChar(64)
+  nextBilledAt         DateTime? @map("next_billed_at")
+  currentPeriodEndsAt  DateTime? @map("current_period_ends_at")
+  scheduledCancel      Boolean   @default(false) @map("scheduled_cancel")
+  canceledAt           DateTime? @map("canceled_at")
+  /// 마지막으로 반영한 webhook occurred_at — 순서가 뒤바뀐 이벤트 무시용
+  eventAt              DateTime? @map("event_at")
+  createdAt            DateTime  @default(now()) @map("created_at")
+  updatedAt            DateTime  @default(now()) @updatedAt @map("updated_at")
+
+  @@index([identityUserId], map: "idx_consulting_subscription_user")
+  @@map("consulting_subscription")
+}
+
+/// AI 컨설팅 결제 내역 (Paddle transaction) (db/migration/V9)
+model ConsultingPayment {
+  id                   Int       @id @default(autoincrement())
+  paddleTransactionId  String    @unique(map: "uk_consulting_payment_paddle") @map("paddle_transaction_id") @db.VarChar(64)
+  paddleSubscriptionId String?   @map("paddle_subscription_id") @db.VarChar(64)
+  identityUserId       String?   @map("identity_user_id") @db.VarChar(64)
+  email                String?   @db.VarChar(255)
+  /// MEMBERSHIP / HOURLY / OTHER
+  product              String    @db.VarChar(20)
+  quantity             Int       @default(1)
+  /// 최소 통화 단위 (USD cent)
+  amount               Int
+  currency             String    @db.VarChar(3)
+  /// COMPLETED / REFUND_PENDING / REFUNDED / REFUND_REJECTED
+  status               String    @default("COMPLETED") @db.VarChar(20)
+  refundAdjustmentId   String?   @map("refund_adjustment_id") @db.VarChar(64)
+  refundReason         String?   @map("refund_reason") @db.VarChar(500)
+  billedAt             DateTime? @map("billed_at")
+  createdAt            DateTime  @default(now()) @map("created_at")
+  updatedAt            DateTime  @default(now()) @updatedAt @map("updated_at")
+
+  @@index([identityUserId], map: "idx_consulting_payment_user")
+  @@index([status], map: "idx_consulting_payment_status")
+  @@index([createdAt], map: "idx_consulting_payment_created")
+  @@map("consulting_payment")
+}
+
+/// AI 컨설팅 사이트 문구 (locale 별 i18n `consulting` 네임스페이스 JSON) (db/migration/V9)
+model ConsultingContent {
+  locale    String   @id @db.VarChar(10)
+  content   String   @db.LongText
+  updatedBy String?  @map("updated_by") @db.VarChar(255)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@map("consulting_content")
+}

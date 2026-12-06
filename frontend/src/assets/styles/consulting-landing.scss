@@ -218,6 +218,30 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
   &__note { margin: 12px auto 0; max-width: 640px; font-size: 14px; color: $cl-text-3; }
 }
 
+// 시간당 컨설팅 결제 (시간 선택 + 결제 버튼)
+.cl-buy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 20px;
+
+  &__label { font-size: 14px; color: $cl-text-2; }
+  &__hours {
+    width: 76px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba($primary-light, 0.4);
+    background: rgba($primary-light, 0.08);
+    color: inherit;
+    font: inherit;
+    text-align: center;
+
+    &:focus-visible { outline: 2px solid $primary-light; outline-offset: 2px; }
+  }
+}
+
 .cl-lang {
   appearance: none;
   border: 1px solid $cl-line;
@@ -710,7 +734,8 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
   &__stage {
     perspective: 1200px;
     display: flex;
-    justify-content: center;
+    flex-direction: column;
+    align-items: center;
   }
 }
 
@@ -781,6 +806,7 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
   &__period { font-size: 18px; color: rgba(255, 255, 255, 0.75); }
   &__note { margin: 6px 0 0; font-size: 13px; color: rgba(255, 255, 255, 0.6); transform: translateZ(20px); }
   &__cta { margin-top: 18px; align-self: flex-start; transform: translateZ(30px); }
+  &__cta:disabled { opacity: 0.6; cursor: wait; }
 }
 
 @keyframes cl-spin { to { transform: rotate(360deg); } }
@@ -1236,4 +1262,42 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
   .cd-guide, .cd-grid { grid-template-columns: 1fr; }
   .cd-hero { padding-top: 110px; }
   .cd-form-card { padding: 24px 18px; border-radius: 20px; }
+}
+
+// 멤버십 자동갱신 안내 · 결제 관리 링크 (카드 아래)
+.cl-sub__renew { margin: 16px 0 0; max-width: 420px; font-size: 13px; color: $cl-text-3; }
+.cl-sub__manage { display: inline-block; margin-top: 8px; font-size: 14px; color: $primary-light; }
+
+// 약관 · 환불정책 · 개인정보처리방침 (/legal/*)
+.cl-legal {
+  max-width: 820px;
+  padding-bottom: 96px;
+
+  &__tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 32px; }
+  &__tab {
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: 1px solid rgba($primary-light, 0.3);
+    color: $cl-text-2;
+    font-size: 14px;
+    text-decoration: none;
+
+    &--active { background: rgba($primary-light, 0.16); color: inherit; border-color: $primary-light; }
+  }
+  &__intro { font-size: 16px; color: $cl-text-2; line-height: 1.8; margin: 0 0 32px; }
+  &__section {
+    margin-bottom: 28px;
+
+    h2 { font-size: 20px; font-weight: 700; margin: 0 0 10px; letter-spacing: -0.01em; }
+    p { margin: 0 0 8px; font-size: 15px; line-height: 1.8; color: $cl-text-2; }
+  }
+}
+
+// 결제 전 약관 동의 안내
+.cl-agree {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: $cl-text-3;
+
+  a { color: $primary-light; }
 }

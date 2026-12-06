@@ -1,9 +1,12 @@
 ﻿<template>
   <div class="column items-center justify-center q-pa-md auth-page">
-    <div class="auth-container card q-pa-lg">
-      <h5 class="text-center q-mb-md">{{ t('signup.title') }}</h5>
+    <div class="auth-container card">
+      <header class="auth-head">
+        <router-link to="/" class="auth-brand">VoyagerSS<span class="auth-brand__dot">.</span>AI</router-link>
+        <h1 class="auth-title">{{ t('signup.title') }}</h1>
+      </header>
       
-      <q-form @submit="handleSignup" class="q-gutter-md">
+      <q-form @submit="handleSignup" class="column q-gutter-y-md">
         <q-input
           v-model="signupForm.email"
           :label="t('signup.email.label')"
@@ -71,23 +74,16 @@
 
         <q-btn
           type="submit"
-          color="primary"
+          unelevated
+          no-caps
           :label="t('signup.button.submit')"
-          class="full-width q-py-sm q-mt-lg"
-          size="lg"
+          class="auth-submit full-width q-mt-lg"
         />
 
-        <div class="row justify-center q-mt-md">
-          <span class="text-grey-7">{{ t('signup.login.prompt') }}</span>
-          <q-btn
-            flat
-            dense
-            color="primary"
-            class="q-px-sm"
-            :label="t('signup.login.link')"
-            @click="router.push('/login')"
-          />
-        </div>
+        <p class="auth-switch">
+          {{ t('signup.login.prompt') }}
+          <router-link to="/login" class="auth-link">{{ t('signup.login.link') }}</router-link>
+        </p>
       </q-form>
     </div>
   </div>

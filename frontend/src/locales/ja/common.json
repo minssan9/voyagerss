@@ -6,5 +6,50 @@
       "korean": "韓国語",
       "japanese": "日本語"
     }
+  },
+  "billing": {
+    "title": "お支払い管理",
+    "refresh": "更新",
+    "membership": "メンバーシップ",
+    "noMembership": "ご利用中のメンバーシップはありません。",
+    "join": "メンバーシップに加入",
+    "endedAt": "{date}に終了",
+    "endsAt": "{date}に終了予定（自動更新を解約済み）",
+    "renewsAt": "{date}に自動更新",
+    "cancelRenewal": "自動更新を解約",
+    "resumeRenewal": "自動更新を再開",
+    "cancelConfirm": "自動更新を解約しても{date}まではご利用いただけ、以降の請求は発生しません。",
+    "canceled": "自動更新を解約しました",
+    "resumed": "自動更新を再開しました",
+    "history": "お支払い履歴",
+    "noPayments": "お支払い履歴はありません",
+    "refundHelp": "返金をご希望の場合は、お支払い内容を添えてメールでご連絡ください。承認後、元のお支払い方法に返金されます。",
+    "loadError": "読み込めませんでした",
+    "actionError": "処理できませんでした",
+    "col": {
+      "date": "日時",
+      "product": "商品",
+      "amount": "金額",
+      "status": "状態"
+    },
+    "product": {
+      "MEMBERSHIP": "年間メンバーシップ",
+      "HOURLY": "コンサルティング {n}時間",
+      "OTHER": "その他"
+    },
+    "status": {
+      "COMPLETED": "支払い済み",
+      "REFUND_PENDING": "返金処理中",
+      "REFUNDED": "返金済み",
+      "REFUND_REJECTED": "返金不可"
+    },
+    "subStatus": {
+      "active": "利用中",
+      "trialing": "トライアル",
+      "past_due": "支払い失敗",
+      "paused": "一時停止",
+      "canceled": "終了",
+      "scheduled_cancel": "解約予定"
+    }
   }
 }

@@ -65,9 +65,16 @@ export const SEED_KEYS: SeedEntry[] = [
   { key: 'COMPANY_NAME_EN',          category: 'frontend', description: '푸터 사업자 정보(영문) — 상호. 비우면 VoyagerSS' },
   { key: 'COMPANY_CEO_EN',           category: 'frontend', description: '푸터 사업자 정보(영문) — 대표자' },
   { key: 'COMPANY_BUSINESS_REG_NO',  category: 'frontend', description: '푸터 사업자 정보 — 사업자등록번호' },
-  { key: 'COMPANY_ADDRESS_EN',       category: 'frontend', description: '푸터 사업자 정보(영문) — 주소' },
+  { key: 'COMPANY_ADDRESS_EN',       category: 'frontend', description: '푸터 사업자 정보(영문) — 주소. 예) 94 Ieum 4-ro, Geomdan-gu, Incheon 23564, Republic of Korea' },
   { key: 'COMPANY_PHONE',            category: 'frontend', description: '푸터 사업자 정보 — 대표 전화' },
   { key: 'CONSULTING_SUBSCRIPTION_PRICE_USD', category: 'frontend', description: 'AI 컨설팅 랜딩 연간 멤버십 가격(USD, 숫자). 비우면 20' },
+  { key: 'PADDLE_CLIENT_TOKEN',      category: 'frontend', description: 'Paddle client-side token (공개용). 비우면 결제 버튼 대신 이메일 문의' },
+  { key: 'PADDLE_ENV',               category: 'frontend', description: 'Paddle 환경: sandbox / production' },
+  { key: 'PADDLE_PRICE_MEMBERSHIP',  category: 'frontend', description: 'Paddle 연간 멤버십(자동갱신) price ID (pri_...)' },
+  { key: 'PADDLE_PRICE_HOURLY',      category: 'frontend', description: 'Paddle 시간당 컨설팅 1시간 price ID (pri_..., 수량=시간)' },
+  // Payment (서버 전용 — 암호화 저장)
+  { key: 'PADDLE_API_KEY',           category: 'payment',  description: 'Paddle API key (환불·구독 해지 호출)' },
+  { key: 'PADDLE_WEBHOOK_SECRET',    category: 'payment',  description: 'Paddle notification destination secret (webhook 서명 검증)' },
   // Scraper
   { key: 'WORKSCHD_SCRAPER_ENABLED',                     category: 'scraper', description: '스크래퍼 스케줄러 활성화 (true/false)' },
   { key: 'WORKSCHD_SCRAPER_CRON',                        category: 'scraper', description: '스크래퍼 cron 표현식' },

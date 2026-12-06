@@ -81,6 +81,28 @@ export const i18n = createI18n({
   messages: buildMessages(),
 })
 
+// 컨설팅 사이트 문구는 DB(consulting_content)가 번들 JSON 을 덮어쓴다 — locale 당 1회 요청
+const remoteContentLoaded = new Set()
+
+const bundledMessages = buildMessages()
+
+/** DB 문구를 번들 기본값 위에 덮어쓴다 (배열은 통째로 교체). content=null 이면 기본값 복귀 */
+export function applyConsultingContent(lang, content) {
+  if (content !== null && (typeof content !== 'object' || Array.isArray(content))) return
+  const base = structuredClone(bundledMessages[lang]?.consulting ?? {})
+  const current = i18n.global.getLocaleMessage(lang)
+  i18n.global.setLocaleMessage(lang, { ...current, consulting: content ? deepMerge(base, content) : base })
+}
+
+function loadRemoteContent(lang) {
+  if (remoteContentLoaded.has(lang)) return Promise.resolve()
+  remoteContentLoaded.add(lang)
+  return axios
+    .get(`${import.meta.env.VITE_API_BASE_URL || '/api'}/consulting/content/${lang}`)
+    .then((res) => res.data?.content && applyConsultingContent(lang, res.data.content))
+    .catch(() => remoteContentLoaded.delete(lang))
+}
+
 function setI18nLanguage(lang, persist = false) {
   const next = normalizeLocale(lang)
   axios.defaults.headers.common['Accept-Language'] = next
@@ -88,6 +110,7 @@ function setI18nLanguage(lang, persist = false) {
     document.querySelector('html')?.setAttribute('lang', next)
   }
   i18n.global.locale.value = next
+  loadRemoteContent(next)
   if (persist) {
     try {
       localStorage.setItem(STORAGE_KEY_LOCALE, next)
