@@ -1,7 +1,13 @@
 <template>
   <div class="column items-center justify-center q-pa-md auth-page">
-    <div class="auth-container card q-pa-lg">
-      <div class="column items-center q-gutter-y-md">
+    <div class="auth-container card">
+      <header class="auth-head">
+        <router-link to="/" class="auth-brand">VoyagerSS<span class="auth-brand__dot">.</span>AI</router-link>
+        <h1 class="auth-title">{{ t('login.title') }}</h1>
+        <p class="auth-subtitle">{{ t('login.subtitle') }}</p>
+      </header>
+
+      <div class="column q-gutter-y-sm">
         <q-btn
           class="social-login-btn social-login-btn--kakao"
           unelevated
@@ -24,11 +30,10 @@
         </q-btn>
       </div>
 
-      <q-separator class="q-my-lg" />
+      <div class="auth-divider" role="separator"><span>{{ t('oauth.or') }}</span></div>
 
-      <div class="email-login-form q-pa-md">
-        <h5 class="auth-title text-center q-mb-md">{{ t('login.title') }}</h5>
-        <q-form @submit="handleLogin" class="q-gutter-md">
+      <div class="email-login-form">
+        <q-form @submit="handleLogin" class="column q-gutter-y-md">
           <q-input
             v-model="form.email"
             :label="t('login.email.label')"
@@ -48,7 +53,7 @@
             :label="t('login.password.label')"
             :type="showPassword ? 'text' : 'password'"
             outlined
-            class="login-input"
+            class="auth-input"
             :rules="[val => !!val || t('login.validation.required')]"
           >
             <template v-slot:prepend><q-icon name="lock" /></template>
@@ -58,7 +63,6 @@
                 dense
                 round
                 type="button"
-                color="grey-9"
                 :icon="showPassword ? 'visibility_off' : 'visibility'"
                 :aria-label="showPassword ? t('passwordVisibility.hide') : t('passwordVisibility.show')"
                 @click="showPassword = !showPassword"
@@ -68,26 +72,22 @@
 
           <div class="row items-center justify-between no-wrap q-mt-md">
             <q-checkbox v-model="rememberMe" dense :label="t('login.form.rememberMe')" />
-            <q-btn flat color="primary" :label="t('login.form.forgotPassword')" class="q-px-sm" />
+            <q-btn flat dense no-caps class="auth-link" :label="t('login.form.forgotPassword')" />
           </div>
 
           <q-btn
             type="submit"
-            color="primary"
+            unelevated
+            no-caps
             :label="t('login.button.submit')"
-            class="full-width q-py-sm q-mt-lg"
-            size="lg"
+            class="auth-submit full-width q-mt-lg"
             :loading="loading"
           />
 
-          <div class="row justify-center q-mt-md">
-            <span class="text-grey-7">{{ t('login.signup.prompt') }}</span>
-            <q-btn
-              flat dense color="primary" class="q-px-sm"
-              :label="t('login.signup.link')"
-              @click="router.push('/signup')"
-            />
-          </div>
+          <p class="auth-switch">
+            {{ t('login.signup.prompt') }}
+            <router-link to="/signup" class="auth-link">{{ t('login.signup.link') }}</router-link>
+          </p>
         </q-form>
       </div>
     </div>
@@ -102,6 +102,7 @@ import { useRoute, useRouter } from 'vue-router'
 import service from '@/api/common/axios-voyagerss.js'
 import { removeAllCookies } from '@/utils/cookieUtils'
 import { useUserStore } from '@/stores/common/store_user'
+import { rememberPostLoginRedirect, safeRedirect, takePostLoginRedirect } from '@/utils/post-login-redirect'
 
 const { t } = useI18n()
 const $q = useQuasar()
@@ -137,9 +138,9 @@ async function handleLogin() {
     await userStore.login(accessToken)
     await userStore.fetchUser()
     $q.notify({ type: 'positive', message: t('login.success') })
-    const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : ''
+    takePostLoginRedirect()
     const fallback = userStore.isWorker ? '/workschd/m/tasks' : '/platform'
-    router.replace(redirect.startsWith('/') && !redirect.startsWith('//') ? redirect : fallback)
+    router.replace(safeRedirect(route.query.redirect) || fallback)
   } catch (error: any) {
     let msg = t('login.error.default')
     if (error.response?.status === 401) {
@@ -152,6 +153,7 @@ async function handleLogin() {
 }
 
 onMounted(() => {
+  rememberPostLoginRedirect(route.query.redirect)
   if (route.query.registered === '1') {
     $q.notify({ type: 'positive', message: t('signup.success'), position: 'top' })
   }

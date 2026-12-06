@@ -12,7 +12,7 @@ import { i18n, loadLanaguageAsync } from "@/locales/i18n";
 
 // import { app as firebaseApp } from './firebase/config'  // Import Firebase
 
-const STORAGE_KEY_DARK = 'voy-dark';
+import { STORAGE_KEY_DARK } from '@/composables/useDarkMode'
 const savedDark = localStorage.getItem(STORAGE_KEY_DARK);
 // Resolve initial dark mode: saved pref > system preference
 const prefersDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;

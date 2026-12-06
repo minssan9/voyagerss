@@ -45,6 +45,16 @@
         </router-link>
       </nav>
 
+      <q-btn
+        flat round dense
+        class="app-header__theme-btn"
+        :icon="isDark ? 'light_mode' : 'dark_mode'"
+        :aria-label="isDark ? t('common.lightMode') : t('common.darkMode')"
+        @click="toggleDark"
+      >
+        <q-tooltip>{{ isDark ? t('common.lightMode') : t('common.darkMode') }}</q-tooltip>
+      </q-btn>
+
       <!-- User button -->
       <q-btn flat round dense class="app-header__user-btn" @click="layoutStore.toggleRightDrawer()">
         <q-avatar size="22px" color="primary" text-color="white">
@@ -64,6 +74,7 @@ import type { RouteRecordNormalized } from 'vue-router'
 import { useLayoutStore } from '@/stores/common/store_layout'
 import { useUserStore } from '@/stores/common/store_user'
 import { useRoute, useRouter } from 'vue-router'
+import { useDarkMode } from '@/composables/useDarkMode'
 
 const { t } = useI18n()
 const $q          = useQuasar()
@@ -71,6 +82,7 @@ const layoutStore = useLayoutStore()
 const userStore   = useUserStore()
 const route       = useRoute()
 const router      = useRouter()
+const { isDark, toggleDark } = useDarkMode()
 
 const filteredRoutes = computed(() => {
   const excludedNames = [
@@ -225,6 +237,13 @@ function formatRouteLabel(routeRecord: RouteRecordNormalized) {
     background: rgba(0,0,0,0.04);
     color: var(--voy-text, #1d1d1f);
   }
+}
+
+.app-header__theme-btn {
+  color: var(--voy-header-text, #1d1d1f);
+  opacity: 0.7;
+
+  &:hover { opacity: 1; }
 }
 
 .app-header__user-btn {

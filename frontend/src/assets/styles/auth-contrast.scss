@@ -1,12 +1,57 @@
-/* Loaded after Quasar so login fields stay readable in dark mode. */
+/* 로그인·회원가입 (.auth-page) 테마 — Quasar 이후 로드되어 views.scss 의 기본값을 덮는다.
+   라이트/다크 모두 --voy-* 토큰을 따른다. */
 .auth-page {
-  background-color: #eef1f6 !important;
-  color: #1d1d1f !important;
+  min-height: inherit;
+  color: var(--voy-text) !important;
+  background:
+    radial-gradient(ellipse 55% 45% at 12% 0%, rgba(77, 110, 252, 0.18), transparent 70%),
+    radial-gradient(ellipse 50% 45% at 92% 100%, rgba(155, 125, 250, 0.16), transparent 70%),
+    var(--voy-bg) !important;
+  font-family: var(--voy-font);
 }
 
 .auth-page .auth-container {
-  background: #ffffff !important;
-  border: 1px solid #c5cedb !important;
+  max-width: 420px;
+  padding: 36px 32px 28px;
+  background: var(--voy-surface) !important;
+  border: 1px solid var(--voy-border-strong) !important;
+  border-radius: var(--voy-radius-2xl);
+  box-shadow: var(--voy-shadow-xl);
+}
+
+body.body--dark .auth-page .auth-container { box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5); }
+
+.auth-head { text-align: center; margin-bottom: 24px; }
+
+.auth-brand {
+  display: inline-block;
+  margin-bottom: 18px;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--voy-text);
+  text-decoration: none;
+}
+
+.auth-brand__dot { color: var(--voy-primary); }
+
+.auth-page .auth-title {
+  margin: 0 0 6px;
+  font-size: 26px;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--voy-text) !important;
+}
+
+.auth-subtitle { margin: 0; font-size: 14px; color: var(--voy-text-secondary); }
+
+.auth-page .social-login-btn {
+  width: 100%;
+  max-width: none;
+  min-height: 46px;
+  border-radius: var(--voy-radius-md);
+  font-weight: 600;
 }
 
 .auth-page .q-btn.social-login-btn--kakao,
@@ -15,42 +60,58 @@
   color: #191919 !important;
 }
 
-.auth-page .q-btn.social-login-btn--google,
-.auth-page .q-btn.social-login-btn--google .q-btn__content {
-  background: #ffffff !important;
-  color: #1d1d1f !important;
-}
-
 .auth-page .q-btn.social-login-btn--google {
-  border: 1px solid #667085 !important;
+  background: var(--voy-surface) !important;
+  color: var(--voy-text) !important;
+  border: 1px solid var(--voy-border-strong) !important;
 }
 
-.auth-page .q-btn.social-login-btn--google .q-btn__content {
-  border: none !important;
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 22px 0 18px;
+  font-size: 12px;
+  color: var(--voy-text-muted);
+
+  &::before, &::after { content: ''; flex: 1; height: 1px; background: var(--voy-border-strong); }
 }
 
-.auth-page .q-field--outlined .q-field__control {
-  background: #f8fafc !important;
-}
-
-.auth-page .q-field--outlined .q-field__control:before {
-  border: 1px solid #667085 !important;
-}
-
-.auth-page .q-field__label,
+.auth-page .q-field--outlined .q-field__control { background: transparent !important; border-radius: var(--voy-radius-sm); }
+.auth-page .q-field--outlined .q-field__control:before { border: 1px solid var(--voy-border-strong) !important; }
+.auth-page .q-field--outlined:hover .q-field__control:before { border-color: var(--voy-text-muted) !important; }
+.auth-page .q-field--outlined.q-field--focused .q-field__control:after { border-color: var(--voy-primary) !important; }
 .auth-page .q-field__native,
-.auth-page .q-field__marginal .q-icon,
-.auth-page .q-checkbox__label,
-.auth-page .text-grey-7 {
-  color: #1d1d1f !important;
+.auth-page .q-field__marginal,
+.auth-page .q-field__prepend .q-icon,
+.auth-page .q-checkbox__label { color: var(--voy-text) !important; }
+.auth-page .q-field__label { color: var(--voy-text-secondary) !important; }
+.auth-page .q-field--focused .q-field__label { color: var(--voy-primary) !important; }
+
+.auth-page .auth-link,
+.auth-page .auth-link .q-btn__content { color: var(--voy-primary) !important; font-weight: 600; text-decoration: none; }
+
+.auth-page .auth-submit {
+  min-height: 48px;
+  border-radius: var(--voy-radius-md);
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff !important;
+  background: linear-gradient(120deg, #0037eb 0%, #4d6efc 55%, #7850fa 100%) !important;
+  box-shadow: 0 8px 24px rgba(0, 55, 235, 0.28);
 }
 
-.auth-page .q-field__label {
-  color: #475467 !important;
-}
+.auth-switch { margin: 18px 0 0; text-align: center; font-size: 14px; color: var(--voy-text-secondary); }
+.auth-switch .auth-link { margin-left: 6px; }
 
-.auth-page .auth-title {
-  color: #1d1d1f !important;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+/* 마크업이 Quasar 색 클래스를 쓰는 화면(작업 스케줄 가입 등)도 토큰을 따르게 */
+.auth-page h1,
+.auth-page h5 { color: var(--voy-text) !important; }
+.auth-page .text-grey-7 { color: var(--voy-text-secondary) !important; }
+.auth-page .text-primary { color: var(--voy-primary) !important; }
+.auth-page .q-separator { background: var(--voy-border-strong) !important; }
+body.body--dark .auth-page .bg-dark { background: var(--voy-text) !important; color: var(--voy-bg) !important; }
+
+@media (max-width: 480px) {
+  .auth-page .auth-container { padding: 28px 20px 22px; border-radius: var(--voy-radius-xl); }
 }

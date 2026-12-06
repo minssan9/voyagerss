@@ -94,7 +94,7 @@
         </q-item>
 
         <!-- Theme Toggle -->
-        <q-item clickable v-ripple @click="toggleDarkMode">
+        <q-item clickable v-ripple @click="toggleDark">
           <q-item-section avatar>
             <q-icon :name="$q.dark.isActive ? 'light_mode' : 'dark_mode'" />
           </q-item-section>
@@ -143,8 +143,7 @@ import { useQuasar } from 'quasar'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { loadLanaguageAsync } from '@/locales/i18n'
-
-const STORAGE_KEY_DARK = 'voy-dark';
+import { useDarkMode } from '@/composables/useDarkMode'
 
 const router = useRouter()
 const layoutStore = useLayoutStore()
@@ -154,6 +153,7 @@ const { drawerRight } = storeToRefs(layoutStore)
 const { teamOptions } = storeToRefs(userStore)
 const $q = useQuasar()
 const { locale, t } = useI18n()
+const { toggleDark } = useDarkMode()
 
 const isAdmin = computed(() =>
   userStore.user.accountRoles?.map(ar => ar.roleType).includes('ADMIN') ?? false
@@ -177,12 +177,6 @@ const languageOptions = computed(() => [
 watch(locale, (newLocale) => {
   loadLanaguageAsync(newLocale, true)
 })
-
-const toggleDarkMode = () => {
-  const next = !$q.dark.isActive
-  $q.dark.set(next)
-  localStorage.setItem(STORAGE_KEY_DARK, String(next))
-}
 
 const openHelp = () => {
   window.open(`${import.meta.env.VITE_API_WEB}/help`, '_blank')
