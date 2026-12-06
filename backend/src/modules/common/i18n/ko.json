@@ -104,6 +104,20 @@
       "tooMany": "제출 요청이 너무 많습니다. 잠시 후 다시 시도하세요",
       "invalidStatus": "올바르지 않은 상태입니다: {status}",
       "fileNotFound": "첨부 파일을 찾을 수 없습니다"
+    },
+    "payment": {
+      "notConfigured": "결제가 설정되지 않았습니다",
+      "notFound": "결제 정보를 찾을 수 없습니다",
+      "notRefundable": "환불할 수 없는 결제입니다",
+      "reasonRequired": "환불 사유를 입력하세요",
+      "alreadyCanceled": "이미 종료된 구독입니다",
+      "invalidProduct": "알 수 없는 상품입니다",
+      "invalidHours": "시간은 1~{max} 사이로 입력하세요"
+    },
+    "content": {
+      "invalidLocale": "지원하지 않는 언어입니다",
+      "invalidJson": "문구는 JSON 객체여야 합니다",
+      "tooLarge": "문구 용량이 너무 큽니다"
     }
   }
 }

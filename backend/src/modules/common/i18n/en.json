@@ -104,6 +104,20 @@
       "tooMany": "Too many submissions. Please try again later",
       "invalidStatus": "Invalid status: {status}",
       "fileNotFound": "Attachment not found"
+    },
+    "payment": {
+      "notConfigured": "Payments are not configured",
+      "notFound": "Payment not found",
+      "notRefundable": "This payment cannot be refunded",
+      "reasonRequired": "Enter a refund reason",
+      "alreadyCanceled": "This subscription has already ended",
+      "invalidProduct": "Unknown product",
+      "invalidHours": "Hours must be between 1 and {max}"
+    },
+    "content": {
+      "invalidLocale": "Unsupported language",
+      "invalidJson": "Content must be a JSON object",
+      "tooLarge": "Content is too large"
     }
   }
 }

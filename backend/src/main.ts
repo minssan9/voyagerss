@@ -1,6 +1,7 @@
 import './load-env';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
+import { NestExpressApplication } from '@nestjs/platform-express';
 import { ValidationPipe } from '@nestjs/common';
 import { AppModule } from './app.module';
 import helmet from 'helmet';
@@ -20,7 +21,9 @@ import { I18nExceptionFilter } from './modules/common/i18n-exception.filter';
 async function bootstrap() {
   await bootstrapDatabase();
 
-  const app = await NestFactory.create(AppModule, { logger: ['log', 'warn', 'error'] });
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, { logger: ['log', 'warn', 'error'], rawBody: true });
+  // 컨설팅 문구(locale JSON) 저장 요청이 기본 100kb 를 넘을 수 있다
+  app.useBodyParser('json', { limit: '1mb' });
 
   // Load config from DB before CORS setup (CORS reads ALLOWED_ORIGINS at request time,
   // but initialize() ensures the cache is populated first)
