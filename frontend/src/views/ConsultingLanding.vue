@@ -88,6 +88,32 @@
             <span class="cl-rate__price">{{ hourlyRate }}<small> / {{ t('consulting.engagement.rateUnit') }}</small></span>
           </div>
           <p class="cl-rate__note cl-reveal" style="--i: 3">{{ t('consulting.engagement.rateNote') }}</p>
+          <div v-if="hourlyReady" class="cl-buy cl-reveal" style="--i: 4">
+            <label class="cl-buy__label" for="cl-buy-hours">{{ t('consulting.checkout.hours') }}</label>
+            <input
+              id="cl-buy-hours"
+              v-model.number="hours"
+              class="cl-buy__hours"
+              type="number"
+              min="1"
+              :max="MAX_HOURS"
+              step="1"
+              @change="hours = clampHours(hours)"
+            />
+            <button
+              type="button"
+              class="cl-btn cl-btn--primary"
+              :disabled="checkoutBusy !== null"
+              data-test="checkout-hourly"
+              @click="startCheckout('HOURLY')"
+            >
+              {{ t('consulting.checkout.bookHours', { hours, total: hoursTotal }) }}
+            </button>
+          </div>
+          <i18n-t keypath="consulting.checkout.agree" tag="p" class="cl-agree" v-if="hourlyReady">
+            <template #terms><router-link to="/legal/terms">{{ t('consulting.legal.terms.title') }}</router-link></template>
+            <template #refund><router-link to="/legal/refund">{{ t('consulting.legal.refund.title') }}</router-link></template>
+          </i18n-t>
         </header>
         <div class="cl-plans">
           <article
@@ -137,8 +163,24 @@
               <span class="cl-member__period">/ {{ t('consulting.subscribe.period') }}</span>
             </p>
             <p class="cl-member__note">{{ t('consulting.subscribe.priceNote', { monthly: subMonthly }) }}</p>
-            <a v-if="subscribeHref" :href="subscribeHref" class="cl-btn cl-btn--light cl-member__cta">{{ t('consulting.subscribe.button') }}</a>
+            <button
+              v-if="membershipReady"
+              type="button"
+              class="cl-btn cl-btn--light cl-member__cta"
+              :disabled="checkoutBusy !== null"
+              data-test="checkout-membership"
+              @click="startCheckout('MEMBERSHIP')"
+            >
+              {{ t('consulting.subscribe.button') }}
+            </button>
+            <a v-else-if="subscribeHref" :href="subscribeHref" class="cl-btn cl-btn--light cl-member__cta">{{ t('consulting.subscribe.button') }}</a>
           </article>
+          <p v-if="membershipReady" class="cl-sub__renew">{{ t('consulting.checkout.renewNote') }}</p>
+          <i18n-t keypath="consulting.checkout.agree" tag="p" class="cl-agree" v-if="membershipReady">
+            <template #terms><router-link to="/legal/terms">{{ t('consulting.legal.terms.title') }}</router-link></template>
+            <template #refund><router-link to="/legal/refund">{{ t('consulting.legal.refund.title') }}</router-link></template>
+          </i18n-t>
+          <router-link v-if="isLoggedIn" to="/account/billing" class="cl-sub__manage">{{ t('consulting.checkout.manage') }}</router-link>
         </div>
       </div>
     </section>
@@ -183,7 +225,11 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
+import { Cookies, useQuasar } from 'quasar'
+import { useUserStore } from '@/stores/common/store_user'
+import { createCheckout, MAX_HOURS, type CheckoutProduct } from '@/api/consulting/consulting-payment-api'
+import { openPaddleCheckout } from '@/utils/paddle'
 import { useAppConfigStore } from '@/stores/common/store_app_config'
 import { resolveMessages } from '@/utils/i18n-resolve'
 import NeuralGlobe from '@/components/landing/NeuralGlobe.vue'
@@ -241,6 +287,54 @@ const formatUsd = (v: number, digits = 0) =>
 const subPrice = computed(() => formatUsd(subPriceUsd.value, Number.isInteger(subPriceUsd.value) ? 0 : 2))
 const hourlyRate = computed(() => formatUsd(hourlyRateUsd.value, Number.isInteger(hourlyRateUsd.value) ? 0 : 2))
 const subMonthly = computed(() => formatUsd(subPriceUsd.value / 12, 2))
+// ─── 결제 (Paddle) — 토큰/price ID 가 없으면 이메일 문의로 대체 ─────────
+const userStore = useUserStore()
+const router = useRouter()
+const $q = useQuasar()
+const paddleToken = computed(() => appConfig.get('PADDLE_CLIENT_TOKEN').trim())
+const membershipReady = computed(() => !!paddleToken.value && !!appConfig.get('PADDLE_PRICE_MEMBERSHIP').trim())
+const hourlyReady = computed(() => !!paddleToken.value && !!appConfig.get('PADDLE_PRICE_HOURLY').trim())
+const isLoggedIn = computed(() => Boolean(userStore.accessToken || Cookies.get('accessToken')))
+const clampHours = (v: unknown) => Math.min(MAX_HOURS, Math.max(1, Math.round(Number(v) || 1)))
+const hours = ref(1)
+const hoursTotal = computed(() => formatUsd(hourlyRateUsd.value * clampHours(hours.value), 0))
+const checkoutBusy = ref<CheckoutProduct | null>(null)
+
+async function startCheckout(product: CheckoutProduct) {
+  const qty = clampHours(hours.value)
+  if (!isLoggedIn.value) {
+    const back = product === 'HOURLY' ? `/?checkout=HOURLY&hours=${qty}#engagement` : '/?checkout=MEMBERSHIP#subscribe'
+    $q.notify({ type: 'info', message: t('consulting.checkout.loginRequired') })
+    router.push({ path: '/login', query: { redirect: back } })
+    return
+  }
+  checkoutBusy.value = product
+  try {
+    const { transactionId } = await createCheckout(product, product === 'HOURLY' ? qty : undefined)
+    await openPaddleCheckout({
+      token: paddleToken.value,
+      env: appConfig.get('PADDLE_ENV', 'sandbox'),
+      transactionId,
+      email: userStore.user.email ?? Cookies.get('email') ?? undefined,
+      locale: locale.value,
+      onCompleted: () => $q.notify({ type: 'positive', message: t('consulting.checkout.success') }),
+    })
+  } catch (e: any) {
+    $q.notify({ type: 'negative', message: e?.response?.data?.message || t('consulting.checkout.error') })
+  } finally {
+    checkoutBusy.value = null
+  }
+}
+
+/** 로그인 후 `/?checkout=HOURLY&hours=3` 으로 돌아오면 결제창을 이어서 연다 */
+function resumeCheckout() {
+  const product = route.query.checkout
+  if ((product !== 'MEMBERSHIP' && product !== 'HOURLY') || !isLoggedIn.value) return
+  hours.value = clampHours(route.query.hours)
+  router.replace({ path: route.path, hash: route.hash })
+  if (product === 'MEMBERSHIP' ? membershipReady.value : hourlyReady.value) startCheckout(product)
+}
+
 const subscribeHref = computed(() =>
   contactEmail.value
     ? `mailto:${contactEmail.value}?subject=${encodeURIComponent(`${t('consulting.subscribe.mailSubject')} (${subPrice.value} / ${t('consulting.subscribe.period')})`)}`
@@ -323,6 +417,7 @@ onMounted(() => {
   // 다른 페이지에서 `/#services` 등으로 들어온 경우 해당 섹션으로 이동
   const hashId = route.hash.replace('#', '')
   if (hashId) requestAnimationFrame(() => goTo(hashId, 'instant'))
+  resumeCheckout()
 })
 
 onUnmounted(() => {

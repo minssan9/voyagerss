@@ -922,3 +922,11 @@
 .page-aviation-weather__placeholder {
     min-height: 400px;
 }
+
+// 관리자: 컨설팅 결제·문구
+.admin-filter { min-width: 180px; }
+.admin-json-editor {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+}

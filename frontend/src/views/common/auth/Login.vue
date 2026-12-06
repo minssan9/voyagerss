@@ -102,6 +102,7 @@ import { useRoute, useRouter } from 'vue-router'
 import service from '@/api/common/axios-voyagerss.js'
 import { removeAllCookies } from '@/utils/cookieUtils'
 import { useUserStore } from '@/stores/common/store_user'
+import { rememberPostLoginRedirect, safeRedirect, takePostLoginRedirect } from '@/utils/post-login-redirect'
 
 const { t } = useI18n()
 const $q = useQuasar()
@@ -137,9 +138,9 @@ async function handleLogin() {
     await userStore.login(accessToken)
     await userStore.fetchUser()
     $q.notify({ type: 'positive', message: t('login.success') })
-    const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : ''
+    takePostLoginRedirect()
     const fallback = userStore.isWorker ? '/workschd/m/tasks' : '/platform'
-    router.replace(redirect.startsWith('/') && !redirect.startsWith('//') ? redirect : fallback)
+    router.replace(safeRedirect(route.query.redirect) || fallback)
   } catch (error: any) {
     let msg = t('login.error.default')
     if (error.response?.status === 401) {
@@ -152,6 +153,7 @@ async function handleLogin() {
 }
 
 onMounted(() => {
+  rememberPostLoginRedirect(route.query.redirect)
   if (route.query.registered === '1') {
     $q.notify({ type: 'positive', message: t('signup.success'), position: 'top' })
   }

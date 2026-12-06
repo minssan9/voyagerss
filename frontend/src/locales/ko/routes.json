@@ -41,6 +41,9 @@
     "aiprRepos": "저장소",
     "aiprRemoteIssues": "원격 이슈",
     "description": "Voyagerss — 일정·재무·항공·자동 PR을 하나의 플랫폼에서 관리하세요.",
-    "platform": "플랫폼"
+    "platform": "플랫폼",
+    "billing": "결제 관리",
+    "paymentsAdmin": "컨설팅 결제 관리",
+    "contentAdmin": "컨설팅 사이트 문구"
   }
 }

@@ -121,5 +121,89 @@
       "bug": "불편사항",
       "improvement": "개선사항"
     }
+  },
+  "billing": {
+    "title": "결제 관리",
+    "refresh": "새로고침",
+    "membership": "멤버십",
+    "noMembership": "이용 중인 멤버십이 없습니다.",
+    "join": "멤버십 가입",
+    "endedAt": "{date}에 종료됨",
+    "endsAt": "{date}에 종료 예정 (자동갱신 해지됨)",
+    "renewsAt": "{date}에 자동 갱신",
+    "cancelRenewal": "자동갱신 해지",
+    "resumeRenewal": "자동갱신 재개",
+    "cancelConfirm": "자동갱신을 해지하면 현재 기간이 끝나는 {date}까지 이용할 수 있고 이후 결제되지 않습니다.",
+    "canceled": "자동갱신을 해지했습니다",
+    "resumed": "자동갱신을 재개했습니다",
+    "history": "결제 내역",
+    "noPayments": "결제 내역이 없습니다",
+    "refundHelp": "환불이 필요하면 결제 내역과 함께 문의 메일로 요청해 주세요. 승인 후 결제 수단으로 환불됩니다.",
+    "loadError": "불러오지 못했습니다",
+    "actionError": "처리하지 못했습니다",
+    "col": {
+      "date": "일시",
+      "product": "상품",
+      "amount": "금액",
+      "status": "상태"
+    },
+    "product": {
+      "MEMBERSHIP": "연간 멤버십",
+      "HOURLY": "컨설팅 {n}시간",
+      "OTHER": "기타"
+    },
+    "status": {
+      "COMPLETED": "결제 완료",
+      "REFUND_PENDING": "환불 처리 중",
+      "REFUNDED": "환불 완료",
+      "REFUND_REJECTED": "환불 거절"
+    },
+    "subStatus": {
+      "active": "이용 중",
+      "trialing": "체험 중",
+      "past_due": "결제 실패",
+      "paused": "일시 정지",
+      "canceled": "종료",
+      "scheduled_cancel": "해지 예정"
+    }
+  },
+  "paymentAdmin": {
+    "title": "컨설팅 결제 관리",
+    "subtitle": "Paddle 결제·구독·환불",
+    "refresh": "새로고침",
+    "all": "전체",
+    "statusFilter": "상태",
+    "search": "이메일 / 거래 ID",
+    "tab": {
+      "payments": "결제",
+      "subscriptions": "구독"
+    },
+    "col": {
+      "email": "이메일",
+      "started": "시작일",
+      "nextBilled": "다음 결제"
+    },
+    "refund": "환불",
+    "refundTitle": "전액 환불",
+    "refundReason": "환불 사유 (고객에게 표시될 수 있음)",
+    "refundHelp": "Paddle 이 승인하면 상태가 환불 완료로 바뀝니다.",
+    "refundRequested": "환불을 요청했습니다",
+    "close": "닫기",
+    "cancelConfirm": "{email} 의 자동갱신을 해지합니다. 현재 기간이 끝나면 종료됩니다."
+  },
+  "contentAdmin": {
+    "title": "컨설팅 사이트 문구",
+    "subtitle": "랜딩·포트폴리오·문서 제출 화면의 문구를 언어별 JSON 으로 관리합니다",
+    "preview": "사이트 보기",
+    "sourceDb": "DB 문구",
+    "sourceDefault": "기본 문구 (DB 미저장)",
+    "updated": "{date} · {by}",
+    "notObject": "JSON 객체여야 합니다",
+    "format": "정렬",
+    "save": "저장",
+    "saved": "저장했습니다. 사이트에 바로 반영됩니다",
+    "reset": "기본 문구로 복귀",
+    "resetConfirm": "DB 문구를 삭제하고 기본 문구로 되돌립니다.",
+    "resetDone": "기본 문구로 되돌렸습니다"
   }
 }

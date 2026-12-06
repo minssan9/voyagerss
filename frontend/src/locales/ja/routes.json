@@ -1,6 +1,9 @@
 {
   "routes": {
     "home": "ホーム",
-    "platform": "プラットフォーム"
+    "platform": "プラットフォーム",
+    "billing": "お支払い管理",
+    "paymentsAdmin": "コンサルティング決済",
+    "contentAdmin": "コンサルティングサイト文言"
   }
 }

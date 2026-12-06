@@ -58,8 +58,9 @@
           <router-link :to="accountLink.to" class="cl-menu__link" @click="menuOpen = false">{{ accountLink.label }}</router-link>
         </div>
         <div class="cl-menu__group cl-menu__group--muted">
-          <router-link to="/privacy-policy" class="cl-menu__link cl-menu__link--sub" @click="menuOpen = false">Privacy Policy</router-link>
-          <router-link to="/terms" class="cl-menu__link cl-menu__link--sub" @click="menuOpen = false">Terms of Service</router-link>
+          <router-link to="/legal/terms" class="cl-menu__link cl-menu__link--sub" @click="menuOpen = false">Terms of Service</router-link>
+          <router-link to="/legal/refund" class="cl-menu__link cl-menu__link--sub" @click="menuOpen = false">Refund Policy</router-link>
+          <router-link to="/legal/privacy" class="cl-menu__link cl-menu__link--sub" @click="menuOpen = false">Privacy Policy</router-link>
         </div>
         <a v-if="mailtoHref" :href="mailtoHref" class="cl-btn cl-btn--primary cl-menu__cta">{{ t('consulting.nav.contact') }}</a>
       </div>

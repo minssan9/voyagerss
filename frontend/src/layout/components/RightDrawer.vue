@@ -125,6 +125,20 @@
           </q-item-section>
           <q-item-section>{{ t('routes.feedbackAdmin') }}</q-item-section>
         </q-item>
+
+        <q-item v-if="isAdmin" clickable v-ripple :to="{ name: 'consulting-payments-admin' }">
+          <q-item-section avatar>
+            <q-icon name="payments" />
+          </q-item-section>
+          <q-item-section>{{ t('routes.paymentsAdmin') }}</q-item-section>
+        </q-item>
+
+        <q-item v-if="isAdmin" clickable v-ripple :to="{ name: 'consulting-content-admin' }">
+          <q-item-section avatar>
+            <q-icon name="edit_note" />
+          </q-item-section>
+          <q-item-section>{{ t('routes.contentAdmin') }}</q-item-section>
+        </q-item>
       </q-list>
     </q-scroll-area>
 

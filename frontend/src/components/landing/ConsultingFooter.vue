@@ -20,8 +20,9 @@
       <nav class="cl-footer__links" lang="en">
         <router-link to="/consulting/documents">Documents</router-link>
         <router-link to="/platform">Platform</router-link>
-        <router-link to="/privacy-policy">Privacy Policy</router-link>
-        <router-link to="/terms">Terms of Service</router-link>
+        <router-link to="/legal/terms">Terms of Service</router-link>
+        <router-link to="/legal/refund">Refund Policy</router-link>
+        <router-link to="/legal/privacy">Privacy Policy</router-link>
       </nav>
       <p class="cl-footer__copy" lang="en">© {{ year }} {{ company.name.replace(/\.$/, '') }}. All rights reserved.</p>
     </div>
@@ -36,6 +37,7 @@
  */
 import { computed } from 'vue'
 import { useAppConfigStore } from '@/stores/common/store_app_config'
+import { DEFAULT_COMPANY_ADDRESS_EN } from '@/utils/company'
 
 const appConfig = useAppConfigStore()
 const year = new Date().getFullYear()
@@ -45,7 +47,7 @@ const company = computed(() => ({
   name: get('COMPANY_NAME_EN') || 'VoyagerSS',
   ceo: get('COMPANY_CEO_EN'),
   regNo: get('COMPANY_BUSINESS_REG_NO'),
-  address: get('COMPANY_ADDRESS_EN'),
+  address: get('COMPANY_ADDRESS_EN') || DEFAULT_COMPANY_ADDRESS_EN,
   phone: get('COMPANY_PHONE'),
   email: get('CONSULTING_CONTACT_EMAIL')
 }))
