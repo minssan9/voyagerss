@@ -21,8 +21,7 @@ interface SeedEntry {
   envAliases?: string[];
 }
 
-const SEED_KEYS: SeedEntry[] = [
-  { key: 'JWT_SECRET', category: 'jwt', description: 'AIPR JWT 서명 시크릿', envAliases: ['JWT_SECRET_AIPR'] },
+export const AIPR_SEED_KEYS: SeedEntry[] = [
   { key: 'JWT_REFRESH_TTL', category: 'jwt', description: 'Refresh 토큰 TTL (예: 7d)' },
   { key: 'GITHUB_APP_ID', category: 'github', description: 'GitHub App ID' },
   { key: 'GITHUB_APP_PRIVATE_KEY_BASE64', category: 'github', description: 'GitHub App private key (base64)' },
@@ -53,7 +52,7 @@ export async function seedAiprConfig(force = false) {
   let seeded = 0;
   let skipped = 0;
 
-  for (const entry of SEED_KEYS) {
+  for (const entry of AIPR_SEED_KEYS) {
     const envValue = resolveEnvValue(entry);
     if (!envValue) {
       console.log(`  SKIP (not in .env): ${entry.key}`);
@@ -62,8 +61,8 @@ export async function seedAiprConfig(force = false) {
     }
 
     if (!force) {
-      const { aiprPrisma } = await import('./prisma');
-      const existing = await aiprPrisma.systemConfig.findUnique({ where: { key: entry.key } });
+      const { commonPrisma } = await import('./prisma');
+      const existing = await commonPrisma.systemConfig.findUnique({ where: { key: entry.key } });
       if (existing) {
         console.log(`  SKIP (already in DB): ${entry.key}`);
         skipped++;

@@ -1,7 +1,7 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import axios from 'axios';
 import path from 'path';
-import { workschdPrisma as prisma } from '../../../config/prisma';
+import { consultingPrisma as prisma } from '../../../config/prisma';
 import { configService } from '../../../config/config-service';
 import { I18nHttpException } from '../../common/i18n-http.exception';
 

@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
-import { aiprConfigService } from '../../../config/aipr-config-service';
+import { aiprJwtSecret } from '../aipr-jwt-secret';
 import { aiprPrisma as prisma } from '../../../config/prisma';
 import type { AiprRequest } from './auth';
 
@@ -16,7 +16,7 @@ export interface LogTokenRequest extends Request {
 }
 
 export function signLogToken(adminId: string, issueId: string, runId: string): { token: string; expiresAt: string } {
-  const secret = aiprConfigService.get('JWT_SECRET', 'dev-secret')!;
+  const secret = aiprJwtSecret();
   const expiresIn = 15 * 60;
   const token = jwt.sign(
     { sub: adminId, runId, issueId, type: 'log_token' },
@@ -33,8 +33,7 @@ export async function aiprLogAuthMiddleware(req: LogTokenRequest & AiprRequest, 
 
   if (queryToken) {
     try {
-      const secret = aiprConfigService.get('JWT_SECRET', 'dev-secret')!;
-      const decoded = jwt.verify(queryToken, secret) as LogTokenPayload;
+      const decoded = jwt.verify(queryToken, aiprJwtSecret()) as LogTokenPayload;
       if (decoded.type !== 'log_token') {
         res.status(401).json({ message: 'Invalid log token' });
         return;
@@ -67,8 +66,7 @@ export async function aiprLogAuthMiddleware(req: LogTokenRequest & AiprRequest, 
 
   const token = authHeader.split(' ')[1];
   try {
-    const secret = aiprConfigService.get('JWT_SECRET', 'dev-secret')!;
-    const decoded = jwt.verify(token, secret) as { sub: string; email?: string; role?: string };
+    const decoded = jwt.verify(token, aiprJwtSecret()) as { sub: string; email?: string; role?: string };
     req.user = { id: decoded.sub, email: decoded.email, role: decoded.role };
     next();
   } catch {

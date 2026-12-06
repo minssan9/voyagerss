@@ -1,6 +1,15 @@
-import { aiprPrisma as prisma } from '../../../config/prisma';
+import { commonPrisma as prisma } from '../../../config/prisma';
 import { aiprConfigService } from '../../../config/aipr-config-service';
 import { ConfigSetOptions } from '../../../config/config-service';
+import { AIPR_SEED_KEYS } from '../../../config/seed-aipr-config';
+
+const AIPR_CONFIG_KEY_SET = new Set(AIPR_SEED_KEYS.map((e) => e.key));
+
+function assertAiprConfigKey(key: string): void {
+  if (!AIPR_CONFIG_KEY_SET.has(key)) {
+    throw new Error(`Config key "${key}" is not an AIPR config key`);
+  }
+}
 
 export interface AiprConfigListItem {
   key: string;
@@ -19,7 +28,10 @@ export interface AiprConfigDetailItem extends AiprConfigListItem {
 export class AiprSystemConfigService {
   async listConfigs(category?: string): Promise<AiprConfigListItem[]> {
     const rows = await prisma.systemConfig.findMany({
-      where: category ? { category } : undefined,
+      where: {
+        key: { in: [...AIPR_CONFIG_KEY_SET] },
+        ...(category ? { category } : {}),
+      },
       orderBy: [{ category: 'asc' }, { key: 'asc' }],
     });
 
@@ -35,6 +47,7 @@ export class AiprSystemConfigService {
   }
 
   async getConfig(key: string): Promise<AiprConfigDetailItem | null> {
+    assertAiprConfigKey(key);
     const row = await prisma.systemConfig.findUnique({ where: { key } });
     if (!row) return null;
 
@@ -56,10 +69,12 @@ export class AiprSystemConfigService {
     options: ConfigSetOptions,
     updatedBy: string
   ): Promise<void> {
+    assertAiprConfigKey(key);
     await aiprConfigService.set(key, value, { ...options, updatedBy });
   }
 
   async deleteConfig(key: string): Promise<void> {
+    assertAiprConfigKey(key);
     await aiprConfigService.delete(key);
   }
 
@@ -69,6 +84,7 @@ export class AiprSystemConfigService {
 
   async getCategories(): Promise<string[]> {
     const rows = await prisma.systemConfig.findMany({
+      where: { key: { in: [...AIPR_CONFIG_KEY_SET] } },
       select: { category: true },
       distinct: ['category'],
       orderBy: { category: 'asc' },

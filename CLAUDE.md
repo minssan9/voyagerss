@@ -21,7 +21,7 @@
 
 backend (`backend/package.json`):
 - `npm run dev` / `npm run build` / `npm test` (jest) / `npm run lint`
-- `npm run generate` — 5개 Prisma 스키마 client 생성 (`postinstall`에서 자동 실행)
+- `npm run generate` — 8개 Prisma 스키마 client 생성 (`postinstall`에서 자동 실행, `common`/`consulting` 포함)
 - `npm run db:migrate`, `npm run migrate:deploy`, `npm run seed:config`, `npm run seed:aipr-config`, `npm run seed:local`
 
 frontend (`frontend/package.json`):
@@ -32,7 +32,7 @@ frontend (`frontend/package.json`):
 - `backend/src/app.module.ts` — Config, Prisma, Rbac, Common, Identity, Workschd, Aviation, Vision 모듈
 - `backend/src/modules/<domain>/` — 도메인 모듈 (aipr, aviation, common, data, identity, rbac, vision, workschd)
 - `backend/src/config/` — DB 기반 설정 서비스, 시드/스키마 마이그레이터
-- `backend/prisma/` — `workschd`, `aviation`, `aipr`, `rbac`, `identity` `.prisma` 스키마, `sql/`, 시드
+- `backend/prisma/` — `workschd`, `aviation`, `aipr`, `rbac`, `identity`, `common`, `consulting` 등 `.prisma` 스키마, `sql/`, 시드
 - `frontend/src/modules/<domain>/` — 도메인별 `api/`, `router/`, `store/`, `views/` (aipr, aviation, vision, workschd)
 - `frontend/src/router/` — `routes.ts`, `permission.ts`(가드), `route-access.ts`
 - `frontend/src/api/`, `frontend/src/stores/common/`, `frontend/src/layout/`, `frontend/src/components/`
@@ -53,7 +53,7 @@ frontend (`frontend/package.json`):
 ## Gotchas
 - 환경변수 로딩: `backend/src/load-env.ts`가 루트의 `../.env.local` → `../.env` 순으로 로드. backend 디렉터리에서 실행해야 경로가 맞음
 - `DATABASE_URL` 하나로 모든 스키마 공유. 레거시 `DATABASE_URL_*` 키는 자동으로 채워짐
-- JWT/OAuth/API 키/SMTP/CORS 등 런타임 설정은 DB(`workschd.system_config`, `aipr.system_config`)에 저장되며 `CONFIG_ENCRYPTION_KEY`로 암호화. 신규 DB는 `seed:config`, `seed:aipr-config` 필요
+- JWT/OAuth/API 키/SMTP/CORS 등 런타임 설정은 공유 `system_config` 테이블(`common.prisma` 클라이언트)에 저장되며 `CONFIG_ENCRYPTION_KEY`로 암호화. 신규 DB는 `seed:config`, `seed:aipr-config` 필요. AIPR API JWT는 동일 `JWT_SECRET` 값에 `:aipr` 네임스페이스를 붙여 서명·검증
 - `backend/src/modules/workschd/controllers/`는 import되지 않는 레거시 Express 컨트롤러. 실제 라우트는 `nest-controllers/`
 - aipr 모듈은 `AppModule`에 없고 `main.ts`에서 Express 라우터로 직접 마운트됨
 - 루트 스크립트는 `npm`과 `pnpm`이 섞여 있음 (`setup`은 npm, `dev`는 pnpm)
