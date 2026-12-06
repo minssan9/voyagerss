@@ -31,6 +31,7 @@
     "migrate:aipr-autopilot": "prisma db execute --file=./prisma/sql/aipr-add-autopilot.sql --schema=./prisma/aipr.prisma",
     "migrate:aipr-runner-mode": "prisma db execute --file=./prisma/sql/aipr-add-runner-mode.sql --schema=./prisma/aipr.prisma",
     "seed:local": "ts-node -r tsconfig-paths/register src/config/seed-local.ts",
+    "seed:paddle-catalog": "ts-node --transpile-only -r tsconfig-paths/register -r ./src/load-env.ts src/config/seed-paddle-catalog.ts",
     "seed:local:force": "ts-node -r tsconfig-paths/register src/config/seed-local.ts --force"
   },
   "keywords": [],

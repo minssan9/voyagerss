@@ -175,6 +175,7 @@
             </button>
             <a v-else-if="subscribeHref" :href="subscribeHref" class="cl-btn cl-btn--light cl-member__cta">{{ t('consulting.subscribe.button') }}</a>
           </article>
+          <p v-if="membershipReady && trialDays" class="cl-sub__renew" data-test="membership-trial">{{ t('consulting.checkout.trialNote', { days: trialDays }) }}</p>
           <p v-if="membershipReady" class="cl-sub__renew">{{ t('consulting.checkout.renewNote') }}</p>
           <i18n-t keypath="consulting.checkout.agree" tag="p" class="cl-agree" v-if="membershipReady">
             <template #terms><router-link to="/legal/terms">{{ t('consulting.legal.terms.title') }}</router-link></template>
@@ -228,7 +229,7 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { Cookies, useQuasar } from 'quasar'
 import { useUserStore } from '@/stores/common/store_user'
-import { createCheckout, MAX_HOURS, type CheckoutProduct } from '@/api/consulting/consulting-payment-api'
+import { createCheckout, fetchPrices, MAX_HOURS, type CheckoutProduct, type ProductPrice } from '@/api/consulting/consulting-payment-api'
 import { openPaddleCheckout } from '@/utils/paddle'
 import { useAppConfigStore } from '@/stores/common/store_app_config'
 import { resolveMessages } from '@/utils/i18n-resolve'
@@ -245,11 +246,8 @@ interface Faq { q: string; a: string }
 
 // DB(workschd.system_config, category='frontend')에서 관리 — 비어 있으면 이메일 CTA 숨김
 const CONTACT_EMAIL_KEY = 'CONSULTING_CONTACT_EMAIL'
-// 연간 구독 가격(USD) — DB 값이 없거나 잘못되면 기본값 사용
-const SUB_PRICE_KEY = 'CONSULTING_SUBSCRIPTION_PRICE_USD'
+// 가격은 product_price(module=consulting)에서 조회 — 조회 실패 시 기본값(USD) 표시, 결제 버튼 숨김
 const DEFAULT_SUB_PRICE_USD = 20
-// 컨설팅 시간당 요금(USD)
-const HOURLY_RATE_KEY = 'CONSULTING_HOURLY_RATE_USD'
 const DEFAULT_HOURLY_RATE_USD = 40
 const FEATURED_PLAN = 1
 const SECTION_IDS = ['top', 'services', 'process', 'engagement', 'subscribe', 'faq', 'contact'] as const
@@ -274,14 +272,17 @@ const mailtoHref = computed(() =>
     : ''
 )
 
-const priceOf = (key: string, fallback: number) => {
-  const v = Number(appConfig.get(key, String(fallback)))
-  return Number.isFinite(v) && v > 0 ? v : fallback
+const prices = ref<ProductPrice[]>([])
+const priceRow = (code: CheckoutProduct) => prices.value.find((p) => p.productCode === code && p.currency === 'USD')
+const priceOf = (code: CheckoutProduct, fallback: number) => {
+  const amount = priceRow(code)?.amount
+  return amount && amount > 0 ? amount / 100 : fallback
 }
-const hourlyRateUsd = computed(() => priceOf(HOURLY_RATE_KEY, DEFAULT_HOURLY_RATE_USD))
+const hourlyRateUsd = computed(() => priceOf('HOURLY', DEFAULT_HOURLY_RATE_USD))
 
 const subFeatures = computed(() => resolve<string>('consulting.subscribe.features'))
-const subPriceUsd = computed(() => priceOf(SUB_PRICE_KEY, DEFAULT_SUB_PRICE_USD))
+const subPriceUsd = computed(() => priceOf('MEMBERSHIP', DEFAULT_SUB_PRICE_USD))
+const trialDays = computed(() => priceRow('MEMBERSHIP')?.trialDays ?? 0)
 const formatUsd = (v: number, digits = 0) =>
   new Intl.NumberFormat(locale.value, { style: 'currency', currency: 'USD', currencyDisplay: 'narrowSymbol', minimumFractionDigits: digits, maximumFractionDigits: digits }).format(v)
 const subPrice = computed(() => formatUsd(subPriceUsd.value, Number.isInteger(subPriceUsd.value) ? 0 : 2))
@@ -292,8 +293,8 @@ const userStore = useUserStore()
 const router = useRouter()
 const $q = useQuasar()
 const paddleToken = computed(() => appConfig.get('PADDLE_CLIENT_TOKEN').trim())
-const membershipReady = computed(() => !!paddleToken.value && !!appConfig.get('PADDLE_PRICE_MEMBERSHIP').trim())
-const hourlyReady = computed(() => !!paddleToken.value && !!appConfig.get('PADDLE_PRICE_HOURLY').trim())
+const membershipReady = computed(() => !!paddleToken.value && !!priceRow('MEMBERSHIP')?.ready)
+const hourlyReady = computed(() => !!paddleToken.value && !!priceRow('HOURLY')?.ready)
 const isLoggedIn = computed(() => Boolean(userStore.accessToken || Cookies.get('accessToken')))
 const clampHours = (v: unknown) => Math.min(MAX_HOURS, Math.max(1, Math.round(Number(v) || 1)))
 const hours = ref(1)
@@ -417,7 +418,10 @@ onMounted(() => {
   // 다른 페이지에서 `/#services` 등으로 들어온 경우 해당 섹션으로 이동
   const hashId = route.hash.replace('#', '')
   if (hashId) requestAnimationFrame(() => goTo(hashId, 'instant'))
-  resumeCheckout()
+  fetchPrices()
+    .then((list) => { prices.value = list })
+    .catch(() => { prices.value = [] })
+    .finally(resumeCheckout)
 })
 
 onUnmounted(() => {

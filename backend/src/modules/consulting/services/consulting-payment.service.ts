@@ -1,7 +1,7 @@
 import { HttpStatus, Injectable, Logger } from '@nestjs/common';
 import axios from 'axios';
 import { createHmac, timingSafeEqual } from 'crypto';
-import { consultingPrisma as prisma } from '../../../config/prisma';
+import { commonPrisma, consultingPrisma as prisma } from '../../../config/prisma';
 import { configService } from '../../../config/config-service';
 import { I18nHttpException } from '../../common/i18n-http.exception';
 
@@ -9,6 +9,8 @@ export const PAYMENT_STATUSES = ['COMPLETED', 'REFUND_PENDING', 'REFUNDED', 'REF
 const SIGNATURE_TOLERANCE_SEC = 5 * 60;
 export const MAX_HOURS = 40;
 export type CheckoutProduct = 'MEMBERSHIP' | 'HOURLY';
+const CHECKOUT_PRODUCTS: string[] = ['MEMBERSHIP', 'HOURLY'];
+const MODULE = 'consulting';
 
 export type PaddleEvent = { event_id?: string; event_type: string; occurred_at?: string; data: any };
 
@@ -43,10 +45,24 @@ const toDate = (v: unknown) => (v ? new Date(String(v)) : null);
 export class ConsultingPaymentService {
   private readonly logger = new Logger(ConsultingPaymentService.name);
 
-  private productOf(priceId: string | undefined): string {
-    if (priceId && priceId === configService.get('PADDLE_PRICE_MEMBERSHIP')) return 'MEMBERSHIP';
-    if (priceId && priceId === configService.get('PADDLE_PRICE_HOURLY')) return 'HOURLY';
-    return 'OTHER';
+  private async productOf(priceId: string | undefined): Promise<string> {
+    if (!priceId) return 'OTHER';
+    const row = await commonPrisma.productPrice.findUnique({ where: { paddlePriceId: priceId } });
+    return row?.module === MODULE ? row.productCode : 'OTHER';
+  }
+
+  /** 랜딩 표시용 활성 가격 (product_price, module=consulting) */
+  async listPrices() {
+    const rows = await commonPrisma.productPrice.findMany({ where: { module: MODULE, active: true }, orderBy: { sortOrder: 'asc' } });
+    return rows.map((r) => ({
+      productCode: r.productCode,
+      billingPeriod: r.billingPeriod,
+      unit: r.unit,
+      currency: r.currency,
+      amount: r.amount,
+      trialDays: r.trialDays,
+      ready: !!r.paddlePriceId,
+    }));
   }
 
   private paddleApi() {
@@ -79,7 +95,7 @@ export class ConsultingPaymentService {
       paddleSubscriptionId: subId,
       identityUserId: custom.userId ?? sub?.identityUserId ?? null,
       email: custom.email ?? sub?.email ?? null,
-      product: this.productOf(item?.price?.id ?? item?.price_id),
+      product: await this.productOf(item?.price?.id ?? item?.price_id),
       quantity: Number(item?.quantity ?? 1),
       amount: Number(tx.details?.totals?.grand_total ?? tx.details?.totals?.total ?? 0),
       currency: String(tx.currency_code ?? 'USD'),
@@ -139,16 +155,19 @@ export class ConsultingPaymentService {
    * 예) createCheckout({ identityUserId, email }, 'HOURLY', 3) → { transactionId: 'txn_...' }
    */
   async createCheckout(user: { identityUserId: string; email: string }, product: string, hours?: number) {
-    const priceId = product === 'MEMBERSHIP' ? configService.get('PADDLE_PRICE_MEMBERSHIP')
-      : product === 'HOURLY' ? configService.get('PADDLE_PRICE_HOURLY') : undefined;
-    if (product !== 'MEMBERSHIP' && product !== 'HOURLY') {
+    if (!CHECKOUT_PRODUCTS.includes(product)) {
       throw new I18nHttpException('consulting.payment.invalidProduct', HttpStatus.BAD_REQUEST);
     }
-    if (!priceId) throw new I18nHttpException('consulting.payment.notConfigured', HttpStatus.SERVICE_UNAVAILABLE);
     const quantity = product === 'HOURLY' ? Number(hours) : 1;
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX_HOURS) {
       throw new I18nHttpException('consulting.payment.invalidHours', HttpStatus.BAD_REQUEST, { max: MAX_HOURS });
     }
+    const row = await commonPrisma.productPrice.findFirst({
+      where: { module: MODULE, productCode: product, active: true, paddlePriceId: { not: null } },
+      orderBy: { sortOrder: 'asc' },
+    });
+    const priceId = row?.paddlePriceId;
+    if (!priceId) throw new I18nHttpException('consulting.payment.notConfigured', HttpStatus.SERVICE_UNAVAILABLE);
     const { data } = await this.paddleApi().post('/transactions', {
       items: [{ price_id: priceId, quantity }],
       custom_data: { userId: user.identityUserId, email: user.email },
