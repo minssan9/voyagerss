@@ -35,6 +35,23 @@ export interface Paged<T> { items: T[]; total: number; page: number; pageSize: n
 
 export const MAX_HOURS = 40
 
+/** product_price (module=consulting) — amount 는 최소 통화 단위 */
+export interface ProductPrice {
+  productCode: CheckoutProduct
+  billingPeriod: 'MONTH' | 'YEAR' | 'ONE_TIME'
+  unit: 'EACH' | 'HOUR'
+  currency: string
+  amount: number
+  trialDays: number | null
+  /** Paddle price 연결 여부 */
+  ready: boolean
+}
+
+export async function fetchPrices() {
+  const { data } = await service.get<ProductPrice[]>('/consulting/payments/prices')
+  return data
+}
+
 export async function createCheckout(product: CheckoutProduct, hours?: number) {
   const { data } = await service.post<{ transactionId: string }>('/consulting/payments/checkout', { product, hours })
   return data

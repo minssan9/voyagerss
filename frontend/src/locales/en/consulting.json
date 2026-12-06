@@ -497,6 +497,7 @@
       "loginRequired": "Please sign in to continue to payment",
       "success": "Payment complete. A receipt has been emailed to you",
       "error": "Could not start checkout. Please try again shortly",
+      "trialNote": "{days}-day free trial, then billed yearly",
       "renewNote": "Renews every year. Cancel anytime from Billing",
       "manage": "Manage billing",
       "agree": "By paying, you agree to the {terms} and {refund}."

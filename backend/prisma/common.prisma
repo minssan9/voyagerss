@@ -43,3 +43,31 @@ model Feedback {
   @@index([status], map: "idx_feedback_status")
   @@map("feedback")
 }
+/// 모듈별 상품 가격 — Paddle 카탈로그 원본 (db/migration/V10)
+model ProductPrice {
+  id              Int      @id @default(autoincrement())
+  /// consulting / workschd ...
+  module          String   @db.VarChar(30)
+  /// MEMBERSHIP / HOURLY ...
+  productCode     String   @map("product_code") @db.VarChar(30)
+  productName     String   @map("product_name") @db.VarChar(100)
+  /// MONTH / YEAR / ONE_TIME
+  billingPeriod   String   @map("billing_period") @db.VarChar(10)
+  /// EACH / HOUR (수량 단위)
+  unit            String   @default("EACH") @db.VarChar(10)
+  currency        String   @default("USD") @db.VarChar(3)
+  /// 최소 통화 단위 (USD cent)
+  amount          Int
+  /// [{ country: 'GB', currency: 'GBP', amount: 1500 }]
+  priceOverrides  Json?    @map("price_overrides")
+  trialDays       Int?     @map("trial_days")
+  paddleProductId String?  @map("paddle_product_id") @db.VarChar(64)
+  paddlePriceId   String?  @unique(map: "uk_product_price_paddle") @map("paddle_price_id") @db.VarChar(64)
+  active          Boolean  @default(true)
+  sortOrder       Int      @default(0) @map("sort_order")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@unique([module, productCode, billingPeriod], map: "uk_product_price_period")
+  @@map("product_price")
+}

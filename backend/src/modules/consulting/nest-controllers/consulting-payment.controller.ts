@@ -15,6 +15,7 @@ function requireIdentity(user: AuthUser): string {
 
 /**
  * 컨설팅 결제 (Paddle)
+ *   GET  /api/consulting/payments/prices                        (공개, product_price)
  *   POST /api/consulting/payments/webhook                       (Paddle → 서명 검증)
  *   POST /api/consulting/payments/checkout                      (로그인, { product, hours })
  *   GET  /api/consulting/payments/me                            (로그인)
@@ -41,6 +42,11 @@ export class ConsultingPaymentController {
   @UseGuards(JwtAuthGuard)
   checkout(@CurrentUser() user: AuthUser, @Body('product') product: string, @Body('hours') hours?: number) {
     return this.svc.createCheckout({ identityUserId: requireIdentity(user), email: user.email }, product, hours);
+  }
+
+  @Get('prices')
+  prices() {
+    return this.svc.listPrices();
   }
 
   @Get('me')
