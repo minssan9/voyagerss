@@ -1,5 +1,5 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
-import { workschdPrisma as prisma } from '../../../config/prisma';
+import { consultingPrisma as prisma } from '../../../config/prisma';
 import { I18nHttpException } from '../../common/i18n-http.exception';
 
 export const CONTENT_LOCALES = ['ko', 'en', 'ja'];

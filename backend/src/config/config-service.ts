@@ -1,6 +1,8 @@
-import { workschdPrisma } from './prisma';
+import { commonPrisma } from './prisma';
 import { BaseDbConfigService, ConfigRow } from './base-db-config-service';
-import { WORKSCHD_SENSITIVE_KEYS } from './sensitive-keys';
+import { AIPR_SENSITIVE_KEYS, WORKSCHD_SENSITIVE_KEYS } from './sensitive-keys';
+
+const ALL_SENSITIVE_KEYS = new Set([...WORKSCHD_SENSITIVE_KEYS, ...AIPR_SENSITIVE_KEYS]);
 
 export interface ConfigSetOptions {
   isEncrypted?: boolean;
@@ -13,7 +15,7 @@ export class ConfigService extends BaseDbConfigService {
   private static instance: ConfigService;
 
   protected readonly serviceName = 'ConfigService';
-  protected readonly sensitiveKeys = WORKSCHD_SENSITIVE_KEYS;
+  protected readonly sensitiveKeys = ALL_SENSITIVE_KEYS;
 
   private constructor() {
     super();
@@ -27,7 +29,7 @@ export class ConfigService extends BaseDbConfigService {
   }
 
   protected async loadRows(): Promise<ConfigRow[]> {
-    const rows = await workschdPrisma.systemConfig.findMany();
+    const rows = await commonPrisma.systemConfig.findMany();
     return rows.map((row) => ({
       key: row.key,
       value: row.value,
@@ -40,7 +42,7 @@ export class ConfigService extends BaseDbConfigService {
     storedValue: string,
     options: ConfigSetOptions & { isEncrypted: boolean }
   ): Promise<void> {
-    await workschdPrisma.systemConfig.upsert({
+    await commonPrisma.systemConfig.upsert({
       where: { key },
       create: {
         key,
@@ -61,7 +63,7 @@ export class ConfigService extends BaseDbConfigService {
   }
 
   protected async deleteRow(key: string): Promise<void> {
-    await workschdPrisma.systemConfig.delete({ where: { key } });
+    await commonPrisma.systemConfig.delete({ where: { key } });
   }
 
   async delete(key: string): Promise<void> {

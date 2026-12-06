@@ -1,7 +1,8 @@
-import { AiprConfigService } from './aipr-config-service';
+import { aiprConfigService } from './aipr-config-service';
+import { ConfigService } from './config-service';
 
 jest.mock('./prisma', () => ({
-  aiprPrisma: {
+  commonPrisma: {
     systemConfig: {
       findMany: jest.fn(),
       upsert: jest.fn(),
@@ -10,40 +11,41 @@ jest.mock('./prisma', () => ({
   },
 }));
 
-import { aiprPrisma } from './prisma';
+import { commonPrisma } from './prisma';
 
-describe('AiprConfigService', () => {
-  let service: AiprConfigService;
-
+describe('aiprConfigService', () => {
   beforeEach(() => {
-    service = AiprConfigService.getInstance();
-    (service as any).cache.clear();
-    (service as any)._initialized = false;
+    (ConfigService.getInstance() as any).cache.clear();
+    (ConfigService.getInstance() as any)._initialized = false;
     jest.clearAllMocks();
-    delete process.env.AIPR_ONLY_KEY;
+    delete process.env.ANTHROPIC_API_KEY;
   });
 
-  it('should load values independently from workschd config cache', async () => {
-    (aiprPrisma.systemConfig.findMany as jest.Mock).mockResolvedValue([
-      { key: 'JWT_SECRET', value: 'aipr-jwt', isEncrypted: false },
+  it('is the shared config service instance', () => {
+    expect(aiprConfigService).toBe(ConfigService.getInstance());
+  });
+
+  it('should load AIPR keys from the shared DB cache', async () => {
+    (commonPrisma.systemConfig.findMany as jest.Mock).mockResolvedValue([
+      { key: 'ANTHROPIC_API_KEY', value: 'sk-test', isEncrypted: false },
     ]);
 
-    await service.initialize();
+    await aiprConfigService.initialize();
 
-    expect(service.get('JWT_SECRET')).toBe('aipr-jwt');
+    expect(aiprConfigService.get('ANTHROPIC_API_KEY')).toBe('sk-test');
   });
 
   it('should encrypt AIPR sensitive keys on set', async () => {
     process.env.CONFIG_ENCRYPTION_KEY = 'test-encryption-key-32chars-min';
-    (aiprPrisma.systemConfig.upsert as jest.Mock).mockResolvedValue({});
+    (commonPrisma.systemConfig.upsert as jest.Mock).mockResolvedValue({});
 
-    await service.set('ANTHROPIC_API_KEY', 'sk-test', {
+    await aiprConfigService.set('ANTHROPIC_API_KEY', 'sk-test', {
       category: 'ai',
       updatedBy: 'test',
     });
 
-    const upsertCall = (aiprPrisma.systemConfig.upsert as jest.Mock).mock.calls[0][0];
+    const upsertCall = (commonPrisma.systemConfig.upsert as jest.Mock).mock.calls[0][0];
     expect(upsertCall.create.isEncrypted).toBe(true);
-    expect(service.get('ANTHROPIC_API_KEY')).toBe('sk-test');
+    expect(aiprConfigService.get('ANTHROPIC_API_KEY')).toBe('sk-test');
   });
 });

@@ -11,7 +11,7 @@ const upsertInto = (list: any[], key: string) => async ({ where, create, update 
 };
 
 jest.mock('../../../config/prisma', () => ({
-  workschdPrisma: {
+  consultingPrisma: {
     consultingPayment: {
       upsert: (a: any) => upsertInto(store.payments, 'paddleTransactionId')(a),
       updateMany: async ({ where, data }: any) => {

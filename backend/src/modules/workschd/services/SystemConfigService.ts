@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { workschdPrisma as prisma } from '../../../config/prisma';
+import { commonPrisma as prisma } from '../../../config/prisma';
 import { configService, ConfigSetOptions } from '../../../config/config-service';
 import { SEED_KEYS } from '../../../config/seed-config';
 import { WORKSCHD_SENSITIVE_KEYS } from '../../../config/sensitive-keys';
