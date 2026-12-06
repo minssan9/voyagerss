@@ -7,6 +7,10 @@
 - Route: `/`
 - Page: `frontend/src/views/Landing.vue`
 
+## 포트폴리오
+- Route: `/portfolio`
+- Page: `frontend/src/views/ConsultingPortfolio.vue`
+
 ## 소개
 - Route: `/about`
 - Page: `frontend/src/modules/workschd/views/main/About.vue`

@@ -15,8 +15,8 @@ import { onMounted, onUnmounted, ref } from 'vue'
 
 const props = withDefaults(defineProps<{ points?: number; color?: string; accent?: string }>(), {
   points: 320,
-  color: '120, 170, 255',
-  accent: '190, 120, 255'
+  color: '122, 150, 253',
+  accent: '155, 125, 250'
 })
 
 const canvasRef = ref<HTMLCanvasElement | null>(null)

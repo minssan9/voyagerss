@@ -333,3 +333,7 @@ body {
 :deep(.q-item__section--avatar) {
   min-width: 40px;
 }
+.q-footer.app-footer {
+  background: var(--voy-sidebar-bg-end);
+  border-top: 1px solid var(--voy-sidebar-section-border);
+}

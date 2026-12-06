@@ -19,7 +19,8 @@
       "myPlatform": "マイプラットフォーム",
       "menu": "メニュー",
       "pricing": "料金",
-      "legal": "規約"
+      "legal": "規約",
+      "portfolio": "ポートフォリオ"
     },
     "hero": {
       "eyebrow": "AI Architecture & Advisory",
@@ -317,6 +318,22 @@
         }
       },
       "cta": "必要資料を見る"
+    },
+    "portfolio": {
+      "meta": {
+        "title": "ポートフォリオ | VoyagerSS.AI",
+        "description": "金融・介護・教育・ビジョンAI分野のシステム構成と運用事例"
+      },
+      "eyebrow": "Portfolio",
+      "title": "設計し、立ち上げ、運用してきたシステム",
+      "subtitle": "レガシー移行からAI導入、マルチテナントSaaS、エッジビジョンまで — 実際に構築・運用中のシステムの構成と運用方法をまとめました。",
+      "anonNote": "顧客保護のため社名・サービス名と実画面は非公開です。スクリーンショットは構成説明用のモックアップです。",
+      "archTitle": "システム構成",
+      "challenge": "課題",
+      "solution": "設計と構築",
+      "ops": "運用",
+      "ctaTitle": "同様の課題はありませんか？",
+      "ctaDesc": "現在の構成と運用状況を共有いただければ、診断と改善案を先にご提案します。"
     }
   }
 }

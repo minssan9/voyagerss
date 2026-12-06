@@ -1,0 +1,287 @@
+// 운영·구성 포트폴리오 (/portfolio) — consulting-landing 의 $cl-* 팔레트 재사용
+// BEM prefix: pf-
+
+.pf-jump {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 32px;
+
+  a {
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: 1px solid $cl-line;
+    font-size: 14px;
+    color: $cl-text-2;
+    transition: color 0.2s, border-color 0.2s, background 0.2s;
+
+    &:hover { color: $cl-text; border-color: rgba($primary-light, 0.6); background: rgba($primary-light, 0.08); }
+  }
+}
+
+.pf-note { margin: 20px 0 0; font-size: 13px; color: $cl-text-3; }
+
+.pf-case {
+  padding: 88px 0;
+  background: $cl-bg;
+  scroll-margin-top: 60px;
+
+  &--alt { background: $cl-bg-alt; }
+
+  &__head { display: flex; gap: 24px; align-items: flex-start; margin-bottom: 32px; }
+
+  &__num {
+    font-size: 56px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    background: $cl-gradient;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  &__industry { margin: 0 0 6px; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: $cl-accent; }
+  &__title { margin: 0 0 10px; font-size: clamp(26px, 3.4vw, 40px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
+  &__summary { margin: 0; max-width: 760px; font-size: 17px; color: $cl-text-2; }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 24px;
+    align-items: start;
+    margin-top: 24px;
+
+    &--text { grid-template-columns: 1fr 1fr; margin-top: 40px; }
+  }
+
+  .cl-page &__h { margin: 0 0 12px; font-size: 13px; line-height: 1.4; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: $cl-text-3; }
+  &__p { margin: 0 0 28px; color: $cl-text-2; font-size: 15px; }
+}
+
+.pf-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin: 0;
+
+  &__item { padding: 16px 18px; border-radius: 16px; background: $cl-surface; border: 1px solid $cl-line; }
+
+  dt { font-size: 12px; color: $cl-text-3; }
+  dd { margin: 4px 0 0; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+}
+
+.pf-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  li { position: relative; padding-left: 20px; font-size: 15px; color: $cl-text-2; }
+  li::before { content: ''; position: absolute; left: 0; top: 0.6em; width: 8px; height: 8px; border-radius: 2px; background: $cl-gradient; }
+
+  &--ops li::before { border-radius: 50%; }
+}
+
+.pf-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+
+  button {
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid $cl-line;
+    background: transparent;
+    color: $cl-text-2;
+    font: inherit;
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: all 0.2s;
+
+    &:hover, &.is-on { color: $cl-text; border-color: $cl-accent; background: rgba($primary-light, 0.14); }
+  }
+}
+
+// ─── 구성도 ──────────────────────────────────────────
+.pf-arch {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 20px;
+  border-radius: 20px;
+  background: $cl-surface;
+  border: 1px solid $cl-line;
+
+  &__layer { position: relative; display: grid; grid-template-columns: 92px 1fr; gap: 12px; align-items: center; }
+  &__label { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: $cl-text-3; }
+
+  &__nodes { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+
+  &__node {
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid $cl-line;
+    transition: all 0.25s $cl-ease;
+
+    &:hover, &.is-hl { border-color: $cl-accent; background: rgba($primary-light, 0.18); color: #fff; transform: translateY(-1px); }
+  }
+
+  &__arrow {
+    position: absolute;
+    left: 40px;
+    bottom: -16px;
+    width: 1px;
+    height: 14px;
+    background: linear-gradient($cl-accent, $cl-accent-2);
+
+    &::after { content: ''; position: absolute; left: -3px; bottom: -2px; border: 3.5px solid transparent; border-top-color: $cl-accent-2; }
+  }
+}
+
+// ─── 스크린샷 프레임 + 목업 ─────────────────────────────
+.pf-shot {
+  margin: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #0e1118;
+  border: 1px solid $cl-line;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+
+  &__bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 14px;
+    background: rgba(255, 255, 255, 0.04);
+    border-bottom: 1px solid $cl-line;
+
+    span { width: 10px; height: 10px; border-radius: 50%; background: rgba(255, 255, 255, 0.15); }
+  }
+
+  &__url { margin-left: 12px; padding: 3px 12px; border-radius: 6px; background: rgba(255, 255, 255, 0.05); font-size: 11px; font-style: normal; color: $cl-text-3; }
+  &__body { display: flex; gap: 10px; height: 280px; padding: 12px; }
+  &__cap { padding: 10px 14px; font-size: 12.5px; color: $cl-text-3; border-top: 1px solid $cl-line; }
+}
+
+%pf-bar { display: block; border-radius: 6px; background: rgba(255, 255, 255, 0.06); }
+
+.pf-mock {
+  &__side { width: 18%; display: flex; flex-direction: column; gap: 8px; i { @extend %pf-bar; height: 14px; } i:first-child { background: rgba($primary-light, 0.5); } }
+  &__main { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+  &__kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; b { @extend %pf-bar; height: 54px; } b:nth-child(2) { background: rgba($accent-light, 0.22); } }
+  &__table { flex: 1; display: flex; flex-direction: column; gap: 6px; i { @extend %pf-bar; height: 22px; } i:nth-child(odd) { background: rgba(255, 255, 255, 0.035); } }
+
+  &__chat { width: 30%; display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.03); border: 1px solid $cl-line; }
+  &__bubble {
+    margin: 0;
+    padding: 8px 10px;
+    border-radius: 10px 10px 2px 10px;
+    font-size: 11px;
+    align-self: flex-end;
+    background: rgba($primary-light, 0.35);
+
+    &--ai { align-self: flex-start; border-radius: 10px 10px 10px 2px; background: rgba(255, 255, 255, 0.07); color: $cl-text-2; }
+    &--short { width: 70%; height: 40px; }
+  }
+
+  &__panels { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  &__panel {
+    border-radius: 10px;
+    padding: 10px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid $cl-line;
+
+    svg { width: 100%; height: 100%; }
+    polyline { fill: none; stroke: $secondary-light; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+    &:nth-child(2) polyline { stroke: $accent-light; }
+    &:nth-child(3) polyline { stroke: $primary-light; }
+  }
+
+  &__status {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    align-content: center;
+
+    span { padding: 8px 0; border-radius: 6px; text-align: center; font-size: 11px; font-family: ui-monospace, monospace; }
+    .is-up { background: rgba(74, 222, 128, 0.14); color: #86efac; }
+    .is-warn { background: rgba(250, 204, 21, 0.14); color: #fde047; }
+  }
+
+  &__video { flex: 1.4; position: relative; border-radius: 10px; background: linear-gradient(135deg, #1b2440, #2a1f4a); }
+  &__cam { position: absolute; inset: 18% 30%; border-radius: 50% 50% 12px 12px; background: rgba(255, 255, 255, 0.08); }
+  &__cam--self { inset: auto 10px 10px auto; width: 28%; height: 30%; border-radius: 8px; background: rgba($secondary-light, 0.25); }
+  &__cal { flex: 1; display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; align-content: start; i { @extend %pf-bar; aspect-ratio: 1; } .is-on { background: rgba($primary-light, 0.55); } }
+
+  &__feed {
+    flex: 1.6;
+    position: relative;
+    border-radius: 10px;
+    overflow: hidden;
+    background: linear-gradient(180deg, #1a2a44 0%, #3a4f6e 70%, #2b3424 100%);
+  }
+
+  &__box {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: var(--w);
+    height: var(--h);
+    border: 1.5px solid $secondary-light;
+    border-radius: 4px;
+    font-size: 10px;
+    font-family: ui-monospace, monospace;
+    line-height: 1.6;
+    padding: 0 4px;
+    color: $secondary-light;
+
+    &--warn { border-color: #fde047; color: #fde047; }
+  }
+
+  &__reticle {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 36px;
+    height: 36px;
+    margin: -18px 0 0 -18px;
+    border: 1px dashed rgba(255, 255, 255, 0.5);
+    border-radius: 50%;
+    animation: pf-scan 4s ease-in-out infinite;
+  }
+
+  &__log { flex: 1; display: flex; flex-direction: column; gap: 6px; i { @extend %pf-bar; height: 30px; } i:first-child { background: rgba(250, 204, 21, 0.16); } }
+}
+
+@keyframes pf-scan {
+  0%, 100% { transform: translate(-60px, 10px); }
+  50% { transform: translate(70px, -30px); }
+}
+
+.pf-cta { padding-bottom: 96px; }
+
+@media (max-width: 900px) {
+  .pf-case__grid, .pf-case__grid--text { grid-template-columns: 1fr; }
+  .pf-metrics { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 640px) {
+  .pf-case { padding: 64px 0; }
+  .pf-case__head { gap: 14px; }
+  .pf-case__num { font-size: 36px; }
+  .pf-metrics dd { font-size: 16px; }
+  .pf-shot__body { height: 200px; }
+  .pf-mock__chat, .pf-mock__side { display: none; }
+  .pf-arch { padding: 14px; }
+  .pf-arch__layer { grid-template-columns: 1fr; gap: 6px; }
+  .pf-arch__arrow { display: none; }
+}

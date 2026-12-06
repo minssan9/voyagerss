@@ -11,9 +11,9 @@ $cl-line: rgba(255, 255, 255, 0.1);
 $cl-text: #f5f5f7;
 $cl-text-2: #a1a1aa;
 $cl-text-3: #71717a;
-$cl-accent: #4f8cff;
-$cl-accent-2: #a970ff;
-$cl-gradient: linear-gradient(120deg, #7aa8ff 0%, #a970ff 50%, #ff7ab6 100%);
+$cl-accent: $primary-light;
+$cl-accent-2: $accent-light;
+$cl-gradient: linear-gradient(120deg, lighten($primary-light, 12%) 0%, $accent-light 55%, $secondary-light 100%);
 $cl-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
 // ─── 스크롤 스냅 ─────────────────────────────────────
@@ -31,8 +31,7 @@ html.cl-snap-root {
 .cl-page {
   background: $cl-bg;
   color: $cl-text;
-  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Hiragino Sans', 'Apple SD Gothic Neo',
-    'Noto Sans JP', 'Noto Sans KR', system-ui, sans-serif;
+  font-family: var(--voy-font);
   -webkit-font-smoothing: antialiased;
   line-height: 1.6;
   overflow-x: clip;
@@ -210,8 +209,8 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
   margin-top: 24px;
   padding: 10px 22px;
   border-radius: 999px;
-  border: 1px solid rgba(122, 168, 255, 0.4);
-  background: rgba(79, 140, 255, 0.08);
+  border: 1px solid rgba($primary-light, 0.4);
+  background: rgba($primary-light, 0.08);
 
   &__label { font-size: 14px; color: $cl-text-2; }
   &__price { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; }
@@ -279,8 +278,8 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
   &--primary {
     background: $cl-accent;
     color: #fff !important;
-    box-shadow: 0 0 0 0 rgba(79, 140, 255, 0.5);
-    &:hover { transform: translateY(-1px); box-shadow: 0 8px 32px rgba(79, 140, 255, 0.45); }
+    box-shadow: 0 0 0 0 rgba($primary-light, 0.5);
+    &:hover { transform: translateY(-1px); box-shadow: 0 8px 32px rgba($primary-light, 0.45); }
   }
 
   &--ghost {
@@ -318,7 +317,7 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
 .cl-hero {
   text-align: center;
   padding: 100px 24px 72px;
-  background: radial-gradient(ellipse 80% 60% at 50% 40%, rgba(79, 140, 255, 0.12), transparent 70%), $cl-bg;
+  background: radial-gradient(ellipse 80% 60% at 50% 40%, rgba($primary-light, 0.12), transparent 70%), $cl-bg;
 
   &__globe {
     position: absolute;
@@ -326,6 +325,8 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
     width: 100%;
     height: 100%;
     opacity: 0.7;
+    transform: translate3d(calc(var(--mx, 0) * -28px), calc(var(--my, 0) * -28px), 0);
+    transition: transform 0.6s $cl-ease;
   }
 
   &__content {
@@ -333,6 +334,18 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
     z-index: 1;
     max-width: 980px;
     margin: 0 auto;
+    transform: translate3d(calc(var(--mx, 0) * 10px), calc(var(--my, 0) * 10px), 0);
+    transition: transform 0.6s $cl-ease;
+
+    // 글로브 선이 본문 위를 지나도 읽히도록 뒤에 은은한 스크림
+    &::before {
+      content: '';
+      position: absolute;
+      inset: -8% -12%;
+      z-index: -1;
+      background: radial-gradient(closest-side, rgba($cl-bg, 0.78), rgba($cl-bg, 0.35) 70%, transparent);
+      pointer-events: none;
+    }
   }
 
   &__title {
@@ -455,7 +468,7 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background: radial-gradient(circle at var(--gx, 50%) var(--gy, 0%), rgba(122, 168, 255, 0.18), transparent 55%);
+    background: radial-gradient(circle at var(--gx, 50%) var(--gy, 0%), rgba($primary-light, 0.18), transparent 55%);
     opacity: 0;
     transition: opacity 0.3s;
   }
@@ -470,14 +483,14 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
     height: 52px;
     border-radius: 14px;
     margin-bottom: 20px;
-    background: linear-gradient(135deg, rgba(79, 140, 255, 0.25), rgba(169, 112, 255, 0.25));
+    background: linear-gradient(135deg, rgba($primary-light, 0.25), rgba($accent-light, 0.25));
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
     transform: translateZ(40px);
     animation: cl-float 5s ease-in-out infinite;
     animation-delay: calc(var(--i, 0) * -0.7s);
   }
 
-  &__icon { color: #c7d7ff; }
+  &__icon { color: lighten($primary-light, 25%); }
   &__title { font-size: 20px; font-weight: 600; margin: 0 0 8px; letter-spacing: -0.01em; transform: translateZ(24px); }
   &__text { font-size: 14.5px; color: $cl-text-2; margin: 0; transform: translateZ(12px); }
 }
@@ -490,7 +503,7 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
   transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
   transition: transform 0.35s ease-out, border-color 0.3s;
 
-  &:hover { border-color: rgba(122, 168, 255, 0.35); }
+  &:hover { border-color: rgba($primary-light, 0.35); }
 }
 
 @keyframes cl-float {
@@ -529,7 +542,7 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
     height: 6px;
     margin-top: -3px;
     border-radius: 999px;
-    background: radial-gradient(closest-side, #fff, rgba(169, 112, 255, 0.6), transparent);
+    background: radial-gradient(closest-side, #fff, rgba($accent-light, 0.6), transparent);
     filter: blur(1px);
     opacity: 0;
   }
@@ -563,10 +576,10 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
     height: 56px;
     border-radius: 50%;
     background: $cl-bg-alt;
-    border: 1px solid rgba(122, 168, 255, 0.5);
+    border: 1px solid rgba($primary-light, 0.5);
     font-size: 14px;
     font-weight: 700;
-    color: #c7d7ff;
+    color: lighten($primary-light, 25%);
     margin-bottom: 20px;
 
     &::after {
@@ -574,7 +587,7 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
       position: absolute;
       inset: -8px;
       border-radius: 50%;
-      border: 1px solid rgba(122, 168, 255, 0.35);
+      border: 1px solid rgba($primary-light, 0.35);
       opacity: 0;
     }
   }
@@ -619,9 +632,9 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
   &--pos2 { transform-origin: left center; transition-delay: 0.25s; }
 
   &--featured {
-    background: linear-gradient(180deg, rgba(79, 140, 255, 0.14), rgba(169, 112, 255, 0.06));
-    border-color: rgba(122, 168, 255, 0.5);
-    box-shadow: 0 30px 80px -20px rgba(79, 140, 255, 0.35);
+    background: linear-gradient(180deg, rgba($primary-light, 0.14), rgba($accent-light, 0.06));
+    border-color: rgba($primary-light, 0.5);
+    box-shadow: 0 30px 80px -20px rgba($primary-light, 0.35);
   }
 
   &__badge {
@@ -669,7 +682,7 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
 
 // ─── 5. Subscribe : 3D 멤버십 카드 ───────────────────
 .cl-sub {
-  background: radial-gradient(ellipse 60% 60% at 75% 50%, rgba(79, 140, 255, 0.14), transparent 70%), $cl-bg;
+  background: radial-gradient(ellipse 60% 60% at 75% 50%, rgba($primary-light, 0.14), transparent 70%), $cl-bg;
 
   &__grid {
     display: grid;
@@ -713,9 +726,9 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
   flex-direction: column;
   background:
     linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02)),
-    linear-gradient(135deg, #1b2a5c 0%, #3a1f6b 55%, #5a1f4f 100%);
+    linear-gradient(135deg, #0a1d6e 0%, #2e1c7a 55%, #0b4752 100%);
   box-shadow:
-    0 40px 100px -30px rgba(79, 140, 255, 0.55),
+    0 40px 100px -30px rgba($primary-light, 0.55),
     inset 0 0 0 1px rgba(255, 255, 255, 0.14);
   transform-style: preserve-3d;
   animation: cl-member-idle 7s ease-in-out infinite;
@@ -725,7 +738,7 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
     content: '';
     position: absolute;
     inset: -50%;
-    background: conic-gradient(from 0deg, transparent 0 70%, rgba(122, 168, 255, 0.55) 80%, transparent 90%);
+    background: conic-gradient(from 0deg, transparent 0 70%, rgba($primary-light, 0.55) 80%, transparent 90%);
     animation: cl-spin 6s linear infinite;
     z-index: 0;
   }
@@ -735,7 +748,7 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
     position: absolute;
     inset: 1px;
     border-radius: 23px;
-    background: linear-gradient(135deg, #172350 0%, #331b5f 55%, #4c1b45 100%);
+    background: linear-gradient(135deg, #081864 0%, #29186e 55%, #0a3f49 100%);
     z-index: 0;
   }
 
@@ -791,14 +804,14 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
   &--a {
     width: 420px; height: 420px;
     left: -120px; top: 10%;
-    background: #3b5bff;
+    background: $primary-light;
     animation: cl-orb-a 14s ease-in-out infinite;
   }
 
   &--b {
     width: 360px; height: 360px;
     right: -100px; bottom: 5%;
-    background: #a14dff;
+    background: $accent;
     animation: cl-orb-b 16s ease-in-out infinite;
   }
 }
@@ -838,7 +851,7 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
 .cl-cta {
   text-align: center;
   padding: 96px 0 0;
-  background: radial-gradient(ellipse 70% 50% at 50% 45%, rgba(169, 112, 255, 0.16), transparent 70%), $cl-bg;
+  background: radial-gradient(ellipse 70% 50% at 50% 45%, rgba($accent-light, 0.16), transparent 70%), $cl-bg;
 
   &__body {
     position: relative;
@@ -880,13 +893,13 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
     position: absolute;
     inset: 0;
     border-radius: 50%;
-    border: 1px solid rgba(122, 168, 255, 0.45);
-    box-shadow: 0 0 40px rgba(122, 168, 255, 0.15), inset 0 0 40px rgba(169, 112, 255, 0.12);
+    border: 1px solid rgba($primary-light, 0.45);
+    box-shadow: 0 0 40px rgba($primary-light, 0.15), inset 0 0 40px rgba($accent-light, 0.12);
     transform-style: preserve-3d;
 
     &--1 { animation: cl-gyro-1 18s linear infinite; }
-    &--2 { inset: 40px; border-color: rgba(169, 112, 255, 0.45); animation: cl-gyro-2 14s linear infinite; }
-    &--3 { inset: 90px; border-color: rgba(255, 122, 182, 0.4); animation: cl-gyro-3 11s linear infinite; }
+    &--2 { inset: 40px; border-color: rgba($accent-light, 0.45); animation: cl-gyro-2 14s linear infinite; }
+    &--3 { inset: 90px; border-color: rgba($secondary-light, 0.4); animation: cl-gyro-3 11s linear infinite; }
   }
 
   &__core {
@@ -897,7 +910,7 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
     height: 120px;
     margin: -60px 0 0 -60px;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(169, 112, 255, 0.55), transparent 70%);
+    background: radial-gradient(circle, rgba($accent-light, 0.55), transparent 70%);
     filter: blur(10px);
     animation: cl-breathe 4s ease-in-out infinite;
   }
@@ -978,7 +991,11 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
 @media (max-width: 640px) {
   .cl-nav__account, .cl-nav__contact { display: none; }
   .cl-hero { padding: 88px 16px 80px; }
-  .cl-stats { grid-template-columns: 1fr; max-width: 320px; margin-top: 40px; }
+  .cl-stats { gap: 8px; margin-top: 40px; }
+  .cl-stats__item { padding: 12px 6px; }
+  .cl-stats__value { font-size: 17px; }
+  .cl-stats__label { font-size: 11px; line-height: 1.35; }
+  .cl-hero__actions .cl-btn { flex: 1 1 100%; justify-content: center; }
   .cl-section { padding: 88px 0 56px; }
   .cl-container { padding: 0 16px; }
   .cl-grid--3, .cl-steps { grid-template-columns: 1fr; }
@@ -989,6 +1006,10 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
 }
 
 // ─── 모션 최소화 설정 존중 ───────────────────────────
+@media (max-width: 640px), (max-height: 840px) {
+  .cl-scroll-hint { display: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html.cl-snap-root { scroll-behavior: auto; }
 
@@ -1010,7 +1031,7 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
 .cd-hero {
   padding: 140px 0 48px;
   text-align: center;
-  background: radial-gradient(ellipse 60% 70% at 50% 0%, rgba(79, 140, 255, 0.16), transparent 70%);
+  background: radial-gradient(ellipse 60% 70% at 50% 0%, rgba($primary-light, 0.16), transparent 70%);
 
   &__title { font-size: clamp(34px, 5vw, 56px); font-weight: 700; letter-spacing: -0.03em; margin: 0 0 14px; line-height: 1.1; }
   &__subtitle { font-size: 18px; color: $cl-text-2; max-width: 640px; margin: 0 auto; }
@@ -1031,11 +1052,11 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
     border: 1px solid $cl-line;
     transition: border-color 0.3s;
 
-    &.is-selected { border-color: rgba(122, 168, 255, 0.5); }
+    &.is-selected { border-color: rgba($primary-light, 0.5); }
   }
 
   &__head { display: flex; gap: 14px; align-items: flex-start; }
-  &__icon { color: #c7d7ff; padding: 10px; border-radius: 12px; background: rgba(79, 140, 255, 0.18); }
+  &__icon { color: lighten($primary-light, 25%); padding: 10px; border-radius: 12px; background: rgba($primary-light, 0.18); }
   &__title { font-size: 22px; font-weight: 600; margin: 0 0 4px; }
   &__desc { margin: 0; font-size: 14px; color: $cl-text-2; }
 
@@ -1083,7 +1104,7 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
   border-radius: 24px;
   background: $cl-bg-alt;
   border: 1px solid $cl-line;
-  box-shadow: 0 40px 100px -40px rgba(79, 140, 255, 0.35);
+  box-shadow: 0 40px 100px -40px rgba($primary-light, 0.35);
 }
 
 .cd-form {
@@ -1111,7 +1132,7 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
   font-size: 15px;
   transition: border-color 0.2s, background 0.2s;
 
-  &:focus { outline: none; border-color: $cl-accent; background: rgba(79, 140, 255, 0.06); }
+  &:focus { outline: none; border-color: $cl-accent; background: rgba($primary-light, 0.06); }
   &--area { resize: vertical; min-height: 110px; }
 }
 
@@ -1148,11 +1169,11 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
   text-align: center;
   padding: 28px 16px;
   border-radius: 16px;
-  border: 1.5px dashed rgba(122, 168, 255, 0.4);
-  background: rgba(79, 140, 255, 0.04);
+  border: 1.5px dashed rgba($primary-light, 0.4);
+  background: rgba($primary-light, 0.04);
   transition: background 0.2s, border-color 0.2s;
 
-  &.is-over { background: rgba(79, 140, 255, 0.12); border-color: $cl-accent; }
+  &.is-over { background: rgba($primary-light, 0.12); border-color: $cl-accent; }
   p { margin: 4px 0; }
   &__icon { color: $cl-accent; }
   &__browse { background: none; border: 0; padding: 0; color: $cl-accent; font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; }

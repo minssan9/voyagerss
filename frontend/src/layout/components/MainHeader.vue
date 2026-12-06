@@ -162,7 +162,7 @@ function formatRouteLabel(routeRecord: RouteRecordNormalized) {
 }
 
 .app-header__brand {
-  font-family: 'Poppins', system-ui, sans-serif;
+  font-family: var(--voy-font);
   font-size: 15px;
   font-weight: 700;
   letter-spacing: -0.03em;

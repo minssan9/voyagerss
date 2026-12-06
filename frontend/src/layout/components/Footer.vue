@@ -1,5 +1,5 @@
 ﻿<template>
-  <q-footer class="bg-grey-9 text-white">
+  <q-footer class="app-footer text-white">
     <div class="q-pa-md">
       <div class="row justify-center items-center">
         <div class="col-auto">

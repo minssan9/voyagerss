@@ -27,7 +27,7 @@
       <q-separator class="q-my-lg" />
 
       <div class="email-login-form q-pa-md">
-        <h5 class="text-center q-mb-md">{{ t('login.title') }}</h5>
+        <h5 class="auth-title text-center q-mb-md">{{ t('login.title') }}</h5>
         <q-form @submit="handleLogin" class="q-gutter-md">
           <q-input
             v-model="form.email"
@@ -66,8 +66,8 @@
             </template>
           </q-input>
 
-          <div class="row justify-between q-mt-md">
-            <q-checkbox v-model="rememberMe" :label="t('login.form.rememberMe')" />
+          <div class="row items-center justify-between no-wrap q-mt-md">
+            <q-checkbox v-model="rememberMe" dense :label="t('login.form.rememberMe')" />
             <q-btn flat color="primary" :label="t('login.form.forgotPassword')" class="q-px-sm" />
           </div>
 
