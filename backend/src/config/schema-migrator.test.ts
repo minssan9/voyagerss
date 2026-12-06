@@ -93,10 +93,11 @@ describe('schema migrator', () => {
 
   it('loads the committed migration files in version order', () => {
     const loaded = loadMigrationScripts();
-    expect(loaded.map((item) => item.version)).toEqual([1, 2, 3, 4, 5, 7]);
+    expect(loaded.map((item) => item.version)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
     expect(loaded[0].script).toBe('V1__baseline.sql');
     expect(loaded[1].script).toBe('V2__drop_investand_tables.sql');
     expect(loaded[2].script).toBe('V3__identity_rbac_team_join.sql');
+    expect(loaded[7].script).toBe('V8__feedback_type_linear_columns.sql');
 
     const baseline = splitSqlStatements(loaded[0].sql);
     expect(baseline.length).toBeGreaterThan(10);
@@ -105,6 +106,10 @@ describe('schema migrator', () => {
     expect(baseline.filter((statement) => statement.startsWith('CREATE TABLE IF NOT EXISTS '))).toHaveLength(
       42,
     );
+
+    const v8 = splitSqlStatements(loaded[7].sql);
+    expect(v8.filter((statement) => statement.startsWith('PREPARE '))).toHaveLength(3);
+    expect(v8.some((statement) => statement.includes(';'))).toBe(false);
   });
 
   it('applies pending migrations in version order and skips a matching checksum', async () => {

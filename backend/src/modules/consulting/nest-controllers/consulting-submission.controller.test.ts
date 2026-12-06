@@ -5,7 +5,7 @@ import { ConsultingModule } from '../consulting.module';
 
 const create = jest.fn();
 jest.mock('../../../config/prisma', () => ({
-  workschdPrisma: { consultingSubmission: { create: (...args: unknown[]) => create(...args) } },
+  consultingPrisma: { consultingSubmission: { create: (...args: unknown[]) => create(...args) } },
 }));
 jest.mock('../../../config/config-service', () => ({ configService: { get: () => undefined } }));
 

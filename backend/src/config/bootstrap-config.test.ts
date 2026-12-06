@@ -1,7 +1,7 @@
 import { ConfigService } from './config-service';
 
 jest.mock('./prisma', () => ({
-  workschdPrisma: {
+  commonPrisma: {
     systemConfig: {
       findMany: jest.fn(),
       upsert: jest.fn(),
@@ -10,7 +10,7 @@ jest.mock('./prisma', () => ({
   },
 }));
 
-import { workschdPrisma } from './prisma';
+import { commonPrisma } from './prisma';
 import { seedConfig } from './seed-config';
 import { configService } from './config-service';
 
@@ -23,21 +23,21 @@ describe('seedConfig', () => {
 
   it('should skip seeding when DB row already exists', async () => {
     process.env.JWT_SECRET = 'legacy-env-secret';
-    (workschdPrisma.systemConfig.findUnique as jest.Mock).mockResolvedValue({ key: 'JWT_SECRET' });
+    (commonPrisma.systemConfig.findUnique as jest.Mock).mockResolvedValue({ key: 'JWT_SECRET' });
 
     await seedConfig(false);
 
-    expect(workschdPrisma.systemConfig.upsert).not.toHaveBeenCalled();
+    expect(commonPrisma.systemConfig.upsert).not.toHaveBeenCalled();
   });
 
   it('should seed when force=true even if row exists', async () => {
     process.env.JWT_SECRET = 'legacy-env-secret';
-    (workschdPrisma.systemConfig.findUnique as jest.Mock).mockResolvedValue({ key: 'JWT_SECRET' });
-    (workschdPrisma.systemConfig.upsert as jest.Mock).mockResolvedValue({});
+    (commonPrisma.systemConfig.findUnique as jest.Mock).mockResolvedValue({ key: 'JWT_SECRET' });
+    (commonPrisma.systemConfig.upsert as jest.Mock).mockResolvedValue({});
 
     await seedConfig(true);
 
-    expect(workschdPrisma.systemConfig.upsert).toHaveBeenCalled();
+    expect(commonPrisma.systemConfig.upsert).toHaveBeenCalled();
   });
 });
 
@@ -59,7 +59,7 @@ describe('bootstrap config order', () => {
   it('should read env before initialize and DB after initialize', async () => {
     expect(service.get('BOOTSTRAP_KEY')).toBe('env-only');
 
-    (workschdPrisma.systemConfig.findMany as jest.Mock).mockResolvedValue([
+    (commonPrisma.systemConfig.findMany as jest.Mock).mockResolvedValue([
       { key: 'BOOTSTRAP_KEY', value: 'db-value', isEncrypted: false },
     ]);
 

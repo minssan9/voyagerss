@@ -1,6 +1,6 @@
 import { ConsultingSubmissionService, decodeFileName, MAX_FILES } from './consulting-submission.service';
 
-jest.mock('../../../config/prisma', () => ({ workschdPrisma: {} }));
+jest.mock('../../../config/prisma', () => ({ consultingPrisma: {} }));
 jest.mock('../../../config/config-service', () => ({ configService: { get: () => undefined } }));
 
 const file = (name: string, size = 10) => ({ originalname: name, mimetype: 'application/pdf', size, buffer: Buffer.alloc(size) });

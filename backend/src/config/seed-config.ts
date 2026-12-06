@@ -136,8 +136,8 @@ export async function seedConfig(force = false) {
 
     if (!force) {
       // Check if already exists in DB
-      const { workschdPrisma } = await import('./prisma');
-      const existing = await workschdPrisma.systemConfig.findUnique({ where: { key: entry.key } });
+      const { commonPrisma } = await import('./prisma');
+      const existing = await commonPrisma.systemConfig.findUnique({ where: { key: entry.key } });
       if (existing) {
         console.log(`  SKIP (already in DB): ${entry.key}`);
         skipped++;

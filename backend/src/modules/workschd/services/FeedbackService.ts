@@ -1,10 +1,10 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { I18nHttpException } from '../../common/i18n-http.exception';
 import axios from 'axios';
-import { workschdPrisma as prisma } from '../../../config/prisma';
+import { commonPrisma, workschdPrisma } from '../../../config/prisma';
 import { configService } from '../../../config/config-service';
 import { applyLinearProjectId } from './linear-project';
-import { Feedback } from '@prisma/client-workschd';
+import { Feedback } from '@prisma/client-common';
 
 export type FeedbackType = 'BUG' | 'IMPROVEMENT';
 
@@ -52,7 +52,7 @@ export class FeedbackService {
       }
     }
 
-    const feedback = await prisma.feedback.create({
+    const feedback = await commonPrisma.feedback.create({
       data: {
         accountId,
         type,
@@ -70,7 +70,7 @@ export class FeedbackService {
     // 등록 즉시 Linear 이슈 생성 — 실패해도 등록은 성공으로 처리하고 linear 필드만 비워 둔다.
     const issue = await this.createLinearIssue(feedback);
     if (issue) {
-      return prisma.feedback.update({
+      return commonPrisma.feedback.update({
         where: { id: feedback.id },
         data: { linearIssueId: issue.identifier.slice(0, 64), linearIssueUrl: issue.url.slice(0, 500) },
       });
@@ -84,8 +84,8 @@ export class FeedbackService {
 
     const where = params.status ? { status: params.status } : {};
 
-    const [items, total] = await Promise.all([
-      prisma.feedback.findMany({
+    const [rows, total] = await Promise.all([
+      commonPrisma.feedback.findMany({
         where,
         orderBy: { createdAt: 'desc' },
         skip: (page - 1) * pageSize,
@@ -104,11 +104,24 @@ export class FeedbackService {
           linearIssueUrl: true,
           createdAt: true,
           updatedAt: true,
-          account: { select: { accountId: true, username: true, email: true } },
         },
       }),
-      prisma.feedback.count({ where }),
+      commonPrisma.feedback.count({ where }),
     ]);
+
+    const accountIds = [...new Set(rows.map((r) => r.accountId).filter((id): id is number => id != null))];
+    const accounts =
+      accountIds.length > 0
+        ? await workschdPrisma.account.findMany({
+            where: { accountId: { in: accountIds } },
+            select: { accountId: true, username: true, email: true },
+          })
+        : [];
+    const accountById = new Map(accounts.map((a) => [a.accountId, a]));
+    const items = rows.map((row) => ({
+      ...row,
+      account: row.accountId != null ? accountById.get(row.accountId) ?? null : null,
+    }));
 
     return { items, total, page, pageSize };
   }
@@ -118,17 +131,17 @@ export class FeedbackService {
       throw new I18nHttpException('workschd.feedback.invalidStatus', HttpStatus.BAD_REQUEST, { status });
     }
 
-    const existing = await prisma.feedback.findUnique({ where: { id } });
+    const existing = await commonPrisma.feedback.findUnique({ where: { id } });
     if (!existing) throw new I18nHttpException('workschd.feedback.notFound', HttpStatus.NOT_FOUND);
 
-    return prisma.feedback.update({
+    return commonPrisma.feedback.update({
       where: { id },
       data: { status },
     });
   }
 
   async getFile(id: number): Promise<{ fileName: string; fileMime: string; fileData: Buffer }> {
-    const feedback = await prisma.feedback.findUnique({ where: { id } });
+    const feedback = await commonPrisma.feedback.findUnique({ where: { id } });
     if (!feedback || !feedback.fileData) throw new I18nHttpException('workschd.feedback.attachmentNotFound', HttpStatus.NOT_FOUND);
 
     return {
@@ -163,7 +176,7 @@ export class FeedbackService {
       description,
     };
     if (labelId) input.labelIds = [labelId];
-    applyLinearProjectId(input, projectId);
+    applyLinearProjectId(input, projectId ?? '');
 
     try {
       const { data } = await axios.post(

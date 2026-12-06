@@ -1,7 +1,7 @@
 import { ConfigService } from './config-service';
 
 jest.mock('./prisma', () => ({
-  workschdPrisma: {
+  commonPrisma: {
     systemConfig: {
       findMany: jest.fn(),
       upsert: jest.fn(),
@@ -10,7 +10,7 @@ jest.mock('./prisma', () => ({
   },
 }));
 
-import { workschdPrisma } from './prisma';
+import { commonPrisma } from './prisma';
 
 describe('ConfigService', () => {
   let service: ConfigService;
@@ -25,7 +25,7 @@ describe('ConfigService', () => {
 
   it('should prefer DB cache over process.env', async () => {
     process.env.TEST_CONFIG_KEY = 'from-env';
-    (workschdPrisma.systemConfig.findMany as jest.Mock).mockResolvedValue([
+    (commonPrisma.systemConfig.findMany as jest.Mock).mockResolvedValue([
       { key: 'TEST_CONFIG_KEY', value: 'from-db', isEncrypted: false },
     ]);
 
@@ -46,13 +46,13 @@ describe('ConfigService', () => {
   it('should round-trip encrypted values', async () => {
     process.env.CONFIG_ENCRYPTION_KEY = 'test-encryption-key-32chars-min';
 
-    (workschdPrisma.systemConfig.upsert as jest.Mock).mockResolvedValue({});
+    (commonPrisma.systemConfig.upsert as jest.Mock).mockResolvedValue({});
     await service.set('JWT_SECRET', 'super-secret', {
       category: 'jwt',
       updatedBy: 'test',
     });
 
-    const upsertCall = (workschdPrisma.systemConfig.upsert as jest.Mock).mock.calls[0][0];
+    const upsertCall = (commonPrisma.systemConfig.upsert as jest.Mock).mock.calls[0][0];
     expect(upsertCall.create.isEncrypted).toBe(true);
     expect(upsertCall.create.value).not.toBe('super-secret');
     expect(service.get('JWT_SECRET')).toBe('super-secret');
