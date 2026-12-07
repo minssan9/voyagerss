@@ -1,4 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { mkdir, readFile, rename, stat, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 
 export const FAA_DTPP_BASE = 'https://aeronav.faa.gov/d-tpp';
 
@@ -109,7 +111,84 @@ export class FaaChartsService {
     return index;
   }
 
-  fetchPdf(cycle: string, pdf: string): Promise<Response> {
-    return fetch(`${FAA_DTPP_BASE}/${cycle}/${pdf.toUpperCase()}`, { signal: AbortSignal.timeout(60_000) });
+  /** Serves from CHART_STORAGE_DIR when its mount is healthy, otherwise from FAA (and stores a copy when possible). */
+  async getPdf(cycle: string, pdf: string): Promise<{ body: Buffer; source: 'storage' | 'faa' } | { status: number }> {
+    const name = pdf.toUpperCase();
+    const root = await this.storageRoot();
+    if (root) {
+      const cached = await this.storageOp('read', () => readFile(join(root, cycle, name)));
+      if (cached) return { body: cached, source: 'storage' };
+    }
+    const res = await fetch(`${FAA_DTPP_BASE}/${cycle}/${name}`, { signal: AbortSignal.timeout(60_000) });
+    if (!res.ok) return { status: res.status };
+    const body = Buffer.from(await res.arrayBuffer());
+    if (root) {
+      void this.storageOp('write', async () => {
+        const dir = join(root, cycle);
+        // Non-recursive: never recreate the export root on local disk.
+        await mkdir(dir).catch((e) => {
+          if (e.code !== 'EEXIST') throw e;
+        });
+        const tmp = join(dir, `.${name}.${process.pid}.tmp`);
+        await writeFile(tmp, body);
+        await rename(tmp, join(dir, name));
+        return true;
+      });
+    }
+    return { body, source: 'faa' };
   }
+
+  private storageState: 'unknown' | 'up' | 'down' = 'unknown';
+  private storageCheckedAt = 0;
+
+  /**
+   * An unmounted NFS mount point is still an (empty, local) directory, so the export must contain
+   * STORAGE_SENTINEL to prove it is the real share. Re-checked at most every STORAGE_RECHECK_MS.
+   */
+  private async storageRoot(): Promise<string | undefined> {
+    const dir = process.env.CHART_STORAGE_DIR?.trim();
+    if (!dir) return undefined;
+    if (Date.now() - this.storageCheckedAt >= STORAGE_RECHECK_MS) {
+      this.storageCheckedAt = Date.now();
+      try {
+        await withTimeout(stat(join(dir, STORAGE_SENTINEL)), STORAGE_TIMEOUT_MS);
+        this.setStorageState('up', `Chart storage ready at ${dir}`);
+      } catch (e: any) {
+        this.setStorageState('down', `Chart storage ${dir} unavailable (${e.message}); streaming charts from FAA`);
+      }
+    }
+    return this.storageState === 'up' ? dir : undefined;
+  }
+
+  private async storageOp<T>(op: 'read' | 'write', fn: () => Promise<T>): Promise<T | undefined> {
+    try {
+      return await withTimeout(fn(), STORAGE_TIMEOUT_MS);
+    } catch (e: any) {
+      if (op === 'read' && e.code === 'ENOENT') return undefined;
+      // Mark the mount down so a hung NFS share does not tie up a libuv thread per request.
+      this.storageCheckedAt = Date.now();
+      this.setStorageState('down', `Chart storage ${op} failed (${e.message}); streaming charts from FAA`);
+      return undefined;
+    }
+  }
+
+  private setStorageState(state: 'up' | 'down', message: string) {
+    if (state !== this.storageState) {
+      if (state === 'up') this.logger.log(message);
+      else this.logger.warn(message);
+    }
+    this.storageState = state;
+  }
+}
+
+export const STORAGE_SENTINEL = '.voyagerss-chart-storage';
+const STORAGE_TIMEOUT_MS = 3_000;
+const STORAGE_RECHECK_MS = 60_000;
+
+function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
+  let timer: NodeJS.Timeout;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`timed out after ${ms} ms`)), ms);
+  });
+  return Promise.race([p, timeout]).finally(() => clearTimeout(timer));
 }

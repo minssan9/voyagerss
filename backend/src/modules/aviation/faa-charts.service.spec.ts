@@ -1,4 +1,49 @@
-import { cycleAt, isValidPdfName, parseMetafile } from './faa-charts.service';
+import { mkdtempSync, existsSync, writeFileSync, readdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { cycleAt, FaaChartsService, isValidPdfName, parseMetafile, STORAGE_SENTINEL } from './faa-charts.service';
+
+describe('FaaChartsService.getPdf with CHART_STORAGE_DIR', () => {
+  const pdf = Buffer.from('%PDF-1.4 test');
+  let fetchSpy: jest.SpyInstance;
+
+  beforeEach(() => {
+    fetchSpy = jest.spyOn(global, 'fetch').mockImplementation(async () => new Response(pdf, { status: 200 }));
+  });
+  afterEach(() => {
+    fetchSpy.mockRestore();
+    delete process.env.CHART_STORAGE_DIR;
+  });
+
+  const flushWrite = () => new Promise((r) => setTimeout(r, 50));
+
+  it('stores on first fetch and serves later requests from storage', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'charts-'));
+    writeFileSync(join(dir, STORAGE_SENTINEL), '');
+    process.env.CHART_STORAGE_DIR = dir;
+    const svc = new FaaChartsService();
+
+    expect(await svc.getPdf('2612', '00913il31.pdf')).toMatchObject({ source: 'faa' });
+    await flushWrite();
+    expect(existsSync(join(dir, '2612', '00913IL31.PDF'))).toBe(true);
+    expect(await svc.getPdf('2612', '00913IL31.PDF')).toEqual({ source: 'storage', body: pdf });
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('streams from FAA and writes nothing when the share is not mounted (no sentinel)', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'charts-'));
+    process.env.CHART_STORAGE_DIR = dir;
+    const svc = new FaaChartsService();
+
+    expect(await svc.getPdf('2612', 'A.PDF')).toMatchObject({ source: 'faa' });
+    await flushWrite();
+    expect(readdirSync(dir)).toEqual([]);
+  });
+
+  it('streams from FAA when storage is not configured', async () => {
+    expect(await new FaaChartsService().getPdf('2612', 'A.PDF')).toMatchObject({ source: 'faa' });
+  });
+});
 
 describe('cycleAt', () => {
   it('derives the d-TPP cycle with the 0901Z boundary', () => {

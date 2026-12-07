@@ -1,6 +1,4 @@
 import { Controller, Get, Param, Query, Res } from '@nestjs/common';
-import { Readable } from 'node:stream';
-import type { ReadableStream } from 'node:stream/web';
 import type { Response } from 'express';
 import { FaaChartsService, isValidCycle, isValidPdfName } from './faa-charts.service';
 
@@ -27,7 +25,7 @@ export class FaaChartsController {
     }
   }
 
-  /** Same-origin pass-through so phones can open/download FAA PDFs (aeronav.faa.gov sends no CORS headers). */
+  /** Same-origin pass-through (optionally cached in CHART_STORAGE_DIR) so phones can open/download FAA PDFs; aeronav.faa.gov sends no CORS headers. */
   @Get('pdf/:cycle/:pdf')
   async getPdf(@Param('cycle') cycle: string, @Param('pdf') pdf: string, @Query('download') download: string, @Res() res: Response) {
     if (!isValidCycle(cycle) || !isValidPdfName(pdf)) {
@@ -35,9 +33,9 @@ export class FaaChartsController {
       return;
     }
     try {
-      const upstream = await this.svc.fetchPdf(cycle, pdf);
-      if (!upstream.ok || !upstream.body) {
-        res.status(upstream.status === 404 ? 404 : 502).json({ result: 'ERROR', message: `FAA returned ${upstream.status}`, data: null });
+      const chart = await this.svc.getPdf(cycle, pdf);
+      if ('status' in chart) {
+        res.status(chart.status === 404 ? 404 : 502).json({ result: 'ERROR', message: `FAA returned ${chart.status}`, data: null });
         return;
       }
       res.removeHeader('Content-Security-Policy');
@@ -45,9 +43,8 @@ export class FaaChartsController {
       res.setHeader('Content-Disposition', `${download ? 'attachment' : 'inline'}; filename="${cycle}_${pdf.toUpperCase()}"`);
       // PDFs never change within a cycle.
       res.setHeader('Cache-Control', 'public, max-age=86400');
-      const length = upstream.headers.get('content-length');
-      if (length) res.setHeader('Content-Length', length);
-      Readable.fromWeb(upstream.body as ReadableStream).pipe(res);
+      res.setHeader('X-Chart-Source', chart.source);
+      res.send(chart.body);
     } catch (e: any) {
       res.status(502).json({ result: 'ERROR', message: e.message, data: null });
     }
