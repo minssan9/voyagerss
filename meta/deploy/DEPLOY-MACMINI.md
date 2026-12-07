@@ -1,97 +1,197 @@
-# Self-host a dev server on the Mac mini (`macmini-min`, Apple Silicon M4)
+# Mac mini 셀프 호스팅 (개발 서버, `local.voyagerss.com` + 443 포트포워딩)
 
-Additive to [DEPLOY-DIGITALOCEAN.md](DEPLOY-DIGITALOCEAN.md) — the droplet, `docker-compose.prod.yml` and the GitHub deploy workflow are unchanged.
+대상: 집에 상시 켜 둔 Mac mini (Apple Silicon M4, macOS, Tailscale 이름 `macmini-min`).
+기본 호스트명은 **`local.voyagerss.com`** (`.env`의 `SITE_DOMAIN`으로 변경 가능), DNS는 **DigitalOcean DNS**(zone `voyagerss.com`, `ns1-3.digitalocean.com`)입니다.
+DigitalOcean 배포([DEPLOY-DIGITALOCEAN.md](DEPLOY-DIGITALOCEAN.md), `docker-compose.prod.yml`, GitHub 배포 워크플로)는 **그대로** 두고 추가로 구성합니다.
 
 ```
-phone ──Tailscale──▶ macmini-min:443  Caddy ─┬─ /api/*, /socket.io/*, /health ─▶ backend:9002 ─▶ FAA / MySQL / redis
-                                             └─ everything else ─────────────▶ frontend (nginx, SPA)
+휴대폰 ─ https://local.voyagerss.com ─▶ 공유기 공인 IP :443 ─(포트포워딩)─▶ Mac mini :443 Caddy
+                                                         ├─ /api/*, /socket.io/*, /health ─▶ backend:9002
+                                                         └─ 그 외 ───────────────────────────▶ frontend (SPA)
 ```
 
-Files: [`meta/deploy/macmini/`](macmini/) — `docker-compose.yml`, `Caddyfile`, `.env.example`, `scripts/renew-tailscale-cert.sh`, `scripts/com.voyagerss.tailscale-cert.plist`.
+| 파일 (`meta/deploy/macmini/`) | 역할 |
+|---|---|
+| `docker-compose.yml` | redis + backend + frontend + Caddy. **443만 외부 공개**, 나머지는 compose 내부 네트워크 |
+| `Caddyfile` | 리버스 프록시, Let's Encrypt 자동 발급(TLS-ALPN-01 기본 / DNS-01 선택), 보안 헤더, 선택적 Basic Auth |
+| `caddy/Dockerfile` | `caddy-dns/digitalocean` 모듈 포함 Caddy (DNS-01용) |
+| `.env.example` | 호스트명(기본 `local.voyagerss.com`)·이메일·TLS 모드·DDNS·Basic Auth 설정 |
+| `scripts/start-stack.sh` + `com.voyagerss.stack.plist` | 로그인/부팅 시 Docker 기동 후 `compose up -d` |
+| `scripts/ddns-update.sh` + `com.voyagerss.ddns.plist` | 5분마다 공인 IP 확인 → A 레코드 갱신 (DigitalOcean DNS API, 또는 URL 방식 DDNS) |
+| `scripts/ddns-update.test.sh` | DDNS 스크립트 자체 점검 (mock API, python3 필요) |
+| `scripts/renew-tailscale-cert.sh` + `com.voyagerss.tailscale-cert.plist` | (보조) Tailscale 인증서 |
 
-Images are built locally for arm64 (the GHCR images are built for the droplet). FE and API share one origin, so the frontend is built with `VITE_API_BASE_URL=/api` and needs no CORS.
+## 0. 준비물
 
-## 1. One-time Mac setup
+- Docker Desktop (Settings → General → *Start Docker Desktop when you sign in*) 또는 OrbStack
+- DigitalOcean 개인 액세스 토큰 (DDNS·DNS-01용, custom scope `domain:read` + `domain:update`)
+- 공유기 관리자 접속 권한
 
-- **Docker**: Docker Desktop (Settings → General → *Start Docker Desktop when you sign in*) or OrbStack.
-- **Always on**: System Settings → Energy → *Prevent automatic sleeping* and *Start up automatically after a power failure*; `sudo pmset -a sleep 0 disksleep 0`. Docker Desktop only runs in a logged-in session, so enable automatic login for this account (Users & Groups) or the stack will not come back after a reboot.
-- **Tailscale**: install the standalone Tailscale app (from tailscale.com; the CLI must be able to write cert files) and log in. In the admin console → DNS enable **MagicDNS** and **HTTPS Certificates**. Find the full name:
+## 1. Mac mini 고정 LAN IP
 
-  ```bash
-  tailscale status --json | python3 -c 'import json,sys; print(json.load(sys.stdin)["Self"]["DNSName"].rstrip("."))'
-  # macmini-min.<tailnet>.ts.net
-  ```
+포트포워딩 대상 IP가 바뀌면 안 되므로 고정합니다. **공유기 DHCP 예약(권장)** 또는 macOS 수동 설정 중 하나.
 
-## 2. Configure and start
+**공유기 DHCP 예약**: 공유기 관리 화면 → DHCP 서버 → 고정 할당/예약 → Mac mini의 MAC 주소에 예: `192.168.0.50` 지정.
+
+```bash
+networksetup -listallhardwareports          # 유선(Ethernet) 포트 이름·MAC 확인
+ipconfig getifaddr en0                      # 현재 IP
+```
+
+**macOS 수동 설정** (시스템 설정 → 네트워크 → Ethernet → 세부사항 → TCP/IP → *IPv4 구성: 수동*), 또는:
+
+```bash
+sudo networksetup -setmanual "Ethernet" 192.168.0.50 255.255.255.0 192.168.0.1
+sudo networksetup -setdnsservers "Ethernet" 192.168.0.1 1.1.1.1
+```
+
+상시 운영 설정: 시스템 설정 → 에너지 → *자동 잠자기 방지*, *정전 후 자동 시동* 켜기, `sudo pmset -a sleep 0 disksleep 0`.
+Docker Desktop은 로그인 세션에서만 동작하므로 **사용자 및 그룹 → 자동 로그인**을 켭니다.
+
+## 2. 공유기 443 포트포워딩
+
+공유기 관리 화면 → 포트포워딩(NAT/가상 서버):
+
+| 외부 포트 | 프로토콜 | 내부 IP | 내부 포트 |
+|---|---|---|---|
+| 443 | TCP | 192.168.0.50 | 443 |
+
+- 80 포트는 열지 않아도 됩니다 (TLS-ALPN-01은 443만 사용).
+- 공유기 WAN IP와 `curl -4 https://api.ipify.org` 결과(현재 `124.49.208.132`)가 **같아야** 합니다. 다르면 이중 NAT(ISP 모뎀+공유기) 또는 CGNAT입니다 → [문제 해결](#6-문제-해결).
+- macOS 방화벽을 켰다면 Docker(또는 OrbStack)의 수신 연결을 허용합니다.
+
+## 3. DNS A 레코드 (DigitalOcean DNS) + DDNS
+
+현재 zone `voyagerss.com` 레코드:
+
+| 이름 | 값 | 비고 |
+|---|---|---|
+| `@`, `www`, `api` | `159.223.35.219` | DO 프로덕션 — **건드리지 않음** (DDNS 스크립트가 수정 거부) |
+| `local` | `124.49.208.132` | Mac mini 집 공인 IP (이미 존재) |
+
+1. A 레코드는 이미 있으므로 새로 만들 필요 없습니다. 다른 호스트명을 쓰려면 DO 콘솔 → Networking → Domains → `voyagerss.com`에서 A 레코드를 추가하고 `.env`의 `SITE_DOMAIN`을 바꿉니다 (DDNS가 없으면 생성도 함).
+2. 집 공인 IP는 바뀌므로 DDNS를 설정합니다. DO 콘솔 → API → **Generate New Token** → Custom scopes `domain:read`, `domain:update` (레코드 생성까지 허용하려면 `domain:create`).
+   - 토큰 보관: **macOS 키체인(권장)**
+     ```bash
+     security add-generic-password -a "$USER" -s voyagerss-do-dns -w '<DO 토큰>'
+     ```
+     또는 `meta/deploy/macmini/.env`의 `DO_API_TOKEN` (DNS-01 모드는 Docker 안에서 동작하므로 `.env` 필요).
+   - 스크립트 동작: 공인 IP 조회 → 마지막 값과 같으면 아무것도 안 함 → 다르면 `GET /v2/domains/voyagerss.com/records?type=A&name=local.voyagerss.com`으로 현재 값 확인 → 다를 때만 `PUT /v2/domains/voyagerss.com/records/<id>` (TTL 60).
+   - DigitalOcean 외 DDNS 서비스: `DDNS_PROVIDER=url`, `DDNS_UPDATE_URL=...{ip}...`.
+3. 확인:
+   ```bash
+   meta/deploy/macmini/scripts/ddns-update.sh          # "local.voyagerss.com already 124.49.208.132" 등
+   dig +short local.voyagerss.com @ns1.digitalocean.com
+   doctl compute domain records list voyagerss.com      # (선택) doctl 설치 시
+   ```
+
+사설/CGNAT 주소(10.x, 192.168.x, 100.64–127.x 등)가 감지되면 스크립트가 **갱신을 거부**합니다 (`DDNS_FORCE=1`로 캐시 무시하고 재확인).
+
+## 4. 설치 및 실행
 
 ```bash
 git clone https://github.com/minssan9/voyagerss.git ~/voyagerss && cd ~/voyagerss
 
-# Backend secrets: same keys as the droplet .env (DATABASE_URL must be reachable from this Mac)
-cp .env.example .env   # then fill in (or copy the droplet /data/voyagerss/.env)
+# 백엔드 비밀값: 드롭릿 /data/voyagerss/.env 와 같은 키 (DATABASE_URL은 이 Mac에서 접속 가능해야 함)
+cp .env.example .env            # 값 채우기
 
-cp meta/deploy/macmini/.env.example meta/deploy/macmini/.env   # set TS_HOSTNAME / PUBLIC_ORIGIN
+cp meta/deploy/macmini/.env.example meta/deploy/macmini/.env
+# ACME_EMAIL 입력 (SITE_DOMAIN 기본값 local.voyagerss.com). 첫 시험은 ACME_CA 줄(staging) 주석 해제 권장
 
-# Chart PDF storage (local on this Mac; see CHART-STORAGE-NFS.md for NFS)
 mkdir -p /Users/Shared/voyagerss-charts && touch /Users/Shared/voyagerss-charts/.voyagerss-chart-storage
-
-# First Tailscale cert (Caddy will not start without it)
-meta/deploy/macmini/scripts/renew-tailscale-cert.sh
 
 docker compose -f meta/deploy/macmini/docker-compose.yml --env-file meta/deploy/macmini/.env up -d --build
 ```
 
-Open `https://macmini-min.<tailnet>.ts.net/aviation/charts` on any device in the tailnet.
-
-Update after `git pull`: re-run the `up -d --build` command. Logs: `docker compose -f meta/deploy/macmini/docker-compose.yml logs -f backend`.
-
-## 3. HTTPS
-
-### (a) Tailscale MagicDNS + `tailscale cert` (default)
-
-`tailscale cert` issues a Let's Encrypt cert for the `*.ts.net` name (90 days). Caddy loads it from `TS_CERT_DIR`. Renew daily with launchd (it only reloads Caddy when the cert changed):
+launchd 등록 (부팅/로그인 시 스택 기동 + DDNS 5분 주기):
 
 ```bash
-sed "s#REPO_DIR#$HOME/voyagerss#" meta/deploy/macmini/scripts/com.voyagerss.tailscale-cert.plist \
-  > ~/Library/LaunchAgents/com.voyagerss.tailscale-cert.plist
-launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.voyagerss.tailscale-cert.plist
-tail /tmp/voyagerss-tailscale-cert.log
+for job in stack ddns; do
+  sed "s#REPO_DIR#$HOME/voyagerss#" meta/deploy/macmini/scripts/com.voyagerss.$job.plist > ~/Library/LaunchAgents/com.voyagerss.$job.plist
+  launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.voyagerss.$job.plist
+done
+tail /tmp/voyagerss-stack.log /tmp/voyagerss-ddns.log
 ```
 
-Only tailnet members can reach it.
+컨테이너는 `restart: unless-stopped` 이므로 Docker가 살아 있는 동안 자동 재시작됩니다.
+업데이트: `git pull` 후 위 `up -d --build` 재실행.
 
-### (b) Optional custom domain
-
-**Caddy + Let's Encrypt** — needs public inbound 80/443 to this Mac (router port-forward; does not work behind CGNAT):
-1. DNS `A dev.example.com → <home public IP>`.
-2. Uncomment the `dev.example.com { import app }` block in `meta/deploy/macmini/Caddyfile`, set your name.
-3. `docker compose ... up -d caddy` — Caddy obtains and renews the cert automatically (stored in the `caddy-data` volume).
-
-**Cloudflare Tunnel** — outbound-only, no open ports (works behind CGNAT and most VPNs):
-1. Cloudflare Zero Trust → Networks → Tunnels → create a tunnel (Docker connector), copy the token into `CLOUDFLARE_TUNNEL_TOKEN`.
-2. Public hostname `dev.example.com` → service `http://caddy:8080`.
-3. `docker compose -f meta/deploy/macmini/docker-compose.yml --env-file meta/deploy/macmini/.env --profile tunnel up -d`
-
-If the custom domain becomes the main URL, set `PUBLIC_ORIGIN` to it and rebuild the frontend; add it to `ALLOWED_ORIGINS` in `system_config` if other origins call the API. OAuth redirect URLs in `system_config` still point at the production domain.
-
-## Corporate VPN (AXGATE)
-
-The Mac mini also runs the **AXGATE** corporate VPN client. When connected it may:
-- install a full-tunnel default route or routes overlapping Tailscale's `100.64.0.0/10`, so tailnet peers (phone, droplet NFS client) cannot reach `macmini-min`;
-- replace DNS resolvers, breaking MagicDNS (`*.ts.net` via `100.100.100.100`) and `tailscale cert`;
-- block or inspect outbound traffic to `aeronav.faa.gov`, the MySQL host, Let's Encrypt or Cloudflare.
-
-Check while the VPN is connected:
+## 5. 인증서 발급 확인
 
 ```bash
-netstat -rn -f inet | grep -E '^(default|100)'   # which utun owns default / 100.64/10
+docker compose -f meta/deploy/macmini/docker-compose.yml logs caddy | grep -E "certificate obtained|tls-alpn-01|error"
+# 기대: "challenge_type":"tls-alpn-01" ... "certificate obtained successfully"
+
+# 외부(휴대폰 LTE, Wi‑Fi 끄고)에서 https://local.voyagerss.com/aviation/charts 접속
+openssl s_client -connect local.voyagerss.com:443 -servername local.voyagerss.com </dev/null 2>/dev/null | openssl x509 -noout -issuer -dates
+curl -sI https://local.voyagerss.com/api/aviation/charts/cycle | grep -iE "HTTP/|strict-transport"
+```
+
+- staging(`ACME_CA` 주석 해제)으로 성공을 확인한 뒤 그 줄을 다시 주석 처리하고 `docker compose ... up -d caddy` → 실제 인증서 발급. issuer에 `(STAGING)`이 없어야 정상.
+- 인증서·ACME 계정은 `caddy-data` 볼륨에 저장되어 재빌드해도 유지되고, 만료 전 자동 갱신됩니다.
+
+### 선택: DNS-01 (DigitalOcean DNS, `caddy-dns/digitalocean`)
+
+443이 외부에서 막혀 있거나(ISP 차단) 포트를 열기 전에 인증서를 받고 싶을 때:
+
+```
+TLS_MODE=dns
+DO_API_TOKEN=<domain:read + domain:update(+create) 토큰>
+```
+
+`docker compose ... up -d --build caddy`. Caddy가 `_acme-challenge.local` TXT 레코드를 만들었다 지웁니다. 발급에는 인바운드 포트가 필요 없지만, 사이트 접속 자체에는 여전히 443 경로가 필요합니다.
+
+### 선택: Basic Auth (개발 사이트 비공개)
+
+```bash
+docker run --rm caddy:2-alpine caddy hash-password --plaintext '비밀번호'
+```
+
+`.env`에 `BASIC_AUTH=on`, `BASIC_AUTH_USER=mike`, `BASIC_AUTH_HASH='<출력값>'` (해시에 `$`가 있으므로 **작은따옴표 필수**) → `up -d caddy`.
+
+### 보안 기본값
+
+- 외부 공개 포트는 Caddy `443` 하나뿐 (backend 9002, frontend, redis는 호스트에 바인딩하지 않음).
+- 응답 헤더: HSTS, `X-Content-Type-Options`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy`, `Permissions-Policy`, `X-Robots-Tag: noindex` (검색 노출 방지), `Server` 헤더 제거. 백엔드의 helmet 헤더도 그대로 전달.
+- HTTP(80) 리스너 없음 → 평문 접속 불가.
+
+## 6. 문제 해결
+
+| 증상 | 원인/확인 | 조치 |
+|---|---|---|
+| 외부에서 접속 시간 초과, LAN에선 됨 | ISP 443 차단 / 포트포워딩 오류 | 휴대폰 LTE로 `https://local.voyagerss.com` 시도, 공유기 포워딩 대상 IP 재확인. 일부 ISP·게이트웨이(보안 기능)가 인바운드 443을 막음 → ISP 문의, 임시로 Tailscale(아래 7장) 사용 |
+| 공유기 WAN IP ≠ `api.ipify.org` | 이중 NAT 또는 CGNAT(WAN이 100.64.x 등) | 이중 NAT: ISP 모뎀을 브리지 모드로 하거나 모뎀에도 443 포워딩. CGNAT: 포트포워딩 불가 → ISP에 공인 IP 요청, 또는 Tailscale |
+| `tls-alpn-01 ... connection refused/timeout` | 443이 Caddy까지 도달하지 않음 | 위 두 항목 확인. 임시로 `TLS_MODE=dns`로 인증서부터 발급 |
+| `rateLimited` / too many certificates | Let's Encrypt 발급 한도 | `ACME_CA` staging으로 시험, `caddy-data` 볼륨 삭제 금지 |
+| 집 안 Wi‑Fi에서만 도메인 접속 불가 | 공유기 NAT loopback(헤어핀) 미지원 | Mac/휴대폰 `/etc/hosts` 또는 공유기 내부 DNS에 `local.voyagerss.com → 192.168.0.50` |
+| DNS가 엉뚱한 IP | DDNS가 VPN 출구 IP를 기록(아래 AXGATE) | `/tmp/voyagerss-ddns.log` 확인, `DDNS_INTERFACE=en0` |
+| DDNS `401 Unauthorized` / `403` | 토큰 만료·scope 부족 | `domain:read`/`domain:update` scope 토큰 재발급, 키체인 항목 갱신 |
+| 재부팅 후 사이트 안 뜸 | 자동 로그인 꺼짐 / Docker 미기동 | 자동 로그인 확인, `/tmp/voyagerss-stack.log` |
+
+### 회사 VPN (AXGATE)
+
+이 Mac mini에는 회사 VPN 클라이언트 **AXGATE**가 설치되어 있습니다. 연결되어 있으면:
+
+- **전체 터널(default route가 VPN utun)**일 경우, 공유기로 들어온 443 연결의 **응답 패킷이 VPN으로 나가서**(비대칭 라우팅) 외부 접속과 TLS-ALPN-01 검증이 모두 시간 초과될 수 있습니다.
+- DDNS가 조회하는 공인 IP가 **회사 VPN 출구 IP**가 되어 A 레코드가 잘못 갱신될 수 있습니다 → `DDNS_INTERFACE=en0`(실제 NIC로 조회)로 지정하고 결과가 공유기 WAN IP와 같은지 확인. 그래도 다르면 VPN 연결 중에는 DDNS를 멈추세요 (`launchctl bootout gui/$(id -u)/com.voyagerss.ddns`).
+- DNS 서버가 회사 DNS로 바뀌어 도메인/Let's Encrypt/FAA/MySQL 조회·접속이 실패할 수 있습니다.
+
+확인 명령 (VPN 연결 상태에서):
+
+```bash
+route -n get default | grep interface        # en0 이면 정상, utunN 이면 VPN 전체 터널
+route -n get 8.8.8.8 | grep interface
+netstat -rn -f inet | head -20
 scutil --dns | grep nameserver
-tailscale netcheck && tailscale ping <phone-or-droplet>
-curl -sI https://aeronav.faa.gov/d-tpp/ | head -1
+curl -4 https://api.ipify.org; echo; curl -4 --interface en0 https://api.ipify.org
 ```
 
-Mitigations: ask IT for split tunnelling that excludes `100.64.0.0/10` and `*.ts.net`; disconnect AXGATE while serving; prefer Cloudflare Tunnel for public access since it needs no inbound path. Tailscale falls back to DERP relays when direct UDP is blocked (slower but works).
+조치: IT 부서에 split tunnel(회사 대역만 VPN) 요청, 서비스 시간에는 VPN 해제, 또는 Tailscale로만 접속(7장).
 
-## Chart storage
+## 7. (보조) Tailscale 인증서
 
-The compose file sets `CHART_STORAGE_DIR=/charts` and mounts `CHART_STORAGE_HOST_DIR` there. See [CHART-STORAGE-NFS.md](CHART-STORAGE-NFS.md) for the sentinel file, fallback behaviour, and exporting this directory over NFS to the droplet.
+Tailscale 망 안에서만 쓸 경우: 관리 콘솔 → DNS에서 MagicDNS·HTTPS Certificates 활성화 → `.env`에 `TS_HOSTNAME=macmini-min.<tailnet>.ts.net` 추가 → `scripts/renew-tailscale-cert.sh` 실행(launchd: `com.voyagerss.tailscale-cert.plist`, 매일) → `docker-compose.yml`의 caddy에 `- ./certs:/certs:ro` 마운트 추가 → `Caddyfile` 하단 주석 블록 해제. 공인 도메인 설정과 함께 써도 됩니다. AXGATE가 `100.64.0.0/10` 경로나 MagicDNS(`100.100.100.100`)를 가로채면 동작하지 않을 수 있습니다.
+
+## 차트 저장소
+
+compose가 `CHART_STORAGE_DIR=/charts`로 `CHART_STORAGE_HOST_DIR`를 마운트합니다. sentinel 파일, 장애 시 FAA 직접 스트리밍, NFS 공유(드롭릿 등 다른 호스트에서 이 Mac의 폴더 사용)는 [CHART-STORAGE-NFS.md](CHART-STORAGE-NFS.md) 참고.

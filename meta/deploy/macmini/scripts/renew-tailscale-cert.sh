@@ -1,10 +1,12 @@
 #!/bin/bash
-# Fetches/renews the Tailscale HTTPS cert for TS_HOSTNAME and reloads Caddy when it changed.
+# Secondary option (custom domain via Caddy is primary). Fetches/renews the Tailscale HTTPS cert for TS_HOSTNAME and reloads Caddy when it changed.
 # Run by launchd (com.voyagerss.tailscale-cert.plist) daily; safe to run by hand.
 set -euo pipefail
 
 DIR="$(cd "$(dirname "$0")/.." && pwd)"
 set -a; source "$DIR/.env"; set +a
+: "${TS_HOSTNAME:?add TS_HOSTNAME (e.g. macmini-min.<tailnet>.ts.net) to .env}"
+TS_CERT_DIR="${TS_CERT_DIR:-./certs}"
 CERT_DIR="$DIR/${TS_CERT_DIR#./}"
 [[ "$TS_CERT_DIR" = /* ]] && CERT_DIR="$TS_CERT_DIR"
 TAILSCALE="$(command -v tailscale || echo /Applications/Tailscale.app/Contents/MacOS/Tailscale)"

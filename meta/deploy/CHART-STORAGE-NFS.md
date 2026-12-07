@@ -94,4 +94,4 @@ docker logs <backend> 2>&1 | grep 'Chart storage'
 
 - `Chart storage /app/data/charts unavailable (ENOENT ...)` — share not mounted in the container, or the sentinel is missing.
 - `... read failed (timed out after 3000 ms)` — the Mac is asleep/offline or Tailscale is down; `tailscale ping macmini-min` from the client.
-- The Mac mini also runs the **AXGATE** corporate VPN client, which can capture routes or DNS (including `100.64.0.0/10` / MagicDNS) and break NFS over Tailscale. See the AXGATE section of [DEPLOY-MACMINI.md](DEPLOY-MACMINI.md#corporate-vpn-axgate).
+- The Mac mini also runs the **AXGATE** corporate VPN client, which can capture routes or DNS (including `100.64.0.0/10` / MagicDNS) and break NFS over Tailscale. See the "회사 VPN (AXGATE)" section of [DEPLOY-MACMINI.md](DEPLOY-MACMINI.md).

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- Install: see meta/deploy/DEPLOY-MACMINI.md. Replace REPO_DIR with the checkout path. -->
+<!-- Install: meta/deploy/DEPLOY-MACMINI.md (replace REPO_DIR with the checkout path). -->
 <plist version="1.0">
 <dict>
   <key>Label</key>
@@ -13,7 +13,7 @@
   <key>EnvironmentVariables</key>
   <dict>
     <key>PATH</key>
-    <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/Applications/Tailscale.app/Contents/MacOS</string>
+    <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:/Applications/Docker.app/Contents/Resources/bin:/Applications/OrbStack.app/Contents/MacOS/xbin:/Applications/Tailscale.app/Contents/MacOS</string>
   </dict>
   <key>StartCalendarInterval</key>
   <dict>

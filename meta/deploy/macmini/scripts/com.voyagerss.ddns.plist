@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Install: meta/deploy/DEPLOY-MACMINI.md (replace REPO_DIR with the checkout path). -->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.voyagerss.ddns</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>REPO_DIR/meta/deploy/macmini/scripts/ddns-update.sh</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:/Applications/Docker.app/Contents/Resources/bin:/Applications/OrbStack.app/Contents/MacOS/xbin:/Applications/Tailscale.app/Contents/MacOS</string>
+  </dict>
+  <key>StartInterval</key>
+  <integer>300</integer>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>StandardOutPath</key>
+  <string>/tmp/voyagerss-ddns.log</string>
+  <key>StandardErrorPath</key>
+  <string>/tmp/voyagerss-ddns.log</string>
+</dict>
+</plist>

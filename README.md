@@ -8,6 +8,7 @@ Monorepo: `backend/` (Nest/Express API) + `frontend/` (Vue 3 / Quasar) + `vision
 
 - **[Architecture](meta/docs/architecture.md)**
 - **[Setup & deployment](meta/docs/setup.md)**
+- **[Mac mini dev server — `local.voyagerss.com` (한국어)](meta/deploy/DEPLOY-MACMINI.md)** · [FAA chart storage / NFS](meta/deploy/CHART-STORAGE-NFS.md)
 - **[Documentation index](meta/docs/README.md)**
 
 ## Quick start (local)

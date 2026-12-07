@@ -1,6 +1,6 @@
 # Self-hosted dev server on the Mac mini (Apple Silicon, Docker Desktop or OrbStack).
 # Additive to the DigitalOcean deployment (meta/deploy/docker-compose.prod.yml is untouched).
-# Builds arm64 images from source; Caddy terminates HTTPS and serves FE + /api on one origin.
+# Only Caddy publishes a port (443); backend/frontend/redis are reachable on the compose network only.
 #
 # Run from repo root (see meta/deploy/DEPLOY-MACMINI.md):
 #   docker compose -f meta/deploy/macmini/docker-compose.yml --env-file meta/deploy/macmini/.env up -d --build
@@ -36,39 +36,34 @@ services:
       context: ../../../frontend
       args:
         VITE_API_BASE_URL: /api
-        VITE_API_URL: ${PUBLIC_ORIGIN}
-        VITE_API_WEB: ${PUBLIC_ORIGIN}
+        VITE_API_URL: https://${SITE_DOMAIN:?set SITE_DOMAIN in meta/deploy/macmini/.env}
+        VITE_API_WEB: https://${SITE_DOMAIN}
     restart: unless-stopped
 
   caddy:
-    image: caddy:2-alpine
+    build: ./caddy
     restart: unless-stopped
     depends_on:
       - backend
       - frontend
     environment:
-      TS_HOSTNAME: ${TS_HOSTNAME}
+      SITE_DOMAIN: ${SITE_DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL in meta/deploy/macmini/.env}
+      ACME_CA: ${ACME_CA:-https://acme-v02.api.letsencrypt.org/directory}
+      TLS_MODE: ${TLS_MODE:-alpn}
+      DO_API_TOKEN: ${DO_API_TOKEN:-}
+      BASIC_AUTH: ${BASIC_AUTH:-off}
+      BASIC_AUTH_USER: ${BASIC_AUTH_USER:-dev}
+      BASIC_AUTH_HASH: ${BASIC_AUTH_HASH:-}
     ports:
-      - "80:80"
       - "443:443"
-      # Plain HTTP for Cloudflare Tunnel / local smoke tests only.
-      - "127.0.0.1:8080:8080"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - ${TS_CERT_DIR:-./certs}:/certs:ro
+      # Certificates + ACME account; keep across rebuilds to avoid Let's Encrypt rate limits.
       - caddy-data:/data
-
-  # Optional: custom domain without opening ports. `--profile tunnel` + CLOUDFLARE_TUNNEL_TOKEN.
-  cloudflared:
-    image: cloudflare/cloudflared:latest
-    profiles: ["tunnel"]
-    restart: unless-stopped
-    command: tunnel --no-autoupdate run
-    environment:
-      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
-    depends_on:
-      - caddy
+      - caddy-config:/config
 
 volumes:
   backend-data:
   caddy-data:
+  caddy-config:
