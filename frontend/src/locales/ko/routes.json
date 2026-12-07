@@ -44,6 +44,8 @@
     "platform": "플랫폼",
     "billing": "결제 관리",
     "paymentsAdmin": "컨설팅 결제 관리",
-    "contentAdmin": "컨설팅 사이트 문구"
+    "contentAdmin": "컨설팅 사이트 문구",
+    "aviationCharts": "FAA 차트",
+    "aviationChartAirport": "공항 차트"
   }
 }

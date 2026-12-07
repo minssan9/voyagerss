@@ -36,6 +36,18 @@ const routes: RouteRecordRaw[] = [
                 name: 'aviation-backups',
                 component: () => import('@/modules/aviation/views/BackupsManagement.vue'),
                 meta: { icon: 'backup', titleKey: 'routes.aviationBackups' }
+            },
+            {
+                path: 'charts',
+                name: 'aviation-charts',
+                component: () => import('@/modules/aviation/views/ChartBrowser.vue'),
+                meta: { icon: 'map', titleKey: 'routes.aviationCharts', public: true, layout: 'blank' }
+            },
+            {
+                path: 'charts/:ident',
+                name: 'aviation-chart-airport',
+                component: () => import('@/modules/aviation/views/ChartAirport.vue'),
+                meta: { icon: 'map', titleKey: 'routes.aviationChartAirport', public: true, layout: 'blank', hidden: true }
             }
         ]
     }
