@@ -44,7 +44,7 @@ python3 "$TMP/mock.py" $PORT & MOCK=$!
 sleep 1
 M="http://127.0.0.1:$PORT"
 
-printf 'SITE_DOMAIN=local.voyagerss.com\nDO_DNS_ZONE=voyagerss.com\nDO_API_TOKEN=tok\n' > "$TMP/.env"
+printf 'SITE_DOMAIN=local.voyagerss.com\nDNS_ZONE=voyagerss.com\nDO_API_TOKEN=tok\n' > "$TMP/.env"
 run() { DDNS_ENV_FILE="$TMP/.env" DDNS_STATE_FILE="$TMP/state" DO_API_BASE="$M" DDNS_IP_SOURCES="$M/ip" ./ddns-update.sh "$@"; }
 calls() { curl -s "$M/calls"; }
 expect() { [ "$(calls)" = "$1" ] || { echo "FAIL: expected $1, got $(calls)"; exit 1; }; }
@@ -58,11 +58,32 @@ if run 2>/dev/null >&2; then echo "FAIL: accepted private IP"; exit 1; fi    # n
 curl -s "$M/setip/124.49.208.201" >/dev/null; curl -s "$M/drop" >/dev/null
 run >/dev/null; expect '["LIST", "LIST", "PUT 3352896 local 124.49.208.200 60", "LIST", "POST local 124.49.208.201"]'
 
-printf 'SITE_DOMAIN=api.voyagerss.com\nDO_DNS_ZONE=voyagerss.com\nDO_API_TOKEN=tok\n' > "$TMP/.env"
+printf 'SITE_DOMAIN=api.voyagerss.com\nDNS_ZONE=voyagerss.com\nDO_API_TOKEN=tok\n' > "$TMP/.env"
 curl -s "$M/setip/124.49.208.202" >/dev/null
 if run >/dev/null 2>&1; then echo "FAIL: modified protected record"; exit 1; fi
 expect '["LIST", "LIST", "PUT 3352896 local 124.49.208.200 60", "LIST", "POST local 124.49.208.201"]'
 
 printf 'SITE_DOMAIN=local.voyagerss.com\nDDNS_PROVIDER=url\nDDNS_UPDATE_URL=%s/generic?ip={ip}\n' "$M" > "$TMP/.env"
 run >/dev/null; expect '["LIST", "LIST", "PUT 3352896 local 124.49.208.200 60", "LIST", "POST local 124.49.208.201", "GET /generic?ip=124.49.208.202"]'
+# Route 53 via a fake aws CLI that records its arguments
+mkdir -p "$TMP/bin"
+cat > "$TMP/bin/aws" <<'AWS'
+#!/bin/bash
+echo "$*" >> "$AWS_LOG"
+case "$*" in *list-resource-record-sets*) cat "$AWS_CURRENT" ;; esac
+AWS
+chmod +x "$TMP/bin/aws"
+export AWS_LOG="$TMP/aws.log" AWS_CURRENT="$TMP/aws.current"
+printf 'SITE_DOMAIN=local.voyagerss.com\nDNS_ZONE=voyagerss.com\nDDNS_PROVIDER=route53\nR53_HOSTED_ZONE_ID=Z123\n' > "$TMP/.env"
+r53() { PATH="$TMP/bin:$PATH" DDNS_FORCE=1 run >/dev/null; }
+echo "124.49.208.202" > "$AWS_CURRENT"; : > "$AWS_LOG"
+r53; grep -q change-resource "$AWS_LOG" && { echo "FAIL: UPSERT when record already matches"; exit 1; }
+grep -q -- "--start-record-name local.voyagerss.com --start-record-type A" "$AWS_LOG" || { echo "FAIL: list args"; cat "$AWS_LOG"; exit 1; }
+echo "None" > "$AWS_CURRENT"; : > "$AWS_LOG"
+r53; grep -q 'change-resource-record-sets --hosted-zone-id Z123 --change-batch {"Comment":"voyagerss ddns","Changes":\[{"Action":"UPSERT","ResourceRecordSet":{"Name":"local.voyagerss.com.","Type":"A","TTL":60,"ResourceRecords":\[{"Value":"124.49.208.202"}\]}}\]}' "$AWS_LOG" \
+  || { echo "FAIL: UPSERT batch"; cat "$AWS_LOG"; exit 1; }
+printf 'SITE_DOMAIN=voyagerss.com\nDNS_ZONE=voyagerss.com\nDDNS_PROVIDER=route53\nR53_HOSTED_ZONE_ID=Z123\n' > "$TMP/.env"; : > "$AWS_LOG"
+if PATH="$TMP/bin:$PATH" DDNS_FORCE=1 run >/dev/null 2>&1; then echo "FAIL: modified apex"; exit 1; fi
+[ ! -s "$AWS_LOG" ] || { echo "FAIL: aws called for protected apex"; exit 1; }
+
 echo "ddns-update.sh: all checks passed"

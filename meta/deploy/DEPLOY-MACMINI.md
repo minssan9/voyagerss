@@ -14,17 +14,18 @@ DigitalOcean 배포([DEPLOY-DIGITALOCEAN.md](DEPLOY-DIGITALOCEAN.md), `docker-co
 |---|---|
 | `docker-compose.yml` | redis + backend + frontend + Caddy. **443만 외부 공개**, 나머지는 compose 내부 네트워크 |
 | `Caddyfile` | 리버스 프록시, Let's Encrypt 자동 발급(TLS-ALPN-01 기본 / DNS-01 선택), 보안 헤더, 선택적 Basic Auth |
-| `caddy/Dockerfile` | `caddy-dns/digitalocean` 모듈 포함 Caddy (DNS-01용) |
+| `caddy/Dockerfile` | `caddy-dns/digitalocean` + `caddy-dns/route53` 모듈 포함 Caddy (DNS-01용) |
+| `iam-route53-ddns-policy.json`, `iam-route53-acme-policy.json` | Route 53 최소 권한 IAM 정책 예시 (hosted zone + 레코드 이름/타입/동작 제한) |
 | `.env.example` | 호스트명(기본 `local.voyagerss.com`)·이메일·TLS 모드·DDNS·Basic Auth 설정 |
 | `scripts/start-stack.sh` + `com.voyagerss.stack.plist` | 로그인/부팅 시 Docker 기동 후 `compose up -d` |
-| `scripts/ddns-update.sh` + `com.voyagerss.ddns.plist` | 5분마다 공인 IP 확인 → A 레코드 갱신 (DigitalOcean DNS API, 또는 URL 방식 DDNS) |
+| `scripts/ddns-update.sh` + `com.voyagerss.ddns.plist` | 5분마다 공인 IP 확인 → A 레코드 갱신 (DigitalOcean DNS API / Route 53 `aws` CLI UPSERT / URL 방식 DDNS) |
 | `scripts/ddns-update.test.sh` | DDNS 스크립트 자체 점검 (mock API, python3 필요) |
 | `scripts/renew-tailscale-cert.sh` + `com.voyagerss.tailscale-cert.plist` | (보조) Tailscale 인증서 |
 
 ## 0. 준비물
 
 - Docker Desktop (Settings → General → *Start Docker Desktop when you sign in*) 또는 OrbStack
-- DigitalOcean 개인 액세스 토큰 (DDNS·DNS-01용, custom scope `domain:read` + `domain:update`)
+- DNS 제공자 자격 증명 (DDNS·DNS-01용): DigitalOcean 토큰(`domain:read` + `domain:update`) **또는** AWS IAM 사용자 + `aws` CLI(`brew install awscli`)
 - 공유기 관리자 접속 권한
 
 ## 1. Mac mini 고정 LAN IP
@@ -60,7 +61,13 @@ Docker Desktop은 로그인 세션에서만 동작하므로 **사용자 및 그�
 - 공유기 WAN IP와 `curl -4 https://api.ipify.org` 결과(현재 `124.49.208.132`)가 **같아야** 합니다. 다르면 이중 NAT(ISP 모뎀+공유기) 또는 CGNAT입니다 → [문제 해결](#6-문제-해결).
 - macOS 방화벽을 켰다면 Docker(또는 OrbStack)의 수신 연결을 허용합니다.
 
-## 3. DNS A 레코드 (DigitalOcean DNS) + DDNS
+## 3. DNS A 레코드 + DDNS
+
+도메인은 저장소에서 이미 쓰는 **`voyagerss.com`** (`meta/deploy/nginx/*.conf`의 `server_name voyagerss.com` / `api.voyagerss.com`)입니다. 프로덕션 레코드는 그대로 두고 개발용 서브도메인만 씁니다. 기본값 **`local.voyagerss.com`** (`SITE_DOMAIN`으로 변경, 예: `dev.voyagerss.com`).
+
+DNS 제공자는 `.env`의 `DDNS_PROVIDER` / `TLS_MODE`로 고릅니다. **zone의 NS가 가리키는 곳과 같아야** 합니다. 확인: `dig +short NS voyagerss.com` (2026-12-07 기준 `ns1-3.digitalocean.com` → DigitalOcean. Route 53으로 옮긴 뒤에만 `route53` 사용).
+
+### 3-a. DigitalOcean DNS (`DDNS_PROVIDER=digitalocean`, 현재 기본)
 
 현재 zone `voyagerss.com` 레코드:
 
@@ -85,7 +92,26 @@ Docker Desktop은 로그인 세션에서만 동작하므로 **사용자 및 그�
    doctl compute domain records list voyagerss.com      # (선택) doctl 설치 시
    ```
 
-사설/CGNAT 주소(10.x, 192.168.x, 100.64–127.x 등)가 감지되면 스크립트가 **갱신을 거부**합니다 (`DDNS_FORCE=1`로 캐시 무시하고 재확인).
+### 3-b. AWS Route 53 (`DDNS_PROVIDER=route53`)
+
+1. Route 53 → Hosted zones → `voyagerss.com` → **Hosted zone ID** 를 `.env`의 `R53_HOSTED_ZONE_ID`에. 프로덕션 레코드(`voyagerss.com`, `www`, `api` → `159.223.35.219`)는 수정하지 않습니다 (스크립트도 거부).
+2. IAM 사용자(예: `voyagerss-macmini-ddns`)에 [`iam-route53-ddns-policy.json`](macmini/iam-route53-ddns-policy.json) 연결 — `HOSTED_ZONE_ID`를 실제 값으로, 서브도메인을 바꿨다면 `local.voyagerss.com`도 수정. 이 정책은 **해당 zone의 `local.voyagerss.com` A 레코드 UPSERT만** 허용합니다.
+   ```bash
+   aws iam create-policy --policy-name voyagerss-macmini-ddns --policy-document file://meta/deploy/macmini/iam-route53-ddns-policy.json
+   aws configure --profile voyagerss-ddns        # 액세스 키 입력 → .env 에 DDNS_AWS_PROFILE=voyagerss-ddns
+   ```
+3. 스크립트 동작: 공인 IP가 마지막 값과 같으면 종료 → `aws route53 list-resource-record-sets`로 현재 A 값 확인 → 다를 때만 `change-resource-record-sets` **UPSERT** (TTL 60).
+4. 확인:
+   ```bash
+   meta/deploy/macmini/scripts/ddns-update.sh
+   aws route53 list-resource-record-sets --hosted-zone-id <ID> --query "ResourceRecordSets[?Name=='local.voyagerss.com.']" --profile voyagerss-ddns
+   ```
+
+### 공통
+
+- 다른 DDNS 서비스: `DDNS_PROVIDER=url`, `DDNS_UPDATE_URL=...{ip}...`.
+- 사설/CGNAT 주소(10.x, 192.168.x, 100.64–127.x 등)가 감지되면 스크립트가 **갱신을 거부**합니다 (`DDNS_FORCE=1`로 캐시 무시하고 재확인).
+- 자체 점검: `meta/deploy/macmini/scripts/ddns-update.test.sh` (mock API / 가짜 `aws`로 두 제공자 모두 검사).
 
 ## 4. 설치 및 실행
 
@@ -130,16 +156,25 @@ curl -sI https://local.voyagerss.com/api/aviation/charts/cycle | grep -iE "HTTP/
 - staging(`ACME_CA` 주석 해제)으로 성공을 확인한 뒤 그 줄을 다시 주석 처리하고 `docker compose ... up -d caddy` → 실제 인증서 발급. issuer에 `(STAGING)`이 없어야 정상.
 - 인증서·ACME 계정은 `caddy-data` 볼륨에 저장되어 재빌드해도 유지되고, 만료 전 자동 갱신됩니다.
 
-### 선택: DNS-01 (DigitalOcean DNS, `caddy-dns/digitalocean`)
+### 선택: DNS-01 (TLS-ALPN-01 대신)
 
-443이 외부에서 막혀 있거나(ISP 차단) 포트를 열기 전에 인증서를 받고 싶을 때:
+443이 외부에서 막혀 있거나(ISP 차단) 포트를 열기 전에 인증서를 받고 싶을 때. zone NS가 있는 제공자를 고릅니다.
 
+DigitalOcean (`caddy-dns/digitalocean`):
 ```
-TLS_MODE=dns
+TLS_MODE=digitalocean
 DO_API_TOKEN=<domain:read + domain:update(+create) 토큰>
 ```
 
-`docker compose ... up -d --build caddy`. Caddy가 `_acme-challenge.local` TXT 레코드를 만들었다 지웁니다. 발급에는 인바운드 포트가 필요 없지만, 사이트 접속 자체에는 여전히 443 경로가 필요합니다.
+Route 53 (`caddy-dns/route53`) — [`iam-route53-acme-policy.json`](macmini/iam-route53-acme-policy.json) (`_acme-challenge.local.voyagerss.com` TXT의 CREATE/UPSERT/DELETE + `GetChange`만 허용)을 연결한 별도 IAM 사용자:
+```
+TLS_MODE=route53
+R53_HOSTED_ZONE_ID=Z...
+AWS_ACCESS_KEY_ID=AKIA...
+AWS_SECRET_ACCESS_KEY=...
+```
+
+`docker compose ... up -d --build caddy`. Caddy가 `_acme-challenge.local.voyagerss.com` TXT 레코드를 만들었다 지웁니다. 발급에는 인바운드 포트가 필요 없지만, 사이트 접속 자체에는 여전히 443 경로가 필요합니다.
 
 ### 선택: Basic Auth (개발 사이트 비공개)
 
@@ -161,11 +196,13 @@ docker run --rm caddy:2-alpine caddy hash-password --plaintext '비밀번호'
 |---|---|---|
 | 외부에서 접속 시간 초과, LAN에선 됨 | ISP 443 차단 / 포트포워딩 오류 | 휴대폰 LTE로 `https://local.voyagerss.com` 시도, 공유기 포워딩 대상 IP 재확인. 일부 ISP·게이트웨이(보안 기능)가 인바운드 443을 막음 → ISP 문의, 임시로 Tailscale(아래 7장) 사용 |
 | 공유기 WAN IP ≠ `api.ipify.org` | 이중 NAT 또는 CGNAT(WAN이 100.64.x 등) | 이중 NAT: ISP 모뎀을 브리지 모드로 하거나 모뎀에도 443 포워딩. CGNAT: 포트포워딩 불가 → ISP에 공인 IP 요청, 또는 Tailscale |
-| `tls-alpn-01 ... connection refused/timeout` | 443이 Caddy까지 도달하지 않음 | 위 두 항목 확인. 임시로 `TLS_MODE=dns`로 인증서부터 발급 |
+| `tls-alpn-01 ... connection refused/timeout` | 443이 Caddy까지 도달하지 않음 | 위 두 항목 확인. 임시로 `TLS_MODE=digitalocean`/`route53`로 인증서부터 발급 |
 | `rateLimited` / too many certificates | Let's Encrypt 발급 한도 | `ACME_CA` staging으로 시험, `caddy-data` 볼륨 삭제 금지 |
 | 집 안 Wi‑Fi에서만 도메인 접속 불가 | 공유기 NAT loopback(헤어핀) 미지원 | Mac/휴대폰 `/etc/hosts` 또는 공유기 내부 DNS에 `local.voyagerss.com → 192.168.0.50` |
 | DNS가 엉뚱한 IP | DDNS가 VPN 출구 IP를 기록(아래 AXGATE) | `/tmp/voyagerss-ddns.log` 확인, `DDNS_INTERFACE=en0` |
-| DDNS `401 Unauthorized` / `403` | 토큰 만료·scope 부족 | `domain:read`/`domain:update` scope 토큰 재발급, 키체인 항목 갱신 |
+| DDNS `401 Unauthorized` / `403` (DigitalOcean) | 토큰 만료·scope 부족 | `domain:read`/`domain:update` scope 토큰 재발급, 키체인 항목 갱신 |
+| `AccessDenied` (Route 53) | IAM 정책의 zone ID·레코드 이름 불일치 | 정책의 `HOSTED_ZONE_ID`, `local.voyagerss.com`(소문자, 끝 점 없음) 확인 |
+| DDNS는 성공했는데 DNS가 안 바뀜 | NS가 다른 제공자를 가리킴 | `dig +short NS voyagerss.com` 결과와 `DDNS_PROVIDER` 일치시키기 |
 | 재부팅 후 사이트 안 뜸 | 자동 로그인 꺼짐 / Docker 미기동 | 자동 로그인 확인, `/tmp/voyagerss-stack.log` |
 
 ### 회사 VPN (AXGATE)
