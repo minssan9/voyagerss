@@ -1,0 +1,74 @@
+# Self-hosted dev server on the Mac mini (Apple Silicon, Docker Desktop or OrbStack).
+# Additive to the DigitalOcean deployment (meta/deploy/docker-compose.prod.yml is untouched).
+# Builds arm64 images from source; Caddy terminates HTTPS and serves FE + /api on one origin.
+#
+# Run from repo root (see meta/deploy/DEPLOY-MACMINI.md):
+#   docker compose -f meta/deploy/macmini/docker-compose.yml --env-file meta/deploy/macmini/.env up -d --build
+
+services:
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ../../../backend
+    restart: unless-stopped
+    depends_on:
+      - redis
+    env_file:
+      - ../../../.env
+    environment:
+      NODE_ENV: production
+      BACKEND_PORT: "9002"
+      BACKEND_HOST: "0.0.0.0"
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      CHART_STORAGE_DIR: /charts
+    extra_hosts:
+      - "db-host:host-gateway"
+    volumes:
+      - backend-data:/app/data
+      - ${CHART_STORAGE_HOST_DIR:-./chart-storage}:/charts
+
+  frontend:
+    build:
+      context: ../../../frontend
+      args:
+        VITE_API_BASE_URL: /api
+        VITE_API_URL: ${PUBLIC_ORIGIN}
+        VITE_API_WEB: ${PUBLIC_ORIGIN}
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - backend
+      - frontend
+    environment:
+      TS_HOSTNAME: ${TS_HOSTNAME}
+    ports:
+      - "80:80"
+      - "443:443"
+      # Plain HTTP for Cloudflare Tunnel / local smoke tests only.
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ${TS_CERT_DIR:-./certs}:/certs:ro
+      - caddy-data:/data
+
+  # Optional: custom domain without opening ports. `--profile tunnel` + CLOUDFLARE_TUNNEL_TOKEN.
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    profiles: ["tunnel"]
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    depends_on:
+      - caddy
+
+volumes:
+  backend-data:
+  caddy-data:

@@ -1,0 +1,33 @@
+# Mac mini dev server — see meta/deploy/DEPLOY-MACMINI.md
+
+(app) {
+	encode gzip
+	handle /api/* {
+		reverse_proxy backend:9002
+	}
+	handle /socket.io/* {
+		reverse_proxy backend:9002
+	}
+	handle /health {
+		reverse_proxy backend:9002
+	}
+	handle {
+		reverse_proxy frontend:80
+	}
+}
+
+# (a) Tailscale MagicDNS name, cert from `tailscale cert` (scripts/renew-tailscale-cert.sh)
+{$TS_HOSTNAME} {
+	tls /certs/{$TS_HOSTNAME}.crt /certs/{$TS_HOSTNAME}.key
+	import app
+}
+
+# Plain HTTP for Cloudflare Tunnel (service URL http://caddy:8080) and local smoke tests.
+:8080 {
+	import app
+}
+
+# (b) Optional custom domain with automatic Let's Encrypt (needs public 80/443 forwarded to this Mac).
+# dev.example.com {
+# 	import app
+# }

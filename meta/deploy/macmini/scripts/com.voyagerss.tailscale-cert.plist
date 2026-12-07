@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Install: see meta/deploy/DEPLOY-MACMINI.md. Replace REPO_DIR with the checkout path. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.voyagerss.tailscale-cert</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>REPO_DIR/meta/deploy/macmini/scripts/renew-tailscale-cert.sh</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/Applications/Tailscale.app/Contents/MacOS</string>
+  </dict>
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key>
+    <integer>4</integer>
+    <key>Minute</key>
+    <integer>17</integer>
+  </dict>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>StandardOutPath</key>
+  <string>/tmp/voyagerss-tailscale-cert.log</string>
+  <key>StandardErrorPath</key>
+  <string>/tmp/voyagerss-tailscale-cert.log</string>
+</dict>
+</plist>
