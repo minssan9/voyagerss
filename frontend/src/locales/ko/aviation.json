@@ -131,6 +131,36 @@
         "validationFailed": "데이터 검증 실패",
         "validateFailed": "검증 실패: {message}"
       }
+    },
+    "charts": {
+      "title": "KLGC 주변 FAA 차트",
+      "subtitle": "KLGC 100 NM 이내 공용 공항 {count}곳",
+      "search": "Ident 또는 이름 검색 (예: CSG, AUBURN)",
+      "allStates": "전체",
+      "towered": "Towered",
+      "nonTowered": "Non-towered",
+      "home": "기준 공항",
+      "noResults": "검색 결과가 없습니다.",
+      "back": "공항 목록",
+      "loading": "FAA d-TPP 차트 목록 불러오는 중…",
+      "loadError": "FAA 차트 목록을 불러오지 못했습니다.",
+      "retry": "다시 시도",
+      "noCharts": "이 공항에는 d-TPP 차트가 없습니다.",
+      "view": "보기",
+      "download": "다운로드",
+      "references": "참고 자료",
+      "searchPage": "검색 페이지",
+      "groups": {
+        "APD": "Airport Diagram",
+        "HOT": "Hot Spots",
+        "LAH": "LAHSO",
+        "MIN": "Takeoff / Alternate Minimums",
+        "ODP": "Obstacle Departure (ODP)",
+        "DP": "Departure (SID)",
+        "STR": "Arrival (STAR)",
+        "IAP": "Instrument Approach (IAP)",
+        "DAU": "Diverse Vector Area"
+      }
     }
   }
 }

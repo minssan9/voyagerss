@@ -67,6 +67,14 @@
 - Route: `/auth/callback`
 - Page: `frontend/src/views/common/auth/AuthCallback.vue`
 
+## FAA 차트 (KLGC 주변 공항)
+- Route: `/aviation/charts`
+- Page: `frontend/src/modules/aviation/views/ChartBrowser.vue`
+
+## FAA 차트 — 공항별 d-TPP
+- Route: `/aviation/charts/:ident`
+- Page: `frontend/src/modules/aviation/views/ChartAirport.vue`
+
 ## 401
 - Route: `/401`
 - Page: `frontend/src/views/common/error/401.vue`

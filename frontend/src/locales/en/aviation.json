@@ -131,6 +131,36 @@
         "validationFailed": "Data validation failed",
         "validateFailed": "Validation failed: {message}"
       }
+    },
+    "charts": {
+      "title": "FAA charts near KLGC",
+      "subtitle": "{count} public-use airports within 100 NM of KLGC",
+      "search": "Search ident or name (e.g. CSG, AUBURN)",
+      "allStates": "All",
+      "towered": "Towered",
+      "nonTowered": "Non-towered",
+      "home": "Home field",
+      "noResults": "No matching airports.",
+      "back": "Airports",
+      "loading": "Loading FAA d-TPP charts…",
+      "loadError": "Could not load the FAA chart list.",
+      "retry": "Retry",
+      "noCharts": "No d-TPP charts for this airport.",
+      "view": "View",
+      "download": "Download",
+      "references": "References",
+      "searchPage": "search page",
+      "groups": {
+        "APD": "Airport Diagram",
+        "HOT": "Hot Spots",
+        "LAH": "LAHSO",
+        "MIN": "Takeoff / Alternate Minimums",
+        "ODP": "Obstacle Departure (ODP)",
+        "DP": "Departure (SID)",
+        "STR": "Arrival (STAR)",
+        "IAP": "Instrument Approach (IAP)",
+        "DAU": "Diverse Vector Area"
+      }
     }
   }
 }

@@ -44,6 +44,8 @@
     "platform": "Platform",
     "billing": "Billing",
     "paymentsAdmin": "Consulting payments",
-    "contentAdmin": "Consulting site text"
+    "contentAdmin": "Consulting site text",
+    "aviationCharts": "FAA charts",
+    "aviationChartAirport": "Airport charts"
   }
 }

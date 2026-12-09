@@ -1,0 +1,73 @@
+# Self-hosted dev server on the Mac mini (Apple Silicon, Docker Desktop or OrbStack).
+# Additive to the DigitalOcean deployment (meta/deploy/docker-compose.prod.yml is untouched).
+# Only Caddy publishes a port (443); backend/frontend/redis are reachable on the compose network only.
+#
+# Run from repo root (see meta/deploy/DEPLOY-MACMINI.md):
+#   docker compose -f meta/deploy/macmini/docker-compose.yml --env-file meta/deploy/macmini/.env up -d --build
+
+services:
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ../../../backend
+    restart: unless-stopped
+    depends_on:
+      - redis
+    env_file:
+      - ../../../.env
+    environment:
+      NODE_ENV: production
+      BACKEND_PORT: "9002"
+      BACKEND_HOST: "0.0.0.0"
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      CHART_STORAGE_DIR: /charts
+    extra_hosts:
+      - "db-host:host-gateway"
+    volumes:
+      - backend-data:/app/data
+      - ${CHART_STORAGE_HOST_DIR:-./chart-storage}:/charts
+
+  frontend:
+    build:
+      context: ../../../frontend
+      args:
+        VITE_API_BASE_URL: /api
+        VITE_API_URL: https://${SITE_DOMAIN:?set SITE_DOMAIN in meta/deploy/macmini/.env}
+        VITE_API_WEB: https://${SITE_DOMAIN}
+    restart: unless-stopped
+
+  caddy:
+    build: ./caddy
+    restart: unless-stopped
+    depends_on:
+      - backend
+      - frontend
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL in meta/deploy/macmini/.env}
+      ACME_CA: ${ACME_CA:-https://acme-v02.api.letsencrypt.org/directory}
+      TLS_MODE: ${TLS_MODE:-alpn}
+      DO_API_TOKEN: ${DO_API_TOKEN:-}
+      R53_HOSTED_ZONE_ID: ${R53_HOSTED_ZONE_ID:-}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      BASIC_AUTH: ${BASIC_AUTH:-off}
+      BASIC_AUTH_USER: ${BASIC_AUTH_USER:-dev}
+      BASIC_AUTH_HASH: ${BASIC_AUTH_HASH:-}
+    ports:
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # Certificates + ACME account; keep across rebuilds to avoid Let's Encrypt rate limits.
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  backend-data:
+  caddy-data:
+  caddy-config:

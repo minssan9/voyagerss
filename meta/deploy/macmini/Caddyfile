@@ -1,0 +1,102 @@
+# Mac mini dev server — meta/deploy/DEPLOY-MACMINI.md
+# Only :443 is published. Mode switches come from meta/deploy/macmini/.env:
+#   TLS_MODE=alpn  Let's Encrypt TLS-ALPN-01 on 443 (router forwards 443 only)
+#   TLS_MODE=digitalocean | route53   Let's Encrypt DNS-01 via the DNS provider API (no inbound port needed for issuance)
+#   BASIC_AUTH=on  password-protect the whole dev site
+{
+	email {$ACME_EMAIL}
+	acme_ca {$ACME_CA:https://acme-v02.api.letsencrypt.org/directory}
+	# HTTP (:80) is not forwarded, so no HTTP listener / redirect.
+	auto_https disable_redirects
+	servers {
+		protocols h1 h2
+	}
+}
+
+(tls-alpn) {
+	tls {
+		issuer acme {
+			disable_http_challenge
+		}
+	}
+}
+
+(tls-digitalocean) {
+	tls {
+		issuer acme {
+			disable_http_challenge
+			disable_tlsalpn_challenge
+			dns digitalocean {env.DO_API_TOKEN}
+			resolvers 1.1.1.1
+		}
+	}
+}
+
+# Credentials from AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY (IAM policy: iam-route53-acme-policy.json).
+(tls-route53) {
+	tls {
+		issuer acme {
+			disable_http_challenge
+			disable_tlsalpn_challenge
+			dns route53 {
+				hosted_zone_id {$R53_HOSTED_ZONE_ID}
+			}
+			resolvers 1.1.1.1
+		}
+	}
+}
+
+(auth-off) {
+}
+
+(auth-on) {
+	basic_auth {
+		{$BASIC_AUTH_USER:dev} {$BASIC_AUTH_HASH}
+	}
+}
+
+(security-headers) {
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		X-Robots-Tag "noindex, nofollow"
+		-Server
+	}
+}
+
+{$SITE_DOMAIN} {
+	import tls-{$TLS_MODE:alpn}
+	import security-headers
+	import auth-{$BASIC_AUTH:off}
+	encode zstd gzip
+
+	handle /api/* {
+		reverse_proxy backend:9002
+	}
+	handle /socket.io/* {
+		reverse_proxy backend:9002
+	}
+	handle /health {
+		reverse_proxy backend:9002
+	}
+	handle {
+		reverse_proxy frontend:80
+	}
+
+	log {
+		output stdout
+		format console
+	}
+}
+
+# Secondary: also serve the Tailscale MagicDNS name with a `tailscale cert` cert
+# (scripts/renew-tailscale-cert.sh; mount TS_CERT_DIR at /certs in docker-compose.yml first).
+# macmini-min.your-tailnet.ts.net {
+# 	tls /certs/macmini-min.your-tailnet.ts.net.crt /certs/macmini-min.your-tailnet.ts.net.key
+# 	import security-headers
+# 	reverse_proxy /api/* backend:9002
+# 	reverse_proxy frontend:80
+# }

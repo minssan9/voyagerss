@@ -1,0 +1,221 @@
+.page-faa-charts {
+  max-width: 720px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding-bottom: 32px;
+  background: var(--voy-bg);
+  color: var(--voy-text);
+}
+
+.page-faa-charts__header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 12px 10px;
+  background: linear-gradient(145deg, #06d6a0, #118ab2);
+  color: #fff;
+}
+
+.page-faa-charts__title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.page-faa-charts__title-name {
+  margin-left: 6px;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.page-faa-charts__subtitle {
+  font-size: 0.8rem;
+  opacity: 0.95;
+}
+
+.page-faa-charts__cycle {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: var(--voy-radius-sm);
+  background: rgba(255, 255, 255, 0.25);
+  font-weight: 600;
+}
+
+.page-faa-charts__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #fff;
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+
+.page-faa-charts__states .q-btn {
+  font-weight: 600;
+}
+
+.page-faa-charts__band {
+  margin: 12px 8px 0;
+  overflow: hidden;
+  border: 1px solid var(--voy-border-strong);
+  border-radius: var(--voy-radius-sm);
+  background: var(--voy-surface);
+}
+
+.page-faa-charts__band-title {
+  padding: 6px 12px;
+  background: var(--voy-primary-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--voy-primary-dark);
+}
+
+.page-faa-charts__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 64px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--voy-border);
+  color: inherit;
+  text-decoration: none;
+
+  &:active {
+    background: var(--voy-primary-muted);
+  }
+}
+
+.page-faa-charts__ident {
+  flex: 0 0 52px;
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--voy-primary);
+}
+
+.page-faa-charts__main {
+  flex: 1;
+  min-width: 0;
+}
+
+.page-faa-charts__name {
+  overflow: hidden;
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.page-faa-charts__meta {
+  font-size: 0.75rem;
+  color: var(--voy-text-secondary);
+}
+
+.page-faa-charts__tags {
+  display: flex;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.page-faa-charts__tag {
+  padding: 0 6px;
+  border: 1px solid var(--voy-border-strong);
+  border-radius: var(--voy-radius-sm);
+  font-size: 0.7rem;
+  line-height: 1.5;
+  color: var(--voy-text-secondary);
+}
+
+.page-faa-charts__tag--towered {
+  border-color: transparent;
+  background: #118ab2;
+  color: #fff;
+}
+
+.page-faa-charts__tag--iap {
+  border-color: transparent;
+  background: var(--voy-success);
+  color: #fff;
+}
+
+.page-faa-charts__side {
+  flex: 0 0 auto;
+  text-align: right;
+}
+
+.page-faa-charts__dist {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.page-faa-charts__brg {
+  font-size: 0.75rem;
+  color: var(--voy-text-secondary);
+}
+
+.page-faa-charts__empty,
+.page-faa-charts__status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 32px 16px;
+  color: var(--voy-text-secondary);
+  text-align: center;
+}
+
+.page-faa-charts__cycle-info {
+  margin: 10px 8px 0;
+  font-size: 0.75rem;
+  color: var(--voy-text-secondary);
+}
+
+.page-faa-charts__chart {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 52px;
+  padding: 4px 4px 4px 12px;
+  border-top: 1px solid var(--voy-border);
+}
+
+.page-faa-charts__chart-name {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--voy-text);
+  text-decoration: none;
+
+  .q-icon {
+    color: var(--voy-error);
+    font-size: 1.2rem;
+  }
+}
+
+.page-faa-charts__link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 4px 12px;
+  border-top: 1px solid var(--voy-border);
+  font-size: 0.9rem;
+  color: var(--voy-primary);
+  text-decoration: none;
+
+  a {
+    padding: 4px 8px;
+    border: 1px solid var(--voy-border-strong);
+    border-radius: var(--voy-radius-sm);
+    color: var(--voy-primary);
+    font-size: 0.8rem;
+    text-decoration: none;
+  }
+}

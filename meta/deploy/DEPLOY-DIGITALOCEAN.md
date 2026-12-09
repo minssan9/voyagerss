@@ -16,6 +16,7 @@
 |------|---------|
 | [`meta/deploy/docker-compose.yml`](docker-compose.yml) | Local dev: build from source |
 | [`meta/deploy/docker-compose.prod.yml`](docker-compose.prod.yml) | Production: GHCR images only (no `build:`) |
+| [`meta/deploy/macmini/docker-compose.yml`](macmini/docker-compose.yml) | Self-hosted Mac mini dev server — see [DEPLOY-MACMINI.md](DEPLOY-MACMINI.md) |
 | [`.env.production.example`](../../.env.production.example) | Production env template; compose vars `GITHUB_OWNER`, `IMAGE_TAG` in comments |
 
 ### Local Docker (from repo root)

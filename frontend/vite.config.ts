@@ -39,6 +39,8 @@ export default defineConfig(({ mode }) => {
         },
         workbox: {
           globPatterns: ['**/*.{ts,js,css,html,ico,png,svg}'],
+          // API responses opened in a tab (e.g. FAA chart PDFs) must not be answered with the SPA shell.
+          navigateFallbackDenylist: [/^\/api\//],
           maximumFileSizeToCacheInBytes: 10000000,
           disableDevLogs: true,
           sourcemap: true,
