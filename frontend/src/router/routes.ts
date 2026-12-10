@@ -24,6 +24,8 @@ const commonRoutes: RouteRecordRaw[] = [
     { path: '/consulting-admin/payments', name: 'consulting-payments-admin', component: () => import('@/views/admin/ConsultingPaymentsAdminView.vue'), meta: { icon: 'payments', hidden: true, requiresAuth: true, roles: ['ADMIN'], loginPath: '/login', titleKey: 'routes.paymentsAdmin' } },
     { path: '/consulting-admin/content', name: 'consulting-content-admin', component: () => import('@/views/admin/ConsultingContentAdminView.vue'), meta: { icon: 'edit_note', hidden: true, requiresAuth: true, roles: ['ADMIN'], loginPath: '/login', titleKey: 'routes.contentAdmin' } },
     { path: '/feedback-admin', name: 'feedback-admin', component: () => import('@/views/admin/FeedbackAdminView.vue'), meta: { icon: 'feedback', hidden: true, requiresAuth: true, roles: ['ADMIN'], loginPath: '/login', titleKey: 'routes.feedbackAdmin' } },
+    { path: '/help', name: 'help', component: () => import('@/views/help/HelpView.vue'), meta: { icon: 'help', titleKey: 'routes.help', public: true, hidden: true } },
+    { path: '/help/:section', name: 'help-section', component: () => import('@/views/help/HelpView.vue'), meta: { icon: 'help', titleKey: 'routes.help', public: true, hidden: true } },
 ];
 
 // ─── Auth & Account Routes ───────────────────────────────────────

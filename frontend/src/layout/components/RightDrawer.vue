@@ -193,7 +193,8 @@ watch(locale, (newLocale) => {
 })
 
 const openHelp = () => {
-  window.open(`${import.meta.env.VITE_API_WEB}/help`, '_blank')
+  const href = router.resolve({ name: 'help' }).href
+  window.open(href, '_blank')
 }
 
 const openFeedback = () => {

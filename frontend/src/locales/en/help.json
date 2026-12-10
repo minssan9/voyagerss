@@ -1,0 +1,71 @@
+{
+  "help": {
+    "title": "Help",
+    "subtitle": "How to use menus and screens. Focused on features added or changed recently.",
+    "updated": "Recent updates (Dec 2026)",
+    "back": "All help topics",
+    "openScreen": "Open screen",
+    "headingWhat": "What it is",
+    "headingHow": "How to use it",
+    "headingRecent": "What changed recently",
+
+    "sections": {
+      "aviation-charts": {
+        "title": "FAA charts",
+        "blurb": "d-TPP charts near KLGC, map overlay, offline cache",
+        "what": "Under Aviation → FAA charts you browse procedure charts (d-TPP) for public-use airports within 100 NM of KLGC. Open PDFs per airport, then use the layers icon for a map overlay with position and flight phase.",
+        "how": [
+          "Go to Aviation → FAA charts (`/aviation/charts`).",
+          "Pick an airport by distance band (0–30 / 30–60 / 60–100 NM) or search / GA·AL filter.",
+          "On the airport page, open Airport Diagram, SID/STAR, IAP, and other groups as PDF. Use the download icon to save a file.",
+          "Use the layers icon on a chart row to open the overlay. Enable browser GPS or tracker position; optional radio capture can help label phase.",
+          "Charts you open online are cached on the device so you can keep using cached airport and overlay views offline."
+        ],
+        "recent": "Map overlay, flight-track API, IndexedDB offline cache, and an Aviation menu entry for FAA charts were added."
+      },
+      "consulting": {
+        "title": "Consulting site",
+        "blurb": "Landing, portfolio, documents, membership / hourly booking, legal",
+        "what": "The public home (`/`) is the AI architecture consulting landing. Portfolio, document intake, checkout (membership / hourly), and legal pages share the same brand.",
+        "how": [
+          "On home, read services, pricing, and FAQ. Prices come from the server product-price table.",
+          "Use header or footer links for portfolio (`/portfolio`) and documents (`/consulting/documents`).",
+          "Membership and hourly checkout require login; after login you return to the same flow.",
+          "Terms, refund, and privacy live at `/legal/terms`, `/legal/refund`, `/legal/privacy` (ko / en / ja)."
+        ],
+        "recent": "Anonymized portfolio, Paddle checkout and DB pricing, multilingual legal pages, unified theme, and header light/dark toggle landed."
+      },
+      "billing": {
+        "title": "Billing",
+        "blurb": "Your subscriptions and payments; cancel or resume renewal",
+        "what": "Signed-in users review consulting membership status and payment history here.",
+        "how": [
+          "Open `/account/billing` or Billing from the account menu.",
+          "On the membership card, check renewal or scheduled cancel, then cancel auto-renewal or resume it.",
+          "Use the table below for past payments (product, amount, date)."
+        ],
+        "recent": "Account billing with cancel/resume renewal was added."
+      },
+      "consulting-admin": {
+        "title": "Consulting admin",
+        "blurb": "Payments / refunds and site copy (DB)",
+        "what": "ADMIN accounts reach these from the right drawer System section: operate payments/subscriptions and edit landing copy.",
+        "how": [
+          "Right drawer → Consulting payments (`/consulting-admin/payments`): refund payments, cancel subscriptions.",
+          "Right drawer → Consulting site text (`/consulting-admin/content`): edit per-locale JSON; saving applies immediately for that language."
+        ],
+        "recent": "Payments admin and site-content admin were added. Unit prices are managed in the product_price table."
+      },
+      "appearance": {
+        "title": "Theme",
+        "blurb": "Light / dark mode",
+        "what": "Toggle light and dark from the header or right drawer. The choice is stored in this browser.",
+        "how": [
+          "Use the theme icon next to the user menu, or Light/Dark in the right drawer.",
+          "Login and signup screens follow the same color tokens in both modes."
+        ],
+        "recent": "Header theme toggle and dark-mode polish on auth pages were added."
+      }
+    }
+  }
+}

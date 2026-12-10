@@ -4,6 +4,7 @@
     "platform": "プラットフォーム",
     "billing": "お支払い管理",
     "paymentsAdmin": "コンサルティング決済",
-    "contentAdmin": "コンサルティングサイト文言"
+    "contentAdmin": "コンサルティングサイト文言",
+    "help": "ヘルプ"
   }
 }
