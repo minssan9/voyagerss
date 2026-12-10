@@ -33,6 +33,12 @@ const routes: RouteRecordRaw[] = [
                 meta: { icon: 'psychology', titleKey: 'routes.visionJudge' }
             },
             {
+                path: 'scan',
+                name: 'vision-scan',
+                component: () => import('@/modules/vision/views/VisionScan.vue'),
+                meta: { icon: 'view_in_ar', titleKey: 'routes.visionScan' }
+            },
+            {
                 path: 'airspace',
                 name: 'vision-airspace',
                 component: () => import('@/modules/vision/views/AirspaceMonitor.vue'),

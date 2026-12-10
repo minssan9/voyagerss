@@ -199,3 +199,29 @@
   background: #0a84ff;
   border-radius: 2px 2px 0 0;
 }
+
+.page-scan__steps {
+  margin: 8px 0 0;
+  list-style: decimal;
+  padding-left: 20px;
+  color: #475569;
+  line-height: 1.6;
+}
+
+.page-scan__downloads {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+@media (max-width: 599px) {
+  .page-scan__item {
+    flex-wrap: wrap;
+  }
+
+  .page-scan__downloads {
+    padding-left: 0;
+    width: 100%;
+    justify-content: flex-start;
+  }
+}

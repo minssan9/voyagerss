@@ -246,3 +246,8 @@
 ## 비전 판정
 - Route: `/vision/judge`
 - Page: `frontend/src/modules/vision/views/VisionJudgeTest.vue`
+
+## 비전 3D 스캔
+- Route: `/vision/scan`
+- Page: `frontend/src/modules/vision/views/VisionScan.vue`
+- Selectors: `[data-testid="scan-photos"]`, `[data-testid="scan-submit"]`, `[data-testid="scan-item"]`
