@@ -75,6 +75,12 @@
 - Route: `/aviation/charts/:ident`
 - Page: `frontend/src/modules/aviation/views/ChartAirport.vue`
 
+## FAA 차트 — 지도 오버레이
+- Route: `/aviation/charts/:ident/overlay?pdf=&cycle=&code=&name=`
+- Page: `frontend/src/modules/aviation/views/ChartOverlay.vue`
+- Map: `frontend/src/modules/aviation/components/ChartMapViewer.vue`
+- Entry: layers icon on each chart row in `ChartAirport.vue`
+
 ## 401
 - Route: `/401`
 - Page: `frontend/src/views/common/error/401.vue`

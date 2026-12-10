@@ -36,6 +36,120 @@
   opacity: 0.95;
 }
 
+.page-faa-charts__ad {
+  margin: 10px 8px 0;
+  padding: 10px 12px;
+  border: 1px solid var(--voy-border-strong);
+  border-radius: var(--voy-radius-sm);
+  background: var(--voy-surface);
+}
+
+.page-faa-charts__ad--missing {
+  border-style: dashed;
+}
+
+.page-faa-charts__ad-name {
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.page-faa-charts__ad-note {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--voy-text-secondary);
+}
+
+.page-faa-charts__ad-grid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  margin: 0;
+  font-size: 0.8rem;
+
+  dt {
+    margin: 0;
+    font-weight: 600;
+    color: var(--voy-text-secondary);
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.page-faa-charts__offline-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 8px 0;
+  padding: 10px 12px;
+  border-radius: var(--voy-radius-sm);
+  background: rgba(255, 193, 7, 0.2);
+  border: 1px solid rgba(255, 193, 7, 0.45);
+  font-size: 0.85rem;
+  color: #5c4a00;
+}
+
+.page-faa-charts__cached-ident {
+  padding: 8px 12px 4px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--voy-primary-dark);
+  border-top: 1px solid var(--voy-border);
+
+  &:first-of-type {
+    border-top: none;
+  }
+}
+
+.page-faa-charts__chart--cached {
+  color: inherit;
+  text-decoration: none;
+
+  &:active {
+    background: var(--voy-primary-muted);
+  }
+}
+
+.page-faa-charts__chart-cached {
+  flex: 0 0 auto;
+  padding: 0 6px;
+  border-radius: var(--voy-radius-sm);
+  background: var(--voy-primary-muted);
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--voy-primary-dark);
+  text-transform: uppercase;
+}
+
+.page-faa-charts__chart-name--btn {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+}
+
+.page-faa-charts__chart-name--disabled {
+  flex: 1;
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.page-faa-charts__offline-badge {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: var(--voy-radius-sm);
+  background: rgba(255, 255, 255, 0.3);
+  font-size: 0.7rem;
+  font-weight: 600;
+  vertical-align: middle;
+
+  &--muted {
+    background: rgba(0, 0, 0, 0.2);
+  }
+}
+
 .page-faa-charts__cycle {
   margin-left: 6px;
   padding: 1px 6px;
@@ -197,6 +311,177 @@
     color: var(--voy-error);
     font-size: 1.2rem;
   }
+}
+
+.page-faa-charts__overlay-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  min-height: 40px;
+  color: var(--voy-primary);
+  text-decoration: none;
+}
+
+.page-faa-overlay {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--voy-bg);
+  color: var(--voy-text);
+}
+
+.page-faa-overlay__header {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  background: linear-gradient(145deg, #06d6a0, #118ab2);
+  color: #fff;
+}
+
+.page-faa-overlay__title {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.page-faa-overlay__ident {
+  margin-right: 6px;
+  font-family: ui-monospace, Menlo, monospace;
+}
+
+.page-faa-overlay__meta {
+  font-size: 0.75rem;
+  opacity: 0.95;
+}
+
+.page-faa-overlay__badge {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: var(--voy-radius-sm);
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.faa-overlay-map-wrap {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 45vh;
+}
+
+.faa-overlay-map {
+  flex: 1 1 auto;
+  min-height: 45vh;
+  width: 100%;
+  z-index: 0;
+}
+
+.faa-overlay-map__error {
+  padding: 8px 12px;
+  font-size: 0.85rem;
+  color: var(--voy-error);
+  background: var(--voy-surface);
+  border-bottom: 1px solid var(--voy-border);
+}
+
+.page-faa-overlay__panels {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 8px 16px;
+  border-top: 1px solid var(--voy-border-strong);
+  background: var(--voy-surface);
+}
+
+.faa-overlay-panel {
+  padding: 10px 12px;
+  border: 1px solid var(--voy-border);
+  border-radius: var(--voy-radius-sm);
+  background: var(--voy-bg);
+}
+
+.faa-overlay-panel__title {
+  margin-bottom: 8px;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.faa-overlay-panel__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+
+  .faa-overlay-panel__title {
+    margin-bottom: 0;
+  }
+}
+
+.faa-overlay-panel__toggle {
+  width: 100%;
+}
+
+.faa-overlay-panel__field {
+  margin-top: 8px;
+}
+
+.faa-overlay-panel__hint {
+  margin-top: 6px;
+  font-size: 0.8rem;
+  color: var(--voy-primary);
+}
+
+.page-faa-overlay__suggest {
+  padding: 8px 10px;
+  border-radius: var(--voy-radius-sm);
+  background: var(--voy-primary-muted);
+  font-size: 0.8rem;
+}
+
+.page-faa-overlay__error {
+  font-size: 0.8rem;
+  color: var(--voy-error);
+}
+
+.faa-overlay-aircraft-wrap {
+  background: transparent;
+  border: none;
+}
+
+.faa-overlay-aircraft {
+  position: relative;
+  width: 28px;
+  height: 28px;
+}
+
+.faa-overlay-aircraft__nose {
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  width: 0;
+  height: 0;
+  margin-left: -6px;
+  border-right: 6px solid transparent;
+  border-bottom: 12px solid #ef476f;
+  border-left: 6px solid transparent;
+}
+
+.faa-overlay-aircraft__wing {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  width: 20px;
+  height: 8px;
+  margin-left: -10px;
+  border-radius: 2px;
+  background: #ffd166;
+}
+
+.faa-overlay-symbol-tip {
+  font-size: 0.75rem;
 }
 
 .page-faa-charts__link {

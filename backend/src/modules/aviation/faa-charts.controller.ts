@@ -49,4 +49,21 @@ export class FaaChartsController {
       res.status(502).json({ result: 'ERROR', message: e.message, data: null });
     }
   }
+
+  @Get('raster/:cycle/:pdf')
+  async getRaster(@Param('cycle') cycle: string, @Param('pdf') pdf: string, @Res() res: Response) {
+    if (!isValidCycle(cycle) || !isValidPdfName(pdf)) {
+      res.status(400).json({ result: 'ERROR', message: 'Invalid chart', data: null });
+      return;
+    }
+    try {
+      const raster = await this.svc.ensureRaster(cycle, pdf);
+      res.removeHeader('Content-Security-Policy');
+      res.setHeader('Content-Type', 'image/png');
+      res.setHeader('Cache-Control', 'public, max-age=86400');
+      res.sendFile(raster.path);
+    } catch (e: any) {
+      res.status(502).json({ result: 'ERROR', message: e.message, data: null });
+    }
+  }
 }

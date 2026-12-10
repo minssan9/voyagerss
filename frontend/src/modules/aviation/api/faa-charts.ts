@@ -40,3 +40,7 @@ export async function fetchAirportCharts(ident: string): Promise<FaaAirportChart
 export function chartPdfUrl(cycle: string, pdf: string, download = false): string {
   return `${import.meta.env.VITE_API_BASE_URL}/aviation/charts/pdf/${cycle}/${pdf}${download ? '?download=1' : ''}`
 }
+
+export function chartRasterUrl(cycle: string, pdf: string): string {
+  return `${import.meta.env.VITE_API_BASE_URL}/aviation/charts/raster/${cycle}/${pdf}`
+}

@@ -25,7 +25,12 @@ services:
       REDIS_HOST: redis
       REDIS_PORT: "6379"
       CHART_STORAGE_DIR: /charts
+      # Fallback if system_config.ALLOWED_ORIGINS missing (browser login CORS).
+      ALLOWED_ORIGINS: "https://${SITE_DOMAIN},http://localhost:9003,http://127.0.0.1:9003"
+      FRONTEND_URL: "https://${SITE_DOMAIN}"
     extra_hosts:
+      # Root .env often uses host `db`; Mac mini has no db service — map to host MySQL.
+      - "db:host-gateway"
       - "db-host:host-gateway"
     volumes:
       - backend-data:/app/data

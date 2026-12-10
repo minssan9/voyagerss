@@ -97,6 +97,7 @@ import { useLayoutStore } from '@/stores/common/store_layout'
 import { useUserStore } from '@/stores/common/store_user'
 import { storeToRefs } from 'pinia'
 import { useRouter, useRoute } from 'vue-router'
+import * as moduleAccess from '@/utils/module-access'
 import SidebarItem from './SidebarItem.vue'
 
 const { t } = useI18n()
@@ -126,13 +127,16 @@ interface ProjectSection {
   children: any[]
 }
 
+function accessUser() {
+  return {
+    email: userStore.user?.email,
+    isWorker: userStore.isWorker,
+    rbacProfile: userStore.rbacProfile,
+  }
+}
+
 function canAccessModule(moduleCode: string): boolean {
-  if (userStore.isWorker) return moduleCode === 'workschd'
-  if (import.meta.env.DEV) return true
-  const profile = userStore.rbacProfile
-  if (!profile) return false
-  if (profile.isAdmin) return true
-  return profile.modules.includes(moduleCode)
+  return moduleAccess.canAccessModule(accessUser(), moduleCode)
 }
 
 const projectSections = computed<ProjectSection[]>(() => {
@@ -153,7 +157,9 @@ const projectSections = computed<ProjectSection[]>(() => {
       const visibleChildren = (r.children || []).filter((child: any) => {
         if (child.hidden || child.meta?.hidden) return false
         if (child.path === '' && child.redirect) return false
-        if (userStore.isWorker) return Boolean(child.meta?.workerNav)
+        if (userStore.isWorker && !moduleAccess.showFullModuleChildren(accessUser(), project)) {
+          return Boolean(child.meta?.workerNav)
+        }
         if (child.meta?.roles?.length) {
           if (!userStore.user?.accountRoles) return false
           const hasRole = child.meta.roles.some((role: string) =>

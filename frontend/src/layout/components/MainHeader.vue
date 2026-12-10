@@ -3,7 +3,7 @@
     <q-toolbar class="app-toolbar">
       <!-- Hamburger -->
       <q-btn
-        v-if="!userStore.isWorker"
+        v-if="showAppChrome"
         flat round dense
         :icon="layoutStore.drawerLeft ? 'close' : 'menu'"
         class="app-header__menu-btn"
@@ -14,14 +14,14 @@
       </q-btn>
 
       <!-- Brand -->
-      <router-link :to="userStore.isWorker ? { name: 'TaskListMobile' } : { name: 'platform' }" class="app-header__brand">
+      <router-link :to="userStore.isWorker && !isTestAccount ? { name: 'TaskListMobile' } : { name: 'home' }" class="app-header__brand">
         Voyagerss
       </router-link>
 
       <q-space />
 
       <!-- Desktop module nav -->
-      <nav v-if="!userStore.isWorker" class="app-header__module-nav">
+      <nav v-if="showAppChrome" class="app-header__module-nav">
         <router-link
           v-for="mod in moduleRoutes"
           :key="String(mod.name)"
@@ -34,7 +34,7 @@
       </nav>
 
       <!-- Desktop common nav -->
-      <nav v-if="!userStore.isWorker" class="app-header__common-nav">
+      <nav v-if="showAppChrome" class="app-header__common-nav">
         <router-link
           v-for="route in filteredRoutes"
           :key="String(route.name)"
@@ -75,6 +75,7 @@ import { useLayoutStore } from '@/stores/common/store_layout'
 import { useUserStore } from '@/stores/common/store_user'
 import { useRoute, useRouter } from 'vue-router'
 import { useDarkMode } from '@/composables/useDarkMode'
+import * as moduleAccess from '@/utils/module-access'
 
 const { t } = useI18n()
 const $q          = useQuasar()
@@ -83,6 +84,9 @@ const userStore   = useUserStore()
 const route       = useRoute()
 const router      = useRouter()
 const { isDark, toggleDark } = useDarkMode()
+
+const isTestAccount = computed(() => moduleAccess.isLocalTestAccount(userStore.user?.email))
+const showAppChrome = computed(() => !userStore.isWorker || isTestAccount.value)
 
 const filteredRoutes = computed(() => {
   const excludedNames = [
@@ -103,11 +107,14 @@ const MODULE_ROUTE_CODES: Record<string, string> = {
 }
 
 function canAccessModule(moduleCode: string): boolean {
-  if (import.meta.env.DEV) return true
-  const profile = userStore.rbacProfile
-  if (!profile) return false
-  if (profile.isAdmin) return true
-  return profile.modules.includes(moduleCode)
+  return moduleAccess.canAccessModule(
+    {
+      email: userStore.user?.email,
+      isWorker: userStore.isWorker,
+      rbacProfile: userStore.rbacProfile,
+    },
+    moduleCode,
+  )
 }
 
 const moduleRoutes = computed(() => {

@@ -6,5 +6,6 @@ import { VisionService } from './vision.service';
 @Module({
   controllers: [VisionController],
   providers: [VisionConfigStore, VisionService],
+  exports: [VisionConfigStore],
 })
 export class VisionModule {}

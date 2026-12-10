@@ -22,3 +22,4 @@ _bmad-output
 frontend/test-results
 .worktrees/
 .playwright-mcp
+tmp-charts/

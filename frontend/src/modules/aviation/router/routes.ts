@@ -20,6 +20,12 @@ const routes: RouteRecordRaw[] = [
                 meta: { icon: 'dashboard', titleKey: 'routes.aviationDashboard' }
             },
             {
+                path: 'charts',
+                name: 'aviation-charts',
+                component: () => import('@/modules/aviation/views/ChartBrowser.vue'),
+                meta: { icon: 'map', titleKey: 'routes.aviationCharts', public: true }
+            },
+            {
                 path: 'topics',
                 name: 'aviation-topics',
                 component: () => import('@/modules/aviation/views/TopicsManagement.vue'),
@@ -38,16 +44,16 @@ const routes: RouteRecordRaw[] = [
                 meta: { icon: 'backup', titleKey: 'routes.aviationBackups' }
             },
             {
-                path: 'charts',
-                name: 'aviation-charts',
-                component: () => import('@/modules/aviation/views/ChartBrowser.vue'),
-                meta: { icon: 'map', titleKey: 'routes.aviationCharts', public: true, layout: 'blank' }
-            },
-            {
                 path: 'charts/:ident',
                 name: 'aviation-chart-airport',
                 component: () => import('@/modules/aviation/views/ChartAirport.vue'),
-                meta: { icon: 'map', titleKey: 'routes.aviationChartAirport', public: true, layout: 'blank', hidden: true }
+                meta: { icon: 'map', titleKey: 'routes.aviationChartAirport', public: true, hidden: true }
+            },
+            {
+                path: 'charts/:ident/overlay',
+                name: 'aviation-chart-overlay',
+                component: () => import('@/modules/aviation/views/ChartOverlay.vue'),
+                meta: { icon: 'layers', titleKey: 'routes.aviationChartOverlay', public: true, hidden: true }
             }
         ]
     }
