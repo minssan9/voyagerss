@@ -90,6 +90,30 @@
       "frameNotReady": "The frame is not ready yet.",
       "webcamUnsupported": "Webcam is not available in this browser. Use HTTPS or localhost.",
       "webcamFailed": "Could not open the webcam: {detail}"
+    },
+    "scan": {
+      "title": "3D scan",
+      "lead": "Upload HEIC photos from your iPhone and the Mac mini builds a 3D model with Object Capture. The background is removed automatically.",
+      "guideTitle": "How to shoot",
+      "step1": "Set Settings › Camera › Formats to High Efficiency (HEIC). On LiDAR iPhones the photos also carry depth and gravity data, which improves the model.",
+      "step2": "Put the object on a plain background and walk around it at three heights, taking 30–100 photos with at least 70% overlap.",
+      "step3": "Flip the object and shoot again to capture the bottom.",
+      "step4": "Pick the photos from your library. If they are converted to Most Compatible (JPEG) they will be rejected.",
+      "pick": "Choose HEIC photos (10 or more)",
+      "submit": "Build 3D model ({count} photos)",
+      "heicOnly": "Only HEIC photos are accepted. Set the camera format to High Efficiency and shoot again.",
+      "tooMany": "You can upload up to {max} photos.",
+      "listTitle": "Scans",
+      "empty": "No scans yet.",
+      "photos": "{count} photos",
+      "ar": "AR preview",
+      "obj": "Download OBJ",
+      "state": {
+        "queued": "Queued",
+        "processing": "Reconstructing",
+        "done": "Done",
+        "failed": "Failed"
+      }
     }
   }
 }
