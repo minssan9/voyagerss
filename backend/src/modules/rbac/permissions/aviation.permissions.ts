@@ -51,6 +51,50 @@ const knowledgeApis: PermissionDef[] = [
   },
 ];
 
+const aviationPages: PermissionDef[] = [
+  {
+    code: 'aviation:page:home',
+    name: '항공 대시보드',
+    type: 'PAGE',
+    module: 'aviation',
+    resource: '/aviation',
+    defaultRoles: ['ADMIN', 'VIEWER', 'TEAM_LEADER', 'SUPER_ADMIN'],
+  },
+  {
+    code: 'aviation:page:charts',
+    name: 'FAA 차트',
+    type: 'PAGE',
+    module: 'aviation',
+    resource: '/aviation/charts',
+    defaultRoles: ['ADMIN', 'VIEWER', 'TEAM_LEADER', 'SUPER_ADMIN'],
+  },
+  {
+    code: 'aviation:page:topics',
+    name: '항공 토픽',
+    type: 'PAGE',
+    module: 'aviation',
+    resource: '/aviation/topics',
+    defaultRoles: ['ADMIN', 'VIEWER', 'TEAM_LEADER', 'SUPER_ADMIN'],
+  },
+  {
+    code: 'aviation:page:weather',
+    name: '항공 기상',
+    type: 'PAGE',
+    module: 'aviation',
+    resource: '/aviation/weather',
+    defaultRoles: ['ADMIN', 'VIEWER', 'TEAM_LEADER', 'SUPER_ADMIN'],
+  },
+  {
+    code: 'aviation:page:backups',
+    name: '항공 백업',
+    type: 'PAGE',
+    module: 'aviation',
+    resource: '/aviation/backups',
+    defaultRoles: ['ADMIN', 'SUPER_ADMIN'],
+  },
+];
+
 export const aviationPermissions: PermissionDef[] = [
+  ...aviationPages,
   ...knowledgeApis,
 ];

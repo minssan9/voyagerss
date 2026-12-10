@@ -19,6 +19,7 @@
     "seed:aipr": "ts-node --transpile-only prisma/seed-aipr.ts",
     "postinstall": "npm run generate",
     "test": "jest",
+    "chart:smoke": "ts-node --transpile-only -r tsconfig-paths/register -r ./src/load-env.ts scripts/chart-sample-smoke.ts",
     "scrape:workschd:funerals": "ts-node --transpile-only -r tsconfig-paths/register src/modules/workschd/scraper/run-scrape.ts",
     "ingest:primary-data:daily": "ts-node --transpile-only -r tsconfig-paths/register -r ./src/load-env.ts src/modules/primary-data/cli/run-ingestion.ts daily",
     "ingest:primary-data:backfill": "ts-node --transpile-only -r tsconfig-paths/register -r ./src/load-env.ts src/modules/primary-data/cli/run-ingestion.ts backfill",

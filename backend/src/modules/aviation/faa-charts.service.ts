@@ -1,6 +1,12 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { mkdir, readFile, rename, stat, writeFile } from 'node:fs/promises';
+import { execFile } from 'node:child_process';
+import { createReadStream } from 'node:fs';
+import { access, mkdir, readFile, rename, stat, writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { promisify } from 'node:util';
+import { loadImage } from '@napi-rs/canvas';
 
 export const FAA_DTPP_BASE = 'https://aeronav.faa.gov/d-tpp';
 
@@ -179,11 +185,144 @@ export class FaaChartsService {
     }
     this.storageState = state;
   }
+
+  async chartCacheRoot(): Promise<string> {
+    const configured = process.env.CHART_STORAGE_DIR?.trim();
+    if (configured) {
+      const root = await this.storageRoot();
+      if (root) return root;
+    }
+    // Prefer home cache: macOS tesseract/leptonica often cannot open files under /tmp.
+    const fallback = join(homedir(), '.cache', 'voyagerss-chart-cache');
+    await mkdir(fallback, { recursive: true });
+    return fallback;
+  }
+
+  rasterRelPath(cycle: string, pdf: string): string {
+    const base = pdf.toUpperCase().replace(/\.PDF$/i, '');
+    return join(cycle, 'rasters', `${base}.png`);
+  }
+
+  async getRasterPath(cycle: string, pdf: string): Promise<string | undefined> {
+    const root = await this.chartCacheRoot();
+    const abs = join(root, this.rasterRelPath(cycle, pdf));
+    try {
+      await access(abs);
+      return abs;
+    } catch {
+      return undefined;
+    }
+  }
+
+  async ensureRaster(cycle: string, pdf: string): Promise<{ path: string; width: number; height: number }> {
+    const existing = await this.getRasterPath(cycle, pdf);
+    if (existing) {
+      const dims = await this.pngDimensions(existing);
+      return { path: existing, ...dims };
+    }
+    const name = pdf.toUpperCase();
+    const pdfResult = await this.getPdf(cycle, pdf);
+    if ('status' in pdfResult) {
+      throw new Error(`FAA returned ${pdfResult.status} for ${cycle}/${name}`);
+    }
+    const root = await this.chartCacheRoot();
+    const pdfDir = join(root, cycle);
+    await mkdir(join(pdfDir, 'rasters'), { recursive: true });
+    const pdfPath = join(pdfDir, name);
+    if (!(await this.fileExists(pdfPath))) {
+      await writeFile(pdfPath, pdfResult.body);
+    }
+    const pngPath = join(root, this.rasterRelPath(cycle, pdf));
+    await this.rasterizePdfToPng(pdfPath, pngPath);
+    const dims = await this.pngDimensions(pngPath);
+    return { path: pngPath, ...dims };
+  }
+
+  openRasterReadStream(cycle: string, pdf: string) {
+    return this.getRasterPath(cycle, pdf).then((p) => (p ? createReadStream(p) : undefined));
+  }
+
+  private async fileExists(path: string): Promise<boolean> {
+    try {
+      await access(path);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  private async pngDimensions(path: string): Promise<{ width: number; height: number }> {
+    const img = await loadImage(path);
+    return { width: img.width, height: img.height };
+  }
+
+  private async rasterizePdfToPng(pdfPath: string, pngPath: string): Promise<void> {
+    const prefix = pngPath.replace(/\.png$/i, '');
+    const pdftoppm = resolveBin('pdftoppm');
+    try {
+      await execFileAsync(pdftoppm, ['-png', '-singlefile', '-r', '144', pdfPath, prefix], { timeout: 120_000 });
+      if (await this.fileExists(pngPath)) return;
+    } catch (e: any) {
+      this.logger.warn(`pdftoppm unavailable or failed (${e.message}); trying ImageMagick`);
+    }
+    const magick = resolveBin(process.platform === 'darwin' ? 'magick' : 'convert');
+    try {
+      await execFileAsync(magick, ['-density', '144', `${pdfPath}[0]`, '-quality', '90', pngPath], {
+        timeout: 120_000,
+      });
+      if (await this.fileExists(pngPath)) return;
+    } catch (e: any) {
+      this.logger.warn(`ImageMagick unavailable or failed (${e.message}); trying puppeteer-core`);
+    }
+    await this.rasterizeWithPuppeteer(pdfPath, pngPath);
+  }
+
+  private async rasterizeWithPuppeteer(pdfPath: string, pngPath: string): Promise<void> {
+    let puppeteer: typeof import('puppeteer-core');
+    try {
+      puppeteer = await import('puppeteer-core');
+    } catch {
+      throw new Error('PDF rasterize failed: install poppler (pdftoppm) or puppeteer-core with CHROME_PATH');
+    }
+    const executablePath =
+      process.env.CHROME_PATH?.trim() ||
+      process.env.PUPPETEER_EXECUTABLE_PATH?.trim() ||
+      (process.platform === 'darwin'
+        ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+        : '/usr/bin/google-chrome');
+    const browser = await puppeteer.launch({
+      executablePath,
+      headless: true,
+      args: ['--no-sandbox', '--disable-setuid-sandbox'],
+    });
+    try {
+      const page = await browser.newPage();
+      await page.goto(`file://${pdfPath}`, { waitUntil: 'networkidle0', timeout: 120_000 });
+      await page.screenshot({ path: pngPath, fullPage: true, type: 'png' });
+    } finally {
+      await browser.close();
+    }
+    if (!(await this.fileExists(pngPath))) {
+      throw new Error('PDF rasterize failed after puppeteer screenshot');
+    }
+  }
 }
+
+const execFileAsync = promisify(execFile);
 
 export const STORAGE_SENTINEL = '.voyagerss-chart-storage';
 const STORAGE_TIMEOUT_MS = 3_000;
 const STORAGE_RECHECK_MS = 60_000;
+
+function resolveBin(name: string): string {
+  const candidates = [
+    join('/opt/homebrew/bin', name),
+    join('/usr/local/bin', name),
+    join('/usr/bin', name),
+    name,
+  ];
+  return candidates.find((p) => p === name || existsSync(p)) ?? name;
+}
 
 function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
   let timer: NodeJS.Timeout;

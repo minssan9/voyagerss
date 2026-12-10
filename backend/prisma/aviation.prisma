@@ -246,3 +246,68 @@ enum NavRouteStatus {
   COMPLETED
   CANCELLED
 }
+
+enum ChartPlateStatus {
+  PENDING
+  ANALYZING
+  READY
+  FAILED
+}
+
+enum ChartSymbolKind {
+  fix
+  navaid
+  rwy
+  airport
+  other
+}
+
+model ChartPlate {
+  id         String           @id @default(uuid()) @db.VarChar(36)
+  cycle      String           @db.VarChar(4)
+  pdf        String           @db.VarChar(40)
+  ident      String?          @db.VarChar(4)
+  code       String?          @db.VarChar(10)
+  rasterPath String?          @map("raster_path") @db.VarChar(500)
+  status     ChartPlateStatus @default(PENDING)
+  width      Int?
+  height     Int?
+  analyzedAt DateTime?        @map("analyzed_at")
+  createdAt  DateTime         @default(now()) @map("created_at")
+  updatedAt  DateTime         @updatedAt @map("updated_at")
+
+  symbols ChartSymbol[]
+  georef  ChartGeoref?
+
+  @@unique([cycle, pdf])
+  @@map("chart_plates")
+}
+
+model ChartSymbol {
+  id      String          @id @default(uuid()) @db.VarChar(36)
+  plateId String          @map("plate_id") @db.VarChar(36)
+  kind    ChartSymbolKind
+  label   String          @db.VarChar(200)
+  pxX     Int             @map("px_x")
+  pxY     Int             @map("px_y")
+  lat     Decimal?        @db.Decimal(10, 8)
+  lon     Decimal?        @db.Decimal(11, 8)
+  conf    Float?
+  meta    Json?
+
+  plate ChartPlate @relation(fields: [plateId], references: [id], onDelete: Cascade)
+
+  @@index([plateId])
+  @@map("chart_symbols")
+}
+
+model ChartGeoref {
+  id      String  @id @default(uuid()) @db.VarChar(36)
+  plateId String  @unique @map("plate_id") @db.VarChar(36)
+  corners Json
+  notes   String? @db.Text
+
+  plate ChartPlate @relation(fields: [plateId], references: [id], onDelete: Cascade)
+
+  @@map("chart_georefs")
+}

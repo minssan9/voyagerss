@@ -46,6 +46,7 @@
     "paymentsAdmin": "Consulting payments",
     "contentAdmin": "Consulting site text",
     "aviationCharts": "FAA charts",
-    "aviationChartAirport": "Airport charts"
+    "aviationChartAirport": "Airport charts",
+    "aviationChartOverlay": "Chart overlay"
   }
 }
