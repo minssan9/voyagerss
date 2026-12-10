@@ -17,6 +17,7 @@
 | [workschd-implementation-guide.md](guides/workschd-implementation-guide.md) | WorkSchd 구현 |
 | [github-runner-guide.md](guides/github-runner-guide.md) | GitHub Actions runner |
 | [github-actions-logs.md](guides/github-actions-logs.md) | `gh` CLI로 pipeline 로그 보기 |
+| [help/](guides/help/) | 사용자 도움말 (메뉴별, 앱 `/help`와 동기) |
 
 ## PRD
 

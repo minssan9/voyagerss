@@ -47,6 +47,7 @@
     "contentAdmin": "컨설팅 사이트 문구",
     "aviationCharts": "FAA 차트",
     "aviationChartAirport": "공항 차트",
-    "aviationChartOverlay": "차트 오버레이"
+    "aviationChartOverlay": "차트 오버레이",
+    "help": "도움말"
   }
 }

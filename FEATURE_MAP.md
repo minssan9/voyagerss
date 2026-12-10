@@ -5,11 +5,41 @@
 
 ## 홈
 - Route: `/`
+- Page: `frontend/src/views/ConsultingLanding.vue`
+
+## 플랫폼 랜딩
+- Route: `/platform`
 - Page: `frontend/src/views/Landing.vue`
 
 ## 포트폴리오
 - Route: `/portfolio`
 - Page: `frontend/src/views/ConsultingPortfolio.vue`
+
+## 컨설팅 문서 안내
+- Route: `/consulting/documents`
+- Page: `frontend/src/views/ConsultingDocuments.vue`
+
+## 컨설팅 약관
+- Route: `/legal/terms`
+- Page: `frontend/src/views/ConsultingLegal.vue` (doc=terms)
+
+## 컨설팅 환불 정책
+- Route: `/legal/refund`
+- Page: `frontend/src/views/ConsultingLegal.vue` (doc=refund)
+
+## 컨설팅 개인정보
+- Route: `/legal/privacy`
+- Page: `frontend/src/views/ConsultingLegal.vue` (doc=privacy)
+
+## 도움말
+- Route: `/help`
+- Page: `frontend/src/views/help/HelpView.vue`
+- Selectors: [data-testid=help-page]
+
+## 도움말 — 메뉴별
+- Route: `/help/:section` (`aviation-charts` | `consulting` | `billing` | `consulting-admin` | `appearance`)
+- Page: `frontend/src/views/help/HelpView.vue`
+- Selectors: [data-testid=help-topic-aviation-charts], [data-testid=help-topic-consulting], [data-testid=help-topic-billing], [data-testid=help-topic-consulting-admin], [data-testid=help-topic-appearance]
 
 ## 소개
 - Route: `/about`
@@ -35,6 +65,14 @@
 - Route: `/feedback-admin`
 - Page: `frontend/src/views/admin/FeedbackAdminView.vue`
 
+## 컨설팅 결제 관리
+- Route: `/consulting-admin/payments`
+- Page: `frontend/src/views/admin/ConsultingPaymentsAdminView.vue`
+
+## 컨설팅 사이트 문구
+- Route: `/consulting-admin/content`
+- Page: `frontend/src/views/admin/ConsultingContentAdminView.vue`
+
 ## 로그인
 - Route: `/login`
 - Page: `frontend/src/views/common/auth/Login.vue`
@@ -50,6 +88,10 @@
 ## 계정 프로필
 - Route: `/account/profile`
 - Page: `frontend/src/views/common/account/AccountProfile.vue`
+
+## 계정 결제 관리
+- Route: `/account/billing`
+- Page: `frontend/src/views/common/account/AccountBilling.vue`
 
 ## 계정 일정
 - Route: `/account/schedule`

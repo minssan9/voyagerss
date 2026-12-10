@@ -47,6 +47,7 @@
     "contentAdmin": "Consulting site text",
     "aviationCharts": "FAA charts",
     "aviationChartAirport": "Airport charts",
-    "aviationChartOverlay": "Chart overlay"
+    "aviationChartOverlay": "Chart overlay",
+    "help": "Help"
   }
 }
