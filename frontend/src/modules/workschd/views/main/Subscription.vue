@@ -1,52 +1,63 @@
 <template>
-  <q-page class="page-container">
-    <div class="content-section q-pa-md">
-      <div class="q-px-lg">
-        <div class="text-h5 q-mb-lg">{{ t('subscription.title') }}</div>
-        <div class="row q-col-gutter-md">
-          <div v-for="plan in plans" :key="plan.type" class="col-12 col-sm-6 col-md-3">
-            <q-card flat bordered class="full-height" :class="{ 'bg-blue-1': planType === plan.type }">
-              <q-card-section class="q-pa-lg">
-                <div class="row items-center justify-between">
-                  <div class="col-auto">
-                    <div class="text-grey">{{ plan.name }}</div>
-                    <div class="text-h4 q-mt-sm"><span class="text-primary">${{ plan.price }}</span></div>
-                  </div>
-                  <div class="col-auto">
-                    <q-btn
-                      :color="planType === plan.type ? 'grey' : plan.buttonColor"
-                      :label="planType === plan.type ? t('subscription.currentPlan') : t('subscription.choose')"
-                      @click="subscribe(plan.type)"
-                      :disable="planType === plan.type"
-                      rounded unelevated
-                    />
-                  </div>
-                </div>
-                <div class="text-grey-7 q-mt-md">{{ plan.description }}</div>
-              </q-card-section>
-            </q-card>
-          </div>
-        </div>
-        <div class="q-mt-xl">
-          <div class="text-subtitle1 q-mb-md">{{ t('subscription.allAccountsIncluded') }}</div>
-          <div class="row q-col-gutter-md">
-            <div class="col-12 col-sm-6 col-md-3" v-for="(featureKey, index) in featureKeys" :key="index">
-              <div class="flex items-center q-mb-sm">
-                <q-icon name="check" color="green" size="xs" class="q-mr-sm" />
-                <span class="text-grey-7">{{ t(`subscription.features.${featureKey}`) }}</span>
-              </div>
-            </div>
-          </div>
-        </div>
+  <div class="cl-page cd-page">
+    <ConsultingHeader scrolled />
+
+    <section class="cd-hero">
+      <div class="cl-container">
+        <h1 class="cd-hero__title">{{ t('subscription.title') }}</h1>
       </div>
-    </div>
-  </q-page>
+    </section>
+
+    <section class="cl-container page-sub">
+      <div class="page-sub__plans">
+        <article
+          v-for="plan in plans"
+          :key="plan.type"
+          class="page-sub__plan"
+          :class="{ 'is-current': planType === plan.type }"
+        >
+          <header class="page-sub__plan-head">
+            <div>
+              <p class="page-sub__plan-name">{{ plan.name }}</p>
+              <p class="page-sub__plan-price">
+                <span>${{ plan.price }}</span>
+              </p>
+            </div>
+            <button
+              type="button"
+              class="cl-btn"
+              :class="planType === plan.type ? 'cl-btn--outline' : 'cl-btn--primary'"
+              :disabled="planType === plan.type"
+              @click="subscribe(plan.type)"
+            >
+              {{ planType === plan.type ? t('subscription.currentPlan') : t('subscription.choose') }}
+            </button>
+          </header>
+          <p class="page-sub__plan-desc">{{ plan.description }}</p>
+        </article>
+      </div>
+
+      <div class="page-sub__included">
+        <h2 class="page-sub__features-title">{{ t('subscription.allAccountsIncluded') }}</h2>
+        <ul class="page-sub__features">
+          <li v-for="(featureKey, index) in featureKeys" :key="index">
+            <q-icon name="check" size="18px" />
+            {{ t(`subscription.features.${featureKey}`) }}
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <ConsultingFooter />
+  </div>
 </template>
 
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
 import { useQuasar } from 'quasar'
 import { useI18n } from 'vue-i18n'
+import ConsultingHeader from '@/components/landing/ConsultingHeader.vue'
+import ConsultingFooter from '@/components/landing/ConsultingFooter.vue'
 import apiSubscription from '@/api/account/api-subscription'
 
 const $q = useQuasar()
@@ -59,10 +70,10 @@ const featureKeys = [
 ]
 
 const plans = computed(() => [
-  { type: 'premium', name: 'PREMIUM', price: 150, buttonColor: 'deep-purple', description: t('subscription.plans.premium.description') },
-  { type: 'basic', name: 'BASIC', price: 100, buttonColor: 'blue-7', description: t('subscription.plans.basic.description') },
-  { type: 'starter', name: 'STARTER', price: 50, buttonColor: 'teal', description: t('subscription.plans.starter.description') },
-  { type: 'small', name: 'SMALL', price: 10, buttonColor: 'cyan-7', description: t('subscription.plans.small.description') }
+  { type: 'premium', name: 'PREMIUM', price: 150, description: t('subscription.plans.premium.description') },
+  { type: 'basic', name: 'BASIC', price: 100, description: t('subscription.plans.basic.description') },
+  { type: 'starter', name: 'STARTER', price: 50, description: t('subscription.plans.starter.description') },
+  { type: 'small', name: 'SMALL', price: 10, description: t('subscription.plans.small.description') }
 ])
 
 onMounted(async () => {
