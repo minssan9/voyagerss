@@ -1301,3 +1301,251 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
 
   a { color: $primary-light; }
 }
+
+// 소개 (/about)
+.page-about {
+  padding-bottom: 96px;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+
+  &__card {
+    padding: 28px;
+    border-radius: 22px;
+    background: $cl-surface;
+    border: 1px solid $cl-line;
+  }
+
+  &__card-title {
+    font-size: 22px;
+    font-weight: 700;
+    margin: 0 0 20px;
+    letter-spacing: -0.02em;
+  }
+
+  &__heading {
+    font-size: 26px;
+    font-weight: 700;
+    text-align: center;
+    margin: 0;
+    letter-spacing: -0.02em;
+  }
+
+  &__overview-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    li {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      font-size: 15px;
+      color: $cl-text-2;
+    }
+
+    p { margin: 0; line-height: 1.55; }
+  }
+
+  &__num {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: rgba($primary-light, 0.18);
+    color: lighten($primary-light, 20%);
+    font-weight: 700;
+    font-size: 14px;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  &__feature {
+    h3 {
+      font-size: 18px;
+      font-weight: 600;
+      margin: 0 0 10px;
+    }
+
+    p {
+      margin: 0;
+      font-size: 15px;
+      color: $cl-text-2;
+      line-height: 1.55;
+    }
+  }
+
+  &__table-wrap {
+    overflow-x: auto;
+    border-radius: 12px;
+    border: 1px solid $cl-line;
+  }
+
+  &__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+
+    th, td {
+      padding: 12px 16px;
+      border-bottom: 1px solid $cl-line;
+      text-align: left;
+    }
+
+    thead th {
+      background: rgba(255, 255, 255, 0.04);
+      color: $cl-text-2;
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    tbody th {
+      font-weight: 500;
+      color: $cl-text;
+    }
+
+    tbody td {
+      color: $cl-text-2;
+      text-align: center;
+    }
+
+    tbody tr:last-child th,
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+  }
+
+  &__blockquote {
+    margin: 0;
+    padding: 20px 0 0;
+    border: 0;
+
+    p {
+      margin: 0 0 16px;
+      font-size: 16px;
+      font-style: italic;
+      color: $cl-text-2;
+      line-height: 1.65;
+    }
+
+    footer {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      font-size: 14px;
+
+      strong { color: $cl-text; }
+      span { color: $cl-text-3; }
+    }
+  }
+
+}
+
+// 구독 (/subscription)
+.page-sub {
+  padding-bottom: 96px;
+
+  &__plans {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+
+  &__plan {
+    padding: 24px;
+    border-radius: 22px;
+    background: $cl-surface;
+    border: 1px solid $cl-line;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    &.is-current {
+      border-color: rgba($primary-light, 0.5);
+      background: linear-gradient(180deg, rgba($primary-light, 0.1), rgba($accent-light, 0.04));
+    }
+  }
+
+  &__plan-head {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    align-items: stretch;
+  }
+
+  &__plan-name {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: $cl-text-3;
+  }
+
+  &__plan-price {
+    margin: 6px 0 0;
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+
+    span { color: $cl-text; }
+  }
+
+  &__plan-desc {
+    margin: 0;
+    font-size: 14px;
+    color: $cl-text-2;
+    line-height: 1.5;
+    flex: 1;
+  }
+
+  &__included {
+    margin-top: 48px;
+  }
+
+  &__features-title {
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0 0 16px;
+  }
+
+  &__features {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px 16px;
+    font-size: 14px;
+    color: $cl-text-2;
+
+    li {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+
+    .q-icon { color: $cl-accent; flex-shrink: 0; margin-top: 1px; }
+  }
+}
+
+@media (max-width: 900px) {
+  .page-about__grid { grid-template-columns: 1fr; }
+  .page-sub__plans { grid-template-columns: repeat(2, 1fr); }
+  .page-sub__features { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 560px) {
+  .page-sub__plans,
+  .page-sub__features { grid-template-columns: 1fr; }
+}
