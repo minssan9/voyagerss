@@ -162,6 +162,18 @@ jobs:
           timeout: 120s
           overwrite: true
 
+      - name: Sync scan NFS compose override to Droplet
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.DROPLET_HOST }}
+          username: ${{ secrets.DROPLET_USERNAME }}
+          password: ${{ secrets.DROPLET_PASSWORD || secrets.DROPLET_KEY }}
+          source: meta/deploy/docker-compose.scan-nfs.yml
+          target: ${{ env.DEPLOY_ROOT }}
+          strip_components: 2
+          timeout: 120s
+          overwrite: true
+
       - name: Rename compose file on Droplet
         uses: appleboy/ssh-action@v1.2.3
         with:
@@ -251,8 +263,19 @@ jobs:
             echo "${{ secrets.GITHUB_TOKEN }}" | sudo docker login ghcr.io -u ${{ github.actor }} --password-stdin
             sudo docker network inspect en9door-net >/dev/null 2>&1 \
               || echo "Create en9door-net by starting /data/gateway first (en9door gateway stack)."
-            sudo -E docker compose -f docker-compose.yml pull
-            sudo -E docker compose -f docker-compose.yml up -d --remove-orphans
+            COMPOSE_FILES=(-f docker-compose.yml)
+            SCAN_NFS_HOST="$(sed -n 's/^SCAN_NFS_HOST=//p' .env | tail -1 | tr -d "\"' ")"
+            if [[ -n "${SCAN_NFS_HOST}" ]]; then
+              # An unreachable NFS volume would keep the backend from starting; deploy without scans instead.
+              if timeout 5 bash -c "</dev/tcp/${SCAN_NFS_HOST}/2049" 2>/dev/null; then
+                COMPOSE_FILES+=(-f docker-compose.scan-nfs.yml)
+                echo "Scan storage: NFS ${SCAN_NFS_HOST}"
+              else
+                echo "::warning::SCAN_NFS_HOST=${SCAN_NFS_HOST} unreachable on 2049; deploying without 3D scan storage"
+              fi
+            fi
+            sudo -E docker compose "${COMPOSE_FILES[@]}" pull
+            sudo -E docker compose "${COMPOSE_FILES[@]}" up -d --remove-orphans
             BE_IMAGE="ghcr.io/${GITHUB_OWNER}/voyagerss-backend:${IMAGE_TAG}"
             FE_IMAGE="ghcr.io/${GITHUB_OWNER}/voyagerss-frontend:${IMAGE_TAG}"
             BE_EXPECTED="$(sudo docker image inspect "${BE_IMAGE}" --format '{{.Id}}')"

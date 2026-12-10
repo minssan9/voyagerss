@@ -1,0 +1,21 @@
+# Opt-in override: 3D scan storage on the Mac mini over NFS (Tailscale).
+# The backend writes uploaded HEICs here; scan_worker on the Mac mini reconstructs them in place.
+# Copied to /data/voyagerss/ by .github/workflows/deploy-production.yml and only used when the
+# server .env sets SCAN_NFS_HOST and the Mac answers on 2049 (an unreachable NFS volume stops the backend from starting).
+#   sudo docker compose -f docker-compose.yml -f docker-compose.scan-nfs.yml up -d
+# Setup: meta/deploy/CHART-STORAGE-NFS.md ("3D scan storage").
+
+services:
+  backend:
+    environment:
+      SCAN_STORAGE_DIR: /scans
+    volumes:
+      - scans:/scans
+
+volumes:
+  scans:
+    driver: local
+    driver_opts:
+      type: nfs
+      o: addr=${SCAN_NFS_HOST:?set SCAN_NFS_HOST in .env},nfsvers=3,proto=tcp,soft,timeo=50,retrans=2,nolock,rw
+      device: ":${SCAN_NFS_EXPORT:-/Users/Shared/voyagerss-scans}"
