@@ -150,6 +150,24 @@
       "download": "Download",
       "references": "References",
       "searchPage": "search page",
+      "ad": {
+        "location": "Location",
+        "elevation": "Elevation",
+        "runway": "Runway",
+        "tower": "Tower",
+        "fuel": "Fuel",
+        "fromKlgc": "From KLGC",
+        "iap": "IAP charts",
+        "seedUnavailable": "Aerodrome details are not in the local KLGC seed list; chart list below still loads from FAA."
+      },
+      "offline": {
+        "cachedCount": "Offline · {count}",
+        "banner": "You are offline. Open charts you viewed before from the list below, or browse saved airports.",
+        "cachedSection": "Recently cached charts",
+        "fromCache": "Cached list",
+        "rowCached": "Cached",
+        "pdfUnavailable": "Open this chart online once to save the PDF for offline use."
+      },
       "groups": {
         "APD": "Airport Diagram",
         "HOT": "Hot Spots",
@@ -160,6 +178,32 @@
         "STR": "Arrival (STAR)",
         "IAP": "Instrument Approach (IAP)",
         "DAU": "Diverse Vector Area"
+      },
+      "overlay": {
+        "open": "Overlay",
+        "loading": "Preparing chart raster and symbols…",
+        "missingPdf": "Pick a chart from the airport list (pdf query is required).",
+        "rasterLoadError": "Chart image could not be loaded. Retry when online or open a chart you viewed before for offline cache.",
+        "mapInitError": "Could not initialize the map overlay.",
+        "fromCache": "Offline cache",
+        "noGeoref": "Pixel map (no georef)",
+        "mapLabel": "Chart map with position overlay",
+        "positionTitle": "Position",
+        "sourceGeo": "Device GPS",
+        "sourceTracker": "Server track",
+        "callsign": "Callsign",
+        "radioTitle": "Radio (optional)",
+        "radioRecord": "Record mic",
+        "radioStt": "Speech to text",
+        "detectedPhase": "Flight phase: {phase}",
+        "suggestChart": "Suggested chart type: {code} ({group})",
+        "phases": {
+          "taxi": "Taxi / ground",
+          "departure": "Departure",
+          "enroute": "En route",
+          "approach": "Approach",
+          "unknown": "Unknown"
+        }
       }
     }
   }

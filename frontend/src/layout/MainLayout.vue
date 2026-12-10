@@ -15,16 +15,16 @@
       :class="layoutClasses"
     >
       <MainHeader />
-      <LeftDrawer v-if="!userStore.isWorker" />
+      <LeftDrawer v-if="showAppChrome" />
       <RightDrawer />
       <q-page-container style="padding-bottom: 10px;">
         <q-page>
           <slot></slot>
         </q-page>
       </q-page-container>
-      <WorkerBottomNav v-if="userStore.isWorker" />
-      <FeedbackFloatingButton v-if="userStore.user.accountId && !userStore.isWorker" />
-      <Footer v-if="!userStore.isWorker" />
+      <WorkerBottomNav v-if="userStore.isWorker && !isTestAccount" />
+      <FeedbackFloatingButton v-if="userStore.user.accountId && showAppChrome" />
+      <Footer v-if="showAppChrome" />
     </q-layout>
   </div>
 </template>
@@ -41,6 +41,7 @@ import FeedbackFloatingButton from '@/components/feedback/FeedbackFloatingButton
 import { useLayoutStore } from '@/stores/common/store_layout'
 import { useUserStore } from '@/stores/common/store_user'
 import { useTeamStore } from '@/modules/workschd/store/store_team'
+import { isLocalTestAccount } from '@/utils/module-access'
 import Cookies from 'js-cookie'
 
 const layoutStore = useLayoutStore()
@@ -48,6 +49,9 @@ const userStore = useUserStore()
 const teamStore = useTeamStore()
 const route = useRoute()
 const notifications = ref([])
+
+const isTestAccount = computed(() => isLocalTestAccount(userStore.user?.email))
+const showAppChrome = computed(() => !userStore.isWorker || isTestAccount.value)
 
 const isMobileLayout = computed(() => {
   for (let i = route.matched.length - 1; i >= 0; i--) {
@@ -60,8 +64,8 @@ const isMobileLayout = computed(() => {
 const layoutClasses = computed(() => [
   'shadow-2 rounded-borders',
   {
-    'with-sidebar': layoutStore.drawerLeft && !userStore.isWorker,
-    'layout-worker': userStore.isWorker,
+    'with-sidebar': layoutStore.drawerLeft && showAppChrome.value,
+    'layout-worker': userStore.isWorker && !isTestAccount.value,
     'layout-mobile': isMobileLayout.value,
   },
 ])

@@ -1,0 +1,17 @@
+---
+description: "로컬" / local run always means local.voyagerss.com Mac mini stack
+alwaysApply: true
+---
+
+# Local = `local.voyagerss.com`
+
+When the user says **로컬**, **로컬 구동**, **로컬로 띄워**, **local**, or similar:
+
+- They mean the **Mac mini self-hosted stack** at **https://local.voyagerss.com**
+- Deploy/verify with:
+  `docker compose -f meta/deploy/macmini/docker-compose.yml --env-file meta/deploy/macmini/.env up -d --build`
+- Smoke against `https://local.voyagerss.com/...` (not `localhost:9003` / `:9002`)
+
+Default for **로컬** is the Mac mini container stack. When the user asks for **둘 다** / **컨테이너+vite** / **vite도**, also start host `npm run dev` (BE `:9002`, FE Vite `:9003`) alongside compose — ports do not conflict (compose BE/FE are not published on the host).
+
+DigitalOcean `voyagerss.com` is separate production; only touch it when they say DO/프로덕션/main 배포.

@@ -170,6 +170,12 @@ async function seedPlatformTestAccounts() {
        VALUES ('${user.id}', 'workschd', '${user.subject}', NOW(3))
        ON DUPLICATE KEY UPDATE subject_id = VALUES(subject_id)`,
     );
+    // Local test accounts also get aviation module (sidebar FAA charts).
+    await workschdPrisma.$executeRawUnsafe(
+      `INSERT INTO identity_module_link (user_id, module, subject_id, created_at)
+       VALUES ('${user.id}', 'aviation', '${user.id}', NOW(3))
+       ON DUPLICATE KEY UPDATE subject_id = VALUES(subject_id)`,
+    );
   }
 
   for (const code of ['VIEWER', 'TEAM_LEADER', 'ADMIN', 'SUPER_ADMIN']) {
@@ -180,41 +186,57 @@ async function seedPlatformTestAccounts() {
     });
   }
 
-  const home = await rbacPrisma.permission.upsert({
-    where: { code: 'workschd:page:home' },
-    update: { resource: '/workschd', type: 'PAGE', module: 'workschd' },
-    create: {
-      code: 'workschd:page:home',
-      name: '워크스케줄 홈',
-      type: 'PAGE',
-      module: 'workschd',
-      resource: '/workschd',
-    },
-  });
+  const pageDefs = [
+    { code: 'workschd:page:home', name: '워크스케줄 홈', module: 'workschd', resource: '/workschd' },
+    { code: 'aviation:page:home', name: '항공 대시보드', module: 'aviation', resource: '/aviation' },
+    { code: 'aviation:page:charts', name: 'FAA 차트', module: 'aviation', resource: '/aviation/charts' },
+    { code: 'aviation:page:topics', name: '항공 토픽', module: 'aviation', resource: '/aviation/topics' },
+    { code: 'aviation:page:weather', name: '항공 기상', module: 'aviation', resource: '/aviation/weather' },
+  ] as const;
+
+  const pageIds: { id: number; module: string }[] = [];
+  for (const def of pageDefs) {
+    const page = await rbacPrisma.permission.upsert({
+      where: { code: def.code },
+      update: { resource: def.resource, type: 'PAGE', module: def.module, name: def.name },
+      create: {
+        code: def.code,
+        name: def.name,
+        type: 'PAGE',
+        module: def.module,
+        resource: def.resource,
+      },
+    });
+    pageIds.push({ id: page.id, module: def.module });
+  }
 
   for (const code of ['VIEWER', 'TEAM_LEADER', 'ADMIN']) {
     const role = await rbacPrisma.role.findUnique({ where: { code } });
     if (!role) continue;
-    const linked = await rbacPrisma.rolePermission.findFirst({
-      where: { roleId: role.id, permissionId: home.id },
-    });
-    if (!linked) {
-      await rbacPrisma.rolePermission.create({
-        data: { roleId: role.id, permissionId: home.id },
+    for (const page of pageIds) {
+      const linked = await rbacPrisma.rolePermission.findFirst({
+        where: { roleId: role.id, permissionId: page.id },
       });
+      if (!linked) {
+        await rbacPrisma.rolePermission.create({
+          data: { roleId: role.id, permissionId: page.id },
+        });
+      }
     }
   }
 
   for (const user of users) {
     const role = await rbacPrisma.role.findUnique({ where: { code: user.role } });
     if (!role) continue;
-    const existing = await rbacPrisma.subjectRole.findFirst({
-      where: { module: 'workschd', subjectId: user.id, roleId: role.id },
-    });
-    if (!existing) {
-      await rbacPrisma.subjectRole.create({
-        data: { module: 'workschd', subjectId: user.id, roleId: role.id },
+    for (const module of ['workschd', 'aviation'] as const) {
+      const existing = await rbacPrisma.subjectRole.findFirst({
+        where: { module, subjectId: user.id, roleId: role.id },
       });
+      if (!existing) {
+        await rbacPrisma.subjectRole.create({
+          data: { module, subjectId: user.id, roleId: role.id },
+        });
+      }
     }
   }
 }

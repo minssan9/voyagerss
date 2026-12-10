@@ -1,26 +1,64 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { fetchFaaCycle, type FaaCycle } from '../api/faa-charts'
 import { AIRPORTS, displayIdent, filterAirports, groupByDistance } from '../utils/faa-charts'
+import {
+  listCachedChartMeta,
+  loadFaaCycle,
+  saveFaaCycle,
+  type ChartCacheMeta,
+} from '../utils/chart-offline-cache'
 import { query, stateFilter } from './chart-browser-state'
 
 const { t } = useI18n()
 
 const cycle = ref<FaaCycle>()
+const offline = ref(!navigator.onLine)
+const cachedByIdent = ref<{ ident: string; charts: ChartCacheMeta[] }[]>([])
+
 const groups = computed(() => groupByDistance(filterAirports(AIRPORTS, query.value ?? '', stateFilter.value)))
 const stateOptions = computed(() => [
   { label: t('aviation.charts.allStates'), value: '' },
   { label: 'GA', value: 'GA' },
-  { label: 'AL', value: 'AL' }
+  { label: 'AL', value: 'AL' },
 ])
 
+function refreshCachedCharts() {
+  const byIdent = new Map<string, ChartCacheMeta[]>()
+  for (const entry of listCachedChartMeta()) {
+    const list = byIdent.get(entry.ident) ?? []
+    list.push(entry)
+    byIdent.set(entry.ident, list)
+  }
+  cachedByIdent.value = [...byIdent.entries()].map(([ident, charts]) => ({ ident, charts }))
+}
+
+function identLabel(ident: string) {
+  const airport = AIRPORTS.find((a) => a.id === ident || a.icao === ident)
+  return airport ? displayIdent(airport) : ident
+}
+
+function syncOffline() {
+  offline.value = !navigator.onLine
+  refreshCachedCharts()
+}
+
 onMounted(async () => {
+  window.addEventListener('online', syncOffline)
+  window.addEventListener('offline', syncOffline)
+  refreshCachedCharts()
   try {
     cycle.value = await fetchFaaCycle()
+    saveFaaCycle(cycle.value)
   } catch {
-    // cycle badge is informational; the list works from seed data alone
+    cycle.value = loadFaaCycle() ?? undefined
   }
+})
+
+onUnmounted(() => {
+  window.removeEventListener('online', syncOffline)
+  window.removeEventListener('offline', syncOffline)
 })
 </script>
 
@@ -57,6 +95,33 @@ onMounted(async () => {
         class="page-faa-charts__states"
       />
     </header>
+
+    <div v-if="offline" class="page-faa-charts__offline-banner" role="status">
+      <q-icon name="cloud_off" />
+      {{ t('aviation.charts.offline.banner') }}
+    </div>
+
+    <section v-if="cachedByIdent.length" class="page-faa-charts__band page-faa-charts__band--cached">
+      <div class="page-faa-charts__band-title">{{ t('aviation.charts.offline.cachedSection') }}</div>
+      <template v-for="group in cachedByIdent" :key="group.ident">
+        <div class="page-faa-charts__cached-ident">{{ identLabel(group.ident) }}</div>
+        <router-link
+          v-for="chart in group.charts"
+          :key="chart.key"
+          :to="{
+            name: 'aviation-chart-overlay',
+            params: { ident: group.ident },
+            query: { pdf: chart.pdf, cycle: chart.cycle, code: chart.code, name: chart.name },
+          }"
+          class="page-faa-charts__chart page-faa-charts__chart--cached"
+        >
+          <span class="page-faa-charts__chart-name">
+            <q-icon name="layers" /> {{ chart.name }}
+          </span>
+          <span class="page-faa-charts__tag page-faa-charts__tag--iap">{{ chart.code }}</span>
+        </router-link>
+      </template>
+    </section>
 
     <section v-for="group in groups" :key="group.key" class="page-faa-charts__band">
       <div class="page-faa-charts__band-title">{{ group.key }} NM · {{ group.airports.length }}</div>
