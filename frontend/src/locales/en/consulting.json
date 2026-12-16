@@ -1,8 +1,8 @@
 {
   "consulting": {
     "meta": {
-      "title": "AI Architecture Consulting",
-      "description": "From AI strategy to LLM, RAG and agent architecture, PoC builds and operational governance — we design AI that actually runs in production."
+      "title": "Business Boost Bot | Voyagerss — Review, Security & Operations, Handled",
+      "description": "Run the AI and web services you built with confidence. Voyagerss handles review, code and architecture checks, security, and operations so your business never stalls."
     },
     "nav": {
       "services": "Services",
@@ -23,87 +23,78 @@
       "portfolio": "Portfolio"
     },
     "hero": {
-      "eyebrow": "AI Architecture & Advisory",
-      "title": "Design AI that runs\nin production, not just demos",
-      "subtitle": "Strategy, architecture, proof of concept and governance. We start from your business goals and finish with measurable outcomes.",
-      "ctaPrimary": "Book a free consultation",
-      "ctaSecondary": "Explore services"
+      "eyebrow": "BUSINESS BOOST BOT · VOYAGERSS",
+      "title": "Build it yourself.\nGrow the business faster.",
+      "subtitle": "We handle the review, code and architecture checks, security, and operations — so what you built keeps running in front of real customers.",
+      "ctaPrimary": "Submit your docs for a review",
+      "ctaSecondary": "Book a 1-hour session · $40",
+      "micro": "NDA available · Reply within 1 business day · 한국어 / English / 日本語"
     },
     "stats": [
       {
-        "value": "4 wks",
-        "label": "Typical PoC timeline"
+        "value": "4 areas",
+        "label": "Review · Checks · Security · Ops"
+      },
+      {
+        "value": "1 business day",
+        "label": "Reply after submission"
       },
       {
         "value": "3 markets",
         "label": "Korea · US · Japan"
-      },
-      {
-        "value": "End-to-End",
-        "label": "From strategy to operations"
       }
     ],
     "services": {
-      "title": "Services",
-      "subtitle": "Expertise for every stage of your AI initiative",
+      "title": "Four things we take off your plate",
+      "subtitle": "Focus on the business and build it yourself — we handle review, checks, security and operations.",
       "items": [
         {
-          "icon": "insights",
-          "title": "AI Strategy & Roadmap",
-          "text": "We map your workflows, identify high-impact use cases, and build an ROI-driven, phased roadmap."
+          "icon": "fact_check",
+          "title": "Review — before you ship",
+          "text": "We check it works as specified and survives edge cases, with a pre-launch checklist. Not “it seems to work”, but evidence for a ship / no-ship call."
         },
         {
-          "icon": "account_tree",
-          "title": "Architecture Design",
-          "text": "Architecture for LLM, RAG, AI agent and multimodal systems — model selection, data pipelines and cost/latency trade-offs included."
-        },
-        {
-          "icon": "rocket_launch",
-          "title": "PoC & MVP Build",
-          "text": "Rapid prototypes that test your core hypothesis, with evals that quantify quality before you scale."
-        },
-        {
-          "icon": "hub",
-          "title": "System Integration",
-          "text": "Connect AI safely to your ERP, CRM and internal data, with APIs, access control and audit logging built for production."
-        },
-        {
-          "icon": "speed",
-          "title": "LLMOps & Operations",
-          "text": "Prompt and model versioning, monitoring, cost optimization and regression testing for reliable operations."
+          "icon": "rate_review",
+          "title": "Checks — can it be maintained?",
+          "text": "Code, architecture and vendor reviews that pinpoint where maintenance stalls and money leaks, prioritized so you know what to fix first."
         },
         {
           "icon": "verified_user",
-          "title": "Security & Governance",
-          "text": "Privacy, data residency, internal AI policy and risk assessment, reviewed against Korean, US and Japanese regulations."
+          "title": "Security — before an incident",
+          "text": "Personal data, data egress, API keys and access control, plus Korean, US and Japanese regulatory risk. Building without data leaving your environment is our default."
+        },
+        {
+          "icon": "speed",
+          "title": "Operations — after launch",
+          "text": "Prompt and model versioning, monitoring, cost optimization and regression testing, run for you so the service holds up as models and users change."
         }
       ]
     },
     "process": {
-      "title": "How we work",
-      "subtitle": "Validate small, scale with confidence",
+      "title": "How it works",
+      "subtitle": "From submission to ongoing checks, in four steps.",
       "steps": [
         {
-          "title": "Discover",
-          "text": "Stakeholder interviews and a data and systems review to define problems and opportunities."
+          "title": "Submit",
+          "text": "Send docs, a link, or a repository — whichever is easiest."
         },
         {
-          "title": "Design",
-          "text": "Target architecture, evaluation criteria, timeline and budget, documented."
+          "title": "Diagnose",
+          "text": "You get a diagnostic report across review, checks, security and operations."
         },
         {
-          "title": "Validate",
-          "text": "A PoC tests the core hypothesis, with a data-backed go / no-go decision."
+          "title": "Prioritize",
+          "text": "We separate what to fix now from what can wait."
         },
         {
-          "title": "Scale",
-          "text": "Production rollout, team enablement and continuous improvement."
+          "title": "Operate",
+          "text": "Regular checks keep the service healthy after fixes."
         }
       ]
     },
     "engagement": {
-      "title": "Engagement models",
-      "subtitle": "Choose the model that fits your stage and goals",
+      "title": "Pricing",
+      "subtitle": "Start with a 1-hour session and hand over only what you need.",
       "recommended": "Popular",
       "items": [
         {
@@ -137,32 +128,32 @@
           ]
         }
       ],
-      "rateLabel": "Consulting fee",
+      "rateLabel": "1-hour session",
       "rateUnit": "hour",
-      "rateNote": "Every engagement is billed as hours × hourly rate. We share an estimated scope and quote before work begins."
+      "rateNote": "We start by diagnosing where you're stuck. Every engagement is billed as hours × hourly rate, with scope and quote shared before work begins."
     },
     "faq": {
       "title": "Frequently asked questions",
       "items": [
         {
-          "q": "We're just starting to explore AI. Can we still talk?",
-          "a": "Absolutely. Discovering and prioritizing use cases is the most common starting point."
+          "q": "Do you build it for us?",
+          "a": "You keep ownership of development. We handle review, checks, security and operations so what you built runs safely. Architecture design and PoC builds are available when needed."
         },
         {
-          "q": "Are we locked into a specific model or cloud?",
-          "a": "No. We compare commercial APIs, open-source models and on-premise options neutrally against your requirements, budget and security needs."
+          "q": "What should we submit?",
+          "a": "Planning docs, a service link, or a repository — any one is enough to start. We reply within one business day."
         },
         {
-          "q": "Can you work with sensitive internal data?",
-          "a": "Yes. We work under NDA and can build entirely inside your environment without data leaving it."
+          "q": "Does our data leave our environment?",
+          "a": "No. Building without data egress is our default, and NDAs are available."
         },
         {
           "q": "How do I join the membership?",
-          "a": "Click Join membership to email us and we'll reply with payment details. Membership runs for one year."
+          "a": "Use the Join membership button and we'll send payment details. It includes a 7-day free trial, renews yearly, and can be cancelled anytime."
         },
         {
           "q": "How is the consulting fee calculated?",
-          "a": "Fees are hours worked multiplied by the hourly rate. We confirm scope first and share estimated hours and a quote before starting."
+          "a": "Hours worked multiplied by the hourly rate ($40). We confirm scope first and share estimated hours and a quote before starting."
         },
         {
           "q": "Which languages do you work in?",
@@ -171,10 +162,10 @@
       ]
     },
     "cta": {
-      "title": "Start your AI project with the right design",
-      "subtitle": "Tell us where you are and what you want to achieve. We reply within one business day.",
-      "button": "Contact us by email",
-      "mailSubject": "AI consulting inquiry"
+      "title": "Grow the business. Hand over operations.",
+      "subtitle": "Submit what you've built. We'll start by checking whether it's ready to ship, and reply within one business day.",
+      "button": "Submit your docs for a review",
+      "mailSubject": "Voyagerss review consultation request"
     },
     "footer": {
       "tagline": "AI architecture consulting & advisory",
@@ -186,14 +177,14 @@
     "language": "Language",
     "subscribe": {
       "eyebrow": "Membership",
-      "title": "AI Insights Membership",
-      "subtitle": "A year of field-tested AI architecture know-how, delivered to you.",
+      "title": "Operations Check Membership",
+      "subtitle": "A year of review checklists and operations know-how, delivered to you.",
       "planName": "Annual Membership",
       "period": "year",
       "priceNote": "About {monthly} per month · billed yearly",
       "features": [
-        "Monthly AI architecture insight report",
-        "LLM, RAG and agent design templates & checklists",
+        "Monthly review, security & operations checklist",
+        "Guides for prompt and model changes",
         "Quarterly live Q&A sessions",
         "Priority booking for consultations"
       ],
@@ -724,6 +715,42 @@
           }
         ]
       }
+    },
+    "problem": {
+      "title": "Building got easy.\nRunning it is still hard.",
+      "subtitle": "You can build fast with AI, but once customers arrive, different problems show up. Don't carry all of them on business time.",
+      "items": [
+        {
+          "icon": "help_outline",
+          "title": "You can't tell if it really works",
+          "text": "No time to verify it behaves as specified."
+        },
+        {
+          "icon": "account_tree",
+          "title": "Changes get scary",
+          "text": "As code and structure grow, touching them gets risky."
+        },
+        {
+          "icon": "lock_open",
+          "title": "Security holes hide inside",
+          "text": "Personal data, API keys and permissions can leak."
+        },
+        {
+          "icon": "monitor_heart",
+          "title": "No operating system",
+          "text": "No setup for outages, cost spikes or model changes."
+        }
+      ]
+    },
+    "audience": {
+      "title": "Who this is for",
+      "subtitle": "A partner that protects the speed of people who build it themselves.",
+      "items": [
+        "You built a service with AI tools but feel unsure about launching",
+        "You have developers, but nobody to own review, security and operations",
+        "You want a third-party check on vendor or outsourced work",
+        "You want to focus on growth and hand over technical operations"
+      ]
     }
   }
 }
