@@ -1,0 +1,19 @@
+# Voyagerss
+
+> 비즈니스 강화 봇. 개발은 직접 하세요. 비즈니스는 더 빠르게 키우세요. 검수, 리뷰, 보안, 운영은 대신 맡아드립니다. AI로 자동화·웹 서비스를 직접 만든 개인사업자와 소규모 팀을 위한 검수·리뷰·보안·운영 대행 서비스입니다.
+
+가격: 1시간 상담 $40, 멤버십 $20/년(7일 무료 체험). NDA 가능, 1영업일 내 회신, 한국어/English/日本語.
+
+## 핵심 페이지
+- [홈](https://voyagerss.com/index.md): 서비스, 가격, FAQ 전체 요약
+- [문서 제출](https://voyagerss.com/consulting/documents.md): 검수 요청 방법
+- [포트폴리오](https://voyagerss.com/portfolio.md)
+- [소개](https://voyagerss.com/about.md)
+- [플랫폼](https://voyagerss.com/platform.md)
+- [구독](https://voyagerss.com/subscription.md)
+- [도움말](https://voyagerss.com/help.md)
+
+## 전체 내용
+- [llms-full.txt](https://voyagerss.com/llms-full.txt)
+
+Last updated: 2026-12-16
