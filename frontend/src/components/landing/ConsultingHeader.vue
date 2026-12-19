@@ -1,7 +1,7 @@
 <template>
   <header class="cl-nav" :class="{ 'cl-nav--scrolled': scrolled || menuOpen }">
     <div class="cl-nav__inner">
-      <router-link to="/" class="cl-nav__brand" @click="onBrand">VoyagerSS<span class="cl-nav__brand-dot">.</span>AI</router-link>
+      <router-link to="/" class="cl-nav__brand" @click="onBrand">Voyagerss</router-link>
 
       <nav class="cl-nav__links" :aria-label="t('consulting.nav.menu')">
         <a
