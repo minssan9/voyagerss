@@ -1,112 +1,97 @@
-.page-help {
+.cl-page .page-help {
   max-width: 720px;
-  margin: 0 auto;
-  padding: 1.25rem 1rem 2.5rem;
+  padding-bottom: 96px;
 }
 
-.page-help__header {
-  margin-bottom: 1.5rem;
-}
-
-.page-help__back {
+.cl-page .page-help__back {
   display: inline-block;
-  margin-bottom: 0.75rem;
-  color: var(--voy-primary, #0037eb);
+  margin-bottom: 1rem;
+  color: $cl-accent;
   text-decoration: none;
-  font-size: 0.9rem;
+  font-size: 14px;
+  font-weight: 500;
+
+  &:hover {
+    text-decoration: underline;
+  }
 }
 
-.page-help__back:hover {
-  text-decoration: underline;
+.cl-page .page-help__meta {
+  margin: 12px auto 0;
+  font-size: 13px;
+  color: $cl-text-3;
 }
 
-.page-help__title {
-  margin: 0 0 0.5rem;
-  font-size: 1.5rem;
-  font-weight: 650;
-  color: var(--voy-text, inherit);
-}
-
-.page-help__lead {
-  margin: 0;
-  color: var(--voy-text-muted, #6b7280);
-  line-height: 1.5;
-}
-
-.page-help__meta {
-  margin: 0.5rem 0 0;
-  font-size: 0.85rem;
-  color: var(--voy-text-muted, #6b7280);
-}
-
-.page-help__index {
+.cl-page .page-help__index {
   display: grid;
-  gap: 0.75rem;
+  gap: 12px;
 }
 
-.page-help__card {
+.cl-page .page-help__card {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
-  padding: 1rem 1.1rem;
-  border: 1px solid var(--voy-border, rgba(0, 0, 0, 0.12));
-  border-radius: 8px;
+  gap: 6px;
+  padding: 20px 22px;
+  border-radius: 16px;
+  border: 1px solid $cl-line;
+  background: $cl-surface;
   text-decoration: none;
   color: inherit;
-  background: var(--voy-surface, transparent);
+  transition: border-color 0.2s, background 0.2s;
+
+  &:hover {
+    border-color: rgba($primary-light, 0.45);
+    background: $cl-surface-hover;
+  }
 }
 
-.page-help__card:hover {
-  border-color: var(--voy-primary, #0037eb);
-}
-
-.page-help__card-title {
+.cl-page .page-help__card-title {
   font-weight: 600;
+  font-size: 16px;
 }
 
-.page-help__card-blurb {
-  font-size: 0.9rem;
-  color: var(--voy-text-muted, #6b7280);
-  line-height: 1.4;
+.cl-page .page-help__card-blurb {
+  font-size: 14px;
+  color: $cl-text-2;
+  line-height: 1.45;
 }
 
-.page-help__body {
-  line-height: 1.55;
+.cl-page .page-help__body {
+  line-height: 1.65;
 }
 
-.page-help__h2 {
-  margin: 1.5rem 0 0.5rem;
-  font-size: 1.05rem;
-  font-weight: 650;
+.cl-page .page-help__h2 {
+  margin: 28px 0 8px;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+
+  &:first-child {
+    margin-top: 0;
+  }
 }
 
-.page-help__p {
-  margin: 0 0 0.75rem;
+.cl-page .page-help__p {
+  margin: 0 0 12px;
+  color: $cl-text-2;
+  font-size: 15px;
 }
 
-.page-help__steps {
-  margin: 0 0 0.75rem;
+.cl-page .page-help__steps {
+  margin: 0 0 12px;
   padding-left: 1.25rem;
+  color: $cl-text-2;
+  font-size: 15px;
+
+  li + li {
+    margin-top: 8px;
+  }
 }
 
-.page-help__steps li + li {
-  margin-top: 0.4rem;
+.cl-page .page-help__actions {
+  margin-top: 32px;
 }
 
-.page-help__actions {
-  margin-top: 1.75rem;
-}
-
-.page-help__cta {
-  display: inline-block;
-  padding: 0.55rem 1rem;
-  border-radius: 8px;
-  background: var(--voy-primary, #0037eb);
-  color: #fff;
+.cl-page .page-help__cta {
   text-decoration: none;
-  font-weight: 600;
-}
-
-.page-help__cta:hover {
-  filter: brightness(1.05);
 }

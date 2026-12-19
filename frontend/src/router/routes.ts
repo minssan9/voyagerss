@@ -16,16 +16,16 @@ const commonRoutes: RouteRecordRaw[] = [
     { path: '/consulting/documents', name: 'ConsultingDocuments', component: () => import('@/views/ConsultingDocuments.vue'), meta: { icon: 'upload_file', titleKey: 'consulting.documents.meta.title', descriptionKey: 'consulting.documents.meta.description', public: true, layout: 'blank', hidden: true } },
     // 기존 통합 플랫폼 랜딩 (모듈 진입)
     { path: '/platform', name: 'platform', component: () => import('@/views/Landing.vue'), meta: { icon: 'apps', titleKey: 'routes.platform', integrated: true } },
-    { path: '/about', name: 'about', component: () => import('@/modules/workschd/views/main/About.vue'), meta: { icon: 'info', titleKey: 'routes.about' } },
-    { path: '/subscription', name: 'Subscription', component: () => import('@/modules/workschd/views/main/Subscription.vue'), meta: { icon: 'card_membership', titleKey: 'routes.subscription' } },
+    { path: '/about', name: 'about', component: () => import('@/modules/workschd/views/main/About.vue'), meta: { icon: 'info', titleKey: 'routes.about', public: true, layout: 'blank', hidden: true } },
+    { path: '/subscription', name: 'Subscription', component: () => import('@/modules/workschd/views/main/Subscription.vue'), meta: { icon: 'card_membership', titleKey: 'routes.subscription', public: true, layout: 'blank', hidden: true } },
     { path: '/privacy-policy', name: 'PrivacyPolicy', component: () => import('@/modules/workschd/views/main/PrivacyPolicy.vue'), meta: { icon: 'policy', hidden: true, titleKey: 'routes.privacy' } },
     { path: '/terms', name: 'Terms', component: () => import('@/modules/workschd/views/main/Terms.vue'), meta: { icon: 'description', hidden: true, titleKey: 'routes.terms' } },
     { path: '/dashboard', name: 'Dashboard', component: () => import('@/modules/workschd/views/main/Dashboard.vue'), meta: { icon: 'dashboard', titleKey: 'routes.dashboard', requiresAuth: true, loginPath: '/workschd/login' } },
     { path: '/consulting-admin/payments', name: 'consulting-payments-admin', component: () => import('@/views/admin/ConsultingPaymentsAdminView.vue'), meta: { icon: 'payments', hidden: true, requiresAuth: true, roles: ['ADMIN'], loginPath: '/login', titleKey: 'routes.paymentsAdmin' } },
     { path: '/consulting-admin/content', name: 'consulting-content-admin', component: () => import('@/views/admin/ConsultingContentAdminView.vue'), meta: { icon: 'edit_note', hidden: true, requiresAuth: true, roles: ['ADMIN'], loginPath: '/login', titleKey: 'routes.contentAdmin' } },
     { path: '/feedback-admin', name: 'feedback-admin', component: () => import('@/views/admin/FeedbackAdminView.vue'), meta: { icon: 'feedback', hidden: true, requiresAuth: true, roles: ['ADMIN'], loginPath: '/login', titleKey: 'routes.feedbackAdmin' } },
-    { path: '/help', name: 'help', component: () => import('@/views/help/HelpView.vue'), meta: { icon: 'help', titleKey: 'routes.help', public: true, hidden: true } },
-    { path: '/help/:section', name: 'help-section', component: () => import('@/views/help/HelpView.vue'), meta: { icon: 'help', titleKey: 'routes.help', public: true, hidden: true } },
+    { path: '/help', name: 'help', component: () => import('@/views/help/HelpView.vue'), meta: { icon: 'help', titleKey: 'routes.help', public: true, layout: 'blank', hidden: true } },
+    { path: '/help/:section', name: 'help-section', component: () => import('@/views/help/HelpView.vue'), meta: { icon: 'help', titleKey: 'routes.help', public: true, layout: 'blank', hidden: true } },
 ];
 
 // ─── Auth & Account Routes ───────────────────────────────────────

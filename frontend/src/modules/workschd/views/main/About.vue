@@ -1,120 +1,75 @@
 ﻿<template>
-  <q-page padding class="modern-page page-container">
-    <div class="modern-bg__pattern absolute-full"></div>
-    
-    <!-- Header Section -->
-    <div class="modern-page__header fade-in">
-      <div class="row justify-center items-center">
-        <div class="col-12 col-md-10 text-center">
-          <h1 class="modern-text__title q-mb-md text-h4">{{ t('about.overview.title') }}</h1>
-          <p class="modern-text__subtitle q-mb-xl">{{ t('about.overview.subtitle') }}</p>
-        </div>
-      </div>
-    </div>
-    
-    <div class="modern-page__content">
-      <div class="row q-col-gutter-lg">
-        <!-- Service Overview -->
-        <div class="col-12">
-          <div class="modern-card slide-up stagger-1">
-            <div class="modern-card__body">
-              <div class="row q-col-gutter-md">
-                <div class="col-12 col-md-6">
-                  <div class="column q-gutter-y-md">
-                    <q-item v-for="(feature, index) in 3" :key="index" class="modern-bg__glass rounded-borders q-my-sm">
-                      <q-item-section avatar>
-                        <q-avatar :color="['indigo-6', 'deep-purple-10', 'light-blue-4'][index]" text-color="white">{{ index + 1 }}</q-avatar>
-                      </q-item-section>
-                      <q-item-section>
-                        <p>{{ t(`about.overview.feature${index + 1}`) }}</p>
-                      </q-item-section>
-                    </q-item>
-                  </div>
-                </div>
-                <div class="col-12 col-md-6 flex flex-center">
-                  <q-img src="https://placehold.co/400x300" class="rounded-borders shadow-6 q-mt-md" />
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+  <div class="cl-page cd-page">
+    <ConsultingHeader scrolled />
 
-        <!-- Features -->
-        <div class="col-12 q-mt-xl">
-          <h2 class="modern-text__title text-h5 q-mb-md text-center">{{ t('about.features.title') }}</h2>
-          <div class="row q-col-gutter-lg">
-            <div class="col-12 col-md-4" v-for="i in 3" :key="i">
-              <div class="modern-card slide-up" :class="`stagger-${i+1}`">
-                <div class="modern-card__header text-white" :class="['bg-indigo-6', 'bg-deep-purple-10', 'bg-light-blue-4'][i - 1]">
-                  <h3 class="text-h6 q-mb-sm">{{ t(`about.features.feature${i}.title`) }}</h3>
-                </div>
-                <div class="modern-card__body">
-                  <p>{{ t(`about.features.feature${i}.description`) }}</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Pricing -->
-        <div class="col-12 q-mt-xl">
-          <div class="modern-card slide-up stagger-5">
-            <div class="modern-card__header">
-              <h2 class="modern-text__title text-h5 q-mb-md">{{ t('about.pricing.title') }}</h2>
-            </div>
-            <div class="modern-card__body">
-              <q-table
-                :rows="pricingRows"
-                :columns="pricingColumns"
-                row-key="type"
-                flat
-                bordered
-                class="modern-table"
-              />
-            </div>
-          </div>
-        </div>
-
-        <!-- Customer Feedback -->
-        <div class="col-12 q-mt-xl">
-          <div class="modern-card slide-up stagger-6">
-            <div class="modern-card__header workschd-gradient text-white">
-              <h2 class="modern-text__title text-h5 q-mb-md">{{ t('about.customerFeedback.title') }}</h2>
-            </div>
-            <div class="modern-card__body">
-              <div class="row q-col-gutter-lg">
-                <div class="col-12 col-md-6 flex flex-center">
-                  <div class="modern-bg__glass rounded-borders q-pa-md">
-                    <p class="text-body1 text-italic q-py-lg q-px-md">{{ t('about.customerFeedback.quote') }}</p>
-                    <div class="text-right q-pr-md">
-                      <p class="text-weight-bold q-mb-none">{{ t('about.customerFeedback.authorName') }}</p>
-                      <p class="text-caption">{{ t('about.customerFeedback.authorTitle') }}</p>
-                    </div>
-                  </div>
-                </div>
-                <div class="col-12 col-md-6 flex flex-center">
-                  <q-img src="https://placehold.co/300x300" class="rounded-borders shadow-6" />
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+    <section class="cd-hero">
+      <div class="cl-container">
+        <h1 class="cd-hero__title">{{ t('about.overview.title') }}</h1>
+        <p class="cd-hero__subtitle">{{ t('about.overview.subtitle') }}</p>
       </div>
-    </div>
-    
-    <div class="modern-page__footer">
-      <div class="row">
-        <div class="col-12 text-center">
-          <p>{{ t('about.footer.copyright') }}</p>
-        </div>
+    </section>
+
+    <section class="cl-container page-about">
+      <article class="page-about__card">
+        <ul class="page-about__overview-list">
+          <li v-for="index in 3" :key="index">
+            <span class="page-about__num">{{ index }}</span>
+            <p>{{ t(`about.overview.feature${index}`) }}</p>
+          </li>
+        </ul>
+      </article>
+
+      <h2 class="page-about__heading">{{ t('about.features.title') }}</h2>
+      <div class="page-about__grid">
+        <article v-for="i in 3" :key="i" class="page-about__card page-about__feature">
+          <h3>{{ t(`about.features.feature${i}.title`) }}</h3>
+          <p>{{ t(`about.features.feature${i}.description`) }}</p>
+        </article>
       </div>
-    </div>
-  </q-page>
+
+      <article class="page-about__card">
+        <h2 class="page-about__card-title">{{ t('about.pricing.title') }}</h2>
+        <div class="page-about__table-wrap">
+          <table class="page-about__table">
+            <thead>
+              <tr>
+                <th scope="col">{{ pricingColumns[0].label }}</th>
+                <th scope="col">{{ pricingColumns[1].label }}</th>
+                <th scope="col">{{ pricingColumns[2].label }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in pricingRows" :key="row.type">
+                <th scope="row">{{ row.type }}</th>
+                <td>{{ row.standard }}</td>
+                <td>{{ row.premium }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="page-about__card page-about__quote">
+        <h2 class="page-about__card-title">{{ t('about.customerFeedback.title') }}</h2>
+        <blockquote class="page-about__blockquote">
+          <p>{{ t('about.customerFeedback.quote') }}</p>
+          <footer>
+            <strong>{{ t('about.customerFeedback.authorName') }}</strong>
+            <span>{{ t('about.customerFeedback.authorTitle') }}</span>
+          </footer>
+        </blockquote>
+      </article>
+    </section>
+
+    <ConsultingFooter />
+  </div>
 </template>
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import { computed } from 'vue'
+import ConsultingHeader from '@/components/landing/ConsultingHeader.vue'
+import ConsultingFooter from '@/components/landing/ConsultingFooter.vue'
 
 const { t } = useI18n()
 
@@ -130,6 +85,3 @@ const pricingRows = computed(() => [
   { type: t('about.pricing.team50'), standard: '$25/user', premium: '$25/user' }
 ])
 </script>
-
-
-
