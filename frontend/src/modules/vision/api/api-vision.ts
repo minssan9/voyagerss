@@ -143,3 +143,31 @@ export function postJudgeCam(
 ): Promise<ApiEnvelope<{ probability?: number; probabilities?: Record<string, number> }>> {
   return unwrap(service.post('/vision/judge/cam', body, { timeout: 180000, signal }))
 }
+
+export interface Scan {
+  id: string
+  state: 'queued' | 'processing' | 'done' | 'failed'
+  photos: number
+  createdAt: string
+  updatedAt?: string
+  progress?: number
+  error?: string
+}
+
+export function listScans(): Promise<ApiEnvelope<Scan[]>> {
+  return unwrap(service.get('/vision/scans'))
+}
+
+export function createScan(photos: File[], onProgress?: (fraction: number) => void): Promise<ApiEnvelope<Scan>> {
+  const form = new FormData()
+  photos.forEach((photo) => form.append('photos', photo))
+  // shortcut: one request for the whole set; switch to batched uploads if large sets time out on mobile networks.
+  return unwrap(service.post('/vision/scans', form, {
+    timeout: 0,
+    onUploadProgress: (e) => onProgress?.(e.total ? e.loaded / e.total : 0),
+  }))
+}
+
+export function scanFileUrl(id: string, name: 'model.usdz' | 'model.zip'): string {
+  return visionAssetUrl(`/vision/scans/${id}/files/${name}`)
+}

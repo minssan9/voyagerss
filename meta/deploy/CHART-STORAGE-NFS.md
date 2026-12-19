@@ -95,3 +95,41 @@ docker logs <backend> 2>&1 | grep 'Chart storage'
 - `Chart storage /app/data/charts unavailable (ENOENT ...)` — share not mounted in the container, or the sentinel is missing.
 - `... read failed (timed out after 3000 ms)` — the Mac is asleep/offline or Tailscale is down; `tailscale ping macmini-min` from the client.
 - The Mac mini also runs the **AXGATE** corporate VPN client, which can capture routes or DNS (including `100.64.0.0/10` / MagicDNS) and break NFS over Tailscale. See the "회사 VPN (AXGATE)" section of [DEPLOY-MACMINI.md](DEPLOY-MACMINI.md).
+
+## 3D scan storage (`SCAN_STORAGE_DIR`, compose NFS volume)
+
+`/vision/scan` uploads are stored on the Mac mini, where `scan_worker` (host process, see [scan_worker/README.md](../../scan_worker/README.md)) turns them into models.
+
+| Host | How the backend reaches `/Users/Shared/voyagerss-scans` |
+|---|---|
+| Mac mini (`meta/deploy/macmini/docker-compose.yml`) | bind mount `SCAN_STORAGE_HOST_DIR` → `/scans` |
+| Droplet (`docker-compose.prod.yml` + `docker-compose.scan-nfs.yml`) | compose NFS volume `scans` → `/scans`, mounted by Docker over Tailscale |
+
+### Mac mini: export the folder
+
+```bash
+mkdir -p /Users/Shared/voyagerss-scans
+# Droplet's Tailscale IP (tailscale ip -4 on the droplet); writes are mapped to your user so scan_worker can update them.
+echo "/Users/Shared/voyagerss-scans -mapall=$(id -u):$(id -g) 100.x.y.z" | sudo tee -a /etc/exports
+sudo nfsd checkexports && sudo nfsd enable && sudo nfsd restart
+showmount -e localhost
+```
+
+The same TCC / firewall notes as §1 apply (`/sbin/nfsd` may need Full Disk Access).
+
+### Droplet: enable the volume
+
+```bash
+sudo apt-get install -y nfs-common           # Docker's NFS volume driver uses the host's mount helper
+echo 'SCAN_NFS_HOST=100.x.y.z' | sudo tee -a /data/voyagerss/.env          # Mac mini Tailscale IP
+# optional: SCAN_NFS_EXPORT=/Users/Shared/voyagerss-scans
+```
+
+The next deploy (`deploy-production.yml`) copies `docker-compose.scan-nfs.yml` and adds it when `SCAN_NFS_HOST` is set **and** port 2049 answers. If the Mac is offline it deploys without scan storage (warning in the job log, uploads answer `SCAN_STORAGE_DIR is not configured`), because an unreachable NFS volume would stop the backend container from starting. Manual:
+
+```bash
+cd /data/voyagerss && sudo -E docker compose -f docker-compose.yml -f docker-compose.scan-nfs.yml up -d backend
+sudo docker exec voyagerss-backend ls /scans
+```
+
+The gateway nginx allows up to 2 GB on `POST /api/vision/scans` (`client_max_body_size`, unbuffered, 600 s timeouts); the rest of `/api/` stays at 20 MB.
