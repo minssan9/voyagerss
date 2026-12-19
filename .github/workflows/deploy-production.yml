@@ -203,36 +203,6 @@ jobs:
           target: ${{ env.DEPLOY_ROOT }}
           strip_components: 2
 
-      - name: Sync gateway nginx conf to Droplet
-        uses: appleboy/scp-action@v0.1.7
-        with:
-          host: ${{ secrets.DROPLET_HOST }}
-          username: ${{ secrets.DROPLET_USERNAME }}
-          password: ${{ secrets.DROPLET_PASSWORD || secrets.DROPLET_KEY }}
-          source: meta/deploy/nginx/gateway-conf.d-voyagerss.conf
-          target: ${{ env.DEPLOY_ROOT }}
-          strip_components: 2
-
-      - name: Sync gateway nginx SSL conf to Droplet
-        uses: appleboy/scp-action@v0.1.7
-        with:
-          host: ${{ secrets.DROPLET_HOST }}
-          username: ${{ secrets.DROPLET_USERNAME }}
-          password: ${{ secrets.DROPLET_PASSWORD || secrets.DROPLET_KEY }}
-          source: meta/deploy/nginx/gateway-conf.d-voyagerss-ssl.conf
-          target: ${{ env.DEPLOY_ROOT }}
-          strip_components: 2
-
-      - name: Sync install-gateway script to Droplet
-        uses: appleboy/scp-action@v0.1.7
-        with:
-          host: ${{ secrets.DROPLET_HOST }}
-          username: ${{ secrets.DROPLET_USERNAME }}
-          password: ${{ secrets.DROPLET_PASSWORD || secrets.DROPLET_KEY }}
-          source: meta/deploy/scripts/install-gateway-voyagerss.sh
-          target: ${{ env.DEPLOY_ROOT }}
-          strip_components: 2
-
       - name: Keep server .env
         uses: appleboy/ssh-action@v1.2.3
         with:
@@ -290,11 +260,6 @@ jobs:
               echo "Frontend container image mismatch" >&2
               exit 1
             fi
-            chmod +x scripts/install-gateway-voyagerss.sh
-            GATEWAY_DIR=/data/gateway \
-              NGINX_SOURCE_FILE="${{ env.DEPLOY_ROOT }}/nginx/gateway-conf.d-voyagerss.conf" \
-              NGINX_SSL_SOURCE_FILE="${{ env.DEPLOY_ROOT }}/nginx/gateway-conf.d-voyagerss-ssl.conf" \
-              bash scripts/install-gateway-voyagerss.sh
             for i in 1 2 3 4 5 6 7 8 9 10; do
               if curl -fsS http://127.0.0.1:9002/health >/dev/null 2>&1; then
                 break
