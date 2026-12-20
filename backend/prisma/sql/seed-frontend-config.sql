@@ -74,8 +74,8 @@ VALUES
 
 -- Gemini AI (sensitive — browser-side key; consider server-side proxy instead)
 ('VITE_GEMINI_API_KEY',
- 'AIzaSyCf7H4NgUhScGv7V6VThD5MXbZU5goVH10',
- 1,
+ '',
+ 0,
  'Google Gemini API 키 (프론트엔드용)',
  'frontend', 'sql-seed', NOW(), NOW()),
 
