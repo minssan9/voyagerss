@@ -1,10 +1,11 @@
 import { Controller, Get, Put, Delete, Param, Query, UseGuards, HttpCode } from '@nestjs/common';
 import { NotificationService } from '../services/NotificationService';
 import { JwtAuthGuard } from '../guards/jwt-auth.guard';
+import { WorkschdSubscriptionGuard } from '../guards/workschd-subscription.guard';
 import { CurrentWorkschdUser, WorkschdAuthUser } from '../decorators/user.decorator';
 
 @Controller('workschd/notifications')
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, WorkschdSubscriptionGuard)
 export class NotificationNestController {
   constructor(private readonly notificationService: NotificationService) {}
 

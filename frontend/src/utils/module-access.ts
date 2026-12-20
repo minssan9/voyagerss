@@ -8,7 +8,7 @@ export const LOCAL_TEST_EMAILS = new Set([
 export interface ModuleAccessUser {
   email?: string | null
   isWorker: boolean
-  rbacProfile: { isAdmin: boolean; modules: string[] } | null
+  rbacProfile: { isAdmin: boolean; isSuperAdmin?: boolean; modules: string[]; subscriptions?: string[] } | null
 }
 
 export function isLocalTestAccount(email: string | null | undefined): boolean {
@@ -19,12 +19,12 @@ export function isLocalTestAccount(email: string | null | undefined): boolean {
 /** Sidebar / header module visibility: admin, module holder, or local test account. */
 export function canAccessModule(user: ModuleAccessUser, moduleCode: string): boolean {
   if (isLocalTestAccount(user.email)) return true
-  if (user.isWorker) return moduleCode === 'workschd'
-  if (import.meta.env.DEV) return true
   const profile = user.rbacProfile
   if (!profile) return false
-  if (profile.isAdmin) return true
-  return profile.modules.includes(moduleCode)
+  if (profile.isSuperAdmin) return true
+  const allowed = profile.subscriptions ?? profile.modules
+  if (user.isWorker) return moduleCode === 'workschd' && allowed.includes('workschd')
+  return allowed.includes(moduleCode)
 }
 
 /** Workers normally only see workerNav children; test / module-granted users see full section. */

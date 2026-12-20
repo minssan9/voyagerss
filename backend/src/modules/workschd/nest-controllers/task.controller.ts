@@ -3,13 +3,14 @@ import {
 } from '@nestjs/common';
 import { TaskService } from '../services/TaskService';
 import { JwtAuthGuard } from '../guards/jwt-auth.guard';
+import { WorkschdSubscriptionGuard } from '../guards/workschd-subscription.guard';
 import { RolesGuard } from '../guards/roles.guard';
 import { TaskOwnerGuard } from '../guards/task-owner.guard';
 import { Roles } from '../decorators/roles.decorator';
 import { CurrentWorkschdUser, WorkschdAuthUser } from '../decorators/user.decorator';
 
 @Controller('workschd')
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, WorkschdSubscriptionGuard)
 export class TaskNestController {
   constructor(private readonly taskService: TaskService) {}
 
@@ -63,14 +64,14 @@ export class TaskNestController {
 
   @Get('task/:id/employees')
   @UseGuards(RolesGuard)
-  @Roles('ADMIN', 'TEAM_LEADER')
+  @Roles('ADMIN', 'TEAM_LEADER', 'MANAGER')
   getTaskEmployees(@Param('id') id: string) {
     return this.taskService.getTaskEmployees(parseInt(id));
   }
 
   @Post('task/:taskId/request')
   @UseGuards(RolesGuard)
-  @Roles('ADMIN', 'TEAM_LEADER', 'HELPER')
+  @Roles('ADMIN', 'TEAM_LEADER', 'HELPER', 'USER', 'ROLE_USER', 'MEMBER', 'WORKER', 'MANAGER')
   @HttpCode(HttpStatus.CREATED)
   createJoinRequest(@Param('taskId') taskId: string, @CurrentWorkschdUser() user: WorkschdAuthUser) {
     return this.taskService.createJoinRequest(parseInt(taskId), user.accountId);
@@ -78,7 +79,7 @@ export class TaskNestController {
 
   @Post('task/request/:requestId/approve')
   @UseGuards(RolesGuard)
-  @Roles('ADMIN', 'TEAM_LEADER')
+  @Roles('ADMIN', 'TEAM_LEADER', 'MANAGER')
   @HttpCode(HttpStatus.OK)
   approveJoinRequest(@Param('requestId') requestId: string) {
     return this.taskService.approveJoinRequest(parseInt(requestId));
@@ -86,7 +87,7 @@ export class TaskNestController {
 
   @Post('task/request/:requestId/reject')
   @UseGuards(RolesGuard)
-  @Roles('ADMIN', 'TEAM_LEADER')
+  @Roles('ADMIN', 'TEAM_LEADER', 'MANAGER')
   @HttpCode(HttpStatus.OK)
   rejectJoinRequest(@Param('requestId') requestId: string) {
     return this.taskService.rejectJoinRequest(parseInt(requestId));
@@ -111,9 +112,21 @@ export class TaskNestController {
 
   @Post('task/:id/complete')
   @UseGuards(RolesGuard)
-  @Roles('ADMIN', 'TEAM_LEADER')
+  @Roles('ADMIN', 'TEAM_LEADER', 'MANAGER')
   @HttpCode(HttpStatus.OK)
   completeTask(@Param('id') id: string, @CurrentWorkschdUser() user: WorkschdAuthUser) {
     return this.taskService.completeTask(parseInt(id, 10), user.accountId, user.roles);
+  }
+
+  @Post('task/:id/assign')
+  @UseGuards(RolesGuard)
+  @Roles('ADMIN', 'TEAM_LEADER', 'MANAGER')
+  @HttpCode(HttpStatus.OK)
+  assignEmployee(
+    @Param('id') id: string,
+    @Body() body: { accountId: number },
+    @CurrentWorkschdUser() user: WorkschdAuthUser,
+  ) {
+    return this.taskService.assignEmployee(parseInt(id, 10), Number(body.accountId), user.accountId, user.roles);
   }
 }

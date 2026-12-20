@@ -3,12 +3,13 @@ import {
 } from '@nestjs/common';
 import { TeamService } from '../services/TeamService';
 import { JwtAuthGuard } from '../guards/jwt-auth.guard';
+import { WorkschdSubscriptionGuard } from '../guards/workschd-subscription.guard';
 import { RolesGuard } from '../guards/roles.guard';
 import { Roles } from '../decorators/roles.decorator';
 import { CurrentWorkschdUser, WorkschdAuthUser } from '../decorators/user.decorator';
 
 @Controller('workschd')
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, WorkschdSubscriptionGuard)
 export class TeamNestController {
   constructor(private readonly teamService: TeamService) {}
 

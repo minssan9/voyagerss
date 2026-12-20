@@ -5,7 +5,7 @@ const routes: RouteRecordRaw[] = [
         path: '/vision',
         name: 'Vision',
         component: () => import('@/layout/RouteView.vue'),
-        meta: { icon: 'visibility', project: 'vision' },
+        meta: { icon: 'visibility', project: 'vision', requiresModule: 'vision' },
         redirect: { name: 'vision-home' },
         children: [
             {

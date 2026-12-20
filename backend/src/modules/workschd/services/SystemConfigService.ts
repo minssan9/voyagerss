@@ -109,7 +109,8 @@ export class SystemConfigService {
       if (catSet.size > 0 && !catSet.has(entry.category)) continue;
       const existing = await prisma.systemConfig.findUnique({ where: { key: entry.key } });
       if (existing) continue;
-      await configService.set(entry.key, '', {
+      const defaultValue = entry.key === 'WORKSCHD_KAKAO_NOTIFICATIONS_ENABLED' ? 'false' : '';
+      await configService.set(entry.key, defaultValue, {
         description: entry.description,
         category: entry.category,
         updatedBy,

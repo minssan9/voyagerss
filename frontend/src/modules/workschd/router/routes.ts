@@ -5,14 +5,14 @@ const routes: RouteRecordRaw[] = [
         path: '/workschd',
         name: 'Workschd',
         component: () => import('@/layout/RouteView.vue'),
-        meta: { icon: 'business_center', project: 'workschd' },
+        meta: { icon: 'business_center', project: 'workschd', requiresModule: 'workschd', ownerPermission: 'platform_workschd' },
         redirect: { name: 'workschd-home' },
         children: [
             {
                 path: '',
                 name: 'workschd-home',
                 component: () => import('@/modules/workschd/views/main/Home.vue'),
-                meta: { icon: 'home', titleKey: 'routes.workschdHome', public: true }
+                meta: { icon: 'home', titleKey: 'routes.workschdHome', requiresAuth: true, loginPath: '/login?service=workschd' }
             },
             {
                 path: 'team/join/:token',
@@ -43,7 +43,8 @@ const routes: RouteRecordRaw[] = [
                     surface: 'admin',
                     requiresAuth: true,
                     loginPath: '/login?service=workschd',
-                    roles: ['ADMIN', 'TEAM_LEADER']
+                    roles: ['ADMIN', 'TEAM_LEADER'],
+                    ownerPermission: 'workschd_tasks_admin'
                 }
             },
             {
@@ -57,7 +58,8 @@ const routes: RouteRecordRaw[] = [
                     mobile: true,
                     requiresAuth: true,
                     loginPath: '/login?service=workschd',
-                    roles: ['ADMIN', 'TEAM_LEADER']
+                    roles: ['ADMIN', 'TEAM_LEADER'],
+                    ownerPermission: 'workschd_tasks_admin'
                 }
             },
             {
@@ -72,6 +74,7 @@ const routes: RouteRecordRaw[] = [
                     requiresAuth: true,
                     loginPath: '/login?service=workschd',
                     workerNav: true,
+                    ownerPermission: 'workschd_tasks',
                     roles: ['ADMIN', 'TEAM_LEADER', 'MEMBER', 'WORKER', 'HELPER', 'USER', 'ROLE_USER']
                 }
             },
@@ -86,7 +89,8 @@ const routes: RouteRecordRaw[] = [
                     mobile: true,
                     requiresAuth: true,
                     loginPath: '/login?service=workschd',
-                    workerNav: true
+                    workerNav: true,
+                    ownerPermission: 'workschd_funeral'
                 }
             },
             {

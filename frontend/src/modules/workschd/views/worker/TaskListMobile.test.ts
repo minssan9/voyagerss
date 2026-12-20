@@ -1,0 +1,97 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { createPinia, setActivePinia } from 'pinia';
+import { mount, flushPromises } from '@vue/test-utils';
+import { Quasar } from 'quasar';
+import TaskListMobile from './TaskListMobile.vue';
+import taskApi from '@/modules/workschd/api/api-task';
+import { useUserStore } from '@/stores/common/store_user';
+
+vi.mock('@/modules/workschd/api/api-task', () => ({
+    default: {
+        fetchTasksForWorker: vi.fn(),
+        getUserTaskRequests: vi.fn(),
+        cancelJoinRequest: vi.fn(),
+        createTaskEmployeeRequest: vi.fn(),
+        checkIn: vi.fn(),
+        checkOut: vi.fn(),
+        updateTask: vi.fn(),
+    }
+}));
+
+vi.mock('@/modules/workschd/components/WorkschdPage.vue', () => ({
+    default: { name: 'WorkschdPage', template: '<div class="workschd-page"><slot name="actions" /><slot name="toolbar" /><slot /></div>' }
+}));
+
+vi.mock('@/modules/workschd/components/dialog/TaskDialog.vue', () => ({
+    default: { name: 'TaskDialog', template: '<div class="task-dialog-mock"></div>' }
+}));
+
+vi.mock('vue-i18n', () => ({
+    useI18n: () => ({
+        t: (key: string) => key,
+        locale: { value: 'ko' }
+    }),
+    createI18n: () => ({
+        global: { t: (key: string) => key, locale: { value: 'ko' } },
+        install: () => {}
+    })
+}));
+
+describe('TaskListMobile.vue', () => {
+    beforeEach(() => {
+        setActivePinia(createPinia());
+        const userStore = useUserStore();
+        userStore.user.accountId = '2';
+        userStore.user.accountRoles = [{ roleType: 'WORKER' }];
+        userStore.rbacProfile = { permissions: [], isSuperAdmin: false, subscriptions: ['workschd'], modules: ['workschd'] } as any;
+        vi.clearAllMocks();
+        (taskApi.fetchTasksForWorker as any).mockResolvedValue({
+            data: {
+                content: [{
+                    id: 1,
+                    title: 'Funeral job',
+                    description: '',
+                    workerCount: 2,
+                    startDateTime: '2026-12-21T08:00:00',
+                    endDateTime: '2026-12-21T17:00:00',
+                    status: 'SCHEDULED',
+                    teamId: 1,
+                    shopId: 1,
+                    active: true,
+                }],
+                totalElements: 1,
+                totalPages: 1,
+            }
+        });
+        (taskApi.getUserTaskRequests as any).mockResolvedValue({
+            data: {
+                content: [{ id: 44, taskId: 1, accountId: 2, status: 'PENDING' }]
+            }
+        });
+        (taskApi.cancelJoinRequest as any).mockResolvedValue({});
+    });
+
+    it('loads the worker join requests and can cancel a pending one', async () => {
+        const wrapper = mount(TaskListMobile, {
+            global: {
+                plugins: [[Quasar, {}]],
+                stubs: {
+                    'router-link': true,
+                }
+            }
+        });
+
+        await flushPromises();
+
+        expect(taskApi.getUserTaskRequests).toHaveBeenCalledWith(2);
+        expect(wrapper.text()).toContain('taskList.cancelRequest');
+
+        const cancelButton = wrapper.findAll('button').find(btn => btn.text().includes('taskList.cancelRequest'));
+        expect(cancelButton).toBeTruthy();
+        await cancelButton!.trigger('click');
+        await flushPromises();
+        expect(taskApi.cancelJoinRequest).toHaveBeenCalledTimes(1);
+
+        expect(taskApi.cancelJoinRequest).toHaveBeenCalledWith(44);
+    });
+});

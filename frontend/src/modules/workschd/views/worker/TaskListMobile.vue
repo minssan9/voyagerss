@@ -1,5 +1,15 @@
 ﻿<template>
   <WorkschdPage :title="t('taskList.pageTitle')" :subtitle="t('taskList.pageSubtitle')">
+    <template #actions>
+      <q-btn
+        v-if="canManageTasks"
+        class="workschd-btn"
+        unelevated
+        no-caps
+        :label="t('taskList.adminManage')"
+        :to="{ name: 'TaskManage' }"
+      />
+    </template>
     <template #toolbar>
       <q-btn-toggle
         v-model="viewMode"
@@ -24,8 +34,8 @@
       </q-input>
       <q-chip
         clickable
-        :color="statusFilter === '' ? 'primary' : 'grey-4'"
-        :text-color="statusFilter === '' ? 'white' : 'black'"
+        class="worker-filter-chip"
+        :class="{ 'worker-filter-chip--active': statusFilter === '' }"
         dense
         @click="statusFilter = ''"
       >
@@ -35,8 +45,8 @@
         v-for="status in statusOptions"
         :key="status.value"
         clickable
-        :color="statusFilter === status.value ? 'primary' : 'grey-4'"
-        :text-color="statusFilter === status.value ? 'white' : 'black'"
+        class="worker-filter-chip"
+        :class="{ 'worker-filter-chip--active': statusFilter === status.value }"
         dense
         @click="statusFilter = status.value"
       >
@@ -46,15 +56,15 @@
 
     <!-- Calendar View (stub) -->
     <div v-if="viewMode === 'calendar'" class="q-mb-md">
-      <q-banner class="bg-grey-2 text-grey-8 q-mb-md">
+      <q-banner class="worker-task-banner q-mb-md">
         <q-icon name="event" class="q-mr-sm" />
         {{ t('taskList.calendarStub') }}
       </q-banner>
       <!-- Replace with real calendar later -->
-      <div class="row q-col-gutter-sm task-calendar-row">
+      <div class="row q-col-gutter-md task-calendar-row">
         <div v-for="day in 7" :key="day" class="col">
-          <q-card flat bordered class="q-pa-sm bg-grey-1">
-            <div class="text-caption text-grey-7">{{ t('taskList.calendarDay', { day }) }}</div>
+          <q-card flat bordered class="worker-task-calendar-card">
+            <div class="workschd-page__meta">{{ t('taskList.calendarDay', { day }) }}</div>
             <div v-for="task in tasksForCalendar(day)" :key="task.id" class="q-mt-xs">
               <q-chip color="primary" text-color="white" class="q-mb-xs">{{ task.title }}</q-chip>
             </div>
@@ -72,30 +82,30 @@
             clickable 
             v-ripple
             @click="showTaskDetails(task)"
-            class="q-py-md"
+            class="worker-task-list__item"
           >
             <q-item-section>
               <q-item-label class="text-subtitle1 text-weight-medium">{{ task.title }}</q-item-label>
-              <q-item-label caption lines="2">{{ task.description }}</q-item-label>
-              <div class="row items-center q-mt-xs">
+              <q-item-label caption lines="2" class="worker-task-list__caption">{{ task.description }}</q-item-label>
+              <div class="row items-center worker-task-list__meta">
                 <q-icon name="event" size="xs" class="q-mr-xs" />
-                <span class="text-caption">{{ formatDateRange(task.startDateTime, task.endDateTime) }}</span>
+                <span>{{ formatDateRange(task.startDateTime, task.endDateTime) }}</span>
               </div>
-              <div class="row items-center q-mt-xs">
+              <div class="row items-center worker-task-list__meta">
                 <q-icon name="accountWorkHour" size="xs" class="q-mr-xs" />
-                <span class="text-caption">{{ formatTimeRange(task.startDateTime, task.endDateTime) }}</span>
+                <span>{{ formatTimeRange(task.startDateTime, task.endDateTime) }}</span>
               </div>
-              <div class="row items-center q-mt-xs">
+              <div class="row items-center worker-task-list__meta">
                 <q-icon name="store" size="xs" class="q-mr-xs" />
-                <span class="text-caption">{{ task.shopName || 'N/A' }}</span>
+                <span>{{ task.shopName || 'N/A' }}</span>
               </div>
-              <div class="row items-center q-mt-xs">
+              <div class="row items-center worker-task-list__meta">
                 <q-icon name="group" size="xs" class="q-mr-xs" />
-                <span class="text-caption">{{ t('taskList.teamLabel', { name: task.teamName || 'N/A' }) }}</span>
+                <span>{{ t('taskList.teamLabel', { name: task.teamName || 'N/A' }) }}</span>
               </div>
-              <div class="row items-center q-mt-xs">
+              <div class="row items-center worker-task-list__meta">
                 <q-icon name="group" size="xs" class="q-mr-xs" />
-                <span class="text-caption">{{ t('taskList.workerCount', { current: task.currentWorkerCount ?? task.taskEmployees?.length ?? 0, total: task.workerCount }) }}</span>
+                <span>{{ t('taskList.workerCount', { current: task.currentWorkerCount ?? task.taskEmployees?.length ?? 0, total: task.workerCount }) }}</span>
               </div>
             </q-item-section>
             <q-item-section side>
@@ -126,7 +136,7 @@
                   unelevated
                   @click.stop="handleCheckOut(task)"
                 />
-                <div class="text-caption text-grey-7 q-mt-xs">
+                <div class="workschd-page__meta q-mt-sm">
                   {{ t('taskList.checkedInAt', { time: formatDateTime(getMyTaskEmployee(task)?.joinedAt) }) }}
                 </div>
               </div>
@@ -150,6 +160,16 @@
               >
                 {{ getRequestStatusLabel(getTaskRequestStatus(task.id)) }}
               </q-chip>
+              <q-btn
+                v-if="getTaskRequestStatus(task.id) === RequestStatus.PENDING"
+                flat
+                dense
+                no-caps
+                size="sm"
+                class="q-mt-sm"
+                :label="t('taskList.cancelRequest')"
+                @click.stop="cancelPendingRequest(task.id)"
+              />
             </q-item-section>
           </q-item>
         </q-list>
@@ -203,6 +223,9 @@ const { t } = useI18n()
 const $q = useQuasar()
 const userStore = useUserStore()
 const { user } = storeToRefs(userStore)
+const canManageTasks = computed(() =>
+  Boolean(userStore.rbacProfile?.permissions?.includes('workschd_tasks_admin') || userStore.rbacProfile?.isSuperAdmin)
+)
 
 // Pagination state
 const currentPage = ref(1)
@@ -313,17 +336,11 @@ async function loadTasks() {
 
 // Load user's task requests
 async function loadUserTaskRequests() {
+  if (!user.value?.accountId) return
   try {
-    const response = await taskApi.fetchTasksForWorker(queryParams.value)
-    
-    // Use type assertion for response.data
+    const response = await taskApi.getUserTaskRequests(Number(user.value.accountId))
     const data = response.data as any
-    
-    if (data?.content) {
-      userRequests.value = data.content.map(withPlaceNames)
-    } else {
-      userRequests.value = Array.isArray(data) ? data.map(withPlaceNames) : []
-    }
+    userRequests.value = Array.isArray(data) ? data : (data?.content ?? [])
   } catch (error) {
     console.error('Error loading user task requests:', error)
   }
@@ -374,10 +391,10 @@ function canRequestToJoin(task: Task | null): boolean {
   if (!task || !task.id || !user.value?.accountId) return false
 
   // User can't request if task is not scheduled or in progress
-  if (task.status === TaskStatus.COMPLETED || task.status === TaskStatus.CANCELLED) return false
+  if (task.status === TaskStatus.COMPLETED || task.status === TaskStatus.CANCELLED || task.status === 'CLOSED') return false
 
-  // User can't request if already at capacity
-  if (task.taskEmployees && task.taskEmployees.length >= task.workerCount) return false
+  const filled = task.currentWorkerCount ?? task.taskEmployees?.length ?? 0
+  if (filled >= task.workerCount) return false
 
   // User can't request if already has a request for this task
   return !getTaskRequestStatus(task.id)
@@ -388,6 +405,22 @@ function getTaskRequestStatus(taskId: number | undefined): string | null {
   if (!taskId) return null
   const request = userRequests.value.find(req => req.taskId === taskId)
   return request ? request.status : null
+}
+
+async function cancelPendingRequest(taskId: number | undefined) {
+  if (!taskId) return
+  const request = userRequests.value.find(req => req.taskId === taskId && req.status === RequestStatus.PENDING)
+  if (!request?.id) return
+  try {
+    await taskApi.cancelJoinRequest(request.id)
+    $q.notify({ type: 'positive', message: t('taskList.notify.cancelRequestSuccess') })
+    await loadUserTaskRequests()
+  } catch (error: any) {
+    $q.notify({
+      type: 'negative',
+      message: error.response?.data?.message || t('taskList.notify.cancelRequestFailed')
+    })
+  }
 }
 
 // Helper function to format date range
@@ -450,28 +483,26 @@ const submitCancel = async (task: Task) => {
 
 // Get current user's task employee record for a task
 function getMyTaskEmployee(task: Task): TaskEmployee | null {
-  if (!task.taskEmployees || !user.value?.accountId) return null
+  if (!task?.id || !user.value?.accountId) return null
+  const fromRequest = userRequests.value.find(req => req.taskId === task.id)
+  if (fromRequest) return fromRequest
+  if (!task.taskEmployees) return null
   return task.taskEmployees.find(te => te.accountId === Number(user.value.accountId)) || null
 }
 
-// Check if user can check in
 function canCheckIn(task: Task): boolean {
-  if (!task || !user.value?.accountId) return false
   const myTaskEmployee = getMyTaskEmployee(task)
-  if (!myTaskEmployee) return false
-
-  // Can check in if status is APPROVED or INACTIVE (previous check-out)
-  return myTaskEmployee.status === RequestStatus.APPROVED || myTaskEmployee.status === 'INACTIVE'
+  return Boolean(myTaskEmployee && myTaskEmployee.status === RequestStatus.APPROVED && !myTaskEmployee.joinedAt)
 }
 
-// Check if user can check out
 function canCheckOut(task: Task): boolean {
-  if (!task || !user.value?.accountId) return false
   const myTaskEmployee = getMyTaskEmployee(task)
-  if (!myTaskEmployee) return false
-
-  // Can check out if status is ACTIVE
-  return myTaskEmployee.status === 'ACTIVE'
+  return Boolean(
+    myTaskEmployee
+    && myTaskEmployee.status === RequestStatus.APPROVED
+    && myTaskEmployee.joinedAt
+    && !myTaskEmployee.leftAt
+  )
 }
 
 // Handle check in

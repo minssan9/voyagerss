@@ -16,6 +16,7 @@ interface AccountRole {
 
 interface User {
   accountId: string | null
+  identityUserId?: string | null
   accountRoles: AccountRole[] | null
   accountSnsId: string | null
   accountSnsList: any[]
@@ -102,6 +103,9 @@ export const useUserStore = defineStore('user', {
     accessToken: (state): string | null => state.user.accessToken,
     refreshToken: (state): string | null => state.user.refreshToken,
     isWorker: (state): boolean => {
+      const subscribed = state.rbacProfile?.subscriptions?.includes('workschd')
+        || state.rbacProfile?.modules?.includes('workschd')
+      if (!subscribed) return false
       const roles = state.user.accountRoles?.map(ar => ar.roleType) ?? []
       if (!roles.length) return false
       const leader = ['TEAM_LEADER', 'ADMIN', 'MANAGER', 'OWNER']
@@ -126,16 +130,17 @@ export const useUserStore = defineStore('user', {
 
   actions: {
     async fetchUser(): Promise<User> {
-      if (!this.user.accountId) {
+      if (!this.user.accountId && !this.user.identityUserId) {
         try {
           const res = await apiAccount.getUser()
-          Cookies.set('accountId', res.data.accountId, { expires: 7 })
+          if (res.data.accountId) Cookies.set('accountId', res.data.accountId, { expires: 7 })
           Cookies.set('username', res.data.username, { expires: 7 })
           Cookies.set('email', res.data.email, { expires: 7 })
           Cookies.set('role', res.data.accountRoles, { expires: 7 })
           this.user = { ...this.user, ...res.data }
 
           try {
+            if (!res.data.accountId) return res.data
             const accountInfoRes = await apiAccount.getAccountInfo(res.data.accountId)
             if (accountInfoRes.data?.accountId) {
               this.user = { ...this.user, ...accountInfoRes.data }

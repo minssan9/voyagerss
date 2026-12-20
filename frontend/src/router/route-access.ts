@@ -15,6 +15,11 @@ export interface EffectiveRouteMeta {
   loginPath: string | undefined
   /** RBAC permission code required to access this page (e.g. 'workschd:page:admin-rbac') */
   rbacPermission: string | undefined
+  /** Owner-facing 모듈_권한 name, e.g. workschd_tasks */
+  ownerPermission: string | undefined
+  /** Module subscription required, e.g. workschd */
+  requiresModule: string | undefined
+  superAdminOnly: boolean
 }
 
 export const MODULE_LANDING_PATHS: Record<string, string> = {
@@ -24,9 +29,9 @@ export const MODULE_LANDING_PATHS: Record<string, string> = {
   vision: '/vision'
 }
 
-/** Integrated hub is visible to admins or users with two or more modules. */
-export function canSeeIntegrated(isAdmin: boolean, modules: readonly string[]): boolean {
-  return isAdmin || modules.length >= 2
+/** Default dashboard /platform is open to any logged-in account. */
+export function canSeeIntegrated(_isAdmin: boolean, _modules: readonly string[]): boolean {
+  return true
 }
 
 /** Redirect target when the user has exactly one module. */
@@ -55,6 +60,9 @@ export function getEffectiveMeta(matched: readonly MatchedWithMeta[]): Effective
   let requiredRoles: string[] | undefined
   let loginPath: string | undefined
   let rbacPermission: string | undefined
+  let ownerPermission: string | undefined
+  let requiresModule: string | undefined
+  let superAdminOnly = false
 
   for (const m of matched) {
     const meta = m.meta as Record<string, unknown> | undefined
@@ -63,6 +71,7 @@ export function getEffectiveMeta(matched: readonly MatchedWithMeta[]): Effective
     if (meta.requiresAuth === true) requiresAuth = true
     if (meta.adminAuth === true) adminAuth = true
     if (meta.integrated === true) integrated = true
+    if (meta.superAdminOnly === true) superAdminOnly = true
     if (typeof meta.loginPath === 'string' && meta.loginPath.length > 0) {
       loginPath = meta.loginPath
     }
@@ -73,9 +82,26 @@ export function getEffectiveMeta(matched: readonly MatchedWithMeta[]): Effective
     if (typeof meta.rbacPermission === 'string' && meta.rbacPermission.length > 0) {
       rbacPermission = meta.rbacPermission
     }
+    if (typeof meta.ownerPermission === 'string' && meta.ownerPermission.length > 0) {
+      ownerPermission = meta.ownerPermission
+    }
+    if (typeof meta.requiresModule === 'string' && meta.requiresModule.length > 0) {
+      requiresModule = meta.requiresModule
+    }
   }
 
-  return { public: publicMeta, requiresAuth, adminAuth, integrated, requiredRoles, loginPath, rbacPermission }
+  return {
+    public: publicMeta,
+    requiresAuth,
+    adminAuth,
+    integrated,
+    requiredRoles,
+    loginPath,
+    rbacPermission,
+    ownerPermission,
+    requiresModule,
+    superAdminOnly
+  }
 }
 
 export function userRoleTypes(
@@ -133,6 +159,9 @@ export function decideRouteAccess(input: {
   rbacModules?: readonly string[]
   /** Platform admin flag from GET /api/rbac/me */
   rbacIsAdmin?: boolean
+  rbacIsSuperAdmin?: boolean
+  rbacSubscriptions?: readonly string[]
+  ownerPermissions?: readonly string[]
 }): RouteAccessDecision {
   const meta = getEffectiveMeta(input.matched)
 
@@ -146,16 +175,7 @@ export function decideRouteAccess(input: {
       }
     }
 
-    const modules = input.rbacModules ?? []
-    const isAdmin = input.rbacIsAdmin ?? false
-
-    if (canSeeIntegrated(isAdmin, modules)) {
-      return { action: 'allow' }
-    }
-    if (modules.length === 1) {
-      return { action: 'redirect', path: landingPath(modules) }
-    }
-    return { action: 'redirect', path: '/403' }
+    return { action: 'allow' }
   }
 
   const wl = isWhitelisted(input.path, input.whiteList)
@@ -198,8 +218,27 @@ export function decideRouteAccess(input: {
     }
   }
 
-  if (meta.requiresAuth && meta.requiredRoles?.length) {
+  const isSuperAdmin = input.rbacIsSuperAdmin ?? false
+
+  if (meta.requiresAuth && meta.requiredRoles?.length && !isSuperAdmin) {
     if (!userHasAnyRequiredRole(input.accountRoles, meta.requiredRoles)) {
+      return { action: 'redirect', path: '/403' }
+    }
+  }
+
+  if (meta.superAdminOnly && !isSuperAdmin) {
+    return { action: 'redirect', path: '/403' }
+  }
+
+  if (meta.requiresModule && !isSuperAdmin) {
+    const subscriptions = input.rbacSubscriptions ?? input.rbacModules ?? []
+    if (!subscriptions.includes(meta.requiresModule)) {
+      return { action: 'redirect', path: '/403' }
+    }
+  }
+
+  if (meta.ownerPermission && !isSuperAdmin) {
+    if (!input.ownerPermissions?.includes(meta.ownerPermission)) {
       return { action: 'redirect', path: '/403' }
     }
   }

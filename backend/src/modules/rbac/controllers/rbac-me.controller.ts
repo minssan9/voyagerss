@@ -2,10 +2,16 @@ import { Controller, Get, UnauthorizedException, UseGuards } from '@nestjs/commo
 import { JwtAuthGuard } from '../../workschd/guards/jwt-auth.guard';
 import { AuthUser, CurrentUser } from '../../workschd/decorators/user.decorator';
 import { RbacService } from '../rbac.service';
+import { IdentityPrismaService } from '../../identity/identity-prisma.service';
+import { ownerPermissionsFor } from '../permissions/owner-permissions';
+import { workschdPrisma } from '../../../config/prisma';
 
 @Controller('rbac')
 export class RbacMeController {
-  constructor(private readonly rbacService: RbacService) {}
+  constructor(
+    private readonly rbacService: RbacService,
+    private readonly identity: IdentityPrismaService,
+  ) {}
 
   @Get('me')
   @UseGuards(JwtAuthGuard)
@@ -15,9 +21,42 @@ export class RbacMeController {
       throw new UnauthorizedException('Identity user id required');
     }
 
+    const profile = await this.rbacService.getMeProfile(userId);
+    const links = await this.identity.moduleLink.findMany({ where: { userId } });
+    const subscriptions = [...new Set(links.map((link) => link.module))];
+
+    let accountRoles: string[] = user.roles ?? [];
+    const workschdLink = links.find((link) => link.module === 'workschd');
+    if (workschdLink) {
+      const account = await workschdPrisma.account.findUnique({
+        where: { accountId: Number(workschdLink.subjectId) },
+        include: { accountRoles: true },
+      });
+      if (account) {
+        accountRoles = account.accountRoles.map((role) => role.roleType);
+      }
+    }
+
+    const permissions = ownerPermissionsFor({
+      pageCodes: profile.pages.map((page) => page.code),
+      subscriptions,
+      accountRoles,
+      rbacRoles: profile.roles.map((role) => role.code),
+      isSuperAdmin: profile.isSuperAdmin,
+    });
+
+    const modules = profile.isSuperAdmin
+      ? ['workschd', 'aviation', 'aipr', 'vision']
+      : subscriptions.filter((module) => module !== 'platform' && module !== 'ALL');
+
     return {
       result: 'SUCCESS' as const,
-      data: await this.rbacService.getMeProfile(userId),
+      data: {
+        ...profile,
+        modules,
+        subscriptions,
+        permissions,
+      },
     };
   }
 }
