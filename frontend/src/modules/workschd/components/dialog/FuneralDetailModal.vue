@@ -211,6 +211,10 @@ onMounted(async () => {
 
 async function createTask() {
   if (creatingTask.value) return;
+  if (!props.funeral.id && (!deceasedName.value.trim() || !props.funeral.funeralHomeId)) {
+    $q.notify({ type: 'negative', message: '고인 이름과 장례식장이 필요합니다' });
+    return;
+  }
   creatingTask.value = true;
   try {
     const teamId = userStore.user.teamId ?? userStore.teams[0]?.id;
@@ -255,9 +259,17 @@ async function createTask() {
     const res = await taskApi.createTask(taskData);
     const taskId = res.data.id!;
 
-    // Link scraped funeral to the new task
-    if (props.funeral.id) {
-      await scraperApi.linkFuneralToTask(props.funeral.id, taskId);
+    let funeralId = props.funeral.id;
+    if (!funeralId && props.funeral.funeralHomeId) {
+      const created = await scraperApi.createManualFuneral({
+        funeralHomeId: props.funeral.funeralHomeId,
+        deceasedName: deceasedName.value.trim(),
+        roomNumber: props.funeral.roomNumber,
+      });
+      funeralId = created.data.id;
+    }
+    if (funeralId) {
+      await scraperApi.linkFuneralToTask(funeralId, taskId);
     }
 
     emit('task-created', taskId);

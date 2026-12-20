@@ -49,6 +49,7 @@ const userStore = useUserStore()
 const teamStore = useTeamStore()
 const route = useRoute()
 const notifications = ref([])
+const viewportMobile = ref(typeof window !== 'undefined' && window.innerWidth < 1024)
 
 const isTestAccount = computed(() => isLocalTestAccount(userStore.user?.email))
 const platformSurface = computed(() => {
@@ -62,7 +63,8 @@ const isMobileLayout = computed(() => {
     if (route.matched[i].meta?.mobile) return true
   }
   const path = route.path.replace(/\/$/, '')
-  return path.startsWith('/workschd/m/') || path === '/workschd/admin/tasks/mobile'
+  if (path.startsWith('/workschd/m/') || path === '/workschd/admin/tasks/mobile') return true
+  return viewportMobile.value && (path === '/workschd' || path === '/dashboard' || path.startsWith('/workschd/') || path.startsWith('/platform'))
 })
 
 const layoutClasses = computed(() => [
@@ -91,15 +93,21 @@ function onKeydown(event: KeyboardEvent) {
   layoutStore.toggleLeftDrawer()
 }
 
+function onResize() {
+  viewportMobile.value = window.innerWidth < 1024
+}
+
 onMounted(() => {
   layoutStore.resetDrawers()
   if (Cookies.get('accessToken')) {
     userStore.fetchUser()
   }
   window.addEventListener('keydown', onKeydown)
+  window.addEventListener('resize', onResize)
 })
 
 onUnmounted(() => {
   window.removeEventListener('keydown', onKeydown)
+  window.removeEventListener('resize', onResize)
 })
 </script>

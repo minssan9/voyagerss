@@ -11,7 +11,7 @@
   >
     <div class="drawer-header">
       <div class="row ">
-        <div class="col-12" v-if="userStore.user.accountId">
+        <div class="col-12" v-if="isLoggedIn">
           <q-avatar size="22px">
             <img :src="userStore.user.profileImageUrl" />
           </q-avatar>
@@ -19,7 +19,7 @@
         </div>
         <div class="col-12">
           <q-list>
-            <q-item v-if="!userStore.user.accountId" clickable v-ripple :to="{ name: 'login' }">
+            <q-item v-if="!isLoggedIn" clickable v-ripple :to="{ name: 'login' }">
               <q-item-section avatar>
                 <q-icon name="login" />
               </q-item-section>
@@ -38,7 +38,7 @@
 
     <q-scroll-area class="drawer-side">
       <q-list padding >
-        <div v-if="userStore.user.accountId">
+        <div v-if="isLoggedIn">
           <q-item-label header>{{ t('common.drawer.account') }}</q-item-label>
           <q-item clickable v-ripple :to="{ name: 'AccountProfile' }">
             <q-item-section avatar>
@@ -134,6 +134,7 @@ import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { loadLanaguageAsync } from '@/locales/i18n'
 import { useDarkMode } from '@/composables/useDarkMode'
+import Cookies from 'js-cookie'
 
 const router = useRouter()
 const layoutStore = useLayoutStore()
@@ -143,6 +144,9 @@ const $q = useQuasar()
 const { locale, t } = useI18n()
 const { toggleDark } = useDarkMode()
 
+const isLoggedIn = computed(() =>
+  Boolean(userStore.user.accountId || userStore.user.identityUserId || userStore.accessToken || Cookies.get('accessToken'))
+)
 const isAdmin = computed(() =>
   userStore.user.accountRoles?.map(ar => ar.roleType).includes('ADMIN') ?? false
 )

@@ -45,11 +45,26 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       });
 
       if (!link) {
-        return {
-          email: identityUser.email ?? payload.email ?? '',
-          roles: await this.rolesWithSuperAdmin(identityUserId, []),
-          identityUserId,
-        };
+        const roles = await this.rolesWithSuperAdmin(identityUserId, []);
+        const email = identityUser.email ?? payload.email ?? '';
+        if (roles.includes('SUPER_ADMIN') && email) {
+          const account = await this.prisma.account.findFirst({
+            where: { email },
+            include: { accountRoles: true },
+          });
+          if (account?.status === 'ACTIVE') {
+            return {
+              accountId: account.accountId,
+              email: account.email ?? email,
+              roles: await this.rolesWithSuperAdmin(
+                identityUserId,
+                account.accountRoles.map((r: { roleType: string }) => r.roleType),
+              ),
+              identityUserId,
+            };
+          }
+        }
+        return { email, roles, identityUserId };
       }
 
       const accountId = Number(link.subjectId);

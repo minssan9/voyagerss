@@ -237,6 +237,7 @@ function openRoom(room: { label: string; funeral: ScrapedFuneral | null }) {
   if (!isTeamLeader.value || !selectedHome.value) return;
   selectedFuneral.value = {
     id: 0,
+    funeralHomeId: selectedHome.value.id,
     funeralHomeName: selectedHome.value.name,
     funeralHomeUrl: selectedHome.value.homeUrl,
     region: selectedHome.value.region,

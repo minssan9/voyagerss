@@ -103,6 +103,7 @@ import service from '@/api/common/axios-voyagerss.js'
 import { removeAllCookies } from '@/utils/cookieUtils'
 import { useUserStore } from '@/stores/common/store_user'
 import { rememberPostLoginRedirect, safeRedirect, takePostLoginRedirect } from '@/utils/post-login-redirect'
+import Cookies from 'js-cookie'
 
 const { t } = useI18n()
 const $q = useQuasar()
@@ -153,6 +154,10 @@ async function handleLogin() {
 
 onMounted(() => {
   rememberPostLoginRedirect(route.query.redirect)
+  if (userStore.accessToken || Cookies.get('accessToken')) {
+    router.replace(safeRedirect(route.query.redirect) || '/workschd')
+    return
+  }
   if (route.query.registered === '1') {
     $q.notify({ type: 'positive', message: t('signup.success'), position: 'top' })
   }

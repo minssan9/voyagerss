@@ -54,16 +54,23 @@ function clickedComponentLabel(target: EventTarget | null): string | undefined {
   return undefined
 }
 
+function isCopyChord(event: { altKey: boolean; ctrlKey: boolean; metaKey: boolean; shiftKey: boolean }) {
+  if (!event.shiftKey || event.metaKey) return false
+  return (event.altKey && !event.ctrlKey) || (event.ctrlKey && !event.altKey)
+}
+
 export function installComponentClipboard(router: Router) {
+  if (!import.meta.env.DEV) return
+
   const onKeyDown = (event: KeyboardEvent) => {
-    if (!event.altKey || !event.shiftKey || event.ctrlKey || event.metaKey) return
+    if (!isCopyChord(event)) return
     if (event.key.toLowerCase() !== 'c') return
     event.preventDefault()
     void copyText(routeComponentLabel(router))
   }
 
   const onClick = (event: MouseEvent) => {
-    if (!event.altKey || !event.shiftKey || event.ctrlKey || event.metaKey) return
+    if (!isCopyChord(event)) return
     const label = clickedComponentLabel(event.target)
     if (!label) return
     event.preventDefault()
