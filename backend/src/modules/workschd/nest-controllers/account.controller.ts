@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Put, Param, Body, UseGuards, HttpCode, UnauthorizedException } from '@nestjs/common';
+import { Controller, Get, Post, Put, Param, Body, Query, UseGuards, HttpCode, UnauthorizedException } from '@nestjs/common';
 import { AccountService } from '../services/AccountService';
 import { AccountScheduleService } from '../services/AccountScheduleService';
 import { AuthService } from '../services/AuthService';
@@ -70,8 +70,11 @@ export class AccountNestController {
 
   @Get('account/:id/task-requests')
   @UseGuards(JwtAuthGuard, WorkschdSubscriptionGuard)
-  async getTaskRequests(@Param('id') id: string) {
-    return this.scheduleService.getTaskRequests(parseInt(id), {});
+  async getTaskRequests(@Param('id') id: string, @Query() query: { page?: string; size?: string }) {
+    return this.scheduleService.getTaskRequests(parseInt(id), {
+      page: query.page ? parseInt(query.page, 10) : 0,
+      size: query.size ? parseInt(query.size, 10) : 100,
+    });
   }
 
   @Get('account/:id/schedule-preferences')

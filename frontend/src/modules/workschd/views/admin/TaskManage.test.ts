@@ -12,6 +12,9 @@ vi.mock('@/modules/workschd/api/api-task', () => ({
         createTask: vi.fn(),
         updateTask: vi.fn(),
         approveJoinRequest: vi.fn(),
+        rejectJoinRequest: vi.fn(),
+        completeTask: vi.fn(),
+        getTaskEmployees: vi.fn().mockResolvedValue({ data: [] }),
         createTaskEmployeeRequest: vi.fn(),
     }
 }));
@@ -20,7 +23,8 @@ vi.mock('@/modules/workschd/api/api-task', () => ({
 vi.mock('@/components/grid/GridDefault.vue', () => ({
     default: {
         name: 'GridDefault',
-        template: '<div class="grid-default-mock"></div>'
+        template: '<button class="grid-row" @click="$emit(\'row-clicked\', { data: { id: 1, title: \'Test Task\' } })">row</button>',
+        emits: ['row-clicked', 'grid-ready']
     }
 }));
 
@@ -79,6 +83,16 @@ describe('TaskManage.vue', () => {
                 { id: 1, title: 'Test Task', status: 'OPEN', teamId: 1, shopId: 1 }
             ]
         });
+        (apiTask.getTaskEmployees as any).mockResolvedValue({
+            data: [{
+                id: 9,
+                taskId: 1,
+                accountId: 2,
+                status: 'PENDING',
+                appliedAt: '2026-12-20T00:00:00.000Z',
+                account: { username: 'worker' }
+            }]
+        });
     });
 
     it('renders correctly and loads data on mount', async () => {
@@ -108,5 +122,41 @@ describe('TaskManage.vue', () => {
 
         expect(wrapper.text()).toContain('task.manage.pageTitle');
         expect(apiTask.fetchTasks).toHaveBeenCalled();
+    });
+
+    it('loads pending join requests when a task row is opened', async () => {
+        const wrapper = mount(TaskManage, {
+            global: {
+                plugins: [[Quasar, {}]],
+                stubs: {
+                    'TaskDialog': {
+                        name: 'TaskDialog',
+                        props: ['modelValue', 'task', 'shops', 'requests', 'isSubmitting'],
+                        template: '<div class="task-dialog-mock">{{ requests?.length || 0 }}</div>'
+                    },
+                    'TaskEmployeeGrid': true,
+                    'q-layout': { template: '<div class="q-layout"><slot /></div>' },
+                    'q-page-container': { template: '<div class="q-page-container"><slot /></div>' },
+                    'q-page': { template: '<div class="q-page"><slot /></div>' },
+                    'q-btn': true,
+                    'q-btn-toggle': true,
+                    'q-banner': true,
+                    'q-icon': true,
+                    'q-card': true,
+                    'q-item': true,
+                    'q-item-section': true,
+                    'q-list': true,
+                    'q-chip': true,
+                    'q-dialog': true
+                }
+            }
+        });
+
+        await wrapper.get('.grid-row').trigger('click');
+        await wrapper.vm.$nextTick();
+        await Promise.resolve();
+
+        expect(apiTask.getTaskEmployees).toHaveBeenCalledWith(1);
+        expect(wrapper.get('.task-dialog-mock').text()).toBe('1');
     });
 });

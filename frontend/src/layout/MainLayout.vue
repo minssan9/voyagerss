@@ -53,7 +53,7 @@ const notifications = ref([])
 const isTestAccount = computed(() => isLocalTestAccount(userStore.user?.email))
 const platformSurface = computed(() => {
   const path = route.path.replace(/\/$/, '') || '/'
-  return path === '/' || path === '/platform' || path === '/dashboard' || path.startsWith('/platform/')
+  return path === '/' || path === '/platform' || path === '/dashboard' || path.startsWith('/platform/') || path.startsWith('/workschd')
 })
 const showAppChrome = computed(() => !userStore.isWorker || isTestAccount.value || platformSurface.value)
 

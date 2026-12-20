@@ -141,6 +141,7 @@
                 <q-btn v-if="showJoinBtn" color="primary" :label="t('task.joinRequest')" @click="showJoinRequestDialog" class="q-mr-md" />
                 <q-btn v-if="showEditBtn" color="secondary" :label="t('task.edit')" @click="dialogMode = 'edit'" class="q-mr-md" />
                 <q-btn v-if="showApprovalBtn" color="info" :label="t('task.approveRequests')" @click="dialogMode = 'approval'" class="q-mr-md" />
+                <q-btn v-if="showCompleteBtn" color="positive" :label="t('task.complete')" @click="submitComplete" class="q-mr-md" />
                 <q-btn v-if="showCancelBtn" color="negative" :label="t('task.cancel')" @click="showCancelDialog" class="q-mr-md" />
               </template>
               <template v-else>
@@ -185,7 +186,10 @@
                   <q-item-label caption>{{ t('task.dialog.requestDate', { date: formatDateTime(request.requestDate) }) }}</q-item-label>
                 </q-item-section>
                 <q-item-section side>
-                  <q-btn color="positive" :label="t('task.dialog.approve')" size="sm" @click="approveRequest(request)" />
+                  <div class="row q-gutter-xs">
+                    <q-btn color="positive" :label="t('task.dialog.approve')" size="sm" @click="approveRequest(request)" />
+                    <q-btn color="negative" :label="t('task.dialog.reject')" size="sm" outline @click="rejectRequest(request)" />
+                  </div>
                 </q-item-section>
               </q-item>
             </q-list>
@@ -254,6 +258,8 @@ const emit = defineEmits<{
   (e: 'join-request', task: Task): void;
   (e: 'cancel', task: Task): void;
   (e: 'approve', request: JoinRequest): void;
+  (e: 'reject', request: JoinRequest): void;
+  (e: 'complete', task: Task): void;
 }>();
 
 const $q = useQuasar();
@@ -349,9 +355,11 @@ const canRequestToJoin = computed(() => {
 
 const canManageTask = computed(() => {
   if (!props.task) return false;
-  
-  // Allow editing by team managers
-  return userStore.isManager;
+  return Boolean(
+    userStore.isTeamLeader
+    || userStore.rbacProfile?.permissions?.includes('workschd_tasks_admin')
+    || userStore.rbacProfile?.isSuperAdmin
+  );
 });
 
 const canCancelTask = computed(() => {
@@ -519,10 +527,24 @@ const approveRequest = (request: JoinRequest) => {
   emit('approve', request);
 };
 
+const rejectRequest = (request: JoinRequest) => {
+  emit('reject', request);
+};
+
+const submitComplete = () => {
+  if (props.task) emit('complete', props.task);
+};
+
 // Button visibility computed properties
 const showJoinBtn = computed(() => dialogMode.value === 'view' && canRequestToJoin.value)
 const showEditBtn = computed(() => dialogMode.value === 'view' && canManageTask.value)
 const showApprovalBtn = computed(() => dialogMode.value === 'view' && canManageTask.value && hasApprovalRequests.value)
+const showCompleteBtn = computed(() =>
+  dialogMode.value === 'view'
+  && canManageTask.value
+  && props.task?.status !== TaskStatus.COMPLETED
+  && props.task?.status !== TaskStatus.CANCELLED
+)
 const showCancelBtn = computed(() => dialogMode.value === 'view' && canCancelTask.value)
 
 // View items for display

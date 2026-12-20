@@ -45,6 +45,8 @@
         </router-link>
       </nav>
 
+      <NotificationCenter v-if="showWorkschdNotifications" />
+
       <q-btn
         flat round dense
         class="app-header__theme-btn"
@@ -76,6 +78,7 @@ import { useUserStore } from '@/stores/common/store_user'
 import { useRoute, useRouter } from 'vue-router'
 import { useDarkMode } from '@/composables/useDarkMode'
 import * as moduleAccess from '@/utils/module-access'
+import NotificationCenter from '@/components/workschd/notification/NotificationCenter.vue'
 
 const { t } = useI18n()
 const $q          = useQuasar()
@@ -89,8 +92,19 @@ const isTestAccount = computed(() => moduleAccess.isLocalTestAccount(userStore.u
 const showAppChrome = computed(() => {
   if (!userStore.isWorker || isTestAccount.value) return true
   const path = route.path.replace(/\/$/, '') || '/'
-  return path === '/' || path === '/platform' || path === '/dashboard' || path.startsWith('/platform/')
+  return path === '/' || path === '/platform' || path === '/dashboard' || path.startsWith('/platform/') || path.startsWith('/workschd')
 })
+
+const showWorkschdNotifications = computed(() =>
+  moduleAccess.canAccessModule(
+    {
+      email: userStore.user?.email,
+      isWorker: userStore.isWorker,
+      rbacProfile: userStore.rbacProfile,
+    },
+    'workschd',
+  )
+)
 
 const filteredRoutes = computed(() => {
   const excludedNames = [
