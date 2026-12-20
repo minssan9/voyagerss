@@ -72,12 +72,8 @@ VALUES
  '푸터 대표 전화',
  'frontend', 'sql-seed', NOW(), NOW()),
 
--- Gemini AI (sensitive — browser-side key; consider server-side proxy instead)
-('VITE_GEMINI_API_KEY',
- 'AIzaSyCf7H4NgUhScGv7V6VThD5MXbZU5goVH10',
- 1,
- 'Google Gemini API 키 (프론트엔드용)',
- 'frontend', 'sql-seed', NOW(), NOW()),
+-- VITE_GEMINI_API_KEY 제거: category 'frontend'는 /api/workschd/config/public(비인증)으로 노출되므로 비밀값 금지.
+-- 서버용 GEMINI_API_KEY(category 'ai')는 관리자 화면에서 입력.
 
 -- Kakao OAuth client ID
 ('VITE_KAKAO_CLIENT_ID',
