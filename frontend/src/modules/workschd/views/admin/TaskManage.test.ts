@@ -16,6 +16,13 @@ vi.mock('@/modules/workschd/api/api-task', () => ({
         completeTask: vi.fn(),
         getTaskEmployees: vi.fn().mockResolvedValue({ data: [] }),
         createTaskEmployeeRequest: vi.fn(),
+        assignEmployee: vi.fn(),
+    }
+}));
+
+vi.mock('@/modules/workschd/api/api-team', () => ({
+    default: {
+        getTeamMembers: vi.fn().mockResolvedValue({ data: { content: [] } }),
     }
 }));
 

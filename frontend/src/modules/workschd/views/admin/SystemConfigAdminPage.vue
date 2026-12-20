@@ -58,6 +58,22 @@
 
     <q-card flat bordered class="q-mb-lg">
       <q-card-section>
+        <div class="text-subtitle1">{{ t('systemConfig.kakaoSection') }}</div>
+        <div class="text-caption text-grey-7">{{ t('systemConfig.kakaoHint') }}</div>
+      </q-card-section>
+      <q-separator />
+      <q-card-section>
+        <q-toggle
+          v-model="kakaoEnabled"
+          :label="t('systemConfig.kakaoEnabled')"
+          color="primary"
+          data-testid="config-kakao-notifications"
+        />
+      </q-card-section>
+    </q-card>
+
+    <q-card flat bordered class="q-mb-lg">
+      <q-card-section>
         <div class="text-subtitle1">{{ t('systemConfig.primaryDataSection') }}</div>
       </q-card-section>
       <q-separator />
@@ -129,7 +145,7 @@ const saving = ref(false);
 const reloading = ref(false);
 const loadError = ref('');
 
-const CATEGORIES = ['finance', 'primary_data'];
+const CATEGORIES = ['finance', 'primary_data', 'workschd'];
 
 const API_KEY_KEYS = new Set(['DART_API_KEY', 'FRED_API_KEY', 'DATA_GO_KR_SERVICE_KEY']);
 
@@ -142,6 +158,13 @@ const ingestionEnabled = computed({
   },
 });
 
+const kakaoEnabled = computed({
+  get: () => values.WORKSCHD_KAKAO_NOTIFICATIONS_ENABLED === 'true',
+  set: (v: boolean) => {
+    values.WORKSCHD_KAKAO_NOTIFICATIONS_ENABLED = v ? 'true' : 'false';
+  },
+});
+
 async function loadPage(): Promise<void> {
   loadError.value = '';
   try {
@@ -149,7 +172,7 @@ async function loadPage(): Promise<void> {
     catalog.value = await fetchConfigCatalog(CATEGORIES);
     for (const item of catalog.value) {
       const detail = await fetchConfigValue(item.key);
-      values[item.key] = detail?.value ?? '';
+      values[item.key] = detail?.value || (item.key === 'WORKSCHD_KAKAO_NOTIFICATIONS_ENABLED' ? 'false' : '');
     }
   } catch (e: unknown) {
     loadError.value = e instanceof Error ? e.message : String(e);

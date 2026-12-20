@@ -58,7 +58,8 @@ const routes: RouteRecordRaw[] = [
                     mobile: true,
                     requiresAuth: true,
                     loginPath: '/login?service=workschd',
-                    roles: ['ADMIN', 'TEAM_LEADER']
+                    roles: ['ADMIN', 'TEAM_LEADER'],
+                    ownerPermission: 'workschd_tasks_admin'
                 }
             },
             {

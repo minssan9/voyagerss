@@ -12,7 +12,7 @@
         </q-item-section>
       </q-item>
 
-      <q-item v-for="task in tasks" :key="task.id" clickable @click="openEditTaskDialog(task)">
+      <q-item v-for="task in tasks" :key="task.id" clickable @click="openManageDialog(task)">
         <q-item-section>
           <q-item-label class="text-weight-bold">{{ task.title }}</q-item-label>
           <q-item-label caption lines="2">{{ task.description }}</q-item-label>
@@ -179,6 +179,20 @@
         </q-card-actions>
       </q-card>
     </q-dialog>
+
+    <TaskDialog
+      v-model="showManageDialog"
+      :task="selectedTask"
+      :shops="teamStore.shops"
+      :requests="selectedTaskRequests"
+      :teamMembers="teamMembers"
+      :isSubmitting="isSubmitting"
+      @submit="handleManagedTaskUpdate"
+      @approve="handleApproveRequest"
+      @reject="handleRejectRequest"
+      @complete="handleCompleteTask"
+      @assign="handleAssignEmployee"
+    />
   </WorkschdPage>
 </template>
 
@@ -190,8 +204,10 @@ import { useQuasar, date } from 'quasar'
 import { useUserStore } from '@/stores/common/store_user'
 import { useTeamStore } from '@/modules/workschd/store/store_team'
 import taskApi from '@/modules/workschd/api/api-task'
-import { Task, createDefaultTask } from '@/types/workschd/task'
-import { TaskStatus, getTaskStatusLabel, getTaskStatusColor } from '@/types/workschd/status'
+import apiTeam from '@/modules/workschd/api/api-team'
+import TaskDialog from '@/modules/workschd/components/dialog/TaskDialog.vue'
+import { Task, JoinRequest, TaskEmployee, createDefaultTask } from '@/types/workschd/task'
+import { TaskStatus, RequestStatus, getTaskStatusLabel, getTaskStatusColor } from '@/types/workschd/status'
 
 const { t } = useI18n()
 const $q = useQuasar()
@@ -201,6 +217,10 @@ const teamStore = useTeamStore()
 // State
 const tasks = ref<Task[]>([])
 const showTaskDialog = ref(false)
+const showManageDialog = ref(false)
+const selectedTask = ref<Task | null>(null)
+const selectedTaskRequests = ref<JoinRequest[]>([])
+const teamMembers = ref<Array<{ accountId: number; username?: string }>>([])
 const isEditMode = ref(false)
 const isSubmitting = ref(false)
 
@@ -251,24 +271,116 @@ function openAddTaskDialog() {
   showTaskDialog.value = true
 }
 
-// Open edit task dialog
-function openEditTaskDialog(task: Task) {
-  isEditMode.value = true
-  formData.value = { ...task }
+async function openManageDialog(task: Task) {
+  selectedTask.value = task
+  showManageDialog.value = true
+  await Promise.all([loadPendingRequests(task.id), loadTeamMembers(task.teamId)])
+}
 
-  // Parse startDateTime and endDateTime
-  if (task.startDateTime) {
-    const startDT = new Date(task.startDateTime)
-    startDate.value = date.formatDate(startDT, 'YYYY-MM-DD')
-    startTime.value = date.formatDate(startDT, 'HH:mm')
+async function loadTeamMembers(teamId?: number | null) {
+  teamMembers.value = []
+  const id = teamId || userStore.user?.teamId
+  if (!id) return
+  try {
+    const response = await apiTeam.getTeamMembers(id, { page: 0, size: 100 })
+    const payload = response.data as any
+    const rows = Array.isArray(payload) ? payload : (payload?.content ?? [])
+    teamMembers.value = rows
+      .map((row: any) => ({
+        accountId: row.accountId,
+        username: row.username || row.account?.username,
+      }))
+      .filter((row: { accountId?: number }) => row.accountId)
+  } catch {
+    teamMembers.value = []
   }
-  if (task.endDateTime) {
-    const endDT = new Date(task.endDateTime)
-    endDate.value = date.formatDate(endDT, 'YYYY-MM-DD')
-    endTime.value = date.formatDate(endDT, 'HH:mm')
-  }
+}
 
-  showTaskDialog.value = true
+async function loadPendingRequests(taskId?: number) {
+  selectedTaskRequests.value = []
+  if (!taskId) return
+  try {
+    const response = await taskApi.getTaskEmployees(taskId)
+    const payload = response.data as any
+    const employees = Array.isArray(payload) ? payload : (payload?.content ?? [])
+    selectedTaskRequests.value = employees
+      .filter((employee: any) => employee.status === RequestStatus.PENDING)
+      .map((employee: any) => ({
+        id: employee.id,
+        taskId: employee.taskId,
+        accountId: employee.accountId,
+        workerName: employee.account?.username || employee.accountName || String(employee.accountId),
+        requestDate: employee.appliedAt || employee.requestDate || '',
+        status: employee.status,
+      }))
+  } catch {
+    selectedTaskRequests.value = []
+  }
+}
+
+async function handleApproveRequest(request: JoinRequest) {
+  try {
+    await taskApi.approveJoinRequest({
+      id: request.id,
+      taskId: request.taskId,
+      accountId: request.accountId,
+      status: request.status,
+    } as TaskEmployee)
+    selectedTaskRequests.value = selectedTaskRequests.value.filter((item) => item.id !== request.id)
+    $q.notify({ type: 'positive', message: t('task.manage.notify.approveSuccess') })
+    await loadTasks()
+  } catch {
+    $q.notify({ type: 'negative', message: t('task.manage.notify.approveFailed') })
+  }
+}
+
+async function handleRejectRequest(request: JoinRequest) {
+  try {
+    await taskApi.rejectJoinRequest({
+      id: request.id,
+      taskId: request.taskId,
+      accountId: request.accountId,
+      status: request.status,
+    } as TaskEmployee)
+    selectedTaskRequests.value = selectedTaskRequests.value.filter((item) => item.id !== request.id)
+    $q.notify({ type: 'positive', message: t('task.manage.notify.rejectSuccess') })
+  } catch {
+    $q.notify({ type: 'negative', message: t('task.manage.notify.rejectFailed') })
+  }
+}
+
+async function handleCompleteTask(task: Task) {
+  if (!task?.id) return
+  try {
+    await taskApi.completeTask(task.id)
+    showManageDialog.value = false
+    await loadTasks()
+    $q.notify({ type: 'positive', message: t('task.manage.notify.completeSuccess') })
+  } catch {
+    $q.notify({ type: 'negative', message: t('task.manage.notify.completeFailed') })
+  }
+}
+
+async function handleAssignEmployee(accountId: number) {
+  if (!selectedTask.value?.id) return
+  try {
+    await taskApi.assignEmployee(selectedTask.value.id, accountId)
+    await loadTasks()
+    $q.notify({ type: 'positive', message: t('task.manage.notify.assignSuccess') })
+  } catch {
+    $q.notify({ type: 'negative', message: t('task.manage.notify.assignFailed') })
+  }
+}
+
+async function handleManagedTaskUpdate(updatedTask: Task) {
+  try {
+    await taskApi.updateTask(updatedTask)
+    selectedTask.value = updatedTask
+    await loadTasks()
+    $q.notify({ type: 'positive', message: t('task.manage.notify.updateSuccess') })
+  } catch {
+    $q.notify({ type: 'negative', message: t('task.manage.notify.updateFailed') })
+  }
 }
 
 // Reset form

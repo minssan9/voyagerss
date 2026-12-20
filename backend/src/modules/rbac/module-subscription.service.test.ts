@@ -6,6 +6,10 @@ jest.mock('../../config/prisma', () => ({
       findFirst: jest.fn(),
       create: jest.fn(),
     },
+    accountRole: {
+      findMany: jest.fn(),
+      create: jest.fn(),
+    },
   },
 }));
 
@@ -32,6 +36,24 @@ describe('ModuleSubscriptionService', () => {
       data: { userId: 'u1', module: 'aviation', subjectId: 'u1' },
     });
     expect(result.modules).toEqual(['aviation']);
+  });
+
+  it('creates a USER workschd role when enabling the module', async () => {
+    const { workschdPrisma } = jest.requireMock('../../config/prisma');
+    identity.user.findUnique.mockResolvedValue({ id: 'u1', email: 'a@b.c', displayName: 'A' });
+    identity.moduleLink.findUnique.mockResolvedValue(null);
+    identity.moduleLink.create.mockResolvedValue({});
+    identity.moduleLink.findMany.mockResolvedValue([{ module: 'workschd' }]);
+    workschdPrisma.account.findFirst.mockResolvedValue(null);
+    workschdPrisma.account.create.mockResolvedValue({ accountId: 12 });
+
+    await service.setSubscription('u1', 'workschd', true);
+
+    expect(workschdPrisma.account.create).toHaveBeenCalledWith(expect.objectContaining({
+      data: expect.objectContaining({
+        accountRoles: { create: [{ roleType: 'USER' }] },
+      }),
+    }));
   });
 
   it('disables a module subscription and removes module roles', async () => {

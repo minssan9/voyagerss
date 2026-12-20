@@ -194,7 +194,9 @@
       "requestDate": "Request date: {date}",
       "approve": "Approve",
       "reject": "Reject",
-      "back": "Back"
+      "back": "Back",
+      "selectMember": "Team member",
+      "assign": "Assign"
     },
     "manage": {
       "addNewTask": "Add new task",
@@ -209,6 +211,8 @@
         "rejectFailed": "Failed to reject request",
         "completeSuccess": "Task marked complete",
         "completeFailed": "Failed to mark task complete",
+        "assignSuccess": "Team member assigned",
+        "assignFailed": "Failed to assign team member",
         "fetchFailed": "Failed to fetch tasks",
         "updateSuccess": "Task updated successfully",
         "updateFailed": "Failed to update task",
@@ -639,6 +643,9 @@
     "apiKeysHint": "DART, FRED, Korea data.go.kr (customs) — saved to DB; reload cache after save.",
     "guideOfficialLinks": "Official docs & application URLs",
     "primaryDataSection": "Primary data collection options",
+    "kakaoSection": "Work schedule notifications",
+    "kakaoHint": "Kakao messages cost money. Default is off. Email and in-app notifications still send.",
+    "kakaoEnabled": "Send Kakao notifications (WORKSCHD_KAKAO_NOTIFICATIONS_ENABLED)",
     "ingestionEnabled": "Enable daily ingestion scheduler (PD_INGESTION_ENABLED)",
     "tradeUniverseHint": "JSON array: [{\"hsSgn\":\"8542\",\"cntyCd\":\"US\"}] — bounds collection scope",
     "twseSymbolsHint": "Comma-separated tickers; empty = full TWSE snapshot",

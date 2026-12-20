@@ -217,7 +217,7 @@ export class TaskService {
             throw new I18nHttpException('workschd.task.funeralNotFound', HttpStatus.NOT_FOUND);
         }
 
-        if (task.status !== 'OPEN') {
+        if (!['OPEN', 'SCHEDULED', 'IN_PROGRESS'].includes(task.status)) {
             throw new I18nHttpException('workschd.task.funeralClosed', HttpStatus.BAD_REQUEST);
         }
 
@@ -505,7 +505,7 @@ export class TaskService {
             throw new I18nHttpException('workschd.task.funeralNotFound', HttpStatus.NOT_FOUND);
         }
 
-        const isAdmin = userRoles.includes('ADMIN');
+        const isAdmin = userRoles.includes('ADMIN') || userRoles.includes('MANAGER') || userRoles.includes('TEAM_LEADER');
         const isTeamLeader = task.team.teamMembers.some(
             (member) => member.accountId === accountId && member.role === 'LEADER',
         );
@@ -521,6 +521,77 @@ export class TaskService {
                 shop: true,
                 team: true,
             },
+        });
+    }
+
+    async assignEmployee(taskId: number, accountId: number, actorAccountId: number, userRoles: string[]): Promise<TaskEmployee> {
+        const canManage = userRoles.some((role) => ['ADMIN', 'TEAM_LEADER', 'MANAGER'].includes(role));
+        if (!canManage) {
+            throw new I18nHttpException('workschd.task.forbidden', HttpStatus.FORBIDDEN);
+        }
+
+        return prisma.$transaction(async (tx) => {
+            const task = await tx.task.findUnique({ where: { id: taskId } });
+            if (!task) {
+                throw new I18nHttpException('workschd.task.funeralNotFound', HttpStatus.NOT_FOUND);
+            }
+            if (['COMPLETED', 'CANCELLED', 'CLOSED'].includes(task.status) || task.currentWorkerCount >= task.workerCount) {
+                throw new I18nHttpException('workschd.task.capacityFull', HttpStatus.BAD_REQUEST);
+            }
+
+            const member = await tx.teamMember.findFirst({
+                where: { teamId: task.teamId, accountId },
+            });
+            if (!member) {
+                throw new I18nHttpException('workschd.task.forbidden', HttpStatus.FORBIDDEN);
+            }
+
+            const existing = await tx.taskEmployee.findFirst({ where: { taskId, accountId } });
+            if (existing?.status === 'APPROVED') {
+                throw new I18nHttpException('workschd.task.alreadyApplied', HttpStatus.CONFLICT);
+            }
+
+            const approvedCount = await tx.taskEmployee.count({
+                where: { taskId, status: 'APPROVED' },
+            });
+            if (approvedCount >= task.workerCount) {
+                throw new I18nHttpException('workschd.task.capacityFull', HttpStatus.BAD_REQUEST);
+            }
+
+            const taskEmployee = existing
+                ? await tx.taskEmployee.update({
+                    where: { id: existing.id },
+                    data: { status: 'APPROVED', approvedAt: new Date() },
+                })
+                : await tx.taskEmployee.create({
+                    data: { taskId, accountId, status: 'APPROVED', appliedAt: new Date(), approvedAt: new Date() },
+                });
+
+            const updatedTask = await tx.task.update({
+                where: { id: taskId },
+                data: { currentWorkerCount: { increment: 1 } },
+            });
+
+            setImmediate(async () => {
+                try {
+                    await this.notificationService.sendJoinApprovedNotification(accountId, taskId);
+                } catch (error) {
+                    console.error('[TaskService] Failed to send assign notification:', error);
+                }
+            });
+
+            if (updatedTask.currentWorkerCount >= updatedTask.workerCount) {
+                await tx.task.update({ where: { id: taskId }, data: { status: 'CLOSED' } });
+                setImmediate(async () => {
+                    try {
+                        await this.notificationService.sendTaskClosedNotification(taskId);
+                    } catch (error) {
+                        console.error('[TaskService] Failed to send task closed notification:', error);
+                    }
+                });
+            }
+
+            return taskEmployee;
         });
     }
 }

@@ -105,6 +105,7 @@ export const SEED_KEYS: SeedEntry[] = [
   { key: 'LINEAR_PROJECT_ID',      category: 'notifications', description: '피드백 이슈를 넣을 Linear 프로젝트 ID(UUID, 선택)' },
   { key: 'LINEAR_BUG_LABEL_ID',    category: 'notifications', description: '불편사항(BUG) 이슈 Linear 라벨 ID (선택)' },
   { key: 'LINEAR_IMPROVEMENT_LABEL_ID', category: 'notifications', description: '개선사항(IMPROVEMENT) 이슈 Linear 라벨 ID (선택)' },
+  { key: 'WORKSCHD_KAKAO_NOTIFICATIONS_ENABLED', category: 'workschd', description: '카카오 알림 발송 (true/false). 기본값 false. 이메일·앱 알림은 유지' },
   // Scheduler
   { key: 'ENABLE_SCHEDULER',       category: 'scheduler', description: '데이터 수집 스케줄러 활성화' },
   { key: 'SCHEDULER_TIMEZONE',     category: 'scheduler', description: '스케줄러 타임존' },

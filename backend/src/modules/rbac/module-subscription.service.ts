@@ -85,7 +85,13 @@ export class ModuleSubscriptionService {
         where: { email },
         select: { accountId: true },
       });
-      if (existing) return existing.accountId;
+      if (existing) {
+        const roles = await workschdPrisma.accountRole.findMany({ where: { accountId: existing.accountId } });
+        if (!roles.some((role) => ['USER', 'HELPER', 'WORKER', 'MEMBER', 'ROLE_USER', 'ADMIN', 'TEAM_LEADER', 'MANAGER'].includes(role.roleType))) {
+          await workschdPrisma.accountRole.create({ data: { accountId: existing.accountId, roleType: 'USER' } });
+        }
+        return existing.accountId;
+      }
     }
 
     const password = await bcrypt.hash(`${Date.now()}-${Math.random().toString(36)}`, 10);

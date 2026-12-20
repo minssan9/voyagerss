@@ -13,6 +13,13 @@ describe('SystemConfigService catalog', () => {
     expect(items.find((i) => i.key === 'DART_API_KEY')?.isSecret).toBe(true);
   });
 
+  it('exposes the Kakao notification switch as a non-secret workschd key', () => {
+    const items = svc.getCatalog(['workschd']);
+    const item = items.find((i) => i.key === 'WORKSCHD_KAKAO_NOTIFICATIONS_ENABLED');
+    expect(item).toBeDefined();
+    expect(item?.isSecret).toBe(false);
+  });
+
   it('exposes CONSULTING_CONTACT_EMAIL as a non-secret frontend key', () => {
     const items = svc.getCatalog(['frontend']);
     for (const key of ['CONSULTING_CONTACT_EMAIL', 'PADDLE_CLIENT_TOKEN', 'COMPANY_NAME_EN', 'COMPANY_BUSINESS_REG_NO']) {

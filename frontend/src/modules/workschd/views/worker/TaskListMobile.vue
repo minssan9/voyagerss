@@ -391,10 +391,10 @@ function canRequestToJoin(task: Task | null): boolean {
   if (!task || !task.id || !user.value?.accountId) return false
 
   // User can't request if task is not scheduled or in progress
-  if (task.status === TaskStatus.COMPLETED || task.status === TaskStatus.CANCELLED) return false
+  if (task.status === TaskStatus.COMPLETED || task.status === TaskStatus.CANCELLED || task.status === 'CLOSED') return false
 
-  // User can't request if already at capacity
-  if (task.taskEmployees && task.taskEmployees.length >= task.workerCount) return false
+  const filled = task.currentWorkerCount ?? task.taskEmployees?.length ?? 0
+  if (filled >= task.workerCount) return false
 
   // User can't request if already has a request for this task
   return !getTaskRequestStatus(task.id)

@@ -71,6 +71,10 @@ const completeTask = (taskId: number): Promise<AxiosResponse<Task>> => {
   return service.post(`/workschd/task/${taskId}/complete`);
 };
 
+const assignEmployee = (taskId: number, accountId: number): Promise<AxiosResponse<TaskEmployee>> => {
+  return service.post(`/workschd/task/${taskId}/assign`, { accountId });
+};
+
 export default {
   fetchTasks,
   fetchTasksForWorker,
@@ -85,6 +89,7 @@ export default {
   getTaskEmployees,
   checkIn,
   checkOut,
-  completeTask
+  completeTask,
+  assignEmployee
 } 
 

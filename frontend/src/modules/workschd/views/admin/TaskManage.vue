@@ -34,6 +34,7 @@
       :task="selectedTask"
       :shops="shops"
       :requests="selectedTaskRequests"
+      :teamMembers="teamMembers"
       :isSubmitting="isSubmitting"
       @submit="handleTaskUpdate"
       @add="handleTaskSubmit"
@@ -42,6 +43,7 @@
       @approve="handleApproveRequest"
       @reject="handleRejectRequest"
       @complete="handleCompleteTask"
+      @assign="handleAssignEmployee"
     />
 
     <!-- Calendar View Section -->
@@ -106,6 +108,7 @@ import { useUserStore } from '@/stores/common/store_user'
 import { useTeamStore } from '@/modules/workschd/store/store_team'
 
 import apiTask from '@/modules/workschd/api/api-task'
+import apiTeam from '@/modules/workschd/api/api-team'
 
 import { Shop } from '@/types/workschd/shop'
 import { Task, TaskEmployee, JoinRequest, createDefaultTask } from '@/types/workschd/task'
@@ -155,6 +158,7 @@ const showAddEmployeeDialog = ref(false)
 const approvalDialogVisible = ref(false)
 const selectedTaskRequests = ref<JoinRequest[]>([])
 const selectedTask = ref<Task | null>(null)
+const teamMembers = ref<Array<{ accountId: number; username?: string }>>([])
 const selectedEmployee = ref<TaskEmployee | null>(null)
 const activeTab = ref('details')
 const isSubmitting = ref(false)
@@ -167,7 +171,24 @@ const gridOptions = ref({
 async function handleRowClicked(params: any) {
   selectedTask.value = params.data;
   showTaskDialog.value = true;
-  await loadPendingRequests(params.data?.id);
+  await Promise.all([loadPendingRequests(params.data?.id), loadTeamMembers(params.data?.teamId)]);
+}
+
+async function loadTeamMembers(teamId?: number | null) {
+  teamMembers.value = [];
+  const id = teamId || userStore.user?.teamId;
+  if (!id) return;
+  try {
+    const response = await apiTeam.getTeamMembers(id, { page: 0, size: 100 });
+    const payload = response.data as any;
+    const rows = Array.isArray(payload) ? payload : (payload?.content ?? []);
+    teamMembers.value = rows.map((row: any) => ({
+      accountId: row.accountId,
+      username: row.username || row.account?.username,
+    })).filter((row: { accountId?: number }) => row.accountId);
+  } catch {
+    teamMembers.value = [];
+  }
 }
 
 async function loadPendingRequests(taskId?: number) {
@@ -240,6 +261,17 @@ const handleRejectRequest = async (request: JoinRequest) => {
     selectedTaskRequests.value = selectedTaskRequests.value.filter(r => r.id !== request.id)
   } catch {
     $q.notify({ type: 'negative', message: t('task.manage.notify.rejectFailed') })
+  }
+}
+
+const handleAssignEmployee = async (accountId: number) => {
+  if (!selectedTask.value?.id) return
+  try {
+    await apiTask.assignEmployee(selectedTask.value.id, accountId)
+    await loadGridData()
+    $q.notify({ type: 'positive', message: t('task.manage.notify.assignSuccess') })
+  } catch {
+    $q.notify({ type: 'negative', message: t('task.manage.notify.assignFailed') })
   }
 }
 

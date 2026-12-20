@@ -141,6 +141,7 @@
                 <q-btn v-if="showJoinBtn" color="primary" :label="t('task.joinRequest')" @click="showJoinRequestDialog" class="q-mr-md" />
                 <q-btn v-if="showEditBtn" color="secondary" :label="t('task.edit')" @click="dialogMode = 'edit'" class="q-mr-md" />
                 <q-btn v-if="showApprovalBtn" color="info" :label="t('task.approveRequests')" @click="dialogMode = 'approval'" class="q-mr-md" />
+                <q-btn v-if="showAssignBtn" color="primary" :label="t('task.addEmployee')" @click="showAddEmployeeDialog = true" class="q-mr-md" />
                 <q-btn v-if="showCompleteBtn" color="positive" :label="t('task.complete')" @click="submitComplete" class="q-mr-md" />
                 <q-btn v-if="showCancelBtn" color="negative" :label="t('task.cancel')" @click="showCancelDialog" class="q-mr-md" />
               </template>
@@ -157,12 +158,12 @@
         <q-card-section v-if="dialogMode === 'view' && task?.id" class="dialog-content">
           <div class="row justify-between items-center q-mb-md">
             <h6 class="q-my-none">{{ t('events.taskEmployees') }}</h6>
-            <q-btn 
-              color="primary" 
+            <q-btn
+              v-if="showAssignBtn"
+              color="primary"
               :label="t('task.addEmployee')"
               size="sm"
-              @click="showAddEmployeeDialog = true" 
-              v-if="!isWorker"
+              @click="showAddEmployeeDialog = true"
             />
           </div>
           <TaskEmployeeGrid 
@@ -227,6 +228,29 @@
       </template>
     </q-card>
   </q-dialog>
+
+  <q-dialog v-model="showAddEmployeeDialog">
+    <q-card class="dialog-card small">
+      <q-card-section>
+        <div class="text-h6">{{ t('task.addEmployee') }}</div>
+      </q-card-section>
+      <q-card-section>
+        <q-select
+          v-model="selectedMemberId"
+          :options="memberOptions"
+          :label="t('task.dialog.selectMember')"
+          emit-value
+          map-options
+          outlined
+          dense
+        />
+      </q-card-section>
+      <q-card-actions align="right">
+        <q-btn flat :label="t('common.cancel')" v-close-popup />
+        <q-btn color="primary" :label="t('task.dialog.assign')" :disable="!selectedMemberId" @click="submitAssign" />
+      </q-card-actions>
+    </q-card>
+  </q-dialog>
 </template>
 
 <script setup lang="ts">
@@ -248,6 +272,7 @@ const props = defineProps<{
   task: Task | null;
   shops?: Shop[];
   requests?: JoinRequest[];
+  teamMembers?: Array<{ accountId: number; username?: string }>;
   isSubmitting?: boolean;
 }>();
 
@@ -260,6 +285,7 @@ const emit = defineEmits<{
   (e: 'approve', request: JoinRequest): void;
   (e: 'reject', request: JoinRequest): void;
   (e: 'complete', task: Task): void;
+  (e: 'assign', accountId: number): void;
 }>();
 
 const $q = useQuasar();
@@ -345,11 +371,13 @@ const canRequestToJoin = computed(() => {
   if (!props.task) return false;
   
   // Check if task is active and user is logged in
+  const filled = props.task.currentWorkerCount ?? props.task.taskEmployees?.length ?? 0;
   return (
-    (props.task.status === TaskStatus.SCHEDULED || 
-     props.task.status === TaskStatus.IN_PROGRESS) && 
+    (props.task.status === TaskStatus.SCHEDULED ||
+     props.task.status === TaskStatus.IN_PROGRESS ||
+     props.task.status === 'OPEN') &&
     !!userStore.user?.accountId &&
-    (props.task.taskEmployees?.length || 0) < props.task.workerCount
+    filled < props.task.workerCount
   );
 });
 
@@ -546,6 +574,21 @@ const showCompleteBtn = computed(() =>
   && props.task?.status !== TaskStatus.CANCELLED
 )
 const showCancelBtn = computed(() => dialogMode.value === 'view' && canCancelTask.value)
+const showAssignBtn = computed(() =>
+  dialogMode.value === 'view'
+  && canManageTask.value
+  && Boolean(props.task?.id)
+  && props.task?.status !== TaskStatus.COMPLETED
+  && props.task?.status !== TaskStatus.CANCELLED
+  && props.task?.status !== 'CLOSED'
+  && (props.task?.currentWorkerCount ?? 0) < (props.task?.workerCount ?? 0)
+)
+const memberOptions = computed(() =>
+  (props.teamMembers || []).map((member) => ({
+    label: member.username || String(member.accountId),
+    value: member.accountId,
+  }))
+)
 
 // View items for display
 const viewItems = computed(() => [
@@ -566,9 +609,15 @@ watch(() => props.modelValue, (isOpen) => {
 }, { immediate: true });
 
 const showAddEmployeeDialog = ref(false)
-const isWorker = false // Replace with actual logic if needed
+const selectedMemberId = ref<number | null>(null)
 function handleEmployeeSelected(employee: any) {
   // Implement employee selection logic or emit event
+}
+function submitAssign() {
+  if (!selectedMemberId.value) return
+  emit('assign', selectedMemberId.value)
+  showAddEmployeeDialog.value = false
+  selectedMemberId.value = null
 }
 
 const currentForm = computed<Task>({
