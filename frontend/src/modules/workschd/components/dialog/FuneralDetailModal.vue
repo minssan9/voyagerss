@@ -4,11 +4,11 @@
       <!-- Header -->
       <div class="dialog-title">
         <div class="header-info">
-          <span class="region-tag" :class="funeral.region.toLowerCase()">
+          <span class="region-tag" :class="(funeral.region || '').toLowerCase()">
             {{ regionLabel(funeral.region) }}
           </span>
           <h2 class="funeral-home-name">{{ funeral.funeralHomeName }}</h2>
-          <a :href="funeral.funeralHomeUrl" target="_blank" class="home-link">
+          <a v-if="funeral.funeralHomeUrl" :href="funeral.funeralHomeUrl" target="_blank" class="home-link">
             {{ t('funeral.detail.website') }}
           </a>
         </div>
@@ -21,7 +21,14 @@
         <section class="info-section">
           <div class="deceased-block">
             <div class="deceased-label">{{ t('funeral.detail.deceasedLabel') }}</div>
-            <div class="deceased-name">故 {{ funeral.deceasedName }}</div>
+            <input
+              v-if="!funeral.id"
+              v-model="deceasedName"
+              type="text"
+              class="form-input"
+              :placeholder="t('funeral.detail.deceasedLabel')"
+            />
+            <div v-else class="deceased-name">故 {{ funeral.deceasedName }}</div>
           </div>
 
           <div class="info-grid">
@@ -149,7 +156,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useQuasar } from 'quasar';
 import { useUserStore } from '@/stores/common/store_user';
@@ -175,13 +182,18 @@ const $q = useQuasar();
 const userStore = useUserStore();
 const showAdminModal = ref(false);
 const workerCount = ref(3);
+const deceasedName = ref(props.funeral.deceasedName || '');
 const defaultTaskTitle = computed(() =>
-  t('funeral.detail.taskTitlePlaceholder', { name: props.funeral.deceasedName })
+  t('funeral.detail.taskTitlePlaceholder', { name: deceasedName.value || props.funeral.deceasedName })
 );
 const taskTitle = ref('');
 const creatingTask = ref(false);
 const applying = ref(false);
 const myApplication = ref<any | null>(null);
+
+watch(deceasedName, () => {
+  taskTitle.value = defaultTaskTitle.value;
+});
 
 onMounted(async () => {
   taskTitle.value = defaultTaskTitle.value;
@@ -244,7 +256,9 @@ async function createTask() {
     const taskId = res.data.id!;
 
     // Link scraped funeral to the new task
-    await scraperApi.linkFuneralToTask(props.funeral.id, taskId);
+    if (props.funeral.id) {
+      await scraperApi.linkFuneralToTask(props.funeral.id, taskId);
+    }
 
     emit('task-created', taskId);
   } catch (e) {

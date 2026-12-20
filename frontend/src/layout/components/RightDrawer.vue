@@ -9,8 +9,8 @@
     bordered
     @update:model-value="layoutStore.setRightDrawer"
   >
-    <div class="drawer-header">      
-      <div class="row ">      
+    <div class="drawer-header">
+      <div class="row ">
         <div class="col-12" v-if="userStore.user.accountId">
           <q-avatar size="22px">
             <img :src="userStore.user.profileImageUrl" />
@@ -38,7 +38,6 @@
 
     <q-scroll-area class="drawer-side">
       <q-list padding >
-        <!-- Account Section -->
         <div v-if="userStore.user.accountId">
           <q-item-label header>{{ t('common.drawer.account') }}</q-item-label>
           <q-item clickable v-ripple :to="{ name: 'AccountProfile' }">
@@ -47,36 +46,9 @@
             </q-item-section>
             <q-item-section>{{ t('common.drawer.profile') }}</q-item-section>
           </q-item>
-          <q-item clickable v-ripple :to="{ name: 'AccountSchedule' }">
-            <q-item-section avatar>
-              <q-icon name="person" />
-            </q-item-section>
-            <q-item-section>{{ t('common.drawer.accountSchedule') }}</q-item-section>
-          </q-item>
-          
-          <!-- Team Selector -->
-          <q-item>
-            <q-item-section avatar>
-              <q-icon name="groups" />
-            </q-item-section>
-            <q-item-section>
-              <q-select
-                v-model="selectedTeam"
-                :options="teamOptions"
-                dense
-                outlined
-                emit-value
-                map-options
-                :label="t('common.drawer.selectTeam')"
-                @update:model-value="handleTeamChange"
-              />
-            </q-item-section>
-          </q-item>
         </div>
-        <!-- Settings Section -->
         <q-item-label header>{{ t('common.settings') }}</q-item-label>
-        
-        <!-- Language Selector -->
+
         <q-item>
           <q-item-section avatar>
             <q-icon name="language" />
@@ -93,7 +65,6 @@
           </q-item-section>
         </q-item>
 
-        <!-- Theme Toggle -->
         <q-item clickable v-ripple @click="toggleDark">
           <q-item-section avatar>
             <q-icon :name="$q.dark.isActive ? 'light_mode' : 'dark_mode'" />
@@ -103,7 +74,6 @@
           </q-item-section>
         </q-item>
 
-        <!-- System Section -->
         <q-item-label header>{{ t('common.drawer.system') }}</q-item-label>
         <q-item clickable v-ripple @click="openHelp">
           <q-item-section avatar>
@@ -111,12 +81,19 @@
           </q-item-section>
           <q-item-section>{{ t('common.drawer.help') }}</q-item-section>
         </q-item>
-        
+
         <q-item clickable v-ripple @click="openFeedback">
           <q-item-section avatar>
             <q-icon name="feedback" />
           </q-item-section>
           <q-item-section>{{ t('common.drawer.feedback') }}</q-item-section>
+        </q-item>
+
+        <q-item v-if="isSuperAdmin" clickable v-ripple :to="{ name: 'platform-subscriptions' }">
+          <q-item-section avatar>
+            <q-icon name="manage_accounts" />
+          </q-item-section>
+          <q-item-section>{{ t('routes.userPermissions') }}</q-item-section>
         </q-item>
 
         <q-item v-if="isAdmin" clickable v-ripple :to="{ name: 'feedback-admin' }">
@@ -142,16 +119,15 @@
       </q-list>
     </q-scroll-area>
 
-    <div class="drawer-footer"> 
+    <div class="drawer-footer">
     </div>
   </q-drawer>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, onMounted } from 'vue';
+import { computed, watch } from 'vue';
 import { useLayoutStore } from '@/stores/common/store_layout'
 import { useUserStore } from '@/stores/common/store_user'
-import { useTeamStore } from '@/modules/workschd/store/store_team'
 import { storeToRefs } from 'pinia'
 import { useQuasar } from 'quasar'
 import { useI18n } from 'vue-i18n'
@@ -162,9 +138,7 @@ import { useDarkMode } from '@/composables/useDarkMode'
 const router = useRouter()
 const layoutStore = useLayoutStore()
 const userStore = useUserStore()
-const teamStore = useTeamStore()
 const { drawerRight } = storeToRefs(layoutStore)
-const { teamOptions } = storeToRefs(userStore)
 const $q = useQuasar()
 const { locale, t } = useI18n()
 const { toggleDark } = useDarkMode()
@@ -172,14 +146,7 @@ const { toggleDark } = useDarkMode()
 const isAdmin = computed(() =>
   userStore.user.accountRoles?.map(ar => ar.roleType).includes('ADMIN') ?? false
 )
-
-// Team selection
-const selectedTeam = ref(userStore.user.teamId)
-
-const handleTeamChange = (teamId: number | null) => {
-  userStore.setTeam(teamId)
-  teamStore.setTeam(teamId)
-}
+const isSuperAdmin = computed(() => Boolean(userStore.rbacProfile?.isSuperAdmin))
 
 const languageOptions = computed(() => [
   { label: t('common.language.korean'), value: 'ko' },
@@ -187,7 +154,6 @@ const languageOptions = computed(() => [
   { label: t('common.language.japanese'), value: 'ja' },
 ])
 
-// Load translations whenever the locale is changed via the selector
 watch(locale, (newLocale) => {
   loadLanaguageAsync(newLocale, true)
 })
@@ -205,8 +171,4 @@ const logout = async () => {
   await userStore.logout()
   router.push({ name: 'login' })
 }
-
-onMounted(() => {
-  userStore.fetchTeams();
-})
 </script>

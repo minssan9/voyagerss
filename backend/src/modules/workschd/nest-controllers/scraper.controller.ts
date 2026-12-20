@@ -15,7 +15,7 @@ import { queryFunerals, linkFuneralToTask, queryFuneralHomes } from '../scraper/
 export class ScraperNestController {
   @Post('scrape')
   @UseGuards(RolesGuard)
-  @Roles('ADMIN', 'TEAM_LEADER')
+  @Roles('ADMIN', 'SUPER_ADMIN', 'TEAM_LEADER')
   @HttpCode(200)
   async triggerScrape() {
     const report = await runAllScrapers();
@@ -46,7 +46,7 @@ export class ScraperNestController {
 
   @Post('scraper/funeral-homes/sync')
   @UseGuards(RolesGuard)
-  @Roles('ADMIN', 'TEAM_LEADER')
+  @Roles('ADMIN', 'SUPER_ADMIN', 'TEAM_LEADER')
   @HttpCode(200)
   syncFuneralHomes() {
     return syncScraperFuneralHomes();
@@ -54,7 +54,7 @@ export class ScraperNestController {
 
   @Post('scraped-funerals/:funeralId/link-task')
   @UseGuards(RolesGuard)
-  @Roles('ADMIN', 'TEAM_LEADER')
+  @Roles('ADMIN', 'SUPER_ADMIN', 'TEAM_LEADER')
   @HttpCode(200)
   linkToTask(@Param('funeralId') funeralId: string, @Body() body: { taskId: number }) {
     return linkFuneralToTask(parseInt(funeralId), body.taskId);

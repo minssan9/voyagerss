@@ -10,7 +10,7 @@ export class TaskOwnerGuard implements CanActivate {
     const req = ctx.switchToHttp().getRequest();
     const user: AuthUser = req.user;
     if (!user) throw new ForbiddenException('Unauthorized');
-    if (user.roles.includes('ADMIN')) return true;
+    if (user.roles.includes('ADMIN') || user.roles.includes('SUPER_ADMIN')) return true;
 
     const taskId = parseInt(req.params.id ?? req.params.taskId);
     if (!taskId) throw new ForbiddenException('Task ID is required');

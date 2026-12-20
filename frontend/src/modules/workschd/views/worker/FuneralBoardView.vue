@@ -37,7 +37,6 @@
         dense
         outlined
         :placeholder="t('funeral.searchPlaceholder')"
-        @update:model-value="debouncedSearch"
       >
         <template #prepend>
           <q-icon name="search" size="16px" />
@@ -53,67 +52,49 @@
       </template>
     </q-banner>
 
-    <div class="lp-card q-mb-md">
-      <div class="lp-card__title q-mb-md">장례식장 기준 정보</div>
-      <div v-if="homes.length === 0" class="workschd-page__meta">등록된 장례식장이 없습니다.</div>
-      <div v-for="home in homes" :key="home.id" class="funeral-catalog__row">
-        <div class="funeral-catalog__name">
-          {{ home.name }}
+    <div class="funeral-board__split">
+      <aside class="funeral-board__homes">
+        <div v-if="filteredHomes.length === 0" class="workschd-page__meta">등록된 장례식장이 없습니다.</div>
+        <button
+          v-for="home in filteredHomes"
+          :key="home.id"
+          type="button"
+          class="funeral-home-item"
+          :class="{ 'funeral-home-item--active': selectedHome?.id === home.id }"
+          @click="selectHome(home)"
+        >
+          <span class="funeral-home-item__name">{{ home.name }}</span>
           <span v-if="home.district" class="region-badge incheon">{{ home.district }}</span>
-          <span v-if="home.roomCount" class="workschd-page__meta">빈소 {{ home.roomCount }}</span>
-        </div>
-        <div v-if="home.address" class="workschd-page__meta">{{ home.address }}</div>
-      </div>
-    </div>
+        </button>
+      </aside>
 
-    <div v-if="loading" class="funeral-board__empty">
-      <q-spinner size="36px" color="grey-8" />
-      <p>{{ t('funeral.loading') }}</p>
-    </div>
-
-    <div v-else-if="funerals.length === 0" class="funeral-board__empty">
-      <p>{{ t('funeral.empty') }}</p>
-      <p v-if="isTeamLeader">{{ t('funeral.emptyLeaderHint') }}</p>
-    </div>
-
-    <div v-else class="funeral-board__grid">
-      <div
-        v-for="funeral in funerals"
-        :key="funeral.id"
-        class="funeral-card"
-        @click="openDetail(funeral)"
-      >
-        <div class="funeral-card__header">
-          <span class="region-badge" :class="funeral.region.toLowerCase()">
-            {{ regionLabel(funeral.region) }}
-          </span>
-          <span v-if="funeral.taskId" class="linked-badge">{{ t('funeral.linked') }}</span>
+      <section class="funeral-board__rooms">
+        <div v-if="loading" class="funeral-board__empty">
+          <q-spinner size="36px" color="grey-8" />
+          <p>{{ t('funeral.loading') }}</p>
         </div>
-        <div class="funeral-card__name">故 {{ funeral.deceasedName }}</div>
-        <div class="funeral-card__home">{{ funeral.funeralHomeName }}</div>
-        <div v-if="funeral.roomNumber" class="funeral-card__row">
-          <span class="funeral-card__label">{{ t('funeral.labels.room') }}</span>
-          <span>{{ funeral.roomNumber }}</span>
+        <div v-else-if="!selectedHome" class="funeral-board__empty">
+          <p>왼쪽에서 장례식장을 선택하세요.</p>
         </div>
-        <div v-if="funeral.chiefMourner" class="funeral-card__row">
-          <span class="funeral-card__label">{{ t('funeral.labels.chiefMourner') }}</span>
-          <span>{{ funeral.chiefMourner }}</span>
+        <div v-else>
+          <div class="funeral-board__rooms-title">{{ selectedHome.name }} 빈소</div>
+          <div class="funeral-room-grid">
+            <button
+              v-for="room in roomsForSelectedHome"
+              :key="room.key"
+              type="button"
+              class="funeral-room"
+              :class="{ 'funeral-room--busy': Boolean(room.funeral), 'funeral-room--empty': !room.funeral }"
+              @click="openRoom(room)"
+            >
+              <div class="funeral-room__label">{{ room.label }}</div>
+              <div v-if="room.funeral" class="funeral-room__name">故 {{ room.funeral.deceasedName }}</div>
+              <div v-else class="funeral-room__empty">비어 있음</div>
+              <div v-if="isTeamLeader && !room.funeral" class="funeral-room__action">행사 등록</div>
+            </button>
+          </div>
         </div>
-        <div v-if="funeral.funeralDate" class="funeral-card__row">
-          <span class="funeral-card__label">{{ t('funeral.labels.funeralDate') }}</span>
-          <span>{{ funeral.funeralDate }}</span>
-        </div>
-        <div class="funeral-card__footer">
-          <span class="funeral-card__time">{{ formatRelative(funeral.scrapedAt) }}</span>
-          <q-icon name="chevron_right" color="grey-5" />
-        </div>
-      </div>
-    </div>
-
-    <div v-if="totalPages > 1" class="row justify-center items-center q-gutter-md q-mt-lg">
-      <q-btn flat no-caps :label="t('funeral.pagination.previous')" :disable="currentPage === 0" @click="goPage(currentPage - 1)" />
-      <span class="workschd-page__meta">{{ currentPage + 1 }} / {{ totalPages }}</span>
-      <q-btn flat no-caps :label="t('funeral.pagination.next')" :disable="currentPage >= totalPages - 1" @click="goPage(currentPage + 1)" />
+      </section>
     </div>
 
     <FuneralDetailModal
@@ -143,11 +124,9 @@ const loading = ref(false);
 const scraping = ref(false);
 const scrapeReport = ref<ScrapeReport | null>(null);
 const selectedFuneral = ref<ScrapedFuneral | null>(null);
+const selectedHome = ref<FuneralHome | null>(null);
 const selectedRegion = ref<'ALL' | 'INCHEON' | 'BUCHEON'>('ALL');
 const searchQuery = ref('');
-const currentPage = ref(0);
-const totalPages = ref(0);
-const totalElements = ref(0);
 const lastScrapedAt = ref<string | null>(null);
 
 const regions = computed(() => [
@@ -156,19 +135,36 @@ const regions = computed(() => [
   { label: t('funeral.region.bucheon'), value: 'BUCHEON' }
 ]);
 
-const isTeamLeader = computed(() => {
-  const roles = userStore.user?.accountRoles?.map(r => r.roleType) ?? [];
-  return roles.includes('TEAM_LEADER') || roles.includes('ADMIN')
-    || roles.includes('MANAGER') || roles.includes('OWNER');
+const isTeamLeader = computed(() => userStore.isTeamLeader);
+
+const filteredHomes = computed(() => {
+  const q = searchQuery.value.trim();
+  return homes.value.filter((home) => !q || home.name.includes(q));
 });
 
-let searchTimer: ReturnType<typeof setTimeout> | null = null;
-
-function regionLabel(region: string): string {
-  if (region === 'INCHEON') return t('funeral.region.incheon');
-  if (region === 'BUCHEON') return t('funeral.region.bucheon');
-  return region;
-}
+const roomsForSelectedHome = computed(() => {
+  const home = selectedHome.value;
+  if (!home) return [];
+  const homeFunerals = funerals.value.filter((funeral) => funeral.funeralHomeName === home.name);
+  const labels = new Set<string>();
+  const count = home.roomCount && home.roomCount > 0 ? home.roomCount : 0;
+  for (let i = 1; i <= count; i++) labels.add(String(i));
+  for (const funeral of homeFunerals) {
+    if (funeral.roomNumber) labels.add(funeral.roomNumber);
+  }
+  if (labels.size === 0) {
+    return homeFunerals.map((funeral) => ({
+      key: `f-${funeral.id}`,
+      label: funeral.roomNumber || '빈소',
+      funeral,
+    }));
+  }
+  return [...labels].map((label) => ({
+    key: label,
+    label: `${label}호`,
+    funeral: homeFunerals.find((funeral) => String(funeral.roomNumber || '') === label || String(funeral.roomNumber || '').includes(label)) ?? null,
+  }));
+});
 
 async function fetchHomes() {
   try {
@@ -178,6 +174,10 @@ async function fetchHomes() {
       size: 100,
     });
     homes.value = res.data.content ?? [];
+    if (!selectedHome.value && homes.value.length) selectedHome.value = homes.value[0];
+    if (selectedHome.value && !homes.value.some((home) => home.id === selectedHome.value?.id)) {
+      selectedHome.value = homes.value[0] ?? null;
+    }
   } catch (e) {
     console.error('Failed to fetch funeral homes:', e);
   }
@@ -188,13 +188,11 @@ async function fetchFunerals() {
   try {
     const res = await scraperApi.getScrapedFunerals({
       region: selectedRegion.value === 'ALL' ? undefined : selectedRegion.value,
-      funeralHomeName: searchQuery.value || undefined,
-      page: currentPage.value,
-      size: 20
+      funeralHomeName: selectedHome.value?.name,
+      page: 0,
+      size: 100
     });
     funerals.value = res.data.content;
-    totalPages.value = res.data.totalPages;
-    totalElements.value = res.data.totalElements;
     if (funerals.value.length > 0) {
       lastScrapedAt.value = funerals.value[0].scrapedAt;
     }
@@ -222,34 +220,37 @@ async function handleScrape() {
 }
 
 function onRegionChange() {
-  currentPage.value = 0;
-  fetchFunerals();
-  fetchHomes();
+  selectedHome.value = null;
+  fetchHomes().then(() => fetchFunerals());
 }
 
-function debouncedSearch() {
-  if (searchTimer) clearTimeout(searchTimer);
-  searchTimer = setTimeout(() => {
-    currentPage.value = 0;
-    fetchFunerals();
-  }, 400);
-}
-
-function goPage(page: number) {
-  currentPage.value = page;
+function selectHome(home: FuneralHome) {
+  selectedHome.value = home;
   fetchFunerals();
 }
 
-function openDetail(funeral: ScrapedFuneral) {
-  selectedFuneral.value = funeral;
+function openRoom(room: { label: string; funeral: ScrapedFuneral | null }) {
+  if (room.funeral) {
+    selectedFuneral.value = room.funeral;
+    return;
+  }
+  if (!isTeamLeader.value || !selectedHome.value) return;
+  selectedFuneral.value = {
+    id: 0,
+    funeralHomeName: selectedHome.value.name,
+    funeralHomeUrl: selectedHome.value.homeUrl,
+    region: selectedHome.value.region,
+    deceasedName: '',
+    roomNumber: room.label.replace(/호$/, ''),
+    scrapedAt: new Date().toISOString(),
+  };
 }
 
 function onTaskCreated(taskId: number) {
   if (selectedFuneral.value) {
     selectedFuneral.value = { ...selectedFuneral.value, taskId };
-    const idx = funerals.value.findIndex(f => f.id === selectedFuneral.value!.id);
-    if (idx !== -1) funerals.value[idx] = { ...funerals.value[idx], taskId };
   }
+  fetchFunerals();
 }
 
 function formatDate(iso: string): string {
@@ -258,18 +259,8 @@ function formatDate(iso: string): string {
   });
 }
 
-function formatRelative(iso: string): string {
-  const diff = Date.now() - new Date(iso).getTime();
-  const mins = Math.floor(diff / 60000);
-  if (mins < 1) return t('funeral.time.justNow');
-  if (mins < 60) return t('funeral.time.minutesAgo', { count: mins });
-  const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return t('funeral.time.hoursAgo', { count: hrs });
-  return t('funeral.time.daysAgo', { count: Math.floor(hrs / 24) });
-}
-
-onMounted(() => {
-  fetchFunerals();
-  fetchHomes();
+onMounted(async () => {
+  await fetchHomes();
+  await fetchFunerals();
 });
 </script>

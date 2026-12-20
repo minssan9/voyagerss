@@ -29,7 +29,7 @@ export const MODULE_LANDING_PATHS: Record<string, string> = {
   vision: '/vision'
 }
 
-/** Default dashboard /platform is open to any logged-in account. */
+/** Default landing /workschd is open to any logged-in account. */
 export function canSeeIntegrated(_isAdmin: boolean, _modules: readonly string[]): boolean {
   return true
 }

@@ -143,11 +143,11 @@
               <!-- Join request button -->
               <q-btn
                 v-else-if="canRequestToJoin(task)"
-                color="primary"
+                class="worker-join-btn q-mt-sm"
                 :label="t('taskList.joinRequest')"
                 size="sm"
-                flat
-                class="q-mt-sm"
+                unelevated
+                no-caps
                 @click.stop="confirmJoinRequest(task)"
               />
               <!-- Status chip for existing requests -->

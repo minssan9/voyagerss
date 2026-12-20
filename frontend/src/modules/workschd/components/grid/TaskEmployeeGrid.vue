@@ -191,19 +191,12 @@ const loadGridData = async () => {
     
     // Call API with task ID and additional params
     const response = await apiTask.getTaskEmployees(props.taskId, params);
-    
-    // Update data and pagination info
-    if (response.data.content) {
-      // If paginated response
-      rowData.value = response.data.content;
-      totalItems.value = response.data.totalElements || 0;
-      totalPages.value = response.data.totalPages || 1;
-    } else {
-      // If array response
-      rowData.value = response.data;
-      totalItems.value = response.data.length;
-      totalPages.value = Math.ceil(response.data.length / pageSize.value);
-    }
+    const payload = response.data as any
+    const rows = Array.isArray(payload) ? payload : (payload?.content ?? payload?.data ?? [])
+
+    rowData.value = rows
+    totalItems.value = payload?.totalElements ?? rows.length
+    totalPages.value = payload?.totalPages ?? Math.max(1, Math.ceil(rows.length / pageSize.value))
   } catch (error) {
     console.error('Error loading task employees:', error);
     $q.notify({type: 'negative', message: 'Failed to load task employees'});

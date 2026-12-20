@@ -55,17 +55,15 @@ function clickedComponentLabel(target: EventTarget | null): string | undefined {
 }
 
 export function installComponentClipboard(router: Router) {
-  if (!import.meta.env.DEV) return
-
   const onKeyDown = (event: KeyboardEvent) => {
-    if (!event.ctrlKey || !event.shiftKey || event.metaKey || event.altKey) return
+    if (!event.altKey || !event.shiftKey || event.ctrlKey || event.metaKey) return
     if (event.key.toLowerCase() !== 'c') return
     event.preventDefault()
     void copyText(routeComponentLabel(router))
   }
 
   const onClick = (event: MouseEvent) => {
-    if (!event.ctrlKey || !event.shiftKey || event.metaKey || event.altKey) return
+    if (!event.altKey || !event.shiftKey || event.ctrlKey || event.metaKey) return
     const label = clickedComponentLabel(event.target)
     if (!label) return
     event.preventDefault()

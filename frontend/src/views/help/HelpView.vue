@@ -24,7 +24,7 @@ const SECTION_ROUTES: Record<SectionId, string> = {
   consulting: '/',
   billing: '/account/billing',
   'consulting-admin': '/consulting-admin/payments',
-  appearance: '/platform',
+  appearance: '/workschd',
 }
 
 const { t, te } = useI18n()

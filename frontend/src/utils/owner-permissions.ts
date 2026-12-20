@@ -4,6 +4,7 @@ export const OWNER_PERMISSIONS = {
   platform_dashboard: 'platform_dashboard',
   platform_workschd: 'platform_workschd',
   platform_subscription: 'platform_subscription',
+  platform_user_permission: 'platform_user_permission',
   workschd_tasks: 'workschd_tasks',
   workschd_tasks_admin: 'workschd_tasks_admin',
   workschd_funeral: 'workschd_funeral',
@@ -20,5 +21,5 @@ export function hasOwnerPermission(
 export function postLoginPath(redirectQuery?: unknown): string {
   return typeof redirectQuery === 'string' && redirectQuery.startsWith('/') && !redirectQuery.startsWith('//')
     ? redirectQuery
-    : '/platform'
+    : '/workschd'
 }

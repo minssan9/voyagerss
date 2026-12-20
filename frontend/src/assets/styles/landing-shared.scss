@@ -11,6 +11,10 @@
   max-width: 960px;
   margin: 0 auto;
   padding: 0 24px 80px;
+
+  @media (max-width: 600px) {
+    padding: 0 16px 96px;
+  }
 }
 
 // ─── Hero ──────────────────────────────────────────────────────────────────

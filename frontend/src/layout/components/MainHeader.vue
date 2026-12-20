@@ -92,7 +92,7 @@ const isTestAccount = computed(() => moduleAccess.isLocalTestAccount(userStore.u
 const showAppChrome = computed(() => {
   if (!userStore.isWorker || isTestAccount.value) return true
   const path = route.path.replace(/\/$/, '') || '/'
-  return path === '/' || path === '/platform' || path === '/dashboard' || path.startsWith('/platform/') || path.startsWith('/workschd')
+  return path === '/' || path === '/workschd' || path === '/dashboard' || path.startsWith('/platform/') || path.startsWith('/workschd')
 })
 
 const showWorkschdNotifications = computed(() =>
@@ -110,10 +110,15 @@ const filteredRoutes = computed(() => {
   const excludedNames = [
     'PrivacyPolicy', 'Terms', 'login', 'redirect', 'Signup',
     'AccountProfile', 'AccountSchedule', 'Unauthorized', 'Forbidden',
-    'NotFound', 'Aviation', 'Workschd', 'Aipr', 'Vision', 'Admin', 'Dashboard'
+    'NotFound', 'Aviation', 'Workschd', 'Aipr', 'Vision', 'Admin', 'Dashboard',
+    'WorkschdLogin', 'WorkschdSignup', 'AuthCallback', 'platform'
   ]
   return router.options.routes
-    .filter((r: any) => !excludedNames.includes(r.name as string) && !r.hidden && !r.meta?.hidden)
+    .filter((r: any) => {
+      if (excludedNames.includes(r.name as string) || r.hidden || r.meta?.hidden) return false
+      if (r.meta?.superAdminOnly && !userStore.rbacProfile?.isSuperAdmin) return false
+      return true
+    })
     .slice(0, 3)
 })
 

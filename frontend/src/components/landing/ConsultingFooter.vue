@@ -19,7 +19,7 @@
 
       <nav class="cl-footer__links" lang="en">
         <router-link to="/consulting/documents">Documents</router-link>
-        <router-link to="/platform">Platform</router-link>
+        <router-link to="/workschd">Platform</router-link>
         <router-link to="/legal/terms">Terms of Service</router-link>
         <router-link to="/legal/refund">Refund Policy</router-link>
         <router-link to="/legal/privacy">Privacy Policy</router-link>

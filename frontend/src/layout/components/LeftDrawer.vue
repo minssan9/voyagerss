@@ -160,7 +160,10 @@ const projectSections = computed<ProjectSection[]>(() => {
         if (userStore.isWorker && !moduleAccess.showFullModuleChildren(accessUser(), project)) {
           return Boolean(child.meta?.workerNav)
         }
-        if (child.meta?.roles?.length) {
+        if (child.meta?.ownerPermission && !userStore.rbacProfile?.isSuperAdmin) {
+          if (!userStore.rbacProfile?.permissions?.includes(child.meta.ownerPermission)) return false
+        }
+        if (child.meta?.roles?.length && !userStore.rbacProfile?.isSuperAdmin) {
           if (!userStore.user?.accountRoles) return false
           const hasRole = child.meta.roles.some((role: string) =>
             userStore.user.accountRoles.some((ar: any) => ar.roleType === role)
@@ -196,6 +199,7 @@ const commonFilteredRoutes = computed(() => {
     if (excludedNames.includes(r.name as string)) return false
     if (r.hidden || r.meta?.hidden) return false
     if (r.meta?.project) return false
+    if (r.meta?.superAdminOnly && !userStore.rbacProfile?.isSuperAdmin) return false
     return true
   })
 })

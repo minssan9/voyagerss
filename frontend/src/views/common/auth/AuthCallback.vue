@@ -55,7 +55,7 @@ onMounted(async () => {
     await userStore.fetchUser()
 
     $q.notify({ type: 'positive', message: t('callback.success'), position: 'top' })
-    router.replace(takePostLoginRedirect() || '/platform')
+    router.replace(takePostLoginRedirect() || '/workschd')
   } catch (err) {
     console.error('Auth callback error:', err)
     $q.notify({ type: 'negative', message: t('callback.processError'), position: 'top' })

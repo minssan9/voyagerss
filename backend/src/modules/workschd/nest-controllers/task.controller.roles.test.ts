@@ -11,6 +11,11 @@ describe('TaskNestController role gates', () => {
     expect(roles).toEqual(expect.arrayContaining(['USER', 'HELPER']));
   });
 
+  it('lets workers and admins load task employees', () => {
+    const roles = Reflect.getMetadata(ROLES_KEY, TaskNestController.prototype.getTaskEmployees);
+    expect(roles).toEqual(expect.arrayContaining(['USER', 'ADMIN', 'TEAM_LEADER']));
+  });
+
   it('lets admin roles approve, reject, complete, and assign', () => {
     for (const method of ['approveJoinRequest', 'rejectJoinRequest', 'completeTask', 'assignEmployee'] as const) {
       const roles = Reflect.getMetadata(ROLES_KEY, TaskNestController.prototype[method]);

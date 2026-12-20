@@ -248,10 +248,10 @@ describe('decideRouteAccess', () => {
     })
   })
 
-  it('allows logged-in first accounts on /platform with zero modules', () => {
+  it('allows logged-in first accounts on /workschd with zero modules', () => {
     const d = decideRouteAccess({
-      path: '/platform',
-      fullPath: '/platform',
+      path: '/workschd',
+      fullPath: '/workschd',
       whiteList: [],
       matched: [{ meta: { integrated: true } }],
       storeAccessToken: 't',

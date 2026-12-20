@@ -51,5 +51,6 @@ describe('ownerPermissionsFor', () => {
       isSuperAdmin: true,
     });
     expect(perms).toContain('platform_subscription');
+    expect(perms).toContain('platform_user_permission');
   });
 });

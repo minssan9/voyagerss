@@ -3,7 +3,7 @@ import { JwtAuthGuard } from '../../workschd/guards/jwt-auth.guard';
 import { AuthUser, CurrentUser } from '../../workschd/decorators/user.decorator';
 import { RbacService } from '../rbac.service';
 import { IdentityPrismaService } from '../../identity/identity-prisma.service';
-import { ownerPermissionsFor } from '../permissions/owner-permissions';
+import { OwnerPermissionService } from '../owner-permission.service';
 import { workschdPrisma } from '../../../config/prisma';
 
 @Controller('rbac')
@@ -11,6 +11,7 @@ export class RbacMeController {
   constructor(
     private readonly rbacService: RbacService,
     private readonly identity: IdentityPrismaService,
+    private readonly ownerPermissions: OwnerPermissionService,
   ) {}
 
   @Get('me')
@@ -37,7 +38,8 @@ export class RbacMeController {
       }
     }
 
-    const permissions = ownerPermissionsFor({
+    const permissions = await this.ownerPermissions.resolveForUser({
+      userId,
       pageCodes: profile.pages.map((page) => page.code),
       subscriptions,
       accountRoles,

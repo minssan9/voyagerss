@@ -54,7 +54,7 @@
           <router-link to="/consulting/documents" class="cl-menu__link" @click="menuOpen = false">{{ t('consulting.nav.documents') }}</router-link>
           <router-link to="/portfolio" class="cl-menu__link" @click="menuOpen = false">{{ t('consulting.nav.portfolio') }}</router-link>
           <router-link to="/about" class="cl-menu__link" @click="menuOpen = false">{{ t('consulting.nav.about') }}</router-link>
-          <router-link to="/platform" class="cl-menu__link" @click="menuOpen = false">{{ t('consulting.nav.platform') }}</router-link>
+          <router-link to="/workschd" class="cl-menu__link" @click="menuOpen = false">{{ t('consulting.nav.platform') }}</router-link>
           <router-link :to="accountLink.to" class="cl-menu__link" @click="menuOpen = false">{{ accountLink.label }}</router-link>
         </div>
         <div class="cl-menu__group cl-menu__group--muted">
@@ -105,8 +105,8 @@ watch(() => route.fullPath, () => { menuOpen.value = false })
 const isLoggedIn = computed(() => Boolean(userStore.accessToken || Cookies.get('accessToken')))
 const accountLink = computed(() =>
   isLoggedIn.value
-    ? { to: '/platform', label: t('consulting.nav.myPlatform') }
-    : { to: { path: '/login', query: { redirect: '/platform' } }, label: t('consulting.nav.login') }
+    ? { to: '/workschd', label: t('consulting.nav.myPlatform') }
+    : { to: { path: '/login', query: { redirect: '/workschd' } }, label: t('consulting.nav.login') }
 )
 
 const mailtoHref = computed(() => {
