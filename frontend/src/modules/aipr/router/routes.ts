@@ -5,7 +5,7 @@ const routes: RouteRecordRaw[] = [
         path: '/aipr',
         name: 'Aipr',
         component: () => import('@/layout/RouteView.vue'),
-        meta: { icon: 'settings_suggest', project: 'aipr' },
+        meta: { icon: 'settings_suggest', project: 'aipr', requiresModule: 'aipr' },
         redirect: { name: 'aipr-home' },
         children: [
             {

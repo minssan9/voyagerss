@@ -18,7 +18,18 @@ function withDevMenu(profile: RbacProfile | null): RbacProfile {
     roles: hasAdmin ? roles : [...roles, { code: 'ADMIN', module: 'ALL' }],
     pages: profile?.pages ?? [],
     modules: ALL_MODULES,
+    subscriptions: ALL_MODULES,
+    permissions: [
+      'platform_landing',
+      'platform_hub',
+      'platform_dashboard',
+      'platform_workschd',
+      'workschd_tasks',
+      'workschd_tasks_admin',
+      'workschd_funeral',
+    ],
     isAdmin: true,
+    isSuperAdmin: false,
   }
 }
 

@@ -1,5 +1,6 @@
 import { Controller, Get, Post, Param, Body, Query, UseGuards, HttpCode } from '@nestjs/common';
 import { JwtAuthGuard } from '../guards/jwt-auth.guard';
+import { WorkschdSubscriptionGuard } from '../guards/workschd-subscription.guard';
 import { RolesGuard } from '../guards/roles.guard';
 import { Roles } from '../decorators/roles.decorator';
 import {
@@ -10,7 +11,7 @@ import {
 import { queryFunerals, linkFuneralToTask, queryFuneralHomes } from '../scraper/db';
 
 @Controller('workschd')
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, WorkschdSubscriptionGuard)
 export class ScraperNestController {
   @Post('scrape')
   @UseGuards(RolesGuard)

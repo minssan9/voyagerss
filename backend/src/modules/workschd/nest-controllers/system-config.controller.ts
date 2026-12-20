@@ -1,12 +1,13 @@
 import { Controller, Get, Post, Put, Delete, Param, Body, Query, UseGuards, HttpCode } from '@nestjs/common';
 import { SystemConfigService } from '../services/SystemConfigService';
 import { JwtAuthGuard } from '../guards/jwt-auth.guard';
+import { WorkschdSubscriptionGuard } from '../guards/workschd-subscription.guard';
 import { RolesGuard } from '../guards/roles.guard';
 import { Roles } from '../decorators/roles.decorator';
 import { CurrentUser, AuthUser } from '../decorators/user.decorator';
 
 @Controller('workschd/admin/config')
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard, WorkschdSubscriptionGuard, RolesGuard)
 @Roles('ADMIN')
 export class SystemConfigNestController {
   constructor(private readonly svc: SystemConfigService) {}

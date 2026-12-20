@@ -34,12 +34,16 @@
       :task="selectedTask"
       :shops="shops"
       :requests="selectedTaskRequests"
+      :teamMembers="teamMembers"
       :isSubmitting="isSubmitting"
       @submit="handleTaskUpdate"
       @add="handleTaskSubmit"
       @join-request="confirmJoinRequest"
       @cancel="confirmCancel"
       @approve="handleApproveRequest"
+      @reject="handleRejectRequest"
+      @complete="handleCompleteTask"
+      @assign="handleAssignEmployee"
     />
 
     <!-- Calendar View Section -->
@@ -104,6 +108,7 @@ import { useUserStore } from '@/stores/common/store_user'
 import { useTeamStore } from '@/modules/workschd/store/store_team'
 
 import apiTask from '@/modules/workschd/api/api-task'
+import apiTeam from '@/modules/workschd/api/api-team'
 
 import { Shop } from '@/types/workschd/shop'
 import { Task, TaskEmployee, JoinRequest, createDefaultTask } from '@/types/workschd/task'
@@ -133,8 +138,7 @@ const columnDefs = computed(() => [
       return `<div class="clickable-cell">${params.value}</div>`;
     },
     onCellClicked: (params) => {
-      selectedTask.value = params.data;
-      activeTab.value = 'details';
+      handleRowClicked(params);
     }
   },
   { field: 'shopName', headerName: t('task.manage.grid.shop') }, 
@@ -154,6 +158,7 @@ const showAddEmployeeDialog = ref(false)
 const approvalDialogVisible = ref(false)
 const selectedTaskRequests = ref<JoinRequest[]>([])
 const selectedTask = ref<Task | null>(null)
+const teamMembers = ref<Array<{ accountId: number; username?: string }>>([])
 const selectedEmployee = ref<TaskEmployee | null>(null)
 const activeTab = ref('details')
 const isSubmitting = ref(false)
@@ -163,9 +168,49 @@ const gridOptions = ref({
   rowStyle: { cursor: 'pointer' }
 })
 
-function handleRowClicked(params: any) {
+async function handleRowClicked(params: any) {
   selectedTask.value = params.data;
   showTaskDialog.value = true;
+  await Promise.all([loadPendingRequests(params.data?.id), loadTeamMembers(params.data?.teamId)]);
+}
+
+async function loadTeamMembers(teamId?: number | null) {
+  teamMembers.value = [];
+  const id = teamId || userStore.user?.teamId;
+  if (!id) return;
+  try {
+    const response = await apiTeam.getTeamMembers(id, { page: 0, size: 100 });
+    const payload = response.data as any;
+    const rows = Array.isArray(payload) ? payload : (payload?.content ?? []);
+    teamMembers.value = rows.map((row: any) => ({
+      accountId: row.accountId,
+      username: row.username || row.account?.username,
+    })).filter((row: { accountId?: number }) => row.accountId);
+  } catch {
+    teamMembers.value = [];
+  }
+}
+
+async function loadPendingRequests(taskId?: number) {
+  selectedTaskRequests.value = [];
+  if (!taskId) return;
+  try {
+    const response = await apiTask.getTaskEmployees(taskId);
+    const payload = response.data as any;
+    const employees = Array.isArray(payload) ? payload : (payload?.content ?? []);
+    selectedTaskRequests.value = employees
+      .filter((employee: any) => employee.status === RequestStatus.PENDING)
+      .map((employee: any) => ({
+        id: employee.id,
+        taskId: employee.taskId,
+        accountId: employee.accountId,
+        workerName: employee.account?.username || employee.accountName || String(employee.accountId),
+        requestDate: employee.appliedAt || employee.requestDate || '',
+        status: employee.status,
+      }));
+  } catch {
+    selectedTaskRequests.value = [];
+  }
 }
 
 const onSubmit = async () => {
@@ -206,6 +251,39 @@ const handleApproveRequest = async (request: JoinRequest) => {
     }
   } catch (error) {
     $q.notify({type: 'negative', message: t('task.manage.notify.approveFailed')})
+  }
+}
+
+const handleRejectRequest = async (request: JoinRequest) => {
+  try {
+    await apiTask.rejectJoinRequest({ id: request.id, taskId: request.taskId, accountId: request.accountId, status: request.status, size: 0 })
+    $q.notify({ type: 'positive', message: t('task.manage.notify.rejectSuccess') })
+    selectedTaskRequests.value = selectedTaskRequests.value.filter(r => r.id !== request.id)
+  } catch {
+    $q.notify({ type: 'negative', message: t('task.manage.notify.rejectFailed') })
+  }
+}
+
+const handleAssignEmployee = async (accountId: number) => {
+  if (!selectedTask.value?.id) return
+  try {
+    await apiTask.assignEmployee(selectedTask.value.id, accountId)
+    await loadGridData()
+    $q.notify({ type: 'positive', message: t('task.manage.notify.assignSuccess') })
+  } catch {
+    $q.notify({ type: 'negative', message: t('task.manage.notify.assignFailed') })
+  }
+}
+
+const handleCompleteTask = async (task: Task) => {
+  if (!task?.id) return
+  try {
+    await apiTask.completeTask(task.id)
+    await loadGridData()
+    showTaskDialog.value = false
+    $q.notify({ type: 'positive', message: t('task.manage.notify.completeSuccess') })
+  } catch {
+    $q.notify({ type: 'negative', message: t('task.manage.notify.completeFailed') })
   }
 }
 

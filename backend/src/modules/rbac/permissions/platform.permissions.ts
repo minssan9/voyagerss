@@ -1,0 +1,68 @@
+import { PermissionDef } from './types';
+
+export const platformPermissions: PermissionDef[] = [
+  {
+    code: 'platform_landing',
+    name: '랜딩 홈',
+    type: 'PAGE',
+    module: 'platform',
+    resource: '/',
+    defaultRoles: ['VIEWER', 'TEAM_LEADER', 'ADMIN', 'SUPER_ADMIN'],
+  },
+  {
+    code: 'platform_hub',
+    name: '기본 대시보드',
+    type: 'PAGE',
+    module: 'platform',
+    resource: '/platform',
+    defaultRoles: ['VIEWER', 'TEAM_LEADER', 'ADMIN', 'SUPER_ADMIN'],
+  },
+  {
+    code: 'platform_dashboard',
+    name: '워크스케줄 대시보드',
+    type: 'PAGE',
+    module: 'platform',
+    resource: '/dashboard',
+    defaultRoles: ['VIEWER', 'TEAM_LEADER', 'ADMIN', 'SUPER_ADMIN'],
+  },
+  {
+    code: 'platform_workschd',
+    name: '워크스케줄 모듈 구독',
+    type: 'PAGE',
+    module: 'platform',
+    resource: '/workschd',
+    defaultRoles: ['SUPER_ADMIN'],
+  },
+  {
+    code: 'platform_subscription',
+    name: '모듈 구독 활성화',
+    type: 'API',
+    module: 'platform',
+    resource: 'PUT:/api/rbac/subscriptions/*',
+    defaultRoles: ['SUPER_ADMIN'],
+  },
+  {
+    code: 'workschd_tasks',
+    name: '업무 목록',
+    type: 'PAGE',
+    module: 'workschd',
+    resource: '/workschd/m/tasks',
+    defaultRoles: ['VIEWER', 'TEAM_LEADER', 'ADMIN', 'SUPER_ADMIN'],
+  },
+  {
+    code: 'workschd_tasks_admin',
+    name: '업무 관리',
+    type: 'PAGE',
+    module: 'workschd',
+    resource: '/workschd/admin/tasks',
+    defaultRoles: ['ADMIN', 'TEAM_LEADER', 'SUPER_ADMIN'],
+  },
+  {
+    code: 'workschd_funeral',
+    name: '장례 보드',
+    type: 'PAGE',
+    module: 'workschd',
+    resource: '/workschd/m/board',
+    defaultRoles: ['VIEWER', 'TEAM_LEADER', 'ADMIN', 'SUPER_ADMIN'],
+  },
+];

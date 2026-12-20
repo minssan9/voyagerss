@@ -14,7 +14,7 @@
       </q-btn>
 
       <!-- Brand -->
-      <router-link :to="userStore.isWorker && !isTestAccount ? { name: 'TaskListMobile' } : { name: 'home' }" class="app-header__brand">
+      <router-link :to="{ name: 'home' }" class="app-header__brand">
         Voyagerss
       </router-link>
 
@@ -44,6 +44,8 @@
           {{ formatRouteLabel(route) }}
         </router-link>
       </nav>
+
+      <NotificationCenter v-if="showWorkschdNotifications" />
 
       <q-btn
         flat round dense
@@ -76,6 +78,7 @@ import { useUserStore } from '@/stores/common/store_user'
 import { useRoute, useRouter } from 'vue-router'
 import { useDarkMode } from '@/composables/useDarkMode'
 import * as moduleAccess from '@/utils/module-access'
+import NotificationCenter from '@/components/workschd/notification/NotificationCenter.vue'
 
 const { t } = useI18n()
 const $q          = useQuasar()
@@ -86,7 +89,22 @@ const router      = useRouter()
 const { isDark, toggleDark } = useDarkMode()
 
 const isTestAccount = computed(() => moduleAccess.isLocalTestAccount(userStore.user?.email))
-const showAppChrome = computed(() => !userStore.isWorker || isTestAccount.value)
+const showAppChrome = computed(() => {
+  if (!userStore.isWorker || isTestAccount.value) return true
+  const path = route.path.replace(/\/$/, '') || '/'
+  return path === '/' || path === '/platform' || path === '/dashboard' || path.startsWith('/platform/') || path.startsWith('/workschd')
+})
+
+const showWorkschdNotifications = computed(() =>
+  moduleAccess.canAccessModule(
+    {
+      email: userStore.user?.email,
+      isWorker: userStore.isWorker,
+      rbacProfile: userStore.rbacProfile,
+    },
+    'workschd',
+  )
+)
 
 const filteredRoutes = computed(() => {
   const excludedNames = [

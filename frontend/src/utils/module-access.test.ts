@@ -18,13 +18,19 @@ describe('module-access', () => {
     expect(showFullModuleChildren(member, 'aviation')).toBe(true)
   })
 
-  it('lets admins and aviation module holders see aviation', () => {
+  it('lets super-admins and aviation module holders see aviation', () => {
     expect(
       canAccessModule(
-        { email: 'x@y.com', isWorker: false, rbacProfile: { isAdmin: true, modules: [] } },
+        { email: 'x@y.com', isWorker: false, rbacProfile: { isAdmin: true, isSuperAdmin: true, modules: [] } },
         'aviation',
       ),
     ).toBe(true)
+    expect(
+      canAccessModule(
+        { email: 'x@y.com', isWorker: false, rbacProfile: { isAdmin: true, isSuperAdmin: false, modules: [] } },
+        'aviation',
+      ),
+    ).toBe(false)
     expect(
       canAccessModule(
         { email: 'x@y.com', isWorker: false, rbacProfile: { isAdmin: false, modules: ['aviation'] } },
