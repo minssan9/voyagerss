@@ -1,0 +1,56 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../node_modules/@prisma/client-asset"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+  relationMode = "prisma"
+}
+
+/// 증권 계좌 일별 요약 (db/migration/V11)
+model AssetDailySummary {
+  id             Int      @id @default(autoincrement())
+  snapshotDate   DateTime @map("snapshot_date") @db.Date
+  broker         String   @db.VarChar(20)
+  accountSeq     BigInt   @map("account_seq")
+  usdKrw         Decimal? @map("usd_krw") @db.Decimal(12, 4)
+  purchaseKrw    Decimal  @map("purchase_krw") @db.Decimal(20, 2)
+  marketValueKrw Decimal  @map("market_value_krw") @db.Decimal(20, 2)
+  profitKrw      Decimal  @map("profit_krw") @db.Decimal(20, 2)
+  dailyProfitKrw Decimal  @map("daily_profit_krw") @db.Decimal(20, 2)
+  cashKrw        Decimal  @default(0) @map("cash_krw") @db.Decimal(20, 2)
+  cashUsd        Decimal  @default(0) @map("cash_usd") @db.Decimal(20, 4)
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@unique([snapshotDate, broker, accountSeq], map: "uk_asset_summary_day")
+  @@map("asset_daily_summary")
+}
+
+/// 증권 계좌 보유종목 일별 스냅샷 (db/migration/V11). 금액은 거래통화 기준
+model AssetHoldingSnapshot {
+  id                Int      @id @default(autoincrement())
+  snapshotDate      DateTime @map("snapshot_date") @db.Date
+  broker            String   @db.VarChar(20)
+  accountSeq        BigInt   @map("account_seq")
+  symbol            String   @db.VarChar(20)
+  name              String   @db.VarChar(200)
+  marketCountry     String   @map("market_country") @db.VarChar(5)
+  currency          String   @db.VarChar(3)
+  quantity          Decimal  @db.Decimal(24, 8)
+  avgPrice          Decimal  @map("avg_price") @db.Decimal(20, 4)
+  lastPrice         Decimal  @map("last_price") @db.Decimal(20, 4)
+  purchaseAmount    Decimal  @map("purchase_amount") @db.Decimal(20, 4)
+  marketValue       Decimal  @map("market_value") @db.Decimal(20, 4)
+  profitAmount      Decimal  @map("profit_amount") @db.Decimal(20, 4)
+  profitRate        Decimal  @map("profit_rate") @db.Decimal(12, 6)
+  dailyProfitAmount Decimal  @map("daily_profit_amount") @db.Decimal(20, 4)
+  dailyProfitRate   Decimal  @map("daily_profit_rate") @db.Decimal(12, 6)
+  marketValueKrw    Decimal  @map("market_value_krw") @db.Decimal(20, 2)
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  @@unique([snapshotDate, broker, accountSeq, symbol], map: "uk_asset_holding_day")
+  @@map("asset_holding_snapshot")
+}

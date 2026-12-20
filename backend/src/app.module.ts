@@ -9,6 +9,7 @@ import { VisionModule } from './modules/vision/vision.module';
 import { AirspaceModule } from './modules/airspace/airspace.module';
 import { IdentityModule } from './modules/identity/identity.module';
 import { ConsultingModule } from './modules/consulting/consulting.module';
+import { AssetModule } from './modules/asset/asset.module';
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import { ConsultingModule } from './modules/consulting/consulting.module';
     VisionModule,
     AirspaceModule,
     ConsultingModule,
+    AssetModule,
   ],
 })
 export class AppModule {}
