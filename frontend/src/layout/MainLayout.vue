@@ -51,7 +51,11 @@ const route = useRoute()
 const notifications = ref([])
 
 const isTestAccount = computed(() => isLocalTestAccount(userStore.user?.email))
-const showAppChrome = computed(() => !userStore.isWorker || isTestAccount.value)
+const platformSurface = computed(() => {
+  const path = route.path.replace(/\/$/, '') || '/'
+  return path === '/' || path === '/platform' || path === '/dashboard' || path.startsWith('/platform/')
+})
+const showAppChrome = computed(() => !userStore.isWorker || isTestAccount.value || platformSurface.value)
 
 const isMobileLayout = computed(() => {
   for (let i = route.matched.length - 1; i >= 0; i--) {

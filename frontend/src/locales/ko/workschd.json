@@ -537,7 +537,8 @@
       "checkOutFailed": "퇴근 처리에 실패했습니다."
     },
     "pageTitle": "내 업무",
-    "pageSubtitle": "신청한 근무와 전체 일정을 확인합니다"
+    "pageSubtitle": "신청한 근무와 전체 일정을 확인합니다",
+    "adminManage": "업무 관리"
   },
   "subscription": {
     "title": "구독",

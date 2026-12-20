@@ -14,7 +14,7 @@
       </q-btn>
 
       <!-- Brand -->
-      <router-link :to="userStore.isWorker && !isTestAccount ? { name: 'TaskListMobile' } : { name: 'home' }" class="app-header__brand">
+      <router-link :to="{ name: 'home' }" class="app-header__brand">
         Voyagerss
       </router-link>
 
@@ -86,7 +86,11 @@ const router      = useRouter()
 const { isDark, toggleDark } = useDarkMode()
 
 const isTestAccount = computed(() => moduleAccess.isLocalTestAccount(userStore.user?.email))
-const showAppChrome = computed(() => !userStore.isWorker || isTestAccount.value)
+const showAppChrome = computed(() => {
+  if (!userStore.isWorker || isTestAccount.value) return true
+  const path = route.path.replace(/\/$/, '') || '/'
+  return path === '/' || path === '/platform' || path === '/dashboard' || path.startsWith('/platform/')
+})
 
 const filteredRoutes = computed(() => {
   const excludedNames = [

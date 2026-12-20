@@ -3,13 +3,14 @@ import {
 } from '@nestjs/common';
 import { TaskService } from '../services/TaskService';
 import { JwtAuthGuard } from '../guards/jwt-auth.guard';
+import { WorkschdSubscriptionGuard } from '../guards/workschd-subscription.guard';
 import { RolesGuard } from '../guards/roles.guard';
 import { TaskOwnerGuard } from '../guards/task-owner.guard';
 import { Roles } from '../decorators/roles.decorator';
 import { CurrentWorkschdUser, WorkschdAuthUser } from '../decorators/user.decorator';
 
 @Controller('workschd')
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, WorkschdSubscriptionGuard)
 export class TaskNestController {
   constructor(private readonly taskService: TaskService) {}
 
@@ -70,7 +71,7 @@ export class TaskNestController {
 
   @Post('task/:taskId/request')
   @UseGuards(RolesGuard)
-  @Roles('ADMIN', 'TEAM_LEADER', 'HELPER')
+  @Roles('ADMIN', 'TEAM_LEADER', 'HELPER', 'USER', 'ROLE_USER', 'MEMBER', 'WORKER')
   @HttpCode(HttpStatus.CREATED)
   createJoinRequest(@Param('taskId') taskId: string, @CurrentWorkschdUser() user: WorkschdAuthUser) {
     return this.taskService.createJoinRequest(parseInt(taskId), user.accountId);

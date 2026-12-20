@@ -139,8 +139,7 @@ async function handleLogin() {
     await userStore.fetchUser()
     $q.notify({ type: 'positive', message: t('login.success') })
     takePostLoginRedirect()
-    const fallback = userStore.isWorker ? '/workschd/m/tasks' : '/platform'
-    router.replace(safeRedirect(route.query.redirect) || fallback)
+    router.replace(safeRedirect(route.query.redirect) || '/platform')
   } catch (error: any) {
     let msg = t('login.error.default')
     if (error.response?.status === 401) {

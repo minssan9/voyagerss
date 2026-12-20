@@ -105,6 +105,9 @@ describe('RbacService', () => {
         ],
         modules: ['workschd', 'vision'],
         isAdmin: true,
+        isSuperAdmin: false,
+        subscriptions: [],
+        permissions: [],
       });
     });
   });

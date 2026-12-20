@@ -3,6 +3,8 @@ import { WorkschdAuthModule } from './workschd-auth.module';
 import { RbacModule } from '../rbac/rbac.module';
 import { TaskOwnerGuard } from './guards/task-owner.guard';
 import { TeamOwnerGuard } from './guards/team-owner.guard';
+import { WorkschdSubscriptionGuard } from './guards/workschd-subscription.guard';
+import { IdentityPrismaService } from '../identity/identity-prisma.service';
 
 import { AccountService } from './services/AccountService';
 import { TaskService } from './services/TaskService';
@@ -53,6 +55,8 @@ import { FeedbackNestController } from './nest-controllers/feedback.controller';
     FeedbackService,
     TaskOwnerGuard,
     TeamOwnerGuard,
+    WorkschdSubscriptionGuard,
+    IdentityPrismaService,
   ],
 })
 export class WorkschdModule {}

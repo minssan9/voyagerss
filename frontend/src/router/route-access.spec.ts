@@ -64,16 +64,10 @@ describe('getEffectiveMeta', () => {
 })
 
 describe('canSeeIntegrated', () => {
-  it('allows admin with zero modules', () => {
+  it('allows any logged-in account, including zero modules', () => {
     expect(canSeeIntegrated(true, [])).toBe(true)
-  })
-
-  it('allows two or more modules', () => {
-    expect(canSeeIntegrated(false, ['workschd', 'aviation'])).toBe(true)
-  })
-
-  it('denies single non-admin module', () => {
-    expect(canSeeIntegrated(false, ['workschd'])).toBe(false)
+    expect(canSeeIntegrated(false, [])).toBe(true)
+    expect(canSeeIntegrated(false, ['workschd'])).toBe(true)
   })
 })
 
@@ -254,55 +248,10 @@ describe('decideRouteAccess', () => {
     })
   })
 
-  it('redirects single-module user from integrated / to module prefix', () => {
+  it('allows logged-in first accounts on /platform with zero modules', () => {
     const d = decideRouteAccess({
-      path: '/',
-      fullPath: '/',
-      whiteList: [],
-      matched: [{ meta: { integrated: true } }],
-      storeAccessToken: 't',
-      cookieAccessToken: null,
-      accountRoles: null,
-      rbacModules: ['aviation'],
-      rbacIsAdmin: false
-    })
-    expect(d).toEqual({ action: 'redirect', path: '/aviation' })
-  })
-
-  it('allows integrated / for two modules', () => {
-    const d = decideRouteAccess({
-      path: '/',
-      fullPath: '/',
-      whiteList: [],
-      matched: [{ meta: { integrated: true } }],
-      storeAccessToken: 't',
-      cookieAccessToken: null,
-      accountRoles: null,
-      rbacModules: ['workschd', 'aipr'],
-      rbacIsAdmin: false
-    })
-    expect(d).toEqual({ action: 'allow' })
-  })
-
-  it('allows integrated / for admin with zero modules', () => {
-    const d = decideRouteAccess({
-      path: '/',
-      fullPath: '/',
-      whiteList: [],
-      matched: [{ meta: { integrated: true } }],
-      storeAccessToken: 't',
-      cookieAccessToken: null,
-      accountRoles: null,
-      rbacModules: [],
-      rbacIsAdmin: true
-    })
-    expect(d).toEqual({ action: 'allow' })
-  })
-
-  it('redirects empty non-admin integrated / to 403', () => {
-    const d = decideRouteAccess({
-      path: '/',
-      fullPath: '/',
+      path: '/platform',
+      fullPath: '/platform',
       whiteList: [],
       matched: [{ meta: { integrated: true } }],
       storeAccessToken: 't',
@@ -310,6 +259,66 @@ describe('decideRouteAccess', () => {
       accountRoles: null,
       rbacModules: [],
       rbacIsAdmin: false
+    })
+    expect(d).toEqual({ action: 'allow' })
+  })
+
+  it('allows first accounts and subscribed users on /dashboard', () => {
+    const d = decideRouteAccess({
+      path: '/dashboard',
+      fullPath: '/dashboard',
+      whiteList: [],
+      matched: [{ meta: { requiresAuth: true, ownerPermission: 'platform_dashboard' } }],
+      storeAccessToken: 't',
+      cookieAccessToken: null,
+      accountRoles: [],
+      ownerPermissions: ['platform_landing', 'platform_hub', 'platform_dashboard']
+    })
+    expect(d).toEqual({ action: 'allow' })
+  })
+
+  it('denies /workschd/m/tasks without workschd subscription', () => {
+    const d = decideRouteAccess({
+      path: '/workschd/m/tasks',
+      fullPath: '/workschd/m/tasks',
+      whiteList: [],
+      matched: [{ meta: { requiresAuth: true, requiresModule: 'workschd', ownerPermission: 'workschd_tasks', roles: ['USER'] } }],
+      storeAccessToken: 't',
+      cookieAccessToken: null,
+      accountRoles: [{ roleType: 'USER' }],
+      rbacSubscriptions: [],
+      ownerPermissions: ['platform_landing', 'platform_hub', 'platform_dashboard']
+    })
+    expect(d).toEqual({ action: 'redirect', path: '/403' })
+  })
+
+  it('allows subscribed regular users onto /workschd/m/tasks', () => {
+    const d = decideRouteAccess({
+      path: '/workschd/m/tasks',
+      fullPath: '/workschd/m/tasks',
+      whiteList: [],
+      matched: [{ meta: { requiresAuth: true, requiresModule: 'workschd', ownerPermission: 'workschd_tasks', roles: ['USER'] } }],
+      storeAccessToken: 't',
+      cookieAccessToken: null,
+      accountRoles: [{ roleType: 'USER' }],
+      rbacSubscriptions: ['workschd'],
+      ownerPermissions: ['workschd_tasks']
+    })
+    expect(d).toEqual({ action: 'allow' })
+  })
+
+  it('denies subscription admin page unless super-admin', () => {
+    const d = decideRouteAccess({
+      path: '/platform/subscriptions',
+      fullPath: '/platform/subscriptions',
+      whiteList: [],
+      matched: [{ meta: { requiresAuth: true, superAdminOnly: true, ownerPermission: 'platform_subscription' } }],
+      storeAccessToken: 't',
+      cookieAccessToken: null,
+      accountRoles: [{ roleType: 'ADMIN' }],
+      rbacIsAdmin: true,
+      rbacIsSuperAdmin: false,
+      ownerPermissions: ['platform_hub']
     })
     expect(d).toEqual({ action: 'redirect', path: '/403' })
   })

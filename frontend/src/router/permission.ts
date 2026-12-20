@@ -10,15 +10,6 @@ import {
   isWhitelisted
 } from './route-access'
 
-const WORKER_APP_PREFIXES = ['/workschd/m', '/account/']
-
-function isOutsideWorkerApp(path: string): boolean {
-  if (path.startsWith('/workschd/team/join')) return false
-  if (WORKER_APP_PREFIXES.some((prefix) => path === prefix || path.startsWith(prefix))) return false
-  if (path === '/401' || path === '/403' || path === '/login') return false
-  return true
-}
-
 /** Paths that never run RBAC (exact or prefix*). */
 const whiteList = [
   '/login',
@@ -48,17 +39,16 @@ export function setupRouterGuards(router: Router) {
       const quickMeta = getEffectiveMeta(to.matched)
       const hasMain = hasMainAccessToken(storeToken, cookieToken)
 
-      if (hasMain && !userStore.user.accountRoles?.length) {
+      const profileLoaded = Boolean(
+        userStore.user.accountId || userStore.user.identityUserId || userStore.user.email
+      )
+
+      if (hasMain && !profileLoaded) {
         try {
           await userStore.fetchUser()
         } catch (e) {
           console.error('Navigation guard: fetchUser failed', e)
         }
-      }
-
-      const workerPath = to.path.length > 1 && to.path.endsWith('/') ? to.path.slice(0, -1) : to.path
-      if (userStore.isWorker && isOutsideWorkerApp(workerPath)) {
-        return '/workschd/m/tasks'
       }
 
       if (quickMeta.public || (isWhitelisted(to.path, whiteList) && !quickMeta.integrated)) {
@@ -69,7 +59,7 @@ export function setupRouterGuards(router: Router) {
         hasMain &&
         quickMeta.requiresAuth &&
         (!quickMeta.adminAuth || quickMeta.requiresAuth) &&
-        !userStore.user.accountRoles?.length
+        !profileLoaded
 
       if (shouldHydrateProfile) {
         try {
@@ -82,7 +72,7 @@ export function setupRouterGuards(router: Router) {
         }
       }
 
-      if (hasMain && (quickMeta.integrated || !userStore.rbacProfile)) {
+      if (hasMain && (!userStore.rbacProfile || quickMeta.integrated || quickMeta.requiresModule || quickMeta.ownerPermission || quickMeta.superAdminOnly)) {
         try {
           await userStore.fetchRbacProfile()
         } catch (e) {
@@ -99,10 +89,11 @@ export function setupRouterGuards(router: Router) {
         cookieAccessToken: cookieToken,
         accountRoles: userStore.user.accountRoles,
         rbacPagePermissions: userStore.rbacPagePermissions,
-        rbacModules: import.meta.env.DEV
-          ? ['workschd', 'aviation', 'aipr', 'vision']
-          : userStore.rbacProfile?.modules,
-        rbacIsAdmin: import.meta.env.DEV ? true : userStore.rbacProfile?.isAdmin
+        rbacModules: userStore.rbacProfile?.modules,
+        rbacIsAdmin: userStore.rbacProfile?.isAdmin,
+        rbacIsSuperAdmin: userStore.rbacProfile?.isSuperAdmin,
+        rbacSubscriptions: userStore.rbacProfile?.subscriptions ?? userStore.rbacProfile?.modules,
+        ownerPermissions: userStore.rbacProfile?.permissions
       })
 
       if (decision.action === 'allow') {

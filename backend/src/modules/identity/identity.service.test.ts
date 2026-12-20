@@ -143,8 +143,6 @@ describe('IdentityService', () => {
       (identityPrisma.user.create as jest.Mock).mockResolvedValue(newUser);
       (identityPrisma.moduleLink.findUnique as jest.Mock).mockResolvedValue(null);
       (workschd.account.findFirst as jest.Mock).mockResolvedValue(null);
-      (workschd.account.create as jest.Mock).mockResolvedValue({ accountId: 99 });
-      (identityPrisma.moduleLink.create as jest.Mock).mockResolvedValue({ id: 1 });
       (identityPrisma.user.findUniqueOrThrow as jest.Mock).mockResolvedValue(newUser);
 
       const result = await service.oauthUpsert('GOOGLE', 'g123', {
@@ -157,7 +155,34 @@ describe('IdentityService', () => {
           data: expect.objectContaining({ userId: 'user-new', provider: 'GOOGLE', providerId: 'g123' }),
         }),
       );
+      expect(workschd.account.create).not.toHaveBeenCalled();
+      expect(identityPrisma.moduleLink.create).not.toHaveBeenCalled();
       expect(result.tokens.accessToken).toBe('mock-token');
+    });
+  });
+
+  describe('signup', () => {
+    it('creates an identity user without linking workschd', async () => {
+      (identityPrisma.user.findFirst as jest.Mock).mockResolvedValue(null);
+      (workschd.account.findFirst as jest.Mock).mockResolvedValue(null);
+      (identityPrisma.user.create as jest.Mock).mockResolvedValue({
+        id: 'user-signup',
+        email: 'new@example.com',
+        displayName: 'newbie',
+      });
+
+      const user = await service.signup('new@example.com', 'password123', 'newbie');
+
+      expect(identityPrisma.user.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            email: 'new@example.com',
+            displayName: 'newbie',
+          }),
+        }),
+      );
+      expect(identityPrisma.moduleLink.create).not.toHaveBeenCalled();
+      expect(user.id).toBe('user-signup');
     });
   });
 });

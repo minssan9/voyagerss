@@ -537,7 +537,8 @@
       "checkOutFailed": "Check-out failed."
     },
     "pageTitle": "My tasks",
-    "pageSubtitle": "View your requests and all schedules"
+    "pageSubtitle": "View your requests and all schedules",
+    "adminManage": "Manage tasks"
   },
   "subscription": {
     "title": "Subscription",

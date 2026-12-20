@@ -1,5 +1,15 @@
 ﻿<template>
   <WorkschdPage :title="t('taskList.pageTitle')" :subtitle="t('taskList.pageSubtitle')">
+    <template #actions>
+      <q-btn
+        v-if="canManageTasks"
+        class="workschd-btn"
+        unelevated
+        no-caps
+        :label="t('taskList.adminManage')"
+        :to="{ name: 'TaskManage' }"
+      />
+    </template>
     <template #toolbar>
       <q-btn-toggle
         v-model="viewMode"
@@ -24,8 +34,8 @@
       </q-input>
       <q-chip
         clickable
-        :color="statusFilter === '' ? 'primary' : 'grey-4'"
-        :text-color="statusFilter === '' ? 'white' : 'black'"
+        class="worker-filter-chip"
+        :class="{ 'worker-filter-chip--active': statusFilter === '' }"
         dense
         @click="statusFilter = ''"
       >
@@ -35,8 +45,8 @@
         v-for="status in statusOptions"
         :key="status.value"
         clickable
-        :color="statusFilter === status.value ? 'primary' : 'grey-4'"
-        :text-color="statusFilter === status.value ? 'white' : 'black'"
+        class="worker-filter-chip"
+        :class="{ 'worker-filter-chip--active': statusFilter === status.value }"
         dense
         @click="statusFilter = status.value"
       >
@@ -46,15 +56,15 @@
 
     <!-- Calendar View (stub) -->
     <div v-if="viewMode === 'calendar'" class="q-mb-md">
-      <q-banner class="bg-grey-2 text-grey-8 q-mb-md">
+      <q-banner class="worker-task-banner q-mb-md">
         <q-icon name="event" class="q-mr-sm" />
         {{ t('taskList.calendarStub') }}
       </q-banner>
       <!-- Replace with real calendar later -->
-      <div class="row q-col-gutter-sm task-calendar-row">
+      <div class="row q-col-gutter-md task-calendar-row">
         <div v-for="day in 7" :key="day" class="col">
-          <q-card flat bordered class="q-pa-sm bg-grey-1">
-            <div class="text-caption text-grey-7">{{ t('taskList.calendarDay', { day }) }}</div>
+          <q-card flat bordered class="worker-task-calendar-card">
+            <div class="workschd-page__meta">{{ t('taskList.calendarDay', { day }) }}</div>
             <div v-for="task in tasksForCalendar(day)" :key="task.id" class="q-mt-xs">
               <q-chip color="primary" text-color="white" class="q-mb-xs">{{ task.title }}</q-chip>
             </div>
@@ -72,30 +82,30 @@
             clickable 
             v-ripple
             @click="showTaskDetails(task)"
-            class="q-py-md"
+            class="worker-task-list__item"
           >
             <q-item-section>
               <q-item-label class="text-subtitle1 text-weight-medium">{{ task.title }}</q-item-label>
-              <q-item-label caption lines="2">{{ task.description }}</q-item-label>
-              <div class="row items-center q-mt-xs">
+              <q-item-label caption lines="2" class="worker-task-list__caption">{{ task.description }}</q-item-label>
+              <div class="row items-center worker-task-list__meta">
                 <q-icon name="event" size="xs" class="q-mr-xs" />
-                <span class="text-caption">{{ formatDateRange(task.startDateTime, task.endDateTime) }}</span>
+                <span>{{ formatDateRange(task.startDateTime, task.endDateTime) }}</span>
               </div>
-              <div class="row items-center q-mt-xs">
+              <div class="row items-center worker-task-list__meta">
                 <q-icon name="accountWorkHour" size="xs" class="q-mr-xs" />
-                <span class="text-caption">{{ formatTimeRange(task.startDateTime, task.endDateTime) }}</span>
+                <span>{{ formatTimeRange(task.startDateTime, task.endDateTime) }}</span>
               </div>
-              <div class="row items-center q-mt-xs">
+              <div class="row items-center worker-task-list__meta">
                 <q-icon name="store" size="xs" class="q-mr-xs" />
-                <span class="text-caption">{{ task.shopName || 'N/A' }}</span>
+                <span>{{ task.shopName || 'N/A' }}</span>
               </div>
-              <div class="row items-center q-mt-xs">
+              <div class="row items-center worker-task-list__meta">
                 <q-icon name="group" size="xs" class="q-mr-xs" />
-                <span class="text-caption">{{ t('taskList.teamLabel', { name: task.teamName || 'N/A' }) }}</span>
+                <span>{{ t('taskList.teamLabel', { name: task.teamName || 'N/A' }) }}</span>
               </div>
-              <div class="row items-center q-mt-xs">
+              <div class="row items-center worker-task-list__meta">
                 <q-icon name="group" size="xs" class="q-mr-xs" />
-                <span class="text-caption">{{ t('taskList.workerCount', { current: task.currentWorkerCount ?? task.taskEmployees?.length ?? 0, total: task.workerCount }) }}</span>
+                <span>{{ t('taskList.workerCount', { current: task.currentWorkerCount ?? task.taskEmployees?.length ?? 0, total: task.workerCount }) }}</span>
               </div>
             </q-item-section>
             <q-item-section side>
@@ -126,7 +136,7 @@
                   unelevated
                   @click.stop="handleCheckOut(task)"
                 />
-                <div class="text-caption text-grey-7 q-mt-xs">
+                <div class="workschd-page__meta q-mt-sm">
                   {{ t('taskList.checkedInAt', { time: formatDateTime(getMyTaskEmployee(task)?.joinedAt) }) }}
                 </div>
               </div>
@@ -203,6 +213,9 @@ const { t } = useI18n()
 const $q = useQuasar()
 const userStore = useUserStore()
 const { user } = storeToRefs(userStore)
+const canManageTasks = computed(() =>
+  Boolean(userStore.rbacProfile?.permissions?.includes('workschd_tasks_admin') || userStore.rbacProfile?.isSuperAdmin)
+)
 
 // Pagination state
 const currentPage = ref(1)

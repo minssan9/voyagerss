@@ -1,31 +1,52 @@
-import { Controller, Get, Post, Put, Param, Body, UseGuards, HttpCode } from '@nestjs/common';
+import { Controller, Get, Post, Put, Param, Body, UseGuards, HttpCode, UnauthorizedException } from '@nestjs/common';
 import { AccountService } from '../services/AccountService';
 import { AccountScheduleService } from '../services/AccountScheduleService';
+import { AuthService } from '../services/AuthService';
 import { JwtAuthGuard } from '../guards/jwt-auth.guard';
-import { CurrentWorkschdUser, WorkschdAuthUser } from '../decorators/user.decorator';
+import { WorkschdSubscriptionGuard } from '../guards/workschd-subscription.guard';
+import { AuthUser, CurrentUser, CurrentWorkschdUser, WorkschdAuthUser } from '../decorators/user.decorator';
+import { IdentityPrismaService } from '../../identity/identity-prisma.service';
 
 @Controller('workschd')
 export class AccountNestController {
   constructor(
     private readonly accountService: AccountService,
     private readonly scheduleService: AccountScheduleService,
+    private readonly identity: IdentityPrismaService,
+    private readonly authService: AuthService,
   ) {}
 
   @Post('auth/signup')
   @HttpCode(200)
-  async signup(@Body() body: any) {
-    return this.accountService.registerForWorkschd(body);
+  async signup(@Body() body: { email: string; password: string; username: string }) {
+    return this.authService.signup(body.email, body.password, body.username);
   }
 
   @Post('accounts')
-  async createAccount(@Body() body: any) {
-    return this.accountService.registerForWorkschd(body);
+  async createAccount(@Body() body: { email: string; password: string; username: string }) {
+    return this.authService.signup(body.email, body.password, body.username);
   }
 
   @Get('account')
   @UseGuards(JwtAuthGuard)
-  async getCurrentAccount(@CurrentWorkschdUser() user: WorkschdAuthUser) {
-    return this.accountService.getAccountById(user.accountId);
+  async getCurrentAccount(@CurrentUser() user: AuthUser) {
+    if (user.accountId != null) {
+      return this.accountService.getAccountById(user.accountId);
+    }
+    if (!user.identityUserId) {
+      throw new UnauthorizedException('Identity profile unavailable');
+    }
+    const identityUser = await this.identity.user.findUnique({ where: { id: user.identityUserId } });
+    if (!identityUser) throw new UnauthorizedException('User not found');
+    return {
+      accountId: null,
+      identityUserId: identityUser.id,
+      email: identityUser.email,
+      username: identityUser.displayName,
+      koreanName: identityUser.displayName,
+      accountRoles: [],
+      status: identityUser.status,
+    };
   }
 
   @Get('accounts/:id')
@@ -48,7 +69,7 @@ export class AccountNestController {
   }
 
   @Get('account/:id/task-requests')
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, WorkschdSubscriptionGuard)
   async getTaskRequests(@Param('id') id: string) {
     return this.scheduleService.getTaskRequests(parseInt(id), {});
   }

@@ -67,6 +67,26 @@ export class IdentityService {
     return this.issueTokens(user);
   }
 
+  async signup(email: string, password: string, username: string): Promise<User> {
+    const existingIdentity = await this.identityPrisma.user.findFirst({ where: { email } });
+    const existingAccount = await workschdPrisma.account.findFirst({ where: { email } });
+    if (existingIdentity || existingAccount) {
+      const err: any = new Error('Email already registered');
+      err.status = 409;
+      throw err;
+    }
+
+    const passwordHash = await bcrypt.hash(password, 10);
+    return this.identityPrisma.user.create({
+      data: {
+        email,
+        displayName: username,
+        passwordHash,
+        status: 'ACTIVE',
+      },
+    });
+  }
+
   async oauthUpsert(
     provider: string,
     providerId: string,
@@ -107,14 +127,15 @@ export class IdentityService {
       });
     }
 
-    await this.ensureWorkschdLink(user.id, profile);
+    await this.linkExistingWorkschdAccount(user.id, profile);
     await this.tryLinkAiprAdmin(user);
 
     const refreshedUser = await this.identityPrisma.user.findUniqueOrThrow({ where: { id: user.id } });
     return { tokens: await this.issueTokens(refreshedUser), user: refreshedUser };
   }
 
-  async ensureWorkschdLink(userId: string, profile: OAuthProfile): Promise<number> {
+  /** Link an already-existing workschd account. Does not create accounts or subscribe new users. */
+  async linkExistingWorkschdAccount(userId: string, profile: OAuthProfile): Promise<number | null> {
     const existingLink = await this.identityPrisma.moduleLink.findUnique({
       where: { userId_module: { userId, module: 'workschd' } },
     });
@@ -123,29 +144,13 @@ export class IdentityService {
       return Number(existingLink.subjectId);
     }
 
-    let account: { accountId: number } | null = null;
+    if (!profile.email) return null;
 
-    if (profile.email) {
-      account = await workschdPrisma.account.findFirst({
-        where: { email: profile.email },
-        select: { accountId: true },
-      });
-    }
-
-    if (!account) {
-      const randomPassword = await bcrypt.hash(Math.random().toString(36), 10);
-      account = await workschdPrisma.account.create({
-        data: {
-          username: profile.username,
-          email: profile.email,
-          password: randomPassword,
-          status: 'ACTIVE',
-          profileImageUrl: profile.profileImageUrl,
-          accountRoles: { create: [{ roleType: 'HELPER' }] },
-        },
-        select: { accountId: true },
-      });
-    }
+    const account = await workschdPrisma.account.findFirst({
+      where: { email: profile.email },
+      select: { accountId: true },
+    });
+    if (!account) return null;
 
     await this.identityPrisma.moduleLink.create({
       data: {
@@ -156,7 +161,6 @@ export class IdentityService {
     });
 
     await this.rbacAssignment.assignDefaultWorkschdViewer(userId);
-
     return account.accountId;
   }
 
@@ -166,20 +170,7 @@ export class IdentityService {
     username: string;
     password: string;
   }): Promise<User> {
-    const user = await this.identityPrisma.user.create({
-      data: {
-        email: account.email,
-        displayName: account.username,
-        passwordHash: account.password,
-        status: 'ACTIVE',
-        moduleLinks: {
-          create: { module: 'workschd', subjectId: String(account.accountId) },
-        },
-      },
-    });
-
-    await this.rbacAssignment.assignDefaultWorkschdViewer(user.id);
-    return user;
+    return this.signup(account.email ?? '', account.password, account.username);
   }
 
   async getMe(userId: string) {
