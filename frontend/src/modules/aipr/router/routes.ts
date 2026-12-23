@@ -12,7 +12,7 @@ const routes: RouteRecordRaw[] = [
                 path: '',
                 name: 'aipr-home',
                 component: () => import('../views/AiprHome.vue'),
-                meta: { icon: 'home', titleKey: 'routes.aiprHome', public: true }
+                meta: { icon: 'home', titleKey: 'routes.aiprHome', publicForGuests: true }
             },
             {
                 path: 'login',

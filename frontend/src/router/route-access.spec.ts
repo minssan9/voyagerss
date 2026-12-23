@@ -323,3 +323,23 @@ describe('decideRouteAccess', () => {
     expect(d).toEqual({ action: 'redirect', path: '/403' })
   })
 })
+
+describe('guest-only public module page (/aipr)', () => {
+  const decide = (token: string | null, subscriptions: string[]) =>
+    decideRouteAccess({
+      path: '/aipr',
+      fullPath: '/aipr',
+      whiteList: [],
+      matched: [{ meta: { requiresModule: 'aipr' } }, { meta: { publicForGuests: true } }],
+      storeAccessToken: token,
+      cookieAccessToken: null,
+      accountRoles: [],
+      rbacSubscriptions: subscriptions,
+    })
+
+  it('allows guests and subscribers, blocks signed-in non-subscribers', () => {
+    expect(decide(null, [])).toEqual({ action: 'allow' })
+    expect(decide('t', ['aipr'])).toEqual({ action: 'allow' })
+    expect(decide('t', ['workschd', 'aviation'])).toEqual({ action: 'redirect', path: '/403' })
+  })
+})

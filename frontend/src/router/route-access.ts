@@ -180,11 +180,14 @@ export function decideRouteAccess(input: {
 
   const wl = isWhitelisted(input.path, input.whiteList)
 
-  if (meta.public || wl) {
+  const hasMain = hasMainAccessToken(input.storeAccessToken, input.cookieAccessToken)
+  // 비로그인에게는 공개, 로그인 계정은 아래 모듈 구독 검사를 받는다
+  const guestPage = input.matched.some((m) => m.meta?.publicForGuests === true)
+
+  if (meta.public || wl || (guestPage && !hasMain)) {
     return { action: 'allow' }
   }
 
-  const hasMain = hasMainAccessToken(input.storeAccessToken, input.cookieAccessToken)
   const adminTok = readAdminTokenFromWindow()
 
   if (meta.adminAuth) {

@@ -47,6 +47,9 @@
 
       <NotificationCenter v-if="showWorkschdNotifications" />
 
+      <!-- 모바일에서는 플로팅 버튼이 화면 버튼을 가려 헤더에 둔다 -->
+      <FeedbackFloatingButton v-if="$q.screen.lt.md && userStore.user.accountId && showAppChrome" inline />
+
       <q-btn
         flat round dense
         class="app-header__theme-btn"
@@ -79,6 +82,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useDarkMode } from '@/composables/useDarkMode'
 import * as moduleAccess from '@/utils/module-access'
 import NotificationCenter from '@/components/workschd/notification/NotificationCenter.vue'
+import FeedbackFloatingButton from '@/components/feedback/FeedbackFloatingButton.vue'
 
 const { t } = useI18n()
 const $q          = useQuasar()
@@ -88,9 +92,8 @@ const route       = useRoute()
 const router      = useRouter()
 const { isDark, toggleDark } = useDarkMode()
 
-const isTestAccount = computed(() => moduleAccess.isLocalTestAccount(userStore.user?.email))
 const showAppChrome = computed(() => {
-  if (!userStore.isWorker || isTestAccount.value) return true
+  if (!userStore.isWorker) return true
   const path = route.path.replace(/\/$/, '') || '/'
   return path === '/' || path === '/workschd' || path === '/dashboard' || path.startsWith('/platform/') || path.startsWith('/workschd')
 })
@@ -98,7 +101,6 @@ const showAppChrome = computed(() => {
 const showWorkschdNotifications = computed(() =>
   moduleAccess.canAccessModule(
     {
-      email: userStore.user?.email,
       isWorker: userStore.isWorker,
       rbacProfile: userStore.rbacProfile,
     },
@@ -132,7 +134,6 @@ const MODULE_ROUTE_CODES: Record<string, string> = {
 function canAccessModule(moduleCode: string): boolean {
   return moduleAccess.canAccessModule(
     {
-      email: userStore.user?.email,
       isWorker: userStore.isWorker,
       rbacProfile: userStore.rbacProfile,
     },

@@ -129,7 +129,6 @@ interface ProjectSection {
 
 function accessUser() {
   return {
-    email: userStore.user?.email,
     isWorker: userStore.isWorker,
     rbacProfile: userStore.rbacProfile,
   }

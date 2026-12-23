@@ -16,6 +16,7 @@
         <div v-for="module in available" :key="module" class="row items-center q-gutter-md">
           <div class="col">{{ module }}</div>
           <q-toggle
+            :aria-label="module"
             :model-value="modules.includes(module)"
             @update:model-value="(enabled) => setModule(module, enabled)"
           />
@@ -27,6 +28,7 @@
           <div class="col">{{ permission }}</div>
           <q-toggle
             :disable="permission === 'platform_subscription' || permission === 'platform_user_permission'"
+            :aria-label="permission"
             :model-value="permissions.includes(permission)"
             @update:model-value="(enabled) => setPermission(permission, enabled)"
           />

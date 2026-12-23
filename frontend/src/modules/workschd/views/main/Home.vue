@@ -100,7 +100,6 @@ const MODULE_CONFIG = [
 ] as const
 
 const accessUser = computed(() => ({
-  email: userStore.user?.email,
   isWorker: userStore.isWorker,
   rbacProfile: userStore.rbacProfile,
 }))
