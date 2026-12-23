@@ -1,7 +1,6 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import bcrypt from 'bcrypt';
 import { IdentityPrismaService } from '../identity/identity-prisma.service';
-import { RbacPrismaService } from '../../prisma/rbac-prisma.service';
 import { workschdPrisma } from '../../config/prisma';
 import { RbacAssignmentService } from './rbac-assignment.service';
 import { isPlatformModule, PLATFORM_MODULES } from './permissions/owner-permissions';
@@ -10,7 +9,6 @@ import { isPlatformModule, PLATFORM_MODULES } from './permissions/owner-permissi
 export class ModuleSubscriptionService {
   constructor(
     private readonly identity: IdentityPrismaService,
-    private readonly rbac: RbacPrismaService,
     private readonly rbacAssignment: RbacAssignmentService,
   ) {}
 
@@ -55,6 +53,8 @@ export class ModuleSubscriptionService {
     displayName: string | null,
     module: string,
   ) {
+    if (module !== 'workschd') await this.rbacAssignment.restoreRoles(userId, module);
+
     const existing = await this.identity.moduleLink.findUnique({
       where: { userId_module: { userId, module } },
     });
@@ -76,7 +76,7 @@ export class ModuleSubscriptionService {
 
   private async disable(userId: string, module: string) {
     await this.identity.moduleLink.deleteMany({ where: { userId, module } });
-    await this.rbac.subjectRole.deleteMany({ where: { subjectId: userId, module } });
+    await this.rbacAssignment.parkRoles(userId, module);
   }
 
   private async ensureWorkschdAccount(email: string | null, displayName: string | null): Promise<number> {
@@ -87,7 +87,7 @@ export class ModuleSubscriptionService {
       });
       if (existing) {
         const roles = await workschdPrisma.accountRole.findMany({ where: { accountId: existing.accountId } });
-        if (!roles.some((role) => ['USER', 'HELPER', 'WORKER', 'MEMBER', 'ROLE_USER', 'ADMIN', 'TEAM_LEADER', 'MANAGER'].includes(role.roleType))) {
+        if (!roles.length) {
           await workschdPrisma.accountRole.create({ data: { accountId: existing.accountId, roleType: 'USER' } });
         }
         return existing.accountId;
