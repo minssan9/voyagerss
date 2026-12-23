@@ -118,9 +118,11 @@ export const useUserStore = defineStore('user', {
     isManager: (state): boolean =>
       state.user.accountRoles?.map(ar => ar.roleType).includes('MANAGER') ?? false,
     isTeamLeader: (state): boolean => {
+      if (state.rbacProfile?.isSuperAdmin) return true
+      if (state.rbacProfile?.permissions?.includes('workschd_tasks_admin')) return true
       const roles = state.user.accountRoles?.map(ar => ar.roleType) ?? [];
       return roles.includes('TEAM_LEADER') || roles.includes('ADMIN')
-        || roles.includes('MANAGER') || roles.includes('OWNER');
+        || roles.includes('MANAGER') || roles.includes('OWNER') || roles.includes('SUPER_ADMIN');
     },
     teamOptions: (state) => state.teams.map(team => ({
       label: team.name,

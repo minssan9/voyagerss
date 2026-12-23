@@ -1,50 +1,30 @@
 import { describe, expect, it } from 'vitest'
-import { canAccessModule, isLocalTestAccount, showFullModuleChildren } from './module-access'
+import { canAccessModule, showFullModuleChildren } from './module-access'
+
+const user = (modules: string[], extra: { isWorker?: boolean; isSuperAdmin?: boolean } = {}) => ({
+  isWorker: extra.isWorker ?? false,
+  rbacProfile: { isAdmin: true, isSuperAdmin: extra.isSuperAdmin ?? false, modules },
+})
 
 describe('module-access', () => {
-  it('recognizes local test emails', () => {
-    expect(isLocalTestAccount('admin@workschd.test')).toBe(true)
-    expect(isLocalTestAccount('member@example.com')).toBe(true)
-    expect(isLocalTestAccount('other@example.com')).toBe(false)
+  it('shows only subscribed modules', () => {
+    const account = user(['workschd', 'aviation'])
+    expect(['workschd', 'aviation', 'aipr', 'vision'].filter((m) => canAccessModule(account, m)))
+      .toEqual(['workschd', 'aviation'])
   })
 
-  it('lets every test account see aviation', () => {
-    const member = {
-      email: 'member@example.com',
-      isWorker: true,
-      rbacProfile: { isAdmin: false, modules: ['workschd'] },
-    }
-    expect(canAccessModule(member, 'aviation')).toBe(true)
-    expect(showFullModuleChildren(member, 'aviation')).toBe(true)
+  it('shows every module to super admins', () => {
+    expect(canAccessModule(user([], { isSuperAdmin: true }), 'vision')).toBe(true)
   })
 
-  it('lets super-admins and aviation module holders see aviation', () => {
-    expect(
-      canAccessModule(
-        { email: 'x@y.com', isWorker: false, rbacProfile: { isAdmin: true, isSuperAdmin: true, modules: [] } },
-        'aviation',
-      ),
-    ).toBe(true)
-    expect(
-      canAccessModule(
-        { email: 'x@y.com', isWorker: false, rbacProfile: { isAdmin: true, isSuperAdmin: false, modules: [] } },
-        'aviation',
-      ),
-    ).toBe(false)
-    expect(
-      canAccessModule(
-        { email: 'x@y.com', isWorker: false, rbacProfile: { isAdmin: false, modules: ['aviation'] } },
-        'aviation',
-      ),
-    ).toBe(true)
+  it('limits workers to workschd', () => {
+    const worker = user(['workschd', 'aviation'], { isWorker: true })
+    expect(canAccessModule(worker, 'workschd')).toBe(true)
+    expect(canAccessModule(worker, 'aviation')).toBe(false)
+    expect(showFullModuleChildren(worker, 'workschd')).toBe(false)
   })
 
-  it('hides aviation from normal workers without the module', () => {
-    expect(
-      canAccessModule(
-        { email: 'worker@corp.com', isWorker: true, rbacProfile: { isAdmin: false, modules: ['workschd'] } },
-        'aviation',
-      ),
-    ).toBe(false)
+  it('shows nothing before the profile loads', () => {
+    expect(canAccessModule({ isWorker: false, rbacProfile: null }, 'workschd')).toBe(false)
   })
 })

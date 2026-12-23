@@ -248,10 +248,10 @@ describe('decideRouteAccess', () => {
     })
   })
 
-  it('allows logged-in first accounts on /platform with zero modules', () => {
+  it('allows logged-in first accounts on /workschd with zero modules', () => {
     const d = decideRouteAccess({
-      path: '/platform',
-      fullPath: '/platform',
+      path: '/workschd',
+      fullPath: '/workschd',
       whiteList: [],
       matched: [{ meta: { integrated: true } }],
       storeAccessToken: 't',
@@ -321,5 +321,25 @@ describe('decideRouteAccess', () => {
       ownerPermissions: ['platform_hub']
     })
     expect(d).toEqual({ action: 'redirect', path: '/403' })
+  })
+})
+
+describe('guest-only public module page (/aipr)', () => {
+  const decide = (token: string | null, subscriptions: string[]) =>
+    decideRouteAccess({
+      path: '/aipr',
+      fullPath: '/aipr',
+      whiteList: [],
+      matched: [{ meta: { requiresModule: 'aipr' } }, { meta: { publicForGuests: true } }],
+      storeAccessToken: token,
+      cookieAccessToken: null,
+      accountRoles: [],
+      rbacSubscriptions: subscriptions,
+    })
+
+  it('allows guests and subscribers, blocks signed-in non-subscribers', () => {
+    expect(decide(null, [])).toEqual({ action: 'allow' })
+    expect(decide('t', ['aipr'])).toEqual({ action: 'allow' })
+    expect(decide('t', ['workschd', 'aviation'])).toEqual({ action: 'redirect', path: '/403' })
   })
 })

@@ -14,9 +14,8 @@ const commonRoutes: RouteRecordRaw[] = [
     { path: '/legal/refund', name: 'ConsultingLegalRefund', component: () => import('@/views/ConsultingLegal.vue'), props: { doc: 'refund' }, meta: { icon: 'gavel', titleKey: 'consulting.legal.refund.title', public: true, layout: 'blank', hidden: true } },
     { path: '/legal/privacy', name: 'ConsultingLegalPrivacy', component: () => import('@/views/ConsultingLegal.vue'), props: { doc: 'privacy' }, meta: { icon: 'gavel', titleKey: 'consulting.legal.privacy.title', public: true, layout: 'blank', hidden: true } },
     { path: '/consulting/documents', name: 'ConsultingDocuments', component: () => import('@/views/ConsultingDocuments.vue'), meta: { icon: 'upload_file', titleKey: 'consulting.documents.meta.title', descriptionKey: 'consulting.documents.meta.description', public: true, layout: 'blank', hidden: true } },
-    // 기존 통합 플랫폼 랜딩 (모듈 진입)
-    { path: '/platform', name: 'platform', component: () => import('@/views/Landing.vue'), meta: { icon: 'apps', titleKey: 'routes.platform', integrated: true, ownerPermission: 'platform_hub' } },
-    { path: '/platform/subscriptions', name: 'platform-subscriptions', component: () => import('@/views/admin/ModuleSubscriptionsView.vue'), meta: { icon: 'card_membership', hidden: true, requiresAuth: true, loginPath: '/login', superAdminOnly: true, ownerPermission: 'platform_subscription', titleKey: 'routes.platform' } },
+    { path: '/platform', name: 'platform', redirect: '/workschd', meta: { hidden: true } },
+    { path: '/platform/subscriptions', name: 'platform-subscriptions', component: () => import('@/views/admin/ModuleSubscriptionsView.vue'), meta: { icon: 'manage_accounts', requiresAuth: true, loginPath: '/login', superAdminOnly: true, ownerPermission: 'platform_user_permission', titleKey: 'routes.userPermissions' } },
     { path: '/about', name: 'about', component: () => import('@/modules/workschd/views/main/About.vue'), meta: { icon: 'info', titleKey: 'routes.about', public: true, layout: 'blank', hidden: true } },
     { path: '/subscription', name: 'Subscription', component: () => import('@/modules/workschd/views/main/Subscription.vue'), meta: { icon: 'card_membership', titleKey: 'routes.subscription', public: true, layout: 'blank', hidden: true } },
     { path: '/privacy-policy', name: 'PrivacyPolicy', component: () => import('@/modules/workschd/views/main/PrivacyPolicy.vue'), meta: { icon: 'policy', hidden: true, titleKey: 'routes.privacy' } },
@@ -37,7 +36,7 @@ const authRoutes: RouteRecordRaw[] = [
     { path: '/account/billing', name: 'AccountBilling', component: () => import('@/views/common/account/AccountBilling.vue'), meta: { icon: 'credit_card', hidden: true, requiresAuth: true, loginPath: '/login', titleKey: 'routes.billing' } },
     { path: '/account/profile', name: 'AccountProfile', component: () => import('@/views/common/account/AccountProfile.vue'), meta: { icon: 'person', hidden: true, requiresAuth: true, loginPath: '/login' } },
     { path: '/account/schedule', name: 'AccountSchedule', component: () => import('@/views/common/account/AccountSchedule.vue'), meta: { icon: 'calendar_today', hidden: true, requiresAuth: true, loginPath: '/login' } },
-    { path: '/workschd/login', name: 'WorkschdLogin', redirect: () => ({ path: '/login', query: { service: 'workschd' } }) },
+    { path: '/workschd/login', name: 'WorkschdLogin', redirect: () => ({ path: '/login', query: { service: 'workschd' } }), meta: { hidden: true } },
     { path: '/workschd/signup', name: 'WorkschdSignup', component: () => import('@/modules/workschd/views/WorkschdSignup.vue'), meta: { icon: 'person_add', hidden: true } },
     { path: '/auth/callback', name: 'AuthCallback', component: () => import('@/views/common/auth/AuthCallback.vue'), meta: { icon: 'refresh', hidden: true } },
 ];

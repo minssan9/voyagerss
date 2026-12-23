@@ -505,7 +505,7 @@ export class TaskService {
             throw new I18nHttpException('workschd.task.funeralNotFound', HttpStatus.NOT_FOUND);
         }
 
-        const isAdmin = userRoles.includes('ADMIN') || userRoles.includes('MANAGER') || userRoles.includes('TEAM_LEADER');
+        const isAdmin = userRoles.includes('ADMIN') || userRoles.includes('SUPER_ADMIN') || userRoles.includes('MANAGER') || userRoles.includes('TEAM_LEADER');
         const isTeamLeader = task.team.teamMembers.some(
             (member) => member.accountId === accountId && member.role === 'LEADER',
         );
@@ -525,7 +525,7 @@ export class TaskService {
     }
 
     async assignEmployee(taskId: number, accountId: number, actorAccountId: number, userRoles: string[]): Promise<TaskEmployee> {
-        const canManage = userRoles.some((role) => ['ADMIN', 'TEAM_LEADER', 'MANAGER'].includes(role));
+        const canManage = userRoles.some((role) => ['ADMIN', 'SUPER_ADMIN', 'TEAM_LEADER', 'MANAGER'].includes(role));
         if (!canManage) {
             throw new I18nHttpException('workschd.task.forbidden', HttpStatus.FORBIDDEN);
         }

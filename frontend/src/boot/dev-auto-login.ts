@@ -8,8 +8,6 @@ const DEV_ADMIN = {
   password: 'password123!',
 }
 
-const ALL_MODULES = ['workschd', 'aviation', 'aipr', 'vision']
-
 function withDevMenu(profile: RbacProfile | null): RbacProfile {
   const roles = profile?.roles ?? []
   const hasAdmin = roles.some((role) => role.code === 'ADMIN' || role.code === 'SUPER_ADMIN')
@@ -17,8 +15,8 @@ function withDevMenu(profile: RbacProfile | null): RbacProfile {
     userId: profile?.userId ?? 'dev-admin',
     roles: hasAdmin ? roles : [...roles, { code: 'ADMIN', module: 'ALL' }],
     pages: profile?.pages ?? [],
-    modules: ALL_MODULES,
-    subscriptions: ALL_MODULES,
+    modules: profile?.modules ?? [],
+    subscriptions: profile?.subscriptions,
     permissions: [
       'platform_landing',
       'platform_hub',

@@ -17,13 +17,13 @@
       <MainHeader />
       <LeftDrawer v-if="showAppChrome" />
       <RightDrawer />
-      <q-page-container style="padding-bottom: 10px;">
+      <q-page-container>
         <q-page>
           <slot></slot>
         </q-page>
       </q-page-container>
-      <WorkerBottomNav v-if="userStore.isWorker && !isTestAccount" />
-      <FeedbackFloatingButton v-if="userStore.user.accountId && showAppChrome" />
+      <WorkerBottomNav v-if="userStore.isWorker" />
+      <FeedbackFloatingButton v-if="$q.screen.gt.sm && userStore.user.accountId && showAppChrome" />
       <Footer v-if="showAppChrome" />
     </q-layout>
   </div>
@@ -41,7 +41,6 @@ import FeedbackFloatingButton from '@/components/feedback/FeedbackFloatingButton
 import { useLayoutStore } from '@/stores/common/store_layout'
 import { useUserStore } from '@/stores/common/store_user'
 import { useTeamStore } from '@/modules/workschd/store/store_team'
-import { isLocalTestAccount } from '@/utils/module-access'
 import Cookies from 'js-cookie'
 
 const layoutStore = useLayoutStore()
@@ -49,27 +48,28 @@ const userStore = useUserStore()
 const teamStore = useTeamStore()
 const route = useRoute()
 const notifications = ref([])
+const viewportMobile = ref(typeof window !== 'undefined' && window.innerWidth < 1024)
 
-const isTestAccount = computed(() => isLocalTestAccount(userStore.user?.email))
 const platformSurface = computed(() => {
   const path = route.path.replace(/\/$/, '') || '/'
-  return path === '/' || path === '/platform' || path === '/dashboard' || path.startsWith('/platform/') || path.startsWith('/workschd')
+  return path === '/' || path === '/workschd' || path === '/dashboard' || path.startsWith('/platform/') || path.startsWith('/workschd')
 })
-const showAppChrome = computed(() => !userStore.isWorker || isTestAccount.value || platformSurface.value)
+const showAppChrome = computed(() => !userStore.isWorker || platformSurface.value)
 
 const isMobileLayout = computed(() => {
   for (let i = route.matched.length - 1; i >= 0; i--) {
     if (route.matched[i].meta?.mobile) return true
   }
   const path = route.path.replace(/\/$/, '')
-  return path.startsWith('/workschd/m/') || path === '/workschd/admin/tasks/mobile'
+  if (path.startsWith('/workschd/m/') || path === '/workschd/admin/tasks/mobile') return true
+  return viewportMobile.value && (path === '/workschd' || path === '/dashboard' || path.startsWith('/workschd/') || path.startsWith('/platform'))
 })
 
 const layoutClasses = computed(() => [
   'shadow-2 rounded-borders',
   {
     'with-sidebar': layoutStore.drawerLeft && showAppChrome.value,
-    'layout-worker': userStore.isWorker && !isTestAccount.value,
+    'layout-worker': userStore.isWorker,
     'layout-mobile': isMobileLayout.value,
   },
 ])
@@ -91,15 +91,21 @@ function onKeydown(event: KeyboardEvent) {
   layoutStore.toggleLeftDrawer()
 }
 
+function onResize() {
+  viewportMobile.value = window.innerWidth < 1024
+}
+
 onMounted(() => {
   layoutStore.resetDrawers()
   if (Cookies.get('accessToken')) {
     userStore.fetchUser()
   }
   window.addEventListener('keydown', onKeydown)
+  window.addEventListener('resize', onResize)
 })
 
 onUnmounted(() => {
   window.removeEventListener('keydown', onKeydown)
+  window.removeEventListener('resize', onResize)
 })
 </script>

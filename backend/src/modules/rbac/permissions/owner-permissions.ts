@@ -5,6 +5,7 @@ export const OWNER_PERMISSIONS = {
   platform_dashboard: 'platform_dashboard',
   platform_workschd: 'platform_workschd',
   platform_subscription: 'platform_subscription',
+  platform_user_permission: 'platform_user_permission',
   workschd_tasks: 'workschd_tasks',
   workschd_tasks_admin: 'workschd_tasks_admin',
   workschd_funeral: 'workschd_funeral',
@@ -45,6 +46,7 @@ export function ownerPermissionsFor(input: {
 
   if (input.isSuperAdmin) {
     granted.add(OWNER_PERMISSIONS.platform_subscription);
+    granted.add(OWNER_PERMISSIONS.platform_user_permission);
     granted.add(OWNER_PERMISSIONS.platform_workschd);
     granted.add(OWNER_PERMISSIONS.workschd_tasks);
     granted.add(OWNER_PERMISSIONS.workschd_tasks_admin);

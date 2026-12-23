@@ -9,7 +9,7 @@
       <q-btn
         color="primary"
         :label="t('notFound.button.home')"
-        to="/platform"
+        to="/workschd"
         class="q-mb-md"
       />
     </div>

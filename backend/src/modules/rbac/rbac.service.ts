@@ -24,6 +24,7 @@ export interface RbacMeProfile {
   subscriptions: string[];
   permissions: string[];
 }
+
 export const VALID_TYPES: ReadonlySet<string> = new Set(['PAGE', 'API']);
 
 function assertValidModule(module: string) {

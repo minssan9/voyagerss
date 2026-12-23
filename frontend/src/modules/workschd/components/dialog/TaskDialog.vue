@@ -155,7 +155,7 @@
         </q-card-section>
 
         <!-- Task Employees Grid (outside form) -->
-        <q-card-section v-if="dialogMode === 'view' && task?.id" class="dialog-content">
+        <q-card-section v-if="dialogMode === 'view' && task?.id && canManageTask" class="dialog-content">
           <div class="row justify-between items-center q-mb-md">
             <h6 class="q-my-none">{{ t('events.taskEmployees') }}</h6>
             <q-btn

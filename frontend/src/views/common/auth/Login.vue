@@ -12,8 +12,8 @@
           class="social-login-btn social-login-btn--kakao"
           unelevated
           no-caps
-          type="a"
-          :href="getSocialLoginUrl('kakao')"
+          type="button"
+          @click="startSocialLogin('kakao')"
         >
           <img src="/brand/kakao.svg" width="20" height="20" alt="" />
           <span class="q-ml-sm">{{ t('oauth.kakao') }}</span>
@@ -22,8 +22,8 @@
           class="social-login-btn social-login-btn--google"
           unelevated
           no-caps
-          type="a"
-          :href="getSocialLoginUrl('google')"
+          type="button"
+          @click="startSocialLogin('google')"
         >
           <img src="/brand/google.svg" width="20" height="20" alt="" />
           <span class="q-ml-sm">{{ t('oauth.google') }}</span>
@@ -103,6 +103,7 @@ import service from '@/api/common/axios-voyagerss.js'
 import { removeAllCookies } from '@/utils/cookieUtils'
 import { useUserStore } from '@/stores/common/store_user'
 import { rememberPostLoginRedirect, safeRedirect, takePostLoginRedirect } from '@/utils/post-login-redirect'
+import Cookies from 'js-cookie'
 
 const { t } = useI18n()
 const $q = useQuasar()
@@ -116,9 +117,9 @@ const showPassword = ref(false)
 const rememberMe = ref(false)
 const loading = ref(false)
 
-function getSocialLoginUrl(provider: 'google' | 'kakao') {
+function startSocialLogin(provider: 'google' | 'kakao') {
   removeAllCookies()
-  return `${apiBase}/identity/auth/${provider}`
+  window.location.href = `${apiBase}/identity/auth/${provider}`
 }
 
 function isValidEmail(email: string) {
@@ -139,7 +140,7 @@ async function handleLogin() {
     await userStore.fetchUser()
     $q.notify({ type: 'positive', message: t('login.success') })
     takePostLoginRedirect()
-    router.replace(safeRedirect(route.query.redirect) || '/platform')
+    router.replace(safeRedirect(route.query.redirect) || '/workschd')
   } catch (error: any) {
     let msg = t('login.error.default')
     if (error.response?.status === 401) {
@@ -153,6 +154,10 @@ async function handleLogin() {
 
 onMounted(() => {
   rememberPostLoginRedirect(route.query.redirect)
+  if (userStore.accessToken || Cookies.get('accessToken')) {
+    router.replace(safeRedirect(route.query.redirect) || '/workschd')
+    return
+  }
   if (route.query.registered === '1') {
     $q.notify({ type: 'positive', message: t('signup.success'), position: 'top' })
   }

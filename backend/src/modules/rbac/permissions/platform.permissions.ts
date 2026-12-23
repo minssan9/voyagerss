@@ -14,7 +14,7 @@ export const platformPermissions: PermissionDef[] = [
     name: '기본 대시보드',
     type: 'PAGE',
     module: 'platform',
-    resource: '/platform',
+    resource: '/workschd',
     defaultRoles: ['VIEWER', 'TEAM_LEADER', 'ADMIN', 'SUPER_ADMIN'],
   },
   {
@@ -39,6 +39,14 @@ export const platformPermissions: PermissionDef[] = [
     type: 'API',
     module: 'platform',
     resource: 'PUT:/api/rbac/subscriptions/*',
+    defaultRoles: ['SUPER_ADMIN'],
+  },
+  {
+    code: 'platform_user_permission',
+    name: '사용자별 모듈 권한',
+    type: 'API',
+    module: 'platform',
+    resource: 'PUT:/api/rbac/user-permissions',
     defaultRoles: ['SUPER_ADMIN'],
   },
   {

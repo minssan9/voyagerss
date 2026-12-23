@@ -21,14 +21,14 @@ export class TeamNestController {
 
   @Post('team')
   @UseGuards(RolesGuard)
-  @Roles('ADMIN', 'TEAM_LEADER')
+  @Roles('ADMIN', 'SUPER_ADMIN', 'TEAM_LEADER')
   createTeam(@Body() body: any, @CurrentWorkschdUser() user: WorkschdAuthUser) {
     return this.teamService.createTeam(body, user.accountId);
   }
 
   @Post('team/generate-invite')
   @UseGuards(RolesGuard)
-  @Roles('ADMIN', 'TEAM_LEADER')
+  @Roles('ADMIN', 'SUPER_ADMIN', 'TEAM_LEADER')
   async generateInviteLink(@Body() body: any) {
     const { teamName, region, teamId } = body;
     if (teamId) {
@@ -96,7 +96,7 @@ export class TeamNestController {
 
   @Post('team/:teamId/schedule-config')
   @UseGuards(RolesGuard)
-  @Roles('ADMIN', 'TEAM_LEADER')
+  @Roles('ADMIN', 'SUPER_ADMIN', 'TEAM_LEADER')
   @HttpCode(200)
   saveScheduleConfig(@Param('teamId') teamId: string, @Body() body: any) {
     return this.teamService.saveScheduleConfig(parseInt(teamId), body);

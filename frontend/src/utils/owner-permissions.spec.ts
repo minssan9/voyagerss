@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { hasOwnerPermission, postLoginPath } from './owner-permissions'
 
 describe('postLoginPath', () => {
-  it('defaults to /platform', () => {
-    expect(postLoginPath(undefined)).toBe('/platform')
-    expect(postLoginPath('https://evil.example')).toBe('/platform')
+  it('defaults to /workschd', () => {
+    expect(postLoginPath(undefined)).toBe('/workschd')
+    expect(postLoginPath('https://evil.example')).toBe('/workschd')
   })
 
   it('keeps same-site redirect', () => {
