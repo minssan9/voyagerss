@@ -11,6 +11,9 @@ import {
 
 export const OWNER_PERMISSION_MODULE = 'owner';
 
+/** Stored when a default workschd_tasks_admin display is turned off. Not an owner permission. */
+export const TASKS_ADMIN_OFF = 'workschd_tasks_admin_off';
+
 const ALL_OWNER_PERMISSIONS = Object.values(OWNER_PERMISSIONS);
 
 function isOwnerPermission(value: string): value is OwnerPermission {
@@ -46,9 +49,9 @@ export class OwnerPermissionService {
     }
 
     const stored = await this.listStored(input.userId);
-    const base = stored.length
-      ? stored
-      : ownerPermissionsFor(input);
+    const revoked = await this.hasTasksAdminRevoked(input.userId);
+    const computed = ownerPermissionsFor(input);
+    const base = this.withTasksAdminDisplay(stored.length ? stored : computed, computed, stored, revoked);
 
     const subscribed = input.subscriptions.includes('workschd');
     return base.filter((code) => {
@@ -71,9 +74,12 @@ export class OwnerPermissionService {
     });
     const isSuperAdmin = subjectRoles.some((row) => row.role.code === 'SUPER_ADMIN');
     const stored = await this.listStored(userId);
+    const revoked = await this.hasTasksAdminRevoked(userId);
+    const accountRoles = await this.accountRolesFor(userId);
     const computed = ownerPermissionsFor({
       pageCodes: [],
       subscriptions: listed.modules,
+      accountRoles,
       rbacRoles: subjectRoles.map((row) => row.role.code),
       isSuperAdmin,
     });
@@ -83,7 +89,7 @@ export class OwnerPermissionService {
       email: user.email,
       modules: listed.modules,
       available: listed.available,
-      permissions: stored.length ? stored : computed,
+      permissions: this.withTasksAdminDisplay(stored.length ? stored : computed, computed, stored, revoked),
       stored: stored.length > 0,
       availablePermissions: ALL_OWNER_PERMISSIONS,
     };
@@ -103,6 +109,16 @@ export class OwnerPermissionService {
       }
     }
 
+    const priorStored = await this.listStored(userId);
+    const priorGrant = priorStored.includes(OWNER_PERMISSIONS.workschd_tasks_admin);
+    const priorRevoked = await this.hasTasksAdminRevoked(userId);
+    const defaultGrant = await this.defaultTasksAdmin(userId);
+    const wantsAdmin = unique.includes(OWNER_PERMISSIONS.workschd_tasks_admin);
+    // The permissions page sends the displayed list. A leader default already includes
+    // workschd_tasks_admin, so that row is stored only for an explicit grant.
+    const storeGrant = wantsAdmin && (priorGrant || priorRevoked || !defaultGrant);
+    const storeRevoke = !wantsAdmin && (priorGrant || priorRevoked || defaultGrant);
+
     await this.ensureRoles();
 
     const wantsWorkschd = unique.some(
@@ -116,11 +132,15 @@ export class OwnerPermissionService {
       where: { module: OWNER_PERMISSION_MODULE, subjectId: userId },
     });
 
+    const toStore = unique.filter((code) => code !== OWNER_PERMISSIONS.workschd_tasks_admin);
+    if (storeGrant) toStore.push(OWNER_PERMISSIONS.workschd_tasks_admin);
+    if (storeRevoke) toStore.push(TASKS_ADMIN_OFF);
+
     const roles = await this.rbac.role.findMany({
-      where: { code: { in: unique } },
+      where: { code: { in: toStore } },
     });
     const roleByCode = new Map(roles.map((role) => [role.code, role.id]));
-    for (const code of unique) {
+    for (const code of toStore) {
       const roleId = roleByCode.get(code);
       if (!roleId) continue;
       await this.rbac.subjectRole.create({
@@ -128,13 +148,60 @@ export class OwnerPermissionService {
       });
     }
 
-    await this.syncWorkschdAdminRole(userId, unique.includes(OWNER_PERMISSIONS.workschd_tasks_admin));
+    const permissionOn = storeGrant || (!storeRevoke && defaultGrant);
+    await this.syncWorkschdAdminRole(userId, permissionOn);
 
     return this.describeUser(userId);
   }
 
+  private withTasksAdminDisplay(
+    base: OwnerPermission[],
+    computed: OwnerPermission[],
+    stored: OwnerPermission[],
+    revoked: boolean,
+  ): OwnerPermission[] {
+    const admin = OWNER_PERMISSIONS.workschd_tasks_admin;
+    const next: OwnerPermission[] = base.filter((code) => code !== admin);
+    if (stored.includes(admin)) next.push(admin);
+    else if (!revoked && computed.includes(admin)) next.push(admin);
+    return next;
+  }
+
+  private async hasTasksAdminRevoked(userId: string): Promise<boolean> {
+    const row = await this.rbac.subjectRole.findFirst({
+      where: { module: OWNER_PERMISSION_MODULE, subjectId: userId, role: { code: TASKS_ADMIN_OFF } },
+    });
+    return Boolean(row);
+  }
+
+  private async defaultTasksAdmin(userId: string): Promise<boolean> {
+    const listed = await this.subscriptions.listForUser(userId);
+    const subjectRoles = await this.rbac.subjectRole.findMany({
+      where: { subjectId: userId },
+      include: { role: true },
+    });
+    const computed = ownerPermissionsFor({
+      pageCodes: [],
+      subscriptions: listed.modules,
+      accountRoles: await this.accountRolesFor(userId),
+      rbacRoles: subjectRoles.map((row) => row.role.code),
+      isSuperAdmin: subjectRoles.some((row) => row.role.code === 'SUPER_ADMIN'),
+    });
+    return computed.includes(OWNER_PERMISSIONS.workschd_tasks_admin);
+  }
+
+  private async accountRolesFor(userId: string): Promise<string[]> {
+    const link = await this.identity.moduleLink.findUnique({
+      where: { userId_module: { userId, module: 'workschd' } },
+    });
+    const accountId = Number(link?.subjectId);
+    if (!Number.isFinite(accountId)) return [];
+    const roles = await workschdPrisma.accountRole.findMany({ where: { accountId } });
+    return roles.map((role) => role.roleType);
+  }
+
   private async ensureRoles() {
-    for (const code of ALL_OWNER_PERMISSIONS) {
+    for (const code of [...ALL_OWNER_PERMISSIONS, TASKS_ADMIN_OFF]) {
       const existing = await this.rbac.role.findUnique({ where: { code } });
       if (existing) continue;
       await this.rbac.role.create({
