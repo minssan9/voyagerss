@@ -128,9 +128,7 @@ export class OwnerPermissionService {
       });
     }
 
-    if (unique.includes(OWNER_PERMISSIONS.workschd_tasks_admin)) {
-      await this.ensureWorkschdAdminRole(userId);
-    }
+    await this.syncWorkschdAdminRole(userId, unique.includes(OWNER_PERMISSIONS.workschd_tasks_admin));
 
     return this.describeUser(userId);
   }
@@ -145,7 +143,8 @@ export class OwnerPermissionService {
     }
   }
 
-  private async ensureWorkschdAdminRole(userId: string) {
+  private async syncWorkschdAdminRole(userId: string, enabled: boolean) {
+    if (enabled) return;
     const link = await this.identity.moduleLink.findUnique({
       where: { userId_module: { userId, module: 'workschd' } },
     });
@@ -153,7 +152,8 @@ export class OwnerPermissionService {
     const accountId = Number(link.subjectId);
     if (!Number.isFinite(accountId)) return;
     const roles = await workschdPrisma.accountRole.findMany({ where: { accountId } });
-    if (roles.some((role) => role.roleType === 'ADMIN')) return;
-    await workschdPrisma.accountRole.create({ data: { accountId, roleType: 'ADMIN' } });
+    if (!roles.some((role) => role.roleType === 'ADMIN')) return;
+    if (!roles.some((role) => role.roleType !== 'ADMIN')) return;
+    await workschdPrisma.accountRole.deleteMany({ where: { accountId, roleType: 'ADMIN' } });
   }
 }

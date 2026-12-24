@@ -5,6 +5,8 @@ import { workschdPrisma } from '../../config/prisma';
 import { RbacAssignmentService } from './rbac-assignment.service';
 import { isPlatformModule, PLATFORM_MODULES } from './permissions/owner-permissions';
 
+const parkedModule = (module: string) => `off:${module}`;
+
 @Injectable()
 export class ModuleSubscriptionService {
   constructor(
@@ -16,7 +18,7 @@ export class ModuleSubscriptionService {
     const links = await this.identity.moduleLink.findMany({ where: { userId } });
     return {
       userId,
-      modules: links.map((link) => link.module),
+      modules: links.map((link) => link.module).filter((module) => isPlatformModule(module)),
       available: [...PLATFORM_MODULES],
     };
   }
@@ -65,7 +67,7 @@ export class ModuleSubscriptionService {
 
     let subjectId = userId;
     if (module === 'workschd') {
-      subjectId = String(await this.ensureWorkschdAccount(email, displayName));
+      subjectId = String(await this.workschdAccountId(userId, email, displayName));
       await this.rbacAssignment.assignDefaultWorkschdViewer(userId);
     }
 
@@ -75,8 +77,32 @@ export class ModuleSubscriptionService {
   }
 
   private async disable(userId: string, module: string) {
+    const link = await this.identity.moduleLink.findUnique({
+      where: { userId_module: { userId, module } },
+    });
     await this.identity.moduleLink.deleteMany({ where: { userId, module } });
+    if (module === 'workschd' && link) {
+      await this.identity.moduleLink.deleteMany({ where: { userId, module: parkedModule(module) } });
+      await this.identity.moduleLink.create({
+        data: { userId, module: parkedModule(module), subjectId: link.subjectId },
+      });
+    }
     await this.rbacAssignment.parkRoles(userId, module);
+  }
+
+  private async workschdAccountId(userId: string, email: string | null, displayName: string | null) {
+    const parked = await this.identity.moduleLink.findUnique({
+      where: { userId_module: { userId, module: parkedModule('workschd') } },
+    });
+    if (parked) {
+      const accountId = Number(parked.subjectId);
+      const account = Number.isFinite(accountId)
+        ? await workschdPrisma.account.findUnique({ where: { accountId }, select: { accountId: true } })
+        : null;
+      await this.identity.moduleLink.deleteMany({ where: { userId, module: parkedModule('workschd') } });
+      if (account) return account.accountId;
+    }
+    return this.ensureWorkschdAccount(email, displayName);
   }
 
   private async ensureWorkschdAccount(email: string | null, displayName: string | null): Promise<number> {

@@ -1,3 +1,9 @@
+jest.mock('../../config/prisma', () => ({
+  workschdPrisma: {
+    accountRole: { findMany: jest.fn(), create: jest.fn(), deleteMany: jest.fn() },
+  },
+}));
+
 import { OwnerPermissionService } from './owner-permission.service';
 
 describe('OwnerPermissionService', () => {
@@ -39,5 +45,37 @@ describe('OwnerPermissionService', () => {
     });
     expect(perms).toContain('workschd_tasks');
     expect(perms).not.toContain('workschd_tasks_admin');
+  });
+
+  it('does not add ADMIN when saving a team leader permission set', async () => {
+    const { workschdPrisma } = jest.requireMock('../../config/prisma');
+    identity.user.findUnique.mockResolvedValue({ id: 'u1' });
+    rbac.role.findUnique.mockResolvedValue({ id: 1 });
+    rbac.role.findMany.mockResolvedValue([{ id: 9, code: 'workschd_tasks_admin' }]);
+    rbac.subjectRole.findMany.mockResolvedValue([]);
+    subscriptions.listForUser.mockResolvedValue({ modules: ['workschd'], available: [] });
+    identity.moduleLink.findUnique.mockResolvedValue({ subjectId: '1' });
+    workschdPrisma.accountRole.findMany.mockResolvedValue([{ roleType: 'TEAM_LEADER' }]);
+
+    await service.setPermissions('u1', ['workschd_tasks', 'workschd_tasks_admin']);
+
+    expect(workschdPrisma.accountRole.create).not.toHaveBeenCalled();
+  });
+
+  it('removes a leftover ADMIN role when workschd_tasks_admin is turned off', async () => {
+    const { workschdPrisma } = jest.requireMock('../../config/prisma');
+    identity.user.findUnique.mockResolvedValue({ id: 'u1' });
+    rbac.role.findUnique.mockResolvedValue({ id: 1 });
+    rbac.role.findMany.mockResolvedValue([{ id: 8, code: 'workschd_tasks' }]);
+    rbac.subjectRole.findMany.mockResolvedValue([]);
+    subscriptions.listForUser.mockResolvedValue({ modules: ['workschd'], available: [] });
+    identity.moduleLink.findUnique.mockResolvedValue({ subjectId: '1' });
+    workschdPrisma.accountRole.findMany.mockResolvedValue([{ roleType: 'TEAM_LEADER' }, { roleType: 'ADMIN' }]);
+
+    await service.setPermissions('u1', ['workschd_tasks']);
+
+    expect(workschdPrisma.accountRole.deleteMany).toHaveBeenCalledWith({
+      where: { accountId: 1, roleType: 'ADMIN' },
+    });
   });
 });
