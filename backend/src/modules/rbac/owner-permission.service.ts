@@ -128,10 +128,6 @@ export class OwnerPermissionService {
       await this.subscriptions.setSubscription(userId, 'workschd', true);
     }
 
-    await this.rbac.subjectRole.deleteMany({
-      where: { module: OWNER_PERMISSION_MODULE, subjectId: userId },
-    });
-
     const toStore = unique.filter((code) => code !== OWNER_PERMISSIONS.workschd_tasks_admin);
     if (storeGrant) toStore.push(OWNER_PERMISSIONS.workschd_tasks_admin);
     if (storeRevoke) toStore.push(TASKS_ADMIN_OFF);
@@ -140,16 +136,26 @@ export class OwnerPermissionService {
       where: { code: { in: toStore } },
     });
     const roleByCode = new Map(roles.map((role) => [role.code, role.id]));
-    for (const code of toStore) {
-      const roleId = roleByCode.get(code);
-      if (!roleId) continue;
-      await this.rbac.subjectRole.create({
-        data: { module: OWNER_PERMISSION_MODULE, subjectId: userId, roleId },
+    // 저장된 권한 행을 지우고 다시 쓰는 동안 실패하면 사용자의 권한이 전부 사라지므로 한 트랜잭션으로 묶는다.
+    await this.rbac.$transaction(async (tx) => {
+      await tx.subjectRole.deleteMany({
+        where: { module: OWNER_PERMISSION_MODULE, subjectId: userId },
       });
-    }
+      for (const code of toStore) {
+        const roleId = roleByCode.get(code);
+        if (!roleId) continue;
+        await tx.subjectRole.create({
+          data: { module: OWNER_PERMISSION_MODULE, subjectId: userId, roleId },
+        });
+      }
+    });
 
     const permissionOn = storeGrant || (!storeRevoke && defaultGrant);
-    await this.syncWorkschdAdminRole(userId, permissionOn);
+    // ADMIN 계정 역할은 이 화면이 명시적으로 준 권한(priorGrant)을 끌 때만 걷어낸다.
+    // 다른 경로(WorkSchd 관리 화면 등)로 받은 ADMIN 은 권한 저장으로 지우지 않는다.
+    if (priorGrant && !permissionOn) {
+      await this.removeWorkschdAdminRole(userId);
+    }
 
     return this.describeUser(userId);
   }
@@ -210,8 +216,7 @@ export class OwnerPermissionService {
     }
   }
 
-  private async syncWorkschdAdminRole(userId: string, enabled: boolean) {
-    if (enabled) return;
+  private async removeWorkschdAdminRole(userId: string) {
     const link = await this.identity.moduleLink.findUnique({
       where: { userId_module: { userId, module: 'workschd' } },
     });

@@ -10,7 +10,9 @@ describe('OwnerPermissionService', () => {
   const rbac = {
     subjectRole: { findMany: jest.fn(), findFirst: jest.fn(), deleteMany: jest.fn(), create: jest.fn() },
     role: { findUnique: jest.fn(), findMany: jest.fn(), create: jest.fn() },
+    $transaction: jest.fn(),
   };
+  rbac.$transaction.mockImplementation(async (fn: (tx: unknown) => unknown) => fn(rbac));
   const identity = {
     user: { findUnique: jest.fn() },
     moduleLink: { findUnique: jest.fn() },
@@ -99,7 +101,24 @@ describe('OwnerPermissionService', () => {
     expect(workschdPrisma.accountRole.create).not.toHaveBeenCalled();
   });
 
-  it('removes a leftover ADMIN role when workschd_tasks_admin is turned off', async () => {
+  it('removes a leftover ADMIN role when a stored workschd_tasks_admin grant is turned off', async () => {
+    const { workschdPrisma } = jest.requireMock('../../config/prisma');
+    identity.user.findUnique.mockResolvedValue({ id: 'u1' });
+    rbac.role.findUnique.mockResolvedValue({ id: 1 });
+    rbac.role.findMany.mockResolvedValue([{ id: 8, code: 'workschd_tasks' }]);
+    rbac.subjectRole.findMany.mockResolvedValue([{ role: { code: 'workschd_tasks_admin' } }]);
+    subscriptions.listForUser.mockResolvedValue({ modules: ['workschd'], available: [] });
+    identity.moduleLink.findUnique.mockResolvedValue({ subjectId: '1' });
+    workschdPrisma.accountRole.findMany.mockResolvedValue([{ roleType: 'TEAM_LEADER' }, { roleType: 'ADMIN' }]);
+
+    await service.setPermissions('u1', ['workschd_tasks']);
+
+    expect(workschdPrisma.accountRole.deleteMany).toHaveBeenCalledWith({
+      where: { accountId: 1, roleType: 'ADMIN' },
+    });
+  });
+
+  it('keeps an ADMIN role granted outside the permissions page when permissions are saved', async () => {
     const { workschdPrisma } = jest.requireMock('../../config/prisma');
     identity.user.findUnique.mockResolvedValue({ id: 'u1' });
     rbac.role.findUnique.mockResolvedValue({ id: 1 });
@@ -111,8 +130,25 @@ describe('OwnerPermissionService', () => {
 
     await service.setPermissions('u1', ['workschd_tasks']);
 
-    expect(workschdPrisma.accountRole.deleteMany).toHaveBeenCalledWith({
-      where: { accountId: 1, roleType: 'ADMIN' },
+    expect(workschdPrisma.accountRole.deleteMany).not.toHaveBeenCalled();
+  });
+
+  it('rewrites stored permissions inside one transaction', async () => {
+    identity.user.findUnique.mockResolvedValue({ id: 'u1' });
+    rbac.role.findUnique.mockResolvedValue({ id: 1 });
+    rbac.role.findMany.mockResolvedValue([{ id: 8, code: 'workschd_tasks' }]);
+    rbac.subjectRole.findMany.mockResolvedValue([]);
+    subscriptions.listForUser.mockResolvedValue({ modules: ['workschd'], available: [] });
+    identity.moduleLink.findUnique.mockResolvedValue(null);
+    rbac.subjectRole.create.mockImplementationOnce(async () => {
+      expect(rbac.$transaction).toHaveBeenCalledTimes(1);
+      expect(rbac.subjectRole.deleteMany).toHaveBeenCalledTimes(1);
+    });
+
+    await service.setPermissions('u1', ['workschd_tasks']);
+
+    expect(rbac.subjectRole.create).toHaveBeenCalledWith({
+      data: { module: 'owner', subjectId: 'u1', roleId: 8 },
     });
   });
 

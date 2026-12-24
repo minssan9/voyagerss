@@ -71,8 +71,15 @@ export class ModuleSubscriptionService {
       await this.rbacAssignment.assignDefaultWorkschdViewer(userId);
     }
 
-    await this.identity.moduleLink.create({
-      data: { userId, module, subjectId },
+    // 보관해 둔 off:workschd 링크는 새 링크가 만들어질 때 같은 트랜잭션에서만 지운다.
+    // 중간에 실패해도 계정 매핑이 사라지지 않는다.
+    await this.identity.$transaction(async (tx) => {
+      if (module === 'workschd') {
+        await tx.moduleLink.deleteMany({ where: { userId, module: parkedModule(module) } });
+      }
+      await tx.moduleLink.create({
+        data: { userId, module, subjectId },
+      });
     });
   }
 
@@ -80,13 +87,16 @@ export class ModuleSubscriptionService {
     const link = await this.identity.moduleLink.findUnique({
       where: { userId_module: { userId, module } },
     });
-    await this.identity.moduleLink.deleteMany({ where: { userId, module } });
-    if (module === 'workschd' && link) {
-      await this.identity.moduleLink.deleteMany({ where: { userId, module: parkedModule(module) } });
-      await this.identity.moduleLink.create({
-        data: { userId, module: parkedModule(module), subjectId: link.subjectId },
-      });
-    }
+    // 링크 삭제와 off:workschd 보관 링크 생성을 한 트랜잭션으로 묶어, 중간 실패로 계정 매핑을 잃지 않게 한다.
+    await this.identity.$transaction(async (tx) => {
+      await tx.moduleLink.deleteMany({ where: { userId, module } });
+      if (module === 'workschd' && link) {
+        await tx.moduleLink.deleteMany({ where: { userId, module: parkedModule(module) } });
+        await tx.moduleLink.create({
+          data: { userId, module: parkedModule(module), subjectId: link.subjectId },
+        });
+      }
+    });
     await this.rbacAssignment.parkRoles(userId, module);
   }
 
@@ -99,7 +109,6 @@ export class ModuleSubscriptionService {
       const account = Number.isFinite(accountId)
         ? await workschdPrisma.account.findUnique({ where: { accountId }, select: { accountId: true } })
         : null;
-      await this.identity.moduleLink.deleteMany({ where: { userId, module: parkedModule('workschd') } });
       if (account) return account.accountId;
     }
     return this.ensureWorkschdAccount(email, displayName);

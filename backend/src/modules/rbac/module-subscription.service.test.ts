@@ -24,7 +24,9 @@ describe('ModuleSubscriptionService', () => {
       create: jest.fn(),
       deleteMany: jest.fn(),
     },
+    $transaction: jest.fn(),
   };
+  identity.$transaction.mockImplementation(async (fn: (tx: unknown) => unknown) => fn(identity));
   const roleCodes: Record<number, string> = { 1: 'VIEWER', 2: 'TEAM_LEADER', 3: 'ADMIN' };
   type Row = { module: string; subjectId: string; roleId: number };
   let rows: Row[] = [];
@@ -151,6 +153,39 @@ describe('ModuleSubscriptionService', () => {
     expect(workschdPrisma.account.create).not.toHaveBeenCalled();
     expect(identity.moduleLink.create).toHaveBeenCalledWith({
       data: { userId: 'u1', module: 'workschd', subjectId: '7' },
+    });
+    expect(identity.moduleLink.deleteMany).toHaveBeenCalledWith({
+      where: { userId: 'u1', module: 'off:workschd' },
+    });
+    expect(identity.$transaction).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the parked link when relinking fails', async () => {
+    const { workschdPrisma } = jest.requireMock('../../config/prisma');
+    identity.user.findUnique.mockResolvedValue({ id: 'u1', email: 'gone@b.c', displayName: 'A' });
+    identity.moduleLink.findUnique.mockImplementation(async ({ where }) => {
+      if (where.userId_module.module === 'off:workschd') return { subjectId: '7' };
+      return null;
+    });
+    workschdPrisma.account.findUnique.mockResolvedValue({ accountId: 7 });
+    identity.$transaction.mockRejectedValueOnce(new Error('db down'));
+
+    await expect(service.setSubscription('u1', 'workschd', true)).rejects.toThrow('db down');
+
+    expect(identity.moduleLink.deleteMany).not.toHaveBeenCalled();
+  });
+
+  it('parks the workschd link in the same transaction as the unlink', async () => {
+    identity.user.findUnique.mockResolvedValue({ id: 'u1', email: 'a@b.c', displayName: 'A' });
+    identity.moduleLink.findMany.mockResolvedValue([]);
+    identity.moduleLink.findUnique.mockResolvedValue({ subjectId: '7' });
+    identity.moduleLink.create.mockResolvedValue({});
+
+    await service.setSubscription('u1', 'workschd', false);
+
+    expect(identity.$transaction).toHaveBeenCalledTimes(1);
+    expect(identity.moduleLink.create).toHaveBeenCalledWith({
+      data: { userId: 'u1', module: 'off:workschd', subjectId: '7' },
     });
   });
 });
