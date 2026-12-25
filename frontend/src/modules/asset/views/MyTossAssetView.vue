@@ -4,6 +4,8 @@
       <div>
         <h4 class="q-my-none">{{ t('asset.my.title') }}</h4>
         <p class="text-grey-7 q-mb-none">{{ t('asset.my.subtitle') }}</p>
+        <q-btn flat dense no-caps color="primary" icon="help_outline" :label="t('asset.my.guide')" href="/guides/toss-open-api.html" target="_blank" rel="noopener" data-test="toss-guide" />
+        <q-btn flat dense no-caps color="primary" icon="open_in_new" :label="t('asset.my.apply')" href="https://www.tossinvest.com" target="_blank" rel="noopener noreferrer" data-test="toss-apply" />
       </div>
       <div v-if="snapshots" class="row q-gutter-sm">
         <q-btn outline color="primary" icon="lock" :label="t('asset.my.lock')" data-test="toss-lock" @click="lock" />

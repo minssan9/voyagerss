@@ -36,6 +36,8 @@
     "my": {
       "title": "내 토스증권 계좌",
       "subtitle": "내 Open API 키로 실시간 조회 · 키는 이 기기에만 암호화 저장",
+      "guide": "키 발급·연결 가이드",
+      "apply": "토스증권에서 키 신청",
       "setupTitle": "토스증권 Open API 키 연결",
       "clientId": "client_id",
       "clientSecret": "client_secret",

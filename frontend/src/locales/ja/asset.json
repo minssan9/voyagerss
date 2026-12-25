@@ -36,6 +36,8 @@
     "my": {
       "title": "マイ トス証券口座",
       "subtitle": "ご自身の Open API キーでリアルタイム照会 · キーはこの端末にのみ暗号化保存",
+      "guide": "キー発行・接続ガイド",
+      "apply": "トス証券でキーを申請",
       "setupTitle": "トス証券 Open API キー接続",
       "clientId": "client_id",
       "clientSecret": "client_secret",

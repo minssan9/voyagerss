@@ -36,6 +36,8 @@
     "my": {
       "title": "My Toss Securities account",
       "subtitle": "Live view with your own Open API key · key stored encrypted on this device only",
+      "guide": "Key setup guide",
+      "apply": "Apply for a key at Toss Securities",
       "setupTitle": "Connect Toss Securities Open API key",
       "clientId": "client_id",
       "clientSecret": "client_secret",
