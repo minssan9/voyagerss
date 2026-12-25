@@ -1,0 +1,64 @@
+{
+  "shop": {
+    "meta": {
+      "title": "3D models & assembly kits",
+      "description": "3D design files and the parts kit you need to build them"
+    },
+    "error": "Something went wrong. Please try again.",
+    "list": {
+      "title": "3D models & assembly kits",
+      "lead": "Get the design files with a parts kit and build it yourself.",
+      "empty": "No products yet.",
+      "from": "From {price}"
+    },
+    "product": {
+      "back": "All products",
+      "notFound": "Product not found.",
+      "image": "Image {n}",
+      "soldOut": "Sold out",
+      "inStock": "{n} in stock",
+      "buySoon": "Checkout coming soon",
+      "description": "Description",
+      "specs": "Specifications",
+      "bom": "Parts list",
+      "part": "Part",
+      "qty": "Qty",
+      "spec": "Spec",
+      "files": "Included files",
+      "file": "File",
+      "format": "Format",
+      "version": "Version",
+      "license": "License"
+    },
+    "admin": {
+      "title": "3D shop products",
+      "new": "New product",
+      "edit": "Edit product",
+      "back": "List",
+      "save": "Save",
+      "saved": "Saved",
+      "slugHint": "lowercase letters, digits, hyphens",
+      "sortOrder": "Sort order",
+      "name": "Name",
+      "summary": "Summary",
+      "description": "Description",
+      "images": "Image URLs",
+      "imagesHint": "One per line, starting with https:// or /",
+      "specs": "Specifications",
+      "bom": "Parts list",
+      "files": "Included files",
+      "variants": "Variants",
+      "addVariant": "Add variant",
+      "kind": "Kind",
+      "active": "On sale",
+      "stock": "Stock",
+      "weight": "Weight (g)",
+      "noVariants": "No variants. Add at least one to sell.",
+      "col": {
+        "name": "Name",
+        "status": "Status",
+        "variants": "Variants (SKU price · stock)"
+      }
+    }
+  }
+}
