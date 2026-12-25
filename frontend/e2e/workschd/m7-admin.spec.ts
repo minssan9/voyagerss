@@ -5,7 +5,7 @@ test.describe('M7 admin access', () => {
     const workerToken = await apiLogin(request, users.worker.email, users.worker.password);
     await setAuthCookie(page, workerToken);
 
-    await page.goto('/workschd/admin/rbac/roles');
+    await page.goto('/admin/rbac/roles');
     await page.waitForURL(
       (url) => url.pathname.includes('/403') || url.pathname.includes('/login'),
       { timeout: 15000 },

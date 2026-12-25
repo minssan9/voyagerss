@@ -167,7 +167,9 @@
       "widgetOriginsDesc": "Register domains allowed to embed the feedback widget iframe.",
       "originPlaceholder": "https://your-site.com",
       "originAdded": "Origin added.",
-      "originAddFailed": "Failed to add Origin."
+      "originAddFailed": "Failed to add Origin.",
+      "consultingSection": "Consulting and company",
+      "consultingDesc": "AIPR and consulting are one service. Contact email and footer company details are edited here."
     },
     "repoIssues": {
       "title": "Remote Issues",

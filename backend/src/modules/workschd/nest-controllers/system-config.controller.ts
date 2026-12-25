@@ -1,47 +1,55 @@
-import { BadRequestException, Controller, Get, Post, Put, Delete, Param, Body, Query, UseGuards, HttpCode } from '@nestjs/common';
-import { SystemConfigService } from '../services/SystemConfigService';
+import { BadRequestException, Controller, Get, Post, Put, Delete, Param, Body, Query, UseGuards, HttpCode, ForbiddenException } from '@nestjs/common';
+import { ConfigCatalogItem, SystemConfigService } from '../services/SystemConfigService';
 import { IntegrationTestService } from '../services/integration-test.service';
 import { JwtAuthGuard } from '../guards/jwt-auth.guard';
-import { WorkschdSubscriptionGuard } from '../guards/workschd-subscription.guard';
 import { RbacGuard } from '../../rbac/guards/rbac.guard';
-import { RequireSuperAdmin } from '../../rbac/decorators/require-super-admin.decorator';
+import { RbacService } from '../../rbac/rbac.service';
 import { CurrentUser, AuthUser } from '../decorators/user.decorator';
+import { configScope, isHiddenConfigKey } from '../services/config-scope';
 
 @Controller('workschd/admin/config')
-@UseGuards(JwtAuthGuard, WorkschdSubscriptionGuard, RbacGuard)
-@RequireSuperAdmin()
+@UseGuards(JwtAuthGuard, RbacGuard)
 export class SystemConfigNestController {
   constructor(
     private readonly svc: SystemConfigService,
     private readonly integrations: IntegrationTestService,
+    private readonly rbac: RbacService,
   ) {}
 
   @Get('categories')
-  async getCategories() {
+  async getCategories(@CurrentUser() user: AuthUser) {
+    await this.requireSuperAdmin(user);
     const categories = await this.svc.getCategories();
     return { data: categories };
   }
 
   @Get()
-  async listConfigs(@Query('category') category?: string) {
+  async listConfigs(@CurrentUser() user: AuthUser, @Query('category') category?: string) {
+    await this.requireSuperAdmin(user);
     const items = await this.svc.listConfigs(category);
     return { data: items, total: items.length };
   }
 
   @Post('reload')
   @HttpCode(200)
-  async reloadConfigs() {
+  async reloadConfigs(@CurrentUser() user: AuthUser) {
+    await this.requireSuperAdmin(user);
     await this.svc.reloadAll();
     return { message: 'Config cache reloaded from DB' };
   }
 
   @Get('catalog')
-  getCatalog(@Query('categories') categories?: string) {
+  async getCatalog(@CurrentUser() user: AuthUser, @Query('categories') categories?: string) {
     const list =
       categories && categories.trim().length > 0
         ? categories.split(',').map((c) => c.trim())
         : undefined;
-    return { data: this.svc.getCatalog(list) };
+    const items = this.svc.getCatalog(list);
+    const allowed: ConfigCatalogItem[] = [];
+    for (const item of items) {
+      if (await this.canAccess(user, item.key, item.category)) allowed.push(item);
+    }
+    return { data: allowed };
   }
 
   @Post('ensure-catalog')
@@ -51,24 +59,42 @@ export class SystemConfigNestController {
     @CurrentUser() user: AuthUser,
   ) {
     const categories = body?.categories?.length ? body.categories : [];
+    if (!(await this.isSuperAdmin(user))) {
+      const catalog = this.svc.getCatalog(categories.length ? categories : undefined);
+      const allowed: string[] = [];
+      for (const item of catalog) {
+        if (await this.canAccess(user, item.key, item.category)) allowed.push(item.key);
+      }
+      if (!allowed.length) throw new ForbiddenException('Config access denied');
+      const created = await this.svc.ensureCatalogKeys(categories, user.email, allowed);
+      return { message: 'Catalog keys ensured', created };
+    }
     const created = await this.svc.ensureCatalogKeys(categories, user.email);
     return { message: 'Catalog keys ensured', created };
   }
 
   @Get('integrations')
-  listIntegrations() {
+  async listIntegrations(@CurrentUser() user: AuthUser) {
+    await this.requireSuperAdmin(user);
     return { data: this.integrations.list() };
   }
 
   @Post('integrations/:id/test')
   @HttpCode(200)
   async testIntegration(@Param('id') id: string, @CurrentUser() user: AuthUser) {
+    await this.requireSuperAdmin(user);
     return { data: await this.integrations.test(id, user.email) };
   }
 
   @Get(':key')
-  getConfig(@Param('key') key: string) {
-    return this.svc.getConfig(key);
+  async getConfig(@Param('key') key: string, @CurrentUser() user: AuthUser) {
+    const detail = await this.svc.getConfig(key);
+    const catalog = this.svc.getCatalog().find((item) => item.key === key);
+    const category = detail?.category ?? catalog?.category ?? 'general';
+    if (!(await this.canAccess(user, key, category))) {
+      throw new ForbiddenException('Config access denied');
+    }
+    return detail;
   }
 
   @Put(':key')
@@ -78,23 +104,59 @@ export class SystemConfigNestController {
     @Body() body: any,
     @CurrentUser() user: AuthUser,
   ) {
-    if (!key.startsWith('SMTP_') && key !== 'WORKSCHD_KAKAO_NOTIFICATIONS_ENABLED') {
-      throw new BadRequestException('Only SMTP and Kakao notification settings can be changed here; other keys come from env');
+    if (isHiddenConfigKey(key)) {
+      throw new BadRequestException('This key cannot be changed here');
     }
-    if (key === 'SMTP_PASS' && !String(body?.value ?? '').trim()) {
-      return { message: 'SMTP_PASS unchanged' };
+    const catalog = this.svc.getCatalog().find((item) => item.key === key);
+    if (!catalog) {
+      throw new BadRequestException('Unknown config key');
     }
-    const { value, isEncrypted, description, category } = body;
-    await this.svc.upsertConfig(key, String(value), { isEncrypted, description, category }, user.email);
+    if (!(await this.canAccess(user, key, catalog.category))) {
+      throw new ForbiddenException('Config access denied');
+    }
+    if (catalog.isSecret && (!String(body?.value ?? '').trim() || String(body.value) === '********')) {
+      return { message: `${key} unchanged` };
+    }
+    const { value, description } = body;
+    await this.svc.upsertConfig(
+      key,
+      String(value ?? ''),
+      {
+        isEncrypted: catalog.isSecret,
+        description: description ?? catalog.description ?? undefined,
+        category: catalog.category,
+      },
+      user.email,
+    );
     return { message: `Config "${key}" saved successfully` };
   }
 
   @Delete(':key')
-  async deleteConfig(@Param('key') key: string) {
+  async deleteConfig(@Param('key') key: string, @CurrentUser() user: AuthUser) {
+    await this.requireSuperAdmin(user);
     if (!key.startsWith('SMTP_')) {
       throw new BadRequestException('Only SMTP settings can be deleted here');
     }
     await this.svc.deleteConfig(key);
     return { message: `Config "${key}" deleted successfully` };
+  }
+
+  private async isSuperAdmin(user: AuthUser): Promise<boolean> {
+    return Boolean(user.identityUserId && (await this.rbac.isSuperAdmin(user.identityUserId)));
+  }
+
+  private async requireSuperAdmin(user: AuthUser): Promise<void> {
+    if (!(await this.isSuperAdmin(user))) {
+      throw new ForbiddenException('Super admin access required');
+    }
+  }
+
+  private async canAccess(user: AuthUser, key: string, category: string): Promise<boolean> {
+    if (isHiddenConfigKey(key)) return false;
+    if (await this.isSuperAdmin(user)) return true;
+    const scope = configScope(key, category);
+    if (scope === 'platform' || !user.identityUserId) return false;
+    const roles = await this.rbac.getSubjectRoles(scope, user.identityUserId);
+    return roles.some((row) => row.role.code === 'ADMIN' || row.role.code === 'SUPER_ADMIN');
   }
 }

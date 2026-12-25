@@ -2,7 +2,8 @@
   "vision": {
     "home": {
       "title": "Vision 구성",
-      "lead": "실행 중인 vision_cam, vision_judge 프로세스 주소를 저장하고 연결을 확인합니다.",
+      "lead": "실행 중인 vision_cam, vision_judge 연결 상태를 확인합니다. 주소는 비전 설정에서 바꿉니다.",
+      "checkAgain": "연결 다시 확인",
       "camTitle": "vision_cam",
       "judgeTitle": "vision_judge",
       "baseUrl": "Base URL",
@@ -13,6 +14,12 @@
       "camTest": "카메라 테스트",
       "judgeTest": "판정 테스트",
       "liveTest": "실시간 테스트"
+    },
+    "settings": {
+      "title": "비전 설정",
+      "lead": "vision_cam, vision_judge 주소를 저장합니다.",
+      "save": "저장",
+      "saved": "주소를 저장했습니다"
     },
     "cam": {
       "title": "카메라 테스트",

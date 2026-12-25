@@ -23,7 +23,7 @@ const pages: PermissionDef[] = [
     name: 'RBAC 권한 관리',
     type: 'PAGE',
     module: 'workschd',
-    resource: '/workschd/admin/rbac',
+    resource: '/admin/rbac',
     defaultRoles: ['SUPER_ADMIN'],
   },
   {
@@ -31,7 +31,7 @@ const pages: PermissionDef[] = [
     name: '시스템 설정',
     type: 'PAGE',
     module: 'workschd',
-    resource: '/workschd/admin/config',
+    resource: '/admin/config',
     defaultRoles: ['SUPER_ADMIN'],
   },
   {

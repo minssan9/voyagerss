@@ -108,85 +108,30 @@ const routes: RouteRecordRaw[] = [
             },
             {
                 path: 'admin/config',
-                name: 'SystemConfigAdmin',
-                component: () => import('@/modules/workschd/views/admin/SystemConfigAdminPage.vue'),
-                meta: {
-                    icon: 'settings',
-                    titleKey: 'routes.systemConfig',
-                    surface: 'admin',
-                    ...workschdAccess,
-                    roles: ['ADMIN', 'SUPER_ADMIN'],
-                    superAdminOnly: true,
-                    rbacPermission: 'workschd:page:admin-config'
-                }
+                redirect: '/admin/config',
+                meta: { hidden: true }
+            },
+            {
+                path: 'admin/rbac/:pathMatch(.*)*',
+                redirect: (to) => `/admin/rbac/${Array.isArray(to.params.pathMatch) ? to.params.pathMatch.join('/') : (to.params.pathMatch || 'roles')}`,
+                meta: { hidden: true }
             },
             {
                 path: 'admin/rbac',
-                name: 'RbacAdmin',
-                component: () => import('@/modules/workschd/views/admin/rbac/RbacAdminLayout.vue'),
+                redirect: '/admin/rbac/roles',
+                meta: { hidden: true }
+            },
+            {
+                path: 'admin/settings',
+                name: 'WorkschdSettings',
+                component: () => import('@/modules/workschd/views/admin/WorkschdSettings.vue'),
                 meta: {
-                    icon: 'admin_panel_settings',
+                    icon: 'tune',
+                    titleKey: 'routes.workschdSettings',
                     surface: 'admin',
                     ...workschdAccess,
-                    roles: ['ADMIN', 'SUPER_ADMIN'],
-                    superAdminOnly: true,
-                    rbacPermission: 'workschd:page:admin-rbac'
-                },
-                redirect: { name: 'RbacRoles' },
-                children: [
-                    {
-                        path: 'roles',
-                        name: 'RbacRoles',
-                        component: () => import('@/modules/workschd/views/admin/rbac/RoleManagePage.vue'),
-                        meta: {
-                            icon: 'badge',
-                            titleKey: 'routes.rbacRoles',
-                            surface: 'admin',
-                            requiresAuth: true,
-                            superAdminOnly: true,
-                            roles: ['ADMIN', 'SUPER_ADMIN']
-                        }
-                    },
-                    {
-                        path: 'permissions',
-                        name: 'RbacPermissions',
-                        component: () => import('@/modules/workschd/views/admin/rbac/PermissionManagePage.vue'),
-                        meta: {
-                            icon: 'lock',
-                            titleKey: 'routes.rbacPermissions',
-                            surface: 'admin',
-                            requiresAuth: true,
-                            superAdminOnly: true,
-                            roles: ['ADMIN', 'SUPER_ADMIN']
-                        }
-                    },
-                    {
-                        path: 'role-permissions',
-                        name: 'RbacRolePermissions',
-                        component: () => import('@/modules/workschd/views/admin/rbac/RolePermissionPage.vue'),
-                        meta: {
-                            icon: 'link',
-                            titleKey: 'routes.rbacRolePermissions',
-                            surface: 'admin',
-                            requiresAuth: true,
-                            superAdminOnly: true,
-                            roles: ['ADMIN', 'SUPER_ADMIN']
-                        }
-                    },
-                    {
-                        path: 'subjects',
-                        name: 'RbacSubjects',
-                        component: () => import('@/modules/workschd/views/admin/rbac/SubjectRolePage.vue'),
-                        meta: {
-                            icon: 'manage_accounts',
-                            titleKey: 'routes.rbacSubjectRoles',
-                            surface: 'admin',
-                            requiresAuth: true,
-                            superAdminOnly: true,
-                            roles: ['ADMIN', 'SUPER_ADMIN']
-                        }
-                    }
-                ]
+                    roles: ['ADMIN', 'SUPER_ADMIN']
+                }
             },
             {
                 path: 'task/list-mobile',

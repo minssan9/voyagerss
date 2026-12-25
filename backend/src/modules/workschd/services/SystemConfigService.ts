@@ -118,12 +118,14 @@ export class SystemConfigService {
     }));
   }
 
-  async ensureCatalogKeys(categories: string[], updatedBy: string): Promise<number> {
+  async ensureCatalogKeys(categories: string[], updatedBy: string, onlyKeys?: string[]): Promise<number> {
     const catSet = new Set(categories.map((c) => c.trim()).filter(Boolean));
+    const allow = onlyKeys ? new Set(onlyKeys) : null;
     let created = 0;
     for (const entry of SEED_KEYS) {
       if (HIDDEN_KEYS.has(entry.key) || entry.key === 'JWT_SECRET' || entry.key === 'JWT_ACCESS_SECRET' || entry.key === 'JWT_REFRESH_SECRET') continue;
       if (catSet.size > 0 && !catSet.has(entry.category)) continue;
+      if (allow && !allow.has(entry.key)) continue;
       const existing = await prisma.systemConfig.findUnique({ where: { key: entry.key } });
       if (existing) continue;
       const defaultValue = entry.key === 'WORKSCHD_KAKAO_NOTIFICATIONS_ENABLED' ? 'false' : '';

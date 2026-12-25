@@ -19,7 +19,6 @@
     <div class="lp-card q-mb-md">
       <GridDefault
         class="workschd-grid"
-        light
         :rowData="rowData"
         :columnDefs="columnDefs"
         :gridOptions="gridOptions"

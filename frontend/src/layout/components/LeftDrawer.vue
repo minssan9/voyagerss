@@ -1,6 +1,6 @@
 <template>
   <!-- Mobile Overlay -->
-  <div v-if="sidebarOpen" class="mobile-overlay" @click="closeSidebar" />
+  <div v-if="sidebarOpen && isMobile" class="mobile-overlay" @click="closeSidebar" />
 
   <!-- Sidebar Navigation -->
   <aside :class="['sidebar', { open: sidebarOpen }]">
@@ -34,10 +34,11 @@
         <q-expansion-item
           v-for="proj in projectSections"
           :key="proj.key"
-          :default-opened="currentProject === proj.key"
+          :model-value="isProjectOpen(proj.key)"
           :header-class="['nav-project-header', { 'nav-project-header--active': currentProject === proj.key }]"
           expand-icon-class="nav-project-expand"
           dense
+          @update:model-value="(open) => setProjectOpen(proj.key, open)"
         >
           <template #header>
             <q-item-section avatar>
@@ -48,7 +49,7 @@
             </q-item-section>
           </template>
 
-          <div class="nav-project-children">
+          <div class="nav-project-children" @click.stop>
             <template v-if="hasSurfaceGroups(proj.children)">
               <div v-if="surfaceChildren(proj.children, 'worker').length" class="nav-surface-group">
                 <div class="nav-surface-label">{{ t('routes.prefixWorker') }}</div>
@@ -91,7 +92,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, onMounted, onUnmounted } from 'vue';
+import { computed, ref, watch, onMounted, onUnmounted } from 'vue';
 import { useI18n } from 'vue-i18n'
 import { useLayoutStore } from '@/stores/common/store_layout'
 import { useUserStore } from '@/stores/common/store_user'
@@ -118,6 +119,21 @@ const currentProject = computed(() => {
   if (path.startsWith('/vision')) return 'vision'
   return null
 })
+
+const projectOpen = ref<Record<string, boolean>>({})
+
+function isProjectOpen(key: string) {
+  if (key in projectOpen.value) return projectOpen.value[key]
+  return currentProject.value === key
+}
+
+function setProjectOpen(key: string, open: boolean) {
+  projectOpen.value = { ...projectOpen.value, [key]: open }
+}
+
+watch(currentProject, (key) => {
+  if (key) setProjectOpen(key, true)
+}, { immediate: true })
 
 interface ProjectSection {
   key: string
@@ -239,6 +255,7 @@ const unwatchDrawer = layoutStore.$subscribe(() => {
 
 onMounted(() => {
   window.addEventListener('resize', handleResize)
+  if (window.innerWidth >= 1024) layoutStore.setLeftDrawer(true)
 })
 
 onUnmounted(() => {

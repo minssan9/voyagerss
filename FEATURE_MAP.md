@@ -152,6 +152,11 @@
 - Route: `/aviation/backups`
 - Page: `frontend/src/modules/aviation/views/BackupsManagement.vue`
 
+## 항공 설정
+- Route: `/aviation/settings`
+- Page: `frontend/src/modules/aviation/views/AviationSettings.vue`
+- Selectors: [data-testid=aviation-settings]
+
 ## 워크스케줄 홈
 - Route: `/workschd`
 - Page: `frontend/src/modules/workschd/views/main/Home.vue`
@@ -190,34 +195,56 @@
 - Page: `frontend/src/modules/workschd/views/admin/AdminDashboard.vue`
 - Selectors: [data-testid=admin-dashboard]
 
+## 근무 설정
+- Route: `/workschd/admin/settings`
+- Page: `frontend/src/modules/workschd/views/admin/WorkschdSettings.vue`
+- Selectors: [data-testid=workschd-settings], [data-testid=workschd-settings-save], [data-testid=config-kakao-notifications]
+
 ## 시스템 설정
-- Route: `/workschd/admin/config`
-- Page: `frontend/src/modules/workschd/views/admin/SystemConfigAdminPage.vue`
+- Route: `/admin/config`
+- Page: `frontend/src/views/admin/SystemConfigAdminPage.vue`
 - Selectors: [data-testid=admin-system-config], [data-testid=admin-config-tab-integrations], [data-testid=admin-config-tab-collection], [data-testid=admin-config-tab-site], [data-testid=admin-config-tab-payment], [data-testid=admin-config-tab-security], [data-testid=admin-smtp-save], [data-testid=admin-integration-test-smtp]
 
+## 시스템 설정 별칭
+- Route: `/workschd/admin/config`
+- Page: redirect → `/admin/config`
+
 ## 권한 진입
-- Route: `/workschd/admin/rbac`
+- Route: `/admin/rbac`
 - Page: redirect → `RbacRoles`
 
+## 권한 진입 별칭
+- Route: `/workschd/admin/rbac`
+- Page: redirect → `/admin/rbac/roles`
+
 ## 역할
-- Route: `/workschd/admin/rbac/roles`
-- Page: `frontend/src/modules/workschd/views/admin/rbac/RoleManagePage.vue`
-- Components: `frontend/src/modules/workschd/views/admin/rbac/RbacAdminLayout.vue`
+- Route: `/admin/rbac/roles`
+- Page: `frontend/src/views/admin/rbac/RoleManagePage.vue`
+- Components: `frontend/src/views/admin/rbac/RbacAdminLayout.vue`
 
 ## 권한
-- Route: `/workschd/admin/rbac/permissions`
-- Page: `frontend/src/modules/workschd/views/admin/rbac/PermissionManagePage.vue`
-- Components: `frontend/src/modules/workschd/views/admin/rbac/RbacAdminLayout.vue`
+- Route: `/admin/rbac/permissions`
+- Page: `frontend/src/views/admin/rbac/PermissionManagePage.vue`
+- Components: `frontend/src/views/admin/rbac/RbacAdminLayout.vue`
 
 ## 역할 권한
-- Route: `/workschd/admin/rbac/role-permissions`
-- Page: `frontend/src/modules/workschd/views/admin/rbac/RolePermissionPage.vue`
-- Components: `frontend/src/modules/workschd/views/admin/rbac/RbacAdminLayout.vue`
+- Route: `/admin/rbac/role-permissions`
+- Page: `frontend/src/views/admin/rbac/RolePermissionPage.vue`
+- Components: `frontend/src/views/admin/rbac/RbacAdminLayout.vue`
 
 ## 주체 역할
-- Route: `/workschd/admin/rbac/subjects`
-- Page: `frontend/src/modules/workschd/views/admin/rbac/SubjectRolePage.vue`
-- Components: `frontend/src/modules/workschd/views/admin/rbac/RbacAdminLayout.vue`
+- Route: `/admin/rbac/subjects`
+- Page: `frontend/src/views/admin/rbac/SubjectRolePage.vue`
+- Components: `frontend/src/views/admin/rbac/RbacAdminLayout.vue`
+
+## 사용자별 모듈 권한
+- Route: `/admin/subscriptions`
+- Page: `frontend/src/views/admin/ModuleSubscriptionsView.vue`
+- Selectors: [data-testid=admin-subscriptions]
+
+## 사용자별 모듈 권한 별칭
+- Route: `/platform/subscriptions`
+- Page: redirect → `/admin/subscriptions`
 
 ## 모바일 과제 별칭
 - Route: `/workschd/task/list-mobile`
@@ -262,6 +289,8 @@
 ## AIPR 설정
 - Route: `/aipr/settings`
 - Page: `frontend/src/modules/aipr/views/AiprSettings.vue`
+- Selectors: [data-testid=aipr-consulting-save]
+- Note: AIPR와 컨설팅은 하나의 서비스 설정 화면이다.
 
 ## AIPR 위젯
 - Route: `/aipr/widget`
@@ -282,6 +311,11 @@
 ## 비전 홈
 - Route: `/vision`
 - Page: `frontend/src/modules/vision/views/VisionHome.vue`
+
+## 비전 설정
+- Route: `/vision/settings`
+- Page: `frontend/src/modules/vision/views/VisionSettings.vue`
+- Selectors: [data-testid=vision-settings], [data-testid=vision-settings-save]
 
 ## 비전 카메라
 - Route: `/vision/cam`

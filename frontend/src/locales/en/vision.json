@@ -2,7 +2,8 @@
   "vision": {
     "home": {
       "title": "Vision Configuration",
-      "lead": "Save and verify connection addresses for running vision_cam and vision_judge processes.",
+      "lead": "Check the running vision_cam and vision_judge connections. Change the addresses in Vision settings.",
+      "checkAgain": "Check connection again",
       "camTitle": "vision_cam",
       "judgeTitle": "vision_judge",
       "baseUrl": "Base URL",
@@ -13,6 +14,12 @@
       "camTest": "Camera test",
       "judgeTest": "Judge test",
       "liveTest": "Live test"
+    },
+    "settings": {
+      "title": "Vision settings",
+      "lead": "Save the vision_cam and vision_judge addresses.",
+      "save": "Save",
+      "saved": "Addresses saved"
     },
     "cam": {
       "title": "Camera Test",

@@ -10,7 +10,7 @@
         <q-card flat bordered class="page-vision__card">
           <q-card-section>
             <div class="page-vision__card-title">{{ t('vision.home.camTitle') }}</div>
-            <q-input v-model="camBaseUrl" outlined dense :label="t('vision.home.baseUrl')" class="q-mt-sm" />
+            <div class="text-caption">{{ camBaseUrl }}</div>
             <q-banner v-if="camMessage" class="q-mt-sm" rounded :class="camOk ? 'bg-green-1 text-green-10' : 'bg-red-1 text-red-10'">
               {{ camMessage }}
             </q-banner>
@@ -21,7 +21,7 @@
         <q-card flat bordered class="page-vision__card">
           <q-card-section>
             <div class="page-vision__card-title">{{ t('vision.home.judgeTitle') }}</div>
-            <q-input v-model="judgeBaseUrl" outlined dense :label="t('vision.home.baseUrl')" class="q-mt-sm" />
+            <div class="text-caption">{{ judgeBaseUrl }}</div>
             <q-banner v-if="judgeMessage" class="q-mt-sm" rounded :class="judgeOk ? 'bg-green-1 text-green-10' : 'bg-red-1 text-red-10'">
               {{ judgeMessage }}
             </q-banner>
@@ -31,7 +31,8 @@
     </div>
 
     <div class="page-vision__actions">
-      <q-btn color="primary" unelevated no-caps :label="t('vision.home.saveAndCheck')" :loading="isSaving" @click="saveAndCheck" />
+      <q-btn outline no-caps :label="t('vision.settings.title')" @click="router.push('/vision/settings')" />
+      <q-btn color="primary" unelevated no-caps :label="t('vision.home.checkAgain')" :loading="isSaving" @click="checkAgain" />
       <q-btn outline no-caps :label="t('vision.home.camTest')" @click="router.push('/vision/cam')" />
       <q-btn outline no-caps :label="t('vision.home.judgeTest')" @click="router.push('/vision/judge')" />
       <q-btn outline no-caps :label="t('vision.home.liveTest')" @click="router.push('/vision/live')" />
@@ -46,7 +47,7 @@
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { getCamStatus, getJudgeHealth, getVisionConfig, saveVisionConfig } from '@/modules/vision/api/api-vision'
+import { getCamStatus, getJudgeHealth, getVisionConfig } from '@/modules/vision/api/api-vision'
 
 const router = useRouter()
 const { t } = useI18n()
@@ -96,21 +97,12 @@ async function checkJudge() {
   }
 }
 
-async function saveAndCheck() {
+async function checkAgain() {
   isSaving.value = true
   saveMessage.value = ''
-  const saved = await saveVisionConfig({
-    camBaseUrl: camBaseUrl.value,
-    judgeBaseUrl: judgeBaseUrl.value,
-  })
-  isSaving.value = false
-  if (saved.result !== 'SUCCESS' || !saved.data) {
-    saveMessage.value = saved.message
-    return
-  }
-  camBaseUrl.value = saved.data.camBaseUrl
-  judgeBaseUrl.value = saved.data.judgeBaseUrl
+  await loadConfig()
   await Promise.all([checkCam(), checkJudge()])
+  isSaving.value = false
 }
 
 onMounted(async () => {

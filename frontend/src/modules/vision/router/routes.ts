@@ -15,6 +15,12 @@ const routes: RouteRecordRaw[] = [
                 meta: { icon: 'dashboard', titleKey: 'routes.visionHome' }
             },
             {
+                path: 'settings',
+                name: 'vision-settings',
+                component: () => import('@/modules/vision/views/VisionSettings.vue'),
+                meta: { icon: 'tune', titleKey: 'routes.visionSettings', requiresAuth: true, loginPath: '/login' }
+            },
+            {
                 path: 'cam',
                 name: 'vision-cam',
                 component: () => import('@/modules/vision/views/VisionCamTest.vue'),

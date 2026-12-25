@@ -26,7 +26,6 @@
     <div class="lp-card q-mb-md">
       <GridDefault
           class="workschd-grid"
-          light
           :columnDefs="columnDefs"
           :rowData="teams"
           @grid-ready="onGridReady"

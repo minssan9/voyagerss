@@ -712,7 +712,16 @@
     "saveError": "설정 저장에 실패했습니다",
     "reloadCache": "설정 캐시 리로드",
     "reloadSuccess": "설정 캐시를 다시 읽었습니다",
-    "reloadError": "캐시 리로드에 실패했습니다"
+    "reloadError": "캐시 리로드에 실패했습니다",
+    "editHint": "값을 수정한 뒤 저장합니다. 비밀값은 비워 두면 기존 값을 유지합니다."
+  },
+  "moduleSettings": {
+    "workschdTitle": "근무 설정",
+    "workschdSubtitle": "카카오 알림과 스크래퍼만 관리합니다.",
+    "workschdHint": "근무 모듈 관리자가 이 화면을 사용합니다.",
+    "aviationTitle": "항공 설정",
+    "aviationSubtitle": "항공 파일 저장 경로만 관리합니다.",
+    "aviationHint": "항공 모듈 관리자가 이 화면을 사용합니다."
   },
   "rbac": {
     "title": "RBAC 권한 관리",

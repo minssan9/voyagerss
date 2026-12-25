@@ -294,12 +294,16 @@
               <q-btn
                 v-if="isSuperAdmin"
                 outline color="primary" icon="admin_panel_settings" :label="t('admin.rbacManage')"
-                @click="router.push('/workschd/admin/rbac')"
+                @click="router.push('/admin/rbac')"
               />
               <q-btn
                 v-if="isSuperAdmin"
                 outline color="grey-7" icon="settings" :label="t('admin.systemSettings')"
-                @click="router.push('/workschd/admin/config')"
+                @click="router.push('/admin/config')"
+              />
+              <q-btn
+                outline color="primary" icon="tune" :label="t('routes.workschdSettings')"
+                @click="router.push('/workschd/admin/settings')"
               />
               <div v-if="!isSuperAdmin" class="text-caption text-grey-7">{{ t('admin.moduleAdminHint') }}</div>
             </div>

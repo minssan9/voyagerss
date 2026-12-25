@@ -38,6 +38,12 @@ const routes: RouteRecordRaw[] = [
                 meta: { icon: 'wb_cloudy', titleKey: 'routes.aviationWeather' }
             },
             {
+                path: 'settings',
+                name: 'aviation-settings',
+                component: () => import('@/modules/aviation/views/AviationSettings.vue'),
+                meta: { icon: 'tune', titleKey: 'routes.aviationSettings', requiresAuth: true, loginPath: '/login', roles: ['ADMIN', 'SUPER_ADMIN'] }
+            },
+            {
                 path: 'backups',
                 name: 'aviation-backups',
                 component: () => import('@/modules/aviation/views/BackupsManagement.vue'),

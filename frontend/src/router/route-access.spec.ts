@@ -189,8 +189,8 @@ describe('decideRouteAccess', () => {
 
   it('blocks module admin from super-admin routes', () => {
     const d = decideRouteAccess({
-      path: '/workschd/admin/config',
-      fullPath: '/workschd/admin/config',
+      path: '/admin/config',
+      fullPath: '/admin/config',
       whiteList: [],
       matched: [{ meta: { requiresAuth: true, roles: ['ADMIN'], superAdminOnly: true } }],
       storeAccessToken: 't',
@@ -203,8 +203,8 @@ describe('decideRouteAccess', () => {
 
   it('allows super admin on super-admin routes', () => {
     const d = decideRouteAccess({
-      path: '/workschd/admin/config',
-      fullPath: '/workschd/admin/config',
+      path: '/admin/config',
+      fullPath: '/admin/config',
       whiteList: [],
       matched: [{ meta: { requiresAuth: true, roles: ['ADMIN'], superAdminOnly: true } }],
       storeAccessToken: 't',
@@ -337,8 +337,8 @@ describe('decideRouteAccess', () => {
 
   it('denies subscription admin page unless super-admin', () => {
     const d = decideRouteAccess({
-      path: '/platform/subscriptions',
-      fullPath: '/platform/subscriptions',
+      path: '/admin/subscriptions',
+      fullPath: '/admin/subscriptions',
       whiteList: [],
       matched: [{ meta: { requiresAuth: true, superAdminOnly: true, ownerPermission: 'platform_subscription' } }],
       storeAccessToken: 't',

@@ -72,6 +72,41 @@ a,
   }
 }
 
+body.body--dark {
+  .text-grey-6,
+  .text-grey-7,
+  .text-grey-8,
+  .text-grey {
+    color: var(--voy-text-secondary) !important;
+  }
+
+  .bg-grey-1,
+  .bg-grey-2 {
+    background: var(--voy-surface-raised) !important;
+    color: var(--voy-text);
+  }
+
+  .q-table__card {
+    border-color: var(--voy-border-strong);
+    background: var(--voy-surface);
+    color: var(--voy-text);
+  }
+
+  .q-field__native,
+  .q-field__input,
+  .q-item__label {
+    color: var(--voy-text);
+  }
+
+  /* Quasar dark fields use .q-field--dark .q-field__label, which outranks body.body--dark .q-field__label. */
+  .q-field__label,
+  .q-field--dark .q-field__label,
+  .q-field--dark .q-field__marginal,
+  .q-field--dark .q-field__bottom {
+    color: var(--voy-text-secondary);
+  }
+}
+
 // Global Animations
 @keyframes fadeIn {
   from {

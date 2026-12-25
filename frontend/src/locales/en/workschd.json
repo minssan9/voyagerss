@@ -712,7 +712,16 @@
     "saveError": "Failed to save settings",
     "reloadCache": "Reload config cache",
     "reloadSuccess": "Config cache reloaded",
-    "reloadError": "Failed to reload cache"
+    "reloadError": "Failed to reload cache",
+    "editHint": "Edit values, then save. Leave a secret blank to keep the current value."
+  },
+  "moduleSettings": {
+    "workschdTitle": "Work schedule settings",
+    "workschdSubtitle": "Kakao notifications and the scraper only.",
+    "workschdHint": "Work-schedule module admins use this screen.",
+    "aviationTitle": "Aviation settings",
+    "aviationSubtitle": "Aviation file storage path only.",
+    "aviationHint": "Aviation module admins use this screen."
   },
   "rbac": {
     "title": "RBAC management",
