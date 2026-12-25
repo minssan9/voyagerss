@@ -11,10 +11,12 @@ vi.mock('@/modules/workschd/api/api-system-config', () => ({
   fetchConfigValue: vi.fn().mockResolvedValue({ value: '' }),
   reloadSystemConfig: vi.fn(),
   saveConfigValue: vi.fn(),
+  fetchIntegrations: vi.fn().mockResolvedValue([]),
+  testIntegration: vi.fn(),
 }));
 
 vi.mock('@/modules/workschd/components/WorkschdPage.vue', () => ({
-  default: { name: 'WorkschdPage', template: '<div><slot name="actions" /><slot /></div>' },
+  default: { name: 'WorkschdPage', template: '<div><slot name="actions" /><slot name="toolbar" /><slot /></div>' },
 }));
 
 vi.mock('@/modules/workschd/components/admin/ApiKeyAcquisitionGuide.vue', () => ({

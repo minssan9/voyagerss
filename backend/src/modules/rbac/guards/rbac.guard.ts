@@ -8,6 +8,7 @@ import {
 import { Reflector } from '@nestjs/core';
 import { RBAC_PERMISSION_KEY } from '../decorators/require-permission.decorator';
 import { RBAC_ADMIN_KEY } from '../decorators/require-rbac-admin.decorator';
+import { RBAC_SUPER_ADMIN_KEY } from '../decorators/require-super-admin.decorator';
 import { RbacService } from '../rbac.service';
 
 @Injectable()
@@ -27,14 +28,26 @@ export class RbacGuard implements CanActivate {
       context.getHandler(),
       context.getClass(),
     ]);
+    const requireSuperAdmin = this.reflector.getAllAndOverride<boolean>(RBAC_SUPER_ADMIN_KEY, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
 
-    if (!permCode && !requireAdmin) return true;
+    if (!permCode && !requireAdmin && !requireSuperAdmin) return true;
 
     const req = context.switchToHttp().getRequest();
     const subjectId = this.resolveSubjectId(req);
 
     if (!subjectId) {
       throw new UnauthorizedException('Authentication required for RBAC check');
+    }
+
+    if (requireSuperAdmin) {
+      const isSuperAdmin = await this.rbacService.isSuperAdmin(subjectId);
+      if (!isSuperAdmin) {
+        throw new ForbiddenException('Super admin access required');
+      }
+      return true;
     }
 
     if (permCode) {

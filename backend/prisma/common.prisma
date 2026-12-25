@@ -17,7 +17,7 @@ model SystemConfig {
   category    String   @default("general") @db.VarChar(100)
   updatedBy   String?  @map("updated_by") @db.VarChar(100)
   createdAt   DateTime @default(now()) @map("created_at")
-  updatedAt   DateTime @updatedAt @map("updated_at")
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at")
 
   @@index([category], map: "idx_system_config_category")
   @@map("system_config")
@@ -38,7 +38,7 @@ model Feedback {
   linearIssueId  String?  @map("linear_issue_id") @db.VarChar(64)
   linearIssueUrl String?  @map("linear_issue_url") @db.VarChar(500)
   createdAt      DateTime @default(now()) @map("created_at")
-  updatedAt      DateTime @updatedAt @map("updated_at")
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at")
 
   @@index([status], map: "idx_feedback_status")
   @@map("feedback")
@@ -70,4 +70,51 @@ model ProductPrice {
 
   @@unique([module, productCode, billingPeriod], map: "uk_product_price_period")
   @@map("product_price")
+}
+
+/// 사용자별 알림 수신 채널
+model NotifyChannel {
+  id            Int       @id @default(autoincrement())
+  userId        String    @map("user_id") @db.VarChar(191)
+  /// EMAIL | SLACK | TELEGRAM
+  channel       String    @db.VarChar(10)
+  target        String?   @db.VarChar(500)
+  enabled       Boolean   @default(true)
+  linkToken     String?   @unique(map: "uk_notify_channel_token") @map("link_token") @db.VarChar(64)
+  linkExpiresAt DateTime? @map("link_expires_at")
+  verifiedAt    DateTime? @map("verified_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @default(now()) @updatedAt @map("updated_at")
+
+  @@unique([userId, channel], map: "uk_notify_channel_user")
+  @@map("notify_channel")
+}
+
+/// DART 임원·주요주주 소유상황보고서 중 대표이사/대주주/특수관계인 해당 건
+model DartOfficerFiling {
+  id           Int       @id @default(autoincrement())
+  rceptNo      String    @unique(map: "uk_dart_officer_rcept") @map("rcept_no") @db.VarChar(20)
+  corpCode     String    @map("corp_code") @db.VarChar(8)
+  corpName     String    @map("corp_name") @db.VarChar(100)
+  stockCode    String?   @map("stock_code") @db.VarChar(10)
+  reportNm     String    @map("report_nm") @db.VarChar(255)
+  rceptDt      String    @map("rcept_dt") @db.Char(8)
+  matchReasons String    @map("match_reasons") @db.VarChar(50)
+  reporters    Json
+  detectedAt   DateTime  @default(now()) @map("detected_at")
+  notifiedAt   DateTime? @map("notified_at")
+
+  @@index([notifiedAt], map: "idx_dart_officer_notified")
+  @@index([rceptDt], map: "idx_dart_officer_rcept_dt")
+  @@map("dart_officer_filing")
+}
+
+/// 하루 한 번 발송 여부 — 0건 알림 중복 방지
+model DartOfficerAlertRun {
+  id         Int      @id @default(autoincrement())
+  runDate    String   @unique(map: "uk_dart_officer_run_date") @map("run_date") @db.Char(8)
+  matchCount Int      @map("match_count")
+  sentAt     DateTime @default(now()) @map("sent_at")
+
+  @@map("dart_officer_alert_run")
 }

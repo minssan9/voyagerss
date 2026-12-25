@@ -24,7 +24,7 @@ const pages: PermissionDef[] = [
     type: 'PAGE',
     module: 'workschd',
     resource: '/workschd/admin/rbac',
-    defaultRoles: ['ADMIN', 'SUPER_ADMIN'],
+    defaultRoles: ['SUPER_ADMIN'],
   },
   {
     code: 'workschd:page:admin-config',
@@ -32,7 +32,7 @@ const pages: PermissionDef[] = [
     type: 'PAGE',
     module: 'workschd',
     resource: '/workschd/admin/config',
-    defaultRoles: ['ADMIN', 'SUPER_ADMIN'],
+    defaultRoles: ['SUPER_ADMIN'],
   },
   {
     code: 'workschd:page:team-manage',
@@ -84,7 +84,7 @@ const rbacApis: PermissionDef[] = [
     type: 'API',
     module: 'workschd',
     resource: 'GET:/api/rbac/*',
-    defaultRoles: ['ADMIN', 'SUPER_ADMIN'],
+    defaultRoles: ['SUPER_ADMIN'],
   },
   {
     code: 'workschd:api:rbac:write',
@@ -92,7 +92,7 @@ const rbacApis: PermissionDef[] = [
     type: 'API',
     module: 'workschd',
     resource: 'POST|PUT|DELETE:/api/rbac/*',
-    defaultRoles: ['ADMIN', 'SUPER_ADMIN'],
+    defaultRoles: ['SUPER_ADMIN'],
   },
 ];
 
@@ -104,7 +104,7 @@ const configApis: PermissionDef[] = [
     type: 'API',
     module: 'workschd',
     resource: 'GET:/api/workschd/admin/config',
-    defaultRoles: ['ADMIN', 'SUPER_ADMIN'],
+    defaultRoles: ['SUPER_ADMIN'],
   },
   {
     code: 'workschd:api:config:write',
@@ -112,7 +112,7 @@ const configApis: PermissionDef[] = [
     type: 'API',
     module: 'workschd',
     resource: 'PUT|DELETE:/api/workschd/admin/config/:key',
-    defaultRoles: ['ADMIN', 'SUPER_ADMIN'],
+    defaultRoles: ['SUPER_ADMIN'],
   },
   {
     code: 'workschd:api:config:manage',
@@ -120,7 +120,7 @@ const configApis: PermissionDef[] = [
     type: 'API',
     module: 'workschd',
     resource: 'POST:/api/workschd/admin/config/*',
-    defaultRoles: ['ADMIN', 'SUPER_ADMIN'],
+    defaultRoles: ['SUPER_ADMIN'],
   },
 ];
 

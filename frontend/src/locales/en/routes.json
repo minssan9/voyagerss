@@ -45,6 +45,7 @@
     "platform": "Platform",
     "userPermissions": "Per-user module permissions",
     "billing": "Billing",
+    "profile": "Profile",
     "paymentsAdmin": "Consulting payments",
     "contentAdmin": "Consulting site text",
     "aviationCharts": "FAA charts",

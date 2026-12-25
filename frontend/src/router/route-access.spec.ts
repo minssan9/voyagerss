@@ -187,6 +187,34 @@ describe('decideRouteAccess', () => {
     expect(d).toEqual({ action: 'redirect', path: '/403' })
   })
 
+  it('blocks module admin from super-admin routes', () => {
+    const d = decideRouteAccess({
+      path: '/workschd/admin/config',
+      fullPath: '/workschd/admin/config',
+      whiteList: [],
+      matched: [{ meta: { requiresAuth: true, roles: ['ADMIN'], superAdminOnly: true } }],
+      storeAccessToken: 't',
+      cookieAccessToken: null,
+      accountRoles: [{ roleType: 'ADMIN' }],
+      rbacIsSuperAdmin: false
+    })
+    expect(d).toEqual({ action: 'redirect', path: '/403' })
+  })
+
+  it('allows super admin on super-admin routes', () => {
+    const d = decideRouteAccess({
+      path: '/workschd/admin/config',
+      fullPath: '/workschd/admin/config',
+      whiteList: [],
+      matched: [{ meta: { requiresAuth: true, roles: ['ADMIN'], superAdminOnly: true } }],
+      storeAccessToken: 't',
+      cookieAccessToken: null,
+      accountRoles: [{ roleType: 'ADMIN' }],
+      rbacIsSuperAdmin: true
+    })
+    expect(d).toEqual({ action: 'allow' })
+  })
+
   it('allows when user has required role', () => {
     const d = decideRouteAccess({
       path: '/workschd/admin/dashboard',

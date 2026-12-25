@@ -116,6 +116,7 @@ const routes: RouteRecordRaw[] = [
                     surface: 'admin',
                     ...workschdAccess,
                     roles: ['ADMIN', 'SUPER_ADMIN'],
+                    superAdminOnly: true,
                     rbacPermission: 'workschd:page:admin-config'
                 }
             },
@@ -128,6 +129,7 @@ const routes: RouteRecordRaw[] = [
                     surface: 'admin',
                     ...workschdAccess,
                     roles: ['ADMIN', 'SUPER_ADMIN'],
+                    superAdminOnly: true,
                     rbacPermission: 'workschd:page:admin-rbac'
                 },
                 redirect: { name: 'RbacRoles' },
@@ -141,6 +143,7 @@ const routes: RouteRecordRaw[] = [
                             titleKey: 'routes.rbacRoles',
                             surface: 'admin',
                             requiresAuth: true,
+                            superAdminOnly: true,
                             roles: ['ADMIN', 'SUPER_ADMIN']
                         }
                     },
@@ -153,6 +156,7 @@ const routes: RouteRecordRaw[] = [
                             titleKey: 'routes.rbacPermissions',
                             surface: 'admin',
                             requiresAuth: true,
+                            superAdminOnly: true,
                             roles: ['ADMIN', 'SUPER_ADMIN']
                         }
                     },
@@ -165,6 +169,7 @@ const routes: RouteRecordRaw[] = [
                             titleKey: 'routes.rbacRolePermissions',
                             surface: 'admin',
                             requiresAuth: true,
+                            superAdminOnly: true,
                             roles: ['ADMIN', 'SUPER_ADMIN']
                         }
                     },
@@ -177,6 +182,7 @@ const routes: RouteRecordRaw[] = [
                             titleKey: 'routes.rbacSubjectRoles',
                             surface: 'admin',
                             requiresAuth: true,
+                            superAdminOnly: true,
                             roles: ['ADMIN', 'SUPER_ADMIN']
                         }
                     }

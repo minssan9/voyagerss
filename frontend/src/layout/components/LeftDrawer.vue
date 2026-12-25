@@ -169,6 +169,7 @@ const projectSections = computed<ProjectSection[]>(() => {
           )
           if (!hasRole) return false
         }
+        if (child.meta?.superAdminOnly && !userStore.rbacProfile?.isSuperAdmin) return false
         return true
       })
       sections.push({

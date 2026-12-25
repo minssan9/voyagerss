@@ -14,6 +14,7 @@ import { ShopService } from './services/ShopService';
 import { AccountScheduleService } from './services/AccountScheduleService';
 import { StatisticsService } from './services/StatisticsService';
 import { SystemConfigService } from './services/SystemConfigService';
+import { IntegrationTestService } from './services/integration-test.service';
 import { FeedbackService } from './services/FeedbackService';
 
 import { AuthNestController } from './nest-controllers/auth.controller';
@@ -52,6 +53,7 @@ import { FeedbackNestController } from './nest-controllers/feedback.controller';
     AccountScheduleService,
     StatisticsService,
     SystemConfigService,
+    IntegrationTestService,
     FeedbackService,
     TaskOwnerGuard,
     TeamOwnerGuard,

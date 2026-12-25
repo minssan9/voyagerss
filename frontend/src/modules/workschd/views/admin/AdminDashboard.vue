@@ -292,13 +292,16 @@
             <div class="text-h6 q-mb-md">{{ t('admin.adminMenu') }}</div>
             <div class="row q-gutter-sm">
               <q-btn
+                v-if="isSuperAdmin"
                 outline color="primary" icon="admin_panel_settings" :label="t('admin.rbacManage')"
                 @click="router.push('/workschd/admin/rbac')"
               />
               <q-btn
+                v-if="isSuperAdmin"
                 outline color="grey-7" icon="settings" :label="t('admin.systemSettings')"
                 @click="router.push('/workschd/admin/config')"
               />
+              <div v-if="!isSuperAdmin" class="text-caption text-grey-7">{{ t('admin.moduleAdminHint') }}</div>
             </div>
           </q-card-section>
         </q-card>
@@ -315,10 +318,15 @@ import { useRouter } from 'vue-router'
 import { useQuasar } from 'quasar'
 import { formatDistanceToNow } from 'date-fns'
 import apiStatistics, { DashboardStatistics, RecentActivity } from '@/modules/workschd/api/api-statistics'
+import { useUserStore } from '@/stores/common/store_user'
 
 const { t } = useI18n()
 const router = useRouter()
 const $q = useQuasar()
+const userStore = useUserStore()
+const isSuperAdmin = computed(() =>
+  Boolean(userStore.rbacProfile?.roles?.some((role) => role.code === 'SUPER_ADMIN'))
+)
 
 const loading = ref(false)
 
