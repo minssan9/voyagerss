@@ -4,7 +4,6 @@ import { PrismaClient as AiprClient } from '@prisma/client-aipr';
 import { PrismaClient as RbacClient } from '@prisma/client-rbac';
 import { PrismaClient as CommonClient } from '@prisma/client-common';
 import { PrismaClient as ConsultingClient } from '@prisma/client-consulting';
-import { PrismaClient as AssetClient } from '@prisma/client-asset';
 
 export const workschdPrisma = new WorkschdClient();
 export const aviationPrisma = new AviationClient();
@@ -12,4 +11,3 @@ export const aiprPrisma = new AiprClient();
 export const rbacPrisma = new RbacClient();
 export const commonPrisma = new CommonClient();
 export const consultingPrisma = new ConsultingClient();
-export const assetPrisma = new AssetClient();
