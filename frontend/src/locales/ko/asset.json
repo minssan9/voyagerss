@@ -1,0 +1,61 @@
+{
+  "asset": {
+    "title": "증권 계좌 모니터링",
+    "subtitle": "토스증권 일별 스냅샷 기준",
+    "sync": "지금 수집",
+    "synced": "{accounts}개 계좌, {holdings}개 종목 수집 완료",
+    "empty": "아직 수집된 스냅샷이 없습니다. '지금 수집'을 눌러 주세요.",
+    "asOf": "기준일 {date}",
+    "totalAsset": "총자산",
+    "marketValue": "평가금액",
+    "cash": "예수금",
+    "profit": "누적손익",
+    "dailyProfit": "일간손익",
+    "trend": "자산 추이",
+    "allocation": "종목 비중",
+    "holdings": "보유종목",
+    "others": "기타",
+    "col": {
+      "name": "종목",
+      "quantity": "수량",
+      "avgPrice": "평균단가",
+      "lastPrice": "현재가",
+      "marketValueKrw": "평가(원)",
+      "weight": "비중",
+      "profitRate": "수익률",
+      "dailyProfitRate": "일간"
+    },
+    "principal": "원금(매입+예수금)",
+    "testNotify": "알림 테스트",
+    "testNotifyResult": "알림 테스트 발송 결과",
+    "channel": {
+      "sent": "발송됨",
+      "skipped": "미설정",
+      "failed": "실패"
+    },
+    "my": {
+      "title": "내 토스증권 계좌",
+      "subtitle": "내 Open API 키로 실시간 조회 · 키는 이 기기에만 암호화 저장",
+      "guide": "키 발급·연결 가이드",
+      "apply": "토스증권에서 키 신청",
+      "setupTitle": "토스증권 Open API 키 연결",
+      "clientId": "client_id",
+      "clientSecret": "client_secret",
+      "passphrase": "잠금 비밀번호",
+      "passphraseHint": "이 기기에서 키를 암호화하는 데 쓰며 서버로 전송되지 않습니다 (8자 이상)",
+      "passphraseConfirm": "잠금 비밀번호 확인",
+      "mismatch": "비밀번호가 일치하지 않습니다",
+      "required": "필수 입력입니다",
+      "tooShort": "8자 이상 입력하세요",
+      "saveAndConnect": "확인 후 저장",
+      "unlockTitle": "잠금 해제",
+      "unlock": "잠금 해제",
+      "wrongPassphrase": "비밀번호가 올바르지 않습니다",
+      "lock": "잠금",
+      "refresh": "새로고침",
+      "forget": "이 기기에서 키 삭제",
+      "forgetConfirm": "저장된 키를 삭제합니다. 다시 연결하려면 키를 새로 입력해야 합니다.",
+      "deviceOnly": "키는 브라우저에 AES-GCM으로 암호화되어 저장됩니다. 서버는 조회 요청을 중계만 하고 키를 저장하지 않습니다. 비밀번호를 잊으면 복구할 수 없습니다."
+    }
+  }
+}
