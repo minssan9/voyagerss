@@ -118,4 +118,18 @@ describe('RbacService', () => {
       await expect(service.isAdmin('identity-user-abc')).resolves.toBe(true);
     });
   });
+
+  describe('isSuperAdmin', () => {
+    it('returns true only for SUPER_ADMIN', async () => {
+      (rbac.subjectRole.findMany as jest.Mock).mockResolvedValue([
+        { role: { code: 'ADMIN' } },
+      ]);
+      await expect(service.isSuperAdmin('identity-user-abc')).resolves.toBe(false);
+
+      (rbac.subjectRole.findMany as jest.Mock).mockResolvedValue([
+        { role: { code: 'SUPER_ADMIN' } },
+      ]);
+      await expect(service.isSuperAdmin('identity-user-abc')).resolves.toBe(true);
+    });
+  });
 });

@@ -15,6 +15,8 @@ export interface EffectiveRouteMeta {
   loginPath: string | undefined
   /** RBAC permission code required to access this page (e.g. 'workschd:page:admin-rbac') */
   rbacPermission: string | undefined
+  /** Top-level system admin only */
+  requiresSuperAdmin: boolean
 }
 
 export const MODULE_LANDING_PATHS: Record<string, string> = {
@@ -55,6 +57,7 @@ export function getEffectiveMeta(matched: readonly MatchedWithMeta[]): Effective
   let requiredRoles: string[] | undefined
   let loginPath: string | undefined
   let rbacPermission: string | undefined
+  let requiresSuperAdmin = false
 
   for (const m of matched) {
     const meta = m.meta as Record<string, unknown> | undefined
@@ -63,6 +66,7 @@ export function getEffectiveMeta(matched: readonly MatchedWithMeta[]): Effective
     if (meta.requiresAuth === true) requiresAuth = true
     if (meta.adminAuth === true) adminAuth = true
     if (meta.integrated === true) integrated = true
+    if (meta.requiresSuperAdmin === true) requiresSuperAdmin = true
     if (typeof meta.loginPath === 'string' && meta.loginPath.length > 0) {
       loginPath = meta.loginPath
     }
@@ -75,7 +79,7 @@ export function getEffectiveMeta(matched: readonly MatchedWithMeta[]): Effective
     }
   }
 
-  return { public: publicMeta, requiresAuth, adminAuth, integrated, requiredRoles, loginPath, rbacPermission }
+  return { public: publicMeta, requiresAuth, adminAuth, integrated, requiredRoles, loginPath, rbacPermission, requiresSuperAdmin }
 }
 
 export function userRoleTypes(
@@ -133,6 +137,8 @@ export function decideRouteAccess(input: {
   rbacModules?: readonly string[]
   /** Platform admin flag from GET /api/rbac/me */
   rbacIsAdmin?: boolean
+  /** SUPER_ADMIN role from GET /api/rbac/me */
+  rbacIsSuperAdmin?: boolean
 }): RouteAccessDecision {
   const meta = getEffectiveMeta(input.matched)
 
@@ -186,6 +192,9 @@ export function decideRouteAccess(input: {
     if (meta.requiredRoles?.length && !userHasAnyRequiredRole(input.accountRoles, meta.requiredRoles)) {
       return { action: 'redirect', path: '/403' }
     }
+    if (meta.requiresSuperAdmin && !input.rbacIsSuperAdmin) {
+      return { action: 'redirect', path: '/403' }
+    }
     return { action: 'allow' }
   }
 
@@ -204,8 +213,12 @@ export function decideRouteAccess(input: {
     }
   }
 
+  if (meta.requiresSuperAdmin && !input.rbacIsSuperAdmin) {
+    return { action: 'redirect', path: '/403' }
+  }
+
   // RBAC page permission check (when the route declares meta.rbacPermission)
-  if (meta.rbacPermission && input.rbacPagePermissions?.length) {
+  if (!meta.requiresSuperAdmin && meta.rbacPermission && input.rbacPagePermissions?.length) {
     if (!input.rbacPagePermissions.includes(meta.rbacPermission)) {
       return { action: 'redirect', path: '/403' }
     }

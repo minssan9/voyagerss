@@ -20,7 +20,7 @@ model Role {
   subjectRoles    SubjectRole[]
 
   createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
 
   @@map("role")
 }
@@ -37,7 +37,7 @@ model Permission {
   rolePermissions RolePermission[]
 
   createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
 
   @@index([module], map: "idx_permission_module")
   @@index([type], map: "idx_permission_type")

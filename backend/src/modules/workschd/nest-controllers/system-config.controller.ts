@@ -1,15 +1,19 @@
-import { Controller, Get, Post, Put, Delete, Param, Body, Query, UseGuards, HttpCode } from '@nestjs/common';
+import { BadRequestException, Controller, Get, Post, Put, Delete, Param, Body, Query, UseGuards, HttpCode } from '@nestjs/common';
 import { SystemConfigService } from '../services/SystemConfigService';
+import { IntegrationTestService } from '../services/integration-test.service';
 import { JwtAuthGuard } from '../guards/jwt-auth.guard';
-import { RolesGuard } from '../guards/roles.guard';
-import { Roles } from '../decorators/roles.decorator';
+import { RbacGuard } from '../../rbac/guards/rbac.guard';
+import { RequireSuperAdmin } from '../../rbac/decorators/require-super-admin.decorator';
 import { CurrentUser, AuthUser } from '../decorators/user.decorator';
 
 @Controller('workschd/admin/config')
-@UseGuards(JwtAuthGuard, RolesGuard)
-@Roles('ADMIN')
+@UseGuards(JwtAuthGuard, RbacGuard)
+@RequireSuperAdmin()
 export class SystemConfigNestController {
-  constructor(private readonly svc: SystemConfigService) {}
+  constructor(
+    private readonly svc: SystemConfigService,
+    private readonly integrations: IntegrationTestService,
+  ) {}
 
   @Get('categories')
   async getCategories() {
@@ -45,9 +49,20 @@ export class SystemConfigNestController {
     @Body() body: { categories?: string[] },
     @CurrentUser() user: AuthUser,
   ) {
-    const categories = body?.categories?.length ? body.categories : ['finance', 'primary_data'];
+    const categories = body?.categories?.length ? body.categories : [];
     const created = await this.svc.ensureCatalogKeys(categories, user.email);
     return { message: 'Catalog keys ensured', created };
+  }
+
+  @Get('integrations')
+  listIntegrations() {
+    return { data: this.integrations.list() };
+  }
+
+  @Post('integrations/:id/test')
+  @HttpCode(200)
+  async testIntegration(@Param('id') id: string, @CurrentUser() user: AuthUser) {
+    return { data: await this.integrations.test(id, user.email) };
   }
 
   @Get(':key')
@@ -62,6 +77,12 @@ export class SystemConfigNestController {
     @Body() body: any,
     @CurrentUser() user: AuthUser,
   ) {
+    if (!key.startsWith('SMTP_')) {
+      throw new BadRequestException('Only SMTP settings can be changed here; other keys come from env');
+    }
+    if (key === 'SMTP_PASS' && !String(body?.value ?? '').trim()) {
+      return { message: 'SMTP_PASS unchanged' };
+    }
     const { value, isEncrypted, description, category } = body;
     await this.svc.upsertConfig(key, String(value), { isEncrypted, description, category }, user.email);
     return { message: `Config "${key}" saved successfully` };
@@ -69,6 +90,9 @@ export class SystemConfigNestController {
 
   @Delete(':key')
   async deleteConfig(@Param('key') key: string) {
+    if (!key.startsWith('SMTP_')) {
+      throw new BadRequestException('Only SMTP settings can be deleted here');
+    }
     await this.svc.deleteConfig(key);
     return { message: `Config "${key}" deleted successfully` };
   }

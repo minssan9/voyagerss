@@ -1,5 +1,6 @@
 /**
- * Seed script: populate system_config table from current .env values.
+ * Legacy seed: copy current .env values into system_config as fallback rows.
+ * Runtime reads process.env first; DB is used only when the env key is absent.
  * Idempotent — runs upsert so existing DB values are preserved unless --force flag is passed.
  *
  * Usage:
@@ -91,6 +92,13 @@ export const SEED_KEYS: SeedEntry[] = [
   // Telegram
   { key: 'TELEGRAM_BOT_TOKEN',     category: 'telegram', description: 'Telegram 봇 토큰' },
   { key: 'TELEGRAM_WEBHOOK_URL',   category: 'telegram', description: 'Telegram 웹훅 URL' },
+  { key: 'TELEGRAM_BOT_USERNAME',  category: 'telegram', description: 'Telegram 봇 username (@ 없이). 비우면 getMe로 조회' },
+  // DART 임원·주요주주 공시 알림
+  { key: 'DART_OFFICER_ALERT_ENABLED',  category: 'dart_alert', description: 'DART 임원·주요주주 알림 스케줄러 (true/false, 기본 true)' },
+  { key: 'DART_OFFICER_ALERT_CRON',     category: 'dart_alert', description: 'DART 알림 cron (기본 매일 20:00)' },
+  { key: 'DART_OFFICER_ALERT_TIMEZONE', category: 'dart_alert', description: 'DART 알림 타임존 (기본 Asia/Seoul)' },
+  { key: 'DART_OFFICER_LOOKBACK_DAYS',  category: 'dart_alert', description: 'DART 조회 일수 (기본 1, 당일 포함)' },
+  { key: 'DART_OFFICER_MAX_PAGES',      category: 'dart_alert', description: 'DART list.json 최대 페이지 (기본 20)' },
   // AI
   { key: 'GEMINI_API_KEY',         category: 'ai',       description: 'Google Gemini API 키' },
   { key: 'CLAUDE_API_KEY',         category: 'ai',       description: 'Anthropic Claude API 키' },

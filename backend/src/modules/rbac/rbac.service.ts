@@ -103,6 +103,14 @@ export class RbacService {
     );
   }
 
+  async isSuperAdmin(subjectId: string): Promise<boolean> {
+    const subjectRoles = await this.rbac.subjectRole.findMany({
+      where: { subjectId },
+      include: { role: true },
+    });
+    return subjectRoles.some((sr) => sr.role.code === 'SUPER_ADMIN');
+  }
+
   async getMeProfile(identityUserId: string): Promise<RbacMeProfile> {
     const subjectRoles = await this.rbac.subjectRole.findMany({
       where: { subjectId: identityUserId },

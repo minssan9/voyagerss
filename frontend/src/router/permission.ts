@@ -82,7 +82,7 @@ export function setupRouterGuards(router: Router) {
         }
       }
 
-      if (hasMain && (quickMeta.integrated || !userStore.rbacProfile)) {
+      if (hasMain && (quickMeta.integrated || quickMeta.requiresSuperAdmin || !userStore.rbacProfile)) {
         try {
           await userStore.fetchRbacProfile()
         } catch (e) {
@@ -102,7 +102,8 @@ export function setupRouterGuards(router: Router) {
         rbacModules: import.meta.env.DEV
           ? ['workschd', 'aviation', 'aipr', 'vision']
           : userStore.rbacProfile?.modules,
-        rbacIsAdmin: import.meta.env.DEV ? true : userStore.rbacProfile?.isAdmin
+        rbacIsAdmin: import.meta.env.DEV ? true : userStore.rbacProfile?.isAdmin,
+        rbacIsSuperAdmin: Boolean(userStore.rbacProfile?.roles?.some((role) => role.code === 'SUPER_ADMIN'))
       })
 
       if (decision.action === 'allow') {

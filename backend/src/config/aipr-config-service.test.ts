@@ -36,6 +36,7 @@ describe('aiprConfigService', () => {
   });
 
   it('should encrypt AIPR sensitive keys on set', async () => {
+    delete process.env.ANTHROPIC_API_KEY;
     process.env.CONFIG_ENCRYPTION_KEY = 'test-encryption-key-32chars-min';
     (commonPrisma.systemConfig.upsert as jest.Mock).mockResolvedValue({});
 

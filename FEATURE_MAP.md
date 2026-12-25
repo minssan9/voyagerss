@@ -88,6 +88,7 @@
 ## 계정 프로필
 - Route: `/account/profile`
 - Page: `frontend/src/views/common/account/AccountProfile.vue`
+- Selectors: [data-testid=notify-channel-email], [data-testid=notify-channel-slack], [data-testid=notify-channel-telegram]
 
 ## 계정 결제 관리
 - Route: `/account/billing`
@@ -188,6 +189,11 @@
 - Route: `/workschd/admin/dashboard`
 - Page: `frontend/src/modules/workschd/views/admin/AdminDashboard.vue`
 - Selectors: [data-testid=admin-dashboard]
+
+## 시스템 설정
+- Route: `/workschd/admin/config`
+- Page: `frontend/src/modules/workschd/views/admin/SystemConfigAdminPage.vue`
+- Selectors: [data-testid=admin-system-config], [data-testid=admin-config-tab-integrations], [data-testid=admin-config-tab-collection], [data-testid=admin-config-tab-site], [data-testid=admin-config-tab-payment], [data-testid=admin-config-tab-security], [data-testid=admin-smtp-save], [data-testid=admin-integration-test-smtp]
 
 ## 권한 진입
 - Route: `/workschd/admin/rbac`

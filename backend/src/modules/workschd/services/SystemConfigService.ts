@@ -4,6 +4,16 @@ import { configService, ConfigSetOptions } from '../../../config/config-service'
 import { SEED_KEYS } from '../../../config/seed-config';
 import { WORKSCHD_SENSITIVE_KEYS } from '../../../config/sensitive-keys';
 
+const HIDDEN_KEYS = new Set(['MFA_ENCRYPTION_KEY']);
+
+export function publicConfigValue(key: string, value: string | undefined): string {
+  if (key === 'SMTP_USER') return value ?? '';
+  if (WORKSCHD_SENSITIVE_KEYS.has(key) || key.startsWith('JWT_') || HIDDEN_KEYS.has(key)) {
+    return value ? '********' : '';
+  }
+  return value ?? '';
+}
+
 export interface ConfigListItem {
   key: string;
   isEncrypted: boolean;
@@ -46,20 +56,21 @@ export class SystemConfigService {
 
   async getConfig(key: string): Promise<ConfigDetailItem | null> {
     const row = await prisma.systemConfig.findUnique({ where: { key } });
-    if (!row) return null;
+    const value = configService.get(key);
+    if (!row && value === undefined) return null;
 
-    // Return the decrypted value from the in-memory cache (already decrypted by ConfigService)
-    const value = configService.get(key) ?? '';
+    const seed = SEED_KEYS.find((entry) => entry.key === key);
+    const now = new Date();
 
     return {
-      key: row.key,
-      value,
-      isEncrypted: row.isEncrypted,
-      description: row.description,
-      category: row.category,
-      updatedBy: row.updatedBy,
-      updatedAt: row.updatedAt,
-      createdAt: row.createdAt,
+      key,
+      value: publicConfigValue(key, value),
+      isEncrypted: row?.isEncrypted ?? WORKSCHD_SENSITIVE_KEYS.has(key),
+      description: row?.description ?? seed?.description ?? null,
+      category: row?.category ?? seed?.category ?? 'general',
+      updatedBy: row?.updatedBy ?? null,
+      updatedAt: row?.updatedAt ?? now,
+      createdAt: row?.createdAt ?? now,
     };
   }
 
@@ -94,7 +105,12 @@ export class SystemConfigService {
       categories && categories.length > 0
         ? new Set(categories.map((c) => c.trim()).filter(Boolean))
         : null;
-    return SEED_KEYS.filter((entry) => !catSet || catSet.has(entry.category)).map((entry) => ({
+    return SEED_KEYS.filter((entry) => {
+      if (HIDDEN_KEYS.has(entry.key) || entry.key === 'JWT_SECRET' || entry.key === 'JWT_ACCESS_SECRET' || entry.key === 'JWT_REFRESH_SECRET') {
+        return false;
+      }
+      return !catSet || catSet.has(entry.category);
+    }).map((entry) => ({
       key: entry.key,
       category: entry.category,
       description: entry.description,
@@ -106,6 +122,7 @@ export class SystemConfigService {
     const catSet = new Set(categories.map((c) => c.trim()).filter(Boolean));
     let created = 0;
     for (const entry of SEED_KEYS) {
+      if (HIDDEN_KEYS.has(entry.key) || entry.key === 'JWT_SECRET' || entry.key === 'JWT_ACCESS_SECRET' || entry.key === 'JWT_REFRESH_SECRET') continue;
       if (catSet.size > 0 && !catSet.has(entry.category)) continue;
       const existing = await prisma.systemConfig.findUnique({ where: { key: entry.key } });
       if (existing) continue;
@@ -121,12 +138,11 @@ export class SystemConfigService {
   }
 
   async getPublicFrontendConfig(): Promise<Record<string, string>> {
-    const rows = await prisma.systemConfig.findMany({
-      where: { category: 'frontend' },
-      select: { key: true },
-    });
     return Object.fromEntries(
-      rows.map((r) => [r.key, configService.get(r.key) ?? ''])
+      SEED_KEYS.filter((entry) => entry.category === 'frontend').map((entry) => [
+        entry.key,
+        configService.get(entry.key) ?? '',
+      ])
     );
   }
 }

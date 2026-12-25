@@ -46,8 +46,14 @@ export abstract class BaseDbConfigService {
   }
 
   get(key: string, defaultValue?: string): string | undefined {
-    if (this.cache.has(key)) return this.cache.get(key);
+    if (key.startsWith('SMTP_')) {
+      const cached = this.cache.get(key);
+      if (cached) return cached;
+      if (process.env[key] !== undefined) return process.env[key];
+      return defaultValue;
+    }
     if (process.env[key] !== undefined) return process.env[key];
+    if (this.cache.has(key)) return this.cache.get(key);
     return defaultValue;
   }
 

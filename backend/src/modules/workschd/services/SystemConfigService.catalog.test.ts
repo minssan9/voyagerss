@@ -1,4 +1,4 @@
-import { SystemConfigService } from './SystemConfigService';
+import { publicConfigValue, SystemConfigService } from './SystemConfigService';
 
 describe('SystemConfigService catalog', () => {
   const svc = new SystemConfigService();
@@ -20,5 +20,20 @@ describe('SystemConfigService catalog', () => {
       expect(item).toBeDefined();
       expect(item?.isSecret).toBe(false);
     }
+  });
+
+  it('omits jwt signing secrets from the catalog', () => {
+    const keys = new Set(svc.getCatalog().map((i) => i.key));
+    expect(keys.has('JWT_SECRET')).toBe(false);
+    expect(keys.has('MFA_ENCRYPTION_KEY')).toBe(false);
+    expect(keys.has('SMTP_HOST')).toBe(true);
+    expect(keys.has('TELEGRAM_BOT_TOKEN')).toBe(true);
+  });
+
+  it('masks secrets and keeps SMTP_USER visible', () => {
+    expect(publicConfigValue('DART_API_KEY', 'secret')).toBe('********');
+    expect(publicConfigValue('SMTP_PASS', 'secret')).toBe('********');
+    expect(publicConfigValue('SMTP_USER', 'mail@example.com')).toBe('mail@example.com');
+    expect(publicConfigValue('SMTP_HOST', 'smtp.gmail.com')).toBe('smtp.gmail.com');
   });
 });

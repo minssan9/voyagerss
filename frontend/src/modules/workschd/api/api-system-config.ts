@@ -46,3 +46,25 @@ export async function saveConfigValue(
 export async function reloadSystemConfig(): Promise<void> {
   await service.post('/workschd/admin/config/reload');
 }
+
+export interface IntegrationStatus {
+  id: string;
+  configured: boolean;
+  source: 'db' | 'env' | 'mixed';
+}
+
+export interface IntegrationTestResult {
+  id: string;
+  ok: boolean;
+  message: string;
+}
+
+export async function fetchIntegrations(): Promise<IntegrationStatus[]> {
+  const res = await service.get<{ data: IntegrationStatus[] }>('/workschd/admin/config/integrations');
+  return res.data.data;
+}
+
+export async function testIntegration(id: string): Promise<IntegrationTestResult> {
+  const res = await service.post<{ data: IntegrationTestResult }>(`/workschd/admin/config/integrations/${encodeURIComponent(id)}/test`);
+  return res.data.data;
+}

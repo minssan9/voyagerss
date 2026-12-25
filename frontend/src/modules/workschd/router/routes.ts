@@ -113,6 +113,7 @@ const routes: RouteRecordRaw[] = [
                     requiresAuth: true,
                     loginPath: '/login?service=workschd',
                     roles: ['ADMIN'],
+                    requiresSuperAdmin: true,
                     rbacPermission: 'workschd:page:admin-config'
                 }
             },
@@ -126,6 +127,7 @@ const routes: RouteRecordRaw[] = [
                     requiresAuth: true,
                     loginPath: '/login?service=workschd',
                     roles: ['ADMIN'],
+                    requiresSuperAdmin: true,
                     rbacPermission: 'workschd:page:admin-rbac'
                 },
                 redirect: { name: 'RbacRoles' },
@@ -139,6 +141,7 @@ const routes: RouteRecordRaw[] = [
                             titleKey: 'routes.rbacRoles',
                             surface: 'admin',
                             requiresAuth: true,
+                            requiresSuperAdmin: true,
                             roles: ['ADMIN']
                         }
                     },
@@ -151,6 +154,7 @@ const routes: RouteRecordRaw[] = [
                             titleKey: 'routes.rbacPermissions',
                             surface: 'admin',
                             requiresAuth: true,
+                            requiresSuperAdmin: true,
                             roles: ['ADMIN']
                         }
                     },
@@ -163,6 +167,7 @@ const routes: RouteRecordRaw[] = [
                             titleKey: 'routes.rbacRolePermissions',
                             surface: 'admin',
                             requiresAuth: true,
+                            requiresSuperAdmin: true,
                             roles: ['ADMIN']
                         }
                     },
@@ -175,6 +180,7 @@ const routes: RouteRecordRaw[] = [
                             titleKey: 'routes.rbacSubjectRoles',
                             surface: 'admin',
                             requiresAuth: true,
+                            requiresSuperAdmin: true,
                             roles: ['ADMIN']
                         }
                     }

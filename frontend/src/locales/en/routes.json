@@ -43,6 +43,7 @@
     "description": "Voyagerss — manage schedules, finance, aviation, and auto-PR in one platform.",
     "platform": "Platform",
     "billing": "Billing",
+    "profile": "Profile",
     "paymentsAdmin": "Consulting payments",
     "contentAdmin": "Consulting site text",
     "aviationCharts": "FAA charts",
