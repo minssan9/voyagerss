@@ -4,8 +4,8 @@
       <div>
         <h4 class="q-my-none">{{ t('asset.my.title') }}</h4>
         <p class="text-grey-7 q-mb-none">{{ t('asset.my.subtitle') }}</p>
-        <q-btn flat dense no-caps color="primary" icon="help_outline" :label="t('asset.my.guide')" href="/guides/toss-open-api.html" target="_blank" rel="noopener" data-test="toss-guide" />
-        <q-btn flat dense no-caps color="primary" icon="open_in_new" :label="t('asset.my.apply')" href="https://www.tossinvest.com" target="_blank" rel="noopener noreferrer" data-test="toss-apply" />
+        <q-btn flat dense no-caps icon="help_outline" :label="t('asset.my.guide')" href="/guides/toss-open-api.html" target="_blank" rel="noopener" data-test="toss-guide" />
+        <q-btn flat dense no-caps icon="open_in_new" :label="t('asset.my.apply')" href="https://www.tossinvest.com" target="_blank" rel="noopener noreferrer" data-test="toss-apply" />
       </div>
       <div v-if="snapshots" class="row q-gutter-sm">
         <q-btn outline color="primary" icon="lock" :label="t('asset.my.lock')" data-test="toss-lock" @click="lock" />
@@ -25,7 +25,7 @@
 
       <q-form v-else class="q-gutter-md" data-test="toss-unlock-form" @submit="unlock">
         <div class="text-subtitle1">{{ t('asset.my.unlockTitle') }}</div>
-        <q-input v-model="passphrase" outlined type="password" :label="t('asset.my.passphrase')" autocomplete="current-password" :rules="[required]" autofocus data-test="toss-unlock-passphrase" />
+        <q-input v-model="passphrase" outlined type="password" :label="t('asset.my.passphrase')" autocomplete="current-password" autofocus data-test="toss-unlock-passphrase" />
         <div class="row justify-between items-center">
           <q-btn flat color="negative" :label="t('asset.my.forget')" data-test="toss-forget" @click="forget" />
           <q-btn type="submit" color="primary" :label="t('asset.my.unlock')" :loading="busy" data-test="toss-unlock-submit" />
@@ -81,7 +81,7 @@ const passphrase = ref('')
 const passphrase2 = ref('')
 
 const required = (v: string) => !!v || t('asset.my.required')
-const minLen = (v: string) => (v?.length ?? 0) >= 8 || t('asset.my.tooShort')
+const minLen = (v: string) => !v || v.length >= 4 || t('asset.my.tooShort')
 const won = (n: number) => `${Math.round(n).toLocaleString('ko-KR')}원`
 const pct = (r: number) => `${r >= 0 ? '+' : ''}${(r * 100).toFixed(2)}%`
 const tone = (n: number) => (n > 0 ? 'text-red-7' : n < 0 ? 'text-blue-7' : '')
@@ -134,6 +134,17 @@ const unlock = () =>
   })
 
 const refresh = () => withBusy(fetchSummary)
+
+// 잠금 비밀번호 없이 저장한 경우 바로 연결
+if (stored.value) {
+  tossVault
+    .load(userKey.value, '')
+    .then((c) => {
+      creds = c
+      return withBusy(fetchSummary)
+    })
+    .catch(() => {})
+}
 
 function lock() {
   creds = token = null

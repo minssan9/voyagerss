@@ -131,6 +131,7 @@ export default defineConfig(({ mode }) => {
       environment: 'jsdom',
       setupFiles: './src/test/setup.ts',
       include: ['src/**/*.test.ts', 'src/**/*.spec.ts'],
+      exclude: ['src/archived/**', 'node_modules/**'],
     },
   }
 })

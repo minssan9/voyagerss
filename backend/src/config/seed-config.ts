@@ -92,14 +92,6 @@ export const SEED_KEYS: SeedEntry[] = [
   { key: 'TELEGRAM_BOT_TOKEN',     category: 'telegram', description: 'Telegram 봇 토큰' },
   { key: 'TELEGRAM_WEBHOOK_URL',   category: 'telegram', description: 'Telegram 웹훅 URL' },
   // Asset (토스증권 Open API)
-  { key: 'TOSS_CLIENT_ID',         category: 'asset',    description: '토스증권 Open API client_id (WTS > 설정 > Open API)' },
-  { key: 'TOSS_CLIENT_SECRET',     category: 'asset',    description: '토스증권 Open API client_secret' },
-  { key: 'ASSET_SYNC_ENABLED',     category: 'asset',    description: '계좌 스냅샷 스케줄러 활성화 (true/false)' },
-  { key: 'ASSET_SYNC_CRON',        category: 'asset',    description: '계좌 스냅샷 cron (기본 40 15 * * 1-5, Asia/Seoul)' },
-  { key: 'ASSET_TELEGRAM_CHAT_ID', category: 'asset',    description: '계좌 알림 Telegram chat_id (기존 TELEGRAM_BOT_TOKEN 봇으로 발송)' },
-  { key: 'ASSET_SLACK_WEBHOOK_URL', category: 'asset',   description: '계좌 알림 Slack 웹훅 (비우면 공용 SLACK_WEBHOOK_URL 사용)' },
-  { key: 'ASSET_ALERT_LOSS_RATE',  category: 'asset',    description: '종목 누적 손실률 알림 임계치 (기본 -0.1 = -10%)' },
-  { key: 'ASSET_ALERT_DAILY_RATE', category: 'asset',    description: '종목 일간 등락률 알림 임계치 절대값 (기본 0.05 = 5%)' },
   // AI
   { key: 'GEMINI_API_KEY',         category: 'ai',       description: 'Google Gemini API 키' },
   { key: 'CLAUDE_API_KEY',         category: 'ai',       description: 'Anthropic Claude API 키' },
