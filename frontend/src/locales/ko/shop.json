@@ -1,0 +1,64 @@
+{
+  "shop": {
+    "meta": {
+      "title": "3D 모델 & 조립 키트",
+      "description": "3D 설계 파일과 조립에 필요한 부품 키트"
+    },
+    "error": "요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.",
+    "list": {
+      "title": "3D 모델 & 조립 키트",
+      "lead": "설계 파일과 부품 키트를 함께 받아 직접 조립해 보세요.",
+      "empty": "준비 중인 상품이 없습니다.",
+      "from": "{price}부터"
+    },
+    "product": {
+      "back": "전체 상품",
+      "notFound": "상품을 찾을 수 없습니다.",
+      "image": "이미지 {n}",
+      "soldOut": "품절",
+      "inStock": "재고 {n}개",
+      "buySoon": "결제 준비 중",
+      "description": "상세 설명",
+      "specs": "사양",
+      "bom": "부품 목록",
+      "part": "부품",
+      "qty": "수량",
+      "spec": "규격",
+      "files": "포함 파일",
+      "file": "파일",
+      "format": "포맷",
+      "version": "버전",
+      "license": "라이선스"
+    },
+    "admin": {
+      "title": "3D 상점 상품",
+      "new": "상품 추가",
+      "edit": "상품 수정",
+      "back": "목록",
+      "save": "저장",
+      "saved": "저장했습니다",
+      "slugHint": "영문 소문자, 숫자, 하이픈",
+      "sortOrder": "정렬 순서",
+      "name": "상품명",
+      "summary": "요약",
+      "description": "설명",
+      "images": "이미지 URL",
+      "imagesHint": "한 줄에 하나, https:// 또는 / 로 시작",
+      "specs": "사양",
+      "bom": "부품 목록",
+      "files": "포함 파일",
+      "variants": "구성",
+      "addVariant": "구성 추가",
+      "kind": "종류",
+      "active": "판매",
+      "stock": "재고",
+      "weight": "무게(g)",
+      "noVariants": "구성이 없습니다. 판매하려면 하나 이상 추가하세요.",
+      "col": {
+        "name": "상품명",
+        "status": "상태",
+        "variants": "구성 (SKU 가격 · 재고)"
+      }
+    }
+  }
+}
