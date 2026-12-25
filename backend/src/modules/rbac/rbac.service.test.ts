@@ -112,6 +112,18 @@ describe('RbacService', () => {
     });
   });
 
+  describe('listSubjectRoles', () => {
+    it('hides roles parked under off: subject ids', async () => {
+      (rbac.subjectRole.findMany as jest.Mock).mockResolvedValue([]);
+      await service.listSubjectRoles();
+      expect(rbac.subjectRole.findMany).toHaveBeenCalledWith({
+        where: { NOT: { subjectId: { startsWith: 'off:' } } },
+        include: { role: true },
+        orderBy: [{ module: 'asc' }, { subjectId: 'asc' }],
+      });
+    });
+  });
+
   describe('isAdmin', () => {
     it('returns true when subject has ADMIN or SUPER_ADMIN role in any module', async () => {
       (rbac.subjectRole.findMany as jest.Mock).mockResolvedValue([

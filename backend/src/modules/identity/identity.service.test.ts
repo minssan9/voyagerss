@@ -44,6 +44,7 @@ const identityPrisma = {
 
 const rbacAssignment = {
   assignDefaultWorkschdViewer: jest.fn(),
+  hasParkedRoles: jest.fn().mockResolvedValue(false),
 } as unknown as RbacAssignmentService;
 
 const workschd = workschdPrisma as jest.Mocked<typeof workschdPrisma>;
@@ -158,6 +159,22 @@ describe('IdentityService', () => {
       expect(workschd.account.create).not.toHaveBeenCalled();
       expect(identityPrisma.moduleLink.create).not.toHaveBeenCalled();
       expect(result.tokens.accessToken).toBe('mock-token');
+    });
+
+    it('does not re-subscribe a user whose WorkSchd was turned off', async () => {
+      (identityPrisma.moduleLink.findUnique as jest.Mock)
+        .mockResolvedValueOnce(null)
+        .mockResolvedValueOnce({ subjectId: '2' });
+      (rbacAssignment.hasParkedRoles as jest.Mock).mockResolvedValue(true);
+      (workschd.account.findFirst as jest.Mock).mockResolvedValue({ accountId: 2 });
+
+      const linked = await service.linkExistingWorkschdAccount('user-1', {
+        email: 'member@example.com',
+        username: 'member',
+      });
+
+      expect(linked).toBeNull();
+      expect(identityPrisma.moduleLink.create).not.toHaveBeenCalled();
     });
   });
 

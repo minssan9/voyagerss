@@ -5,6 +5,8 @@ import { workschdPrisma } from '../../config/prisma';
 import { RbacAssignmentService } from './rbac-assignment.service';
 import { isPlatformModule, PLATFORM_MODULES } from './permissions/owner-permissions';
 
+const parkedModule = (module: string) => `off:${module}`;
+
 @Injectable()
 export class ModuleSubscriptionService {
   constructor(
@@ -16,7 +18,7 @@ export class ModuleSubscriptionService {
     const links = await this.identity.moduleLink.findMany({ where: { userId } });
     return {
       userId,
-      modules: links.map((link) => link.module),
+      modules: links.map((link) => link.module).filter((module) => isPlatformModule(module)),
       available: [...PLATFORM_MODULES],
     };
   }
@@ -65,18 +67,51 @@ export class ModuleSubscriptionService {
 
     let subjectId = userId;
     if (module === 'workschd') {
-      subjectId = String(await this.ensureWorkschdAccount(email, displayName));
+      subjectId = String(await this.workschdAccountId(userId, email, displayName));
       await this.rbacAssignment.assignDefaultWorkschdViewer(userId);
     }
 
-    await this.identity.moduleLink.create({
-      data: { userId, module, subjectId },
+    // 보관해 둔 off:workschd 링크는 새 링크가 만들어질 때 같은 트랜잭션에서만 지운다.
+    // 중간에 실패해도 계정 매핑이 사라지지 않는다.
+    await this.identity.$transaction(async (tx) => {
+      if (module === 'workschd') {
+        await tx.moduleLink.deleteMany({ where: { userId, module: parkedModule(module) } });
+      }
+      await tx.moduleLink.create({
+        data: { userId, module, subjectId },
+      });
     });
   }
 
   private async disable(userId: string, module: string) {
-    await this.identity.moduleLink.deleteMany({ where: { userId, module } });
+    const link = await this.identity.moduleLink.findUnique({
+      where: { userId_module: { userId, module } },
+    });
+    // 링크 삭제와 off:workschd 보관 링크 생성을 한 트랜잭션으로 묶어, 중간 실패로 계정 매핑을 잃지 않게 한다.
+    await this.identity.$transaction(async (tx) => {
+      await tx.moduleLink.deleteMany({ where: { userId, module } });
+      if (module === 'workschd' && link) {
+        await tx.moduleLink.deleteMany({ where: { userId, module: parkedModule(module) } });
+        await tx.moduleLink.create({
+          data: { userId, module: parkedModule(module), subjectId: link.subjectId },
+        });
+      }
+    });
     await this.rbacAssignment.parkRoles(userId, module);
+  }
+
+  private async workschdAccountId(userId: string, email: string | null, displayName: string | null) {
+    const parked = await this.identity.moduleLink.findUnique({
+      where: { userId_module: { userId, module: parkedModule('workschd') } },
+    });
+    if (parked) {
+      const accountId = Number(parked.subjectId);
+      const account = Number.isFinite(accountId)
+        ? await workschdPrisma.account.findUnique({ where: { accountId }, select: { accountId: true } })
+        : null;
+      if (account) return account.accountId;
+    }
+    return this.ensureWorkschdAccount(email, displayName);
   }
 
   private async ensureWorkschdAccount(email: string | null, displayName: string | null): Promise<number> {
