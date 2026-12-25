@@ -33,6 +33,14 @@ h6 {
   font-weight: $font-bold;
 }
 
+body.body--dark {
+  color: var(--voy-text);
+
+  h1, h2, h3, h4, h5, h6 {
+    color: var(--voy-text);
+  }
+}
+
 ul,
 ol {
   list-style: none;

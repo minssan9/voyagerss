@@ -112,7 +112,7 @@ function errLogic(err) {
 
   Notify.create({
     type: 'negative',
-    message: err.message,
+    message: err.response?.data?.message || err.message,
     position: 'top-right',
     timeout: 1500
   })
