@@ -2,6 +2,8 @@
   "routes": {
     "home": "ホーム",
     "platform": "プラットフォーム",
+    "adminUsers": "ユーザー管理",
+    "adminRecords": "モジュールデータ",
     "userPermissions": "ユーザー別モジュール権限",
     "systemConfig": "システム設定",
     "workschdSettings": "勤務設定",

@@ -81,3 +81,12 @@
     grid-template-columns: 1fr;
   }
 }
+
+.admin-crud__cell {
+  display: inline-block;
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+}

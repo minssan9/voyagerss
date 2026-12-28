@@ -247,7 +247,7 @@ export function decideRouteAccess(input: {
   }
 
   // RBAC page permission check (when the route declares meta.rbacPermission)
-  if (meta.rbacPermission && input.rbacPagePermissions?.length) {
+  if (meta.rbacPermission && !isSuperAdmin && input.rbacPagePermissions?.length) {
     if (!input.rbacPagePermissions.includes(meta.rbacPermission)) {
       return { action: 'redirect', path: '/403' }
     }

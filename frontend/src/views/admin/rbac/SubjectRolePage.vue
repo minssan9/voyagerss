@@ -39,8 +39,16 @@
             <span class="text-caption text-grey-6 q-ml-xs">({{ props.row.role.code }})</span>
           </q-td>
         </template>
+        <template v-slot:body-cell-viewPerms="props">
+          <q-td :props="props">
+            <q-btn flat dense round icon="visibility" :aria-label="t('rbac.subjects.viewPermissions')" @click="viewPerms(props.row)" />
+          </q-td>
+        </template>
         <template v-slot:body-cell-actions="props">
           <q-td :props="props">
+            <q-btn flat dense round icon="edit" color="primary" :aria-label="t('rbac.common.edit')" @click="openEditDialog(props.row)">
+              <q-tooltip>{{ t('rbac.common.edit') }}</q-tooltip>
+            </q-btn>
             <q-btn flat dense round icon="delete" color="negative" @click="confirmRevoke(props.row)">
               <q-tooltip>{{ t('rbac.subjects.revokeTooltip') }}</q-tooltip>
             </q-btn>
@@ -61,9 +69,11 @@
             :options="moduleOptions"
             :label="t('rbac.common.module') + ' *'"
             outlined dense emit-value map-options
+            :disable="Boolean(editing)"
           />
           <q-input
             v-model="assignForm.subjectId"
+            :disable="Boolean(editing)"
             :label="t('rbac.subjects.subjectId')"
             outlined dense
             :hint="t('rbac.subjects.subjectIdHint')"
@@ -134,11 +144,7 @@ const subjectPermissions = ref<RbacPermission[]>([])
 
 const assignForm = ref({ module: 'workschd', subjectId: '', roleId: null as number | null })
 
-const moduleOptions = [
-  { label: 'workschd', value: 'workschd' },
-  { label: 'aipr', value: 'aipr' },
-  { label: 'aviation', value: 'aviation' },
-]
+const moduleOptions = ['workschd', 'aipr', 'aviation', 'vision', 'platform', 'ALL'].map((value) => ({ label: value, value }))
 
 const roleOptions = computed(() =>
   roles.value.map((r) => ({ label: `${r.name} (${r.code})`, value: r.id }))
@@ -148,10 +154,7 @@ const columns = computed(() => [
   { name: 'module', label: t('rbac.common.module'), field: 'module', align: 'center' as const, sortable: true },
   { name: 'subjectId', label: t('rbac.subjects.subjectIdColumn'), field: 'subjectId', align: 'left' as const, sortable: true },
   { name: 'role', label: t('rbac.subjects.role').replace(' *', ''), field: 'role', align: 'left' as const },
-  {
-    name: 'viewPerms', label: t('rbac.subjects.viewPermissions'), field: 'viewPerms', align: 'center' as const,
-    format: (_: any, row: RbacSubjectRole) => row,
-  },
+  { name: 'viewPerms', label: t('rbac.subjects.viewPermissions'), field: 'viewPerms', align: 'center' as const },
   { name: 'actions', label: '', field: 'actions', align: 'right' as const },
 ])
 
@@ -173,7 +176,16 @@ async function loadRoles() {
   roles.value = res.data.data
 }
 
+const editing = ref<RbacSubjectRole | null>(null)
+
+function openEditDialog(sr: RbacSubjectRole) {
+  editing.value = sr
+  assignForm.value = { module: sr.module, subjectId: sr.subjectId, roleId: sr.roleId }
+  assignDialog.value = true
+}
+
 function openAssignDialog() {
+  editing.value = null
   assignForm.value = { module: filterModule.value, subjectId: '', roleId: null }
   assignDialog.value = true
 }
@@ -184,7 +196,10 @@ async function assignRole() {
   try {
     const currentRoles = await apiRbac.getSubjectRoles(assignForm.value.module, assignForm.value.subjectId)
     const currentIds = currentRoles.data.data.map((sr: RbacSubjectRole) => sr.roleId)
-    if (!currentIds.includes(assignForm.value.roleId)) {
+    if (editing.value) {
+      const replaced = currentIds.filter((id: number) => id !== editing.value?.roleId)
+      await apiRbac.setSubjectRoles(assignForm.value.module, assignForm.value.subjectId, [...new Set([...replaced, assignForm.value.roleId])])
+    } else if (!currentIds.includes(assignForm.value.roleId)) {
       await apiRbac.setSubjectRoles(assignForm.value.module, assignForm.value.subjectId, [
         ...currentIds,
         assignForm.value.roleId,

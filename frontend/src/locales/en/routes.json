@@ -47,6 +47,8 @@
     "aiprRemoteIssues": "Remote issues",
     "description": "Voyagerss — manage schedules, finance, aviation, and auto-PR in one platform.",
     "platform": "Platform",
+    "adminUsers": "Users",
+    "adminRecords": "Module data",
     "userPermissions": "Per-user module permissions",
     "billing": "Billing",
     "profile": "Profile",
