@@ -1,0 +1,12 @@
+-- 토스증권 계좌 모니터 제거(#71)에 따라 남은 설정 값 삭제
+DELETE FROM `system_config`
+WHERE `key` IN (
+    'TOSS_CLIENT_ID',
+    'TOSS_CLIENT_SECRET',
+    'ASSET_SYNC_ENABLED',
+    'ASSET_SYNC_CRON',
+    'ASSET_TELEGRAM_CHAT_ID',
+    'ASSET_SLACK_WEBHOOK_URL',
+    'ASSET_ALERT_LOSS_RATE',
+    'ASSET_ALERT_DAILY_RATE'
+);

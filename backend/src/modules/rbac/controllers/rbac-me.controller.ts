@@ -24,7 +24,9 @@ export class RbacMeController {
 
     const profile = await this.rbacService.getMeProfile(userId);
     const links = await this.identity.moduleLink.findMany({ where: { userId } });
-    const subscriptions = [...new Set(links.map((link) => link.module))];
+    const subscriptions = [...new Set(links.map((link) => link.module))].filter(
+      (module) => module === 'platform' || module === 'ALL' || ['workschd', 'aviation', 'aipr', 'vision'].includes(module),
+    );
 
     let accountRoles: string[] = user.roles ?? [];
     const workschdLink = links.find((link) => link.module === 'workschd');

@@ -144,6 +144,12 @@ export class IdentityService {
       return Number(existingLink.subjectId);
     }
 
+    const parked = await this.identityPrisma.moduleLink.findUnique({
+      where: { userId_module: { userId, module: 'off:workschd' } },
+    });
+    const parkedRoles = await this.rbacAssignment.hasParkedRoles(userId, 'workschd');
+    if (parked || parkedRoles) return null;
+
     if (!profile.email) return null;
 
     const account = await workschdPrisma.account.findFirst({
@@ -185,10 +191,12 @@ export class IdentityService {
       id: user.id,
       email: user.email,
       displayName: user.displayName,
-      links: user.moduleLinks.map((link) => ({
-        module: link.module,
-        subjectId: link.subjectId,
-      })),
+      links: user.moduleLinks
+        .filter((link) => !link.module.startsWith('off:'))
+        .map((link) => ({
+          module: link.module,
+          subjectId: link.subjectId,
+        })),
     };
   }
 
