@@ -10,6 +10,13 @@ export class RbacAssignmentService {
     await this.moveRoles(module, identityUserId, `off:${identityUserId}`);
   }
 
+  async hasParkedRoles(identityUserId: string, module: string): Promise<boolean> {
+    const row = await this.rbac.subjectRole.findFirst({
+      where: { module, subjectId: `off:${identityUserId}` },
+    });
+    return Boolean(row);
+  }
+
   async restoreRoles(identityUserId: string, module: string): Promise<void> {
     await this.moveRoles(module, `off:${identityUserId}`, identityUserId);
   }

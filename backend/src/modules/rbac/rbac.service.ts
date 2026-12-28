@@ -327,7 +327,7 @@ export class RbacService {
     return this.rbac.subjectRole.findMany({
       where: {
         ...(module ? { module } : {}),
-        ...(subjectId ? { subjectId } : {}),
+        ...(subjectId ? { subjectId } : { NOT: { subjectId: { startsWith: 'off:' } } }),
       },
       include: { role: true },
       orderBy: [{ module: 'asc' }, { subjectId: 'asc' }],
