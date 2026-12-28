@@ -3,7 +3,12 @@
 -- 업무 시각(start_date_time, occurred_at 등)은 대상이 아니다.
 
 ALTER TABLE `account` MODIFY `updated_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3);
-ALTER TABLE `chart_plates` MODIFY `updated_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3);
+-- chart_plates comes from the manual prisma/sql/aviation-chart-plates.sql, so it may not exist.
+SET @schema_history_col = (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'chart_plates' AND COLUMN_NAME = 'updated_at');
+SET @schema_history_sql = IF(@schema_history_col = 1, 'ALTER TABLE `chart_plates` MODIFY `updated_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)', 'SELECT 1');
+PREPARE schema_history_stmt FROM @schema_history_sql;
+EXECUTE schema_history_stmt;
+DEALLOCATE PREPARE schema_history_stmt;
 ALTER TABLE `feedback` MODIFY `updated_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3);
 ALTER TABLE `funeral_event` MODIFY `updated_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3);
 ALTER TABLE `funeral_home` MODIFY `updated_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3);
