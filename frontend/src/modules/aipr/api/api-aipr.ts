@@ -1,5 +1,7 @@
 import axios from 'axios';
+import Cookies from 'js-cookie';
 import { useAiprStore } from '../store/aipr-store';
+import { useUserStore } from '@/stores/common/store_user';
 import router from '@/router';
 
 const api = axios.create({
@@ -27,7 +29,10 @@ api.interceptors.response.use(
     const store = useAiprStore();
     if (error.response && error.response.status === 401) {
       store.clearTokens();
-      router.push({ name: 'aipr-login' });
+      const userStore = useUserStore();
+      if (!userStore.accessToken && !Cookies.get('accessToken')) {
+        router.push({ name: 'aipr-login' });
+      }
     }
     const message = error.response?.data?.message || 'Error occurred';
     return Promise.reject(new Error(message));

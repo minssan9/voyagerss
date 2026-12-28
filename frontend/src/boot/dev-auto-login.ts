@@ -27,7 +27,7 @@ function withDevMenu(profile: RbacProfile | null): RbacProfile {
       'workschd_funeral',
     ],
     isAdmin: true,
-    isSuperAdmin: false,
+    isSuperAdmin: roles.some((role) => role.code === 'SUPER_ADMIN'),
   }
 }
 

@@ -15,8 +15,6 @@ export interface EffectiveRouteMeta {
   loginPath: string | undefined
   /** RBAC permission code required to access this page (e.g. 'workschd:page:admin-rbac') */
   rbacPermission: string | undefined
-  /** Top-level system admin only */
-  requiresSuperAdmin: boolean
   /** Owner-facing 모듈_권한 name, e.g. workschd_tasks */
   ownerPermission: string | undefined
   /** Module subscription required, e.g. workschd */
@@ -62,7 +60,6 @@ export function getEffectiveMeta(matched: readonly MatchedWithMeta[]): Effective
   let requiredRoles: string[] | undefined
   let loginPath: string | undefined
   let rbacPermission: string | undefined
-  let requiresSuperAdmin = false
   let ownerPermission: string | undefined
   let requiresModule: string | undefined
   let superAdminOnly = false
@@ -74,7 +71,6 @@ export function getEffectiveMeta(matched: readonly MatchedWithMeta[]): Effective
     if (meta.requiresAuth === true) requiresAuth = true
     if (meta.adminAuth === true) adminAuth = true
     if (meta.integrated === true) integrated = true
-    if (meta.requiresSuperAdmin === true) requiresSuperAdmin = true
     if (meta.superAdminOnly === true) superAdminOnly = true
     if (typeof meta.loginPath === 'string' && meta.loginPath.length > 0) {
       loginPath = meta.loginPath
@@ -102,7 +98,6 @@ export function getEffectiveMeta(matched: readonly MatchedWithMeta[]): Effective
     requiredRoles,
     loginPath,
     rbacPermission,
-    requiresSuperAdmin,
     ownerPermission,
     requiresModule,
     superAdminOnly
@@ -214,9 +209,6 @@ export function decideRouteAccess(input: {
     if (meta.requiredRoles?.length && !userHasAnyRequiredRole(input.accountRoles, meta.requiredRoles)) {
       return { action: 'redirect', path: '/403' }
     }
-    if (meta.requiresSuperAdmin && !input.rbacIsSuperAdmin) {
-      return { action: 'redirect', path: '/403' }
-    }
     return { action: 'allow' }
   }
 
@@ -237,7 +229,7 @@ export function decideRouteAccess(input: {
     }
   }
 
-  if ((meta.requiresSuperAdmin || meta.superAdminOnly) && !isSuperAdmin) {
+  if (meta.superAdminOnly && !isSuperAdmin) {
     return { action: 'redirect', path: '/403' }
   }
 
@@ -255,7 +247,7 @@ export function decideRouteAccess(input: {
   }
 
   // RBAC page permission check (when the route declares meta.rbacPermission)
-  if (!meta.requiresSuperAdmin && !meta.superAdminOnly && meta.rbacPermission && input.rbacPagePermissions?.length) {
+  if (meta.rbacPermission && input.rbacPagePermissions?.length) {
     if (!input.rbacPagePermissions.includes(meta.rbacPermission)) {
       return { action: 'redirect', path: '/403' }
     }

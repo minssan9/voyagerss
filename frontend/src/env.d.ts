@@ -26,6 +26,5 @@ declare module 'vue-router' {
     ownerPermission?: string
     requiresModule?: string
     superAdminOnly?: boolean
-    requiresSuperAdmin?: boolean
   }
 }

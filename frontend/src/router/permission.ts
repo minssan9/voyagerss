@@ -72,7 +72,7 @@ export function setupRouterGuards(router: Router) {
         }
       }
 
-      if (hasMain && (!userStore.rbacProfile || quickMeta.integrated || quickMeta.requiresModule || quickMeta.ownerPermission || quickMeta.superAdminOnly || quickMeta.requiresSuperAdmin)) {
+      if (hasMain && (!userStore.rbacProfile || quickMeta.integrated || quickMeta.requiresModule || quickMeta.ownerPermission || quickMeta.superAdminOnly)) {
         try {
           await userStore.fetchRbacProfile()
         } catch (e) {

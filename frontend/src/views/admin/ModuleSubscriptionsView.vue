@@ -1,13 +1,9 @@
 <template>
-  <q-page class="q-pa-md q-pa-md-lg user-permission-page" style="max-width: 720px">
-    <h1 class="text-h5 q-mt-none">사용자별 모듈 권한</h1>
-    <p class="text-body2">슈퍼관리자만 사용자별 모듈 구독과 모듈_권한을 바꿀 수 있습니다.</p>
-    <div class="row q-col-gutter-md items-end q-mb-lg">
-      <div class="col-12 col-md-6">
-        <q-input v-model="email" outlined label="이메일" @keyup.enter="lookup" />
-      </div>
-      <div class="col-auto">
-        <q-btn color="primary" unelevated no-caps label="조회" :loading="loading" @click="lookup" />
+  <AdminPage title="사용자별 모듈 권한" subtitle="슈퍼관리자만 사용자별 모듈 구독과 모듈_권한을 바꿀 수 있습니다." test-id="admin-subscriptions">
+    <div class="admin-config-grid q-mb-md">
+      <q-input v-model="email" outlined dense stack-label label="이메일" @keyup.enter="lookup" />
+      <div>
+        <q-btn color="primary" unelevated no-caps dense label="조회" :loading="loading" @click="lookup" />
       </div>
     </div>
     <div v-if="userId" class="column q-gutter-lg">
@@ -35,13 +31,14 @@
         </div>
       </section>
     </div>
-  </q-page>
+  </AdminPage>
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useQuasar } from 'quasar'
 import service from '@/api/common/axios-voyagerss'
+import AdminPage from '@/views/admin/AdminPage.vue'
 
 const $q = useQuasar()
 const email = ref('')

@@ -99,6 +99,7 @@ export const SEED_KEYS: SeedEntry[] = [
   { key: 'DART_OFFICER_ALERT_TIMEZONE', category: 'dart_alert', description: 'DART 알림 타임존 (기본 Asia/Seoul)' },
   { key: 'DART_OFFICER_LOOKBACK_DAYS',  category: 'dart_alert', description: 'DART 조회 일수 (기본 1, 당일 포함)' },
   { key: 'DART_OFFICER_MAX_PAGES',      category: 'dart_alert', description: 'DART list.json 최대 페이지 (기본 20)' },
+  // Asset (토스증권 Open API)
   // AI
   { key: 'GEMINI_API_KEY',         category: 'ai',       description: 'Google Gemini API 키' },
   { key: 'CLAUDE_API_KEY',         category: 'ai',       description: 'Anthropic Claude API 키' },

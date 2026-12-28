@@ -46,7 +46,7 @@ export abstract class BaseDbConfigService {
   }
 
   get(key: string, defaultValue?: string): string | undefined {
-    if (key.startsWith('SMTP_')) {
+    if (key.startsWith('SMTP_') || key === 'WORKSCHD_KAKAO_NOTIFICATIONS_ENABLED') {
       const cached = this.cache.get(key);
       if (cached) return cached;
       if (process.env[key] !== undefined) return process.env[key];

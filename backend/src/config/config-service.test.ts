@@ -60,6 +60,18 @@ describe('ConfigService', () => {
     delete process.env.SMTP_HOST;
   });
 
+  it('should prefer DB cache over process.env for Kakao notifications', async () => {
+    process.env.WORKSCHD_KAKAO_NOTIFICATIONS_ENABLED = 'true';
+    (commonPrisma.systemConfig.findMany as jest.Mock).mockResolvedValue([
+      { key: 'WORKSCHD_KAKAO_NOTIFICATIONS_ENABLED', value: 'false', isEncrypted: false },
+    ]);
+
+    await service.initialize();
+
+    expect(service.get('WORKSCHD_KAKAO_NOTIFICATIONS_ENABLED')).toBe('false');
+    delete process.env.WORKSCHD_KAKAO_NOTIFICATIONS_ENABLED;
+  });
+
   it('should fall back to process.env for SMTP when DB value is empty', async () => {
     process.env.SMTP_HOST = 'smtp.from-env.example';
     (commonPrisma.systemConfig.findMany as jest.Mock).mockResolvedValue([

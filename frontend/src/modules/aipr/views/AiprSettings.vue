@@ -4,6 +4,8 @@ import api from '../api/api-aipr';
 import { useQuasar } from 'quasar';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
+import ConfigFieldGrid from '@/components/admin/ConfigFieldGrid.vue';
+import { useConfigEditor } from '@/composables/useConfigEditor';
 
 const $q = useQuasar();
 const router = useRouter();
@@ -69,8 +71,37 @@ async function addOrigin() {
   }
 }
 
+const CONSULTING_KEYS = [
+  'CONSULTING_CONTACT_EMAIL',
+  'COMPANY_NAME_EN',
+  'COMPANY_CEO_EN',
+  'COMPANY_BUSINESS_REG_NO',
+  'COMPANY_ADDRESS_EN',
+  'COMPANY_PHONE',
+];
+const { catalog, values, secrets, loadError, saving, load, save } = useConfigEditor();
+
+function setValue(key: string, value: string) {
+  values[key] = value;
+}
+function setSecret(key: string, value: string) {
+  secrets[key] = value;
+}
+
+async function saveConsulting() {
+  try {
+    await save();
+    $q.notify({ type: 'positive', message: t('systemConfig.saveSuccess'), position: 'top-right' });
+  } catch (err: any) {
+    $q.notify({ type: 'negative', message: err.message || t('aipr.common.saveFailed'), position: 'top-right' });
+  }
+}
+
 onMounted(() => {
   fetchOrigins();
+  void load(['frontend'], CONSULTING_KEYS).catch((err: unknown) => {
+    loadError.value = err instanceof Error ? err.message : String(err);
+  });
   try {
     const stored = localStorage.getItem('default_repo');
     if (stored) {
@@ -83,7 +114,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="q-pa-md" style="max-width: 600px; margin: 0 auto;">
+  <div class="q-pa-md admin-page__inner">
     <div class="row items-center q-mb-md">
       <q-btn
         flat
@@ -105,13 +136,15 @@ onMounted(() => {
           {{ t('aipr.settings.githubRepoDesc') }}
         </p>
 
-        <q-form @submit.prevent="saveRepo" class="q-gutter-md">
+        <q-form @submit.prevent="saveRepo">
+          <div class="admin-config-grid q-mb-sm">
           <q-input
             v-model="form.repoFullName"
             :label="t('aipr.common.repository') + ' (owner/repo)'"
             :placeholder="t('aipr.settings.repoPlaceholder')"
             outlined
             dense
+            stack-label
             required
             :disable="isSavingRepo"
           />
@@ -122,9 +155,11 @@ onMounted(() => {
             :placeholder="t('aipr.settings.branchPlaceholder')"
             outlined
             dense
+            stack-label
             required
             :disable="isSavingRepo"
           />
+          </div>
 
           <q-btn
             type="submit"
@@ -182,17 +217,20 @@ onMounted(() => {
         </q-list>
       </q-card-section>
     </q-card>
+
+    <q-card flat bordered class="q-mt-md">
+      <q-card-section class="admin-config-card">
+        <div>
+          <div class="text-subtitle1 text-weight-bold">{{ t('aipr.settings.consultingSection') }}</div>
+          <p class="text-caption text-grey-7 q-mb-none">{{ t('aipr.settings.consultingDesc') }}</p>
+        </div>
+        <q-btn unelevated no-caps dense color="primary" :label="t('aipr.common.save')" :loading="saving" data-testid="aipr-consulting-save" @click="saveConsulting" />
+      </q-card-section>
+      <q-separator />
+      <q-card-section>
+        <q-banner v-if="loadError" class="bg-negative text-white q-mb-sm" rounded>{{ loadError }}</q-banner>
+        <ConfigFieldGrid :items="catalog" :values="values" :secrets="secrets" @update="setValue" @secret="setSecret" />
+      </q-card-section>
+    </q-card>
   </div>
 </template>
-
-<style scoped>
-.rounded-borders {
-  border-radius: 8px;
-}
-.min-width-none {
-  min-width: unset;
-}
-.font-mono {
-  font-family: monospace;
-}
-</style>

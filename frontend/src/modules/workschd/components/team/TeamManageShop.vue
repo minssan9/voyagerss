@@ -29,7 +29,6 @@
             :rowData="shops"
             :columnDefs="columnDefs"
             :gridOptions="gridOptions"
-            light
             domLayout="autoHeight"
           />
         </q-card-section>
