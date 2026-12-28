@@ -210,7 +210,7 @@
 - Route: `/admin/records`
 - Page: `frontend/src/views/admin/AdminRecordsView.vue`
 - Components: `frontend/src/components/admin/AdminCrudTable.vue`
-- Selectors: [data-testid=admin-records], [data-testid=admin-crud-add], [data-testid=admin-crud-save]
+- Selectors: [data-testid=admin-records], [data-testid=admin-records-select], [data-testid=admin-records-note], [data-testid=admin-crud-add], [data-testid=admin-crud-save]
 
 ## 시스템 설정
 - Route: `/admin/config`

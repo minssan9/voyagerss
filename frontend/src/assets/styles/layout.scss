@@ -353,3 +353,8 @@ body {
   background: var(--voy-sidebar-bg-end);
   border-top: 1px solid var(--voy-sidebar-section-border);
 }
+
+// The off-canvas right drawer must not let focus scroll the whole layout sideways.
+.q-layout-container.overflow-hidden {
+  overflow: clip !important;
+}

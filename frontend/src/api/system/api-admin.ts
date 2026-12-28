@@ -3,7 +3,7 @@ import service from '@/api/common/axios-voyagerss'
 export interface AdminField {
   name: string
   label?: string
-  type?: 'string' | 'text' | 'int' | 'bool' | 'date' | 'password'
+  type?: 'string' | 'text' | 'int' | 'float' | 'bool' | 'date' | 'password'
   required?: boolean
   options?: string[]
   createOnly?: boolean
@@ -15,6 +15,8 @@ export interface AdminResource {
   key: string
   module: string
   fields: AdminField[]
+  readOnly?: boolean
+  note?: string
 }
 
 export interface AdminUser {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
-import { formPayload, initialForm } from './admin-form'
+import { formFields, formPayload, initialForm } from './admin-form'
 import { useUserStore } from '@/stores/common/store_user'
 import { decideRouteAccess } from '@/router/route-access'
 import { routes } from '@/router/routes'
@@ -15,6 +15,12 @@ const fields: AdminField[] = [
 ]
 
 describe('admin form', () => {
+  it('makes stored secrets optional on update and parses floats', () => {
+    const secret: AdminField[] = [{ name: 'token', type: 'password', required: true }, { name: 'range', type: 'float' }]
+    expect(formFields(secret, true)[0].required).toBe(false)
+    expect(formPayload(secret, { token: '', range: '1.5' }, true)).toEqual({ range: 1.5 })
+  })
+
   it('omits empty values on create so server defaults apply', () => {
     const form = { ...initialForm(fields), id: 'T1', count: '4' }
     expect(formPayload(fields, form, false)).toEqual({ id: 'T1', count: 4 })

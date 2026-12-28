@@ -44,8 +44,8 @@ export class AdminController {
   }
 
   @Get('records')
-  describeRecords() {
-    return ok(this.records.describe());
+  async describeRecords() {
+    return ok(await this.records.describe());
   }
 
   @Get('records/:resource')
@@ -59,13 +59,13 @@ export class AdminController {
   }
 
   @Post('records/:resource')
-  async createRecord(@Param('resource') resource: string, @Body() body: Record<string, unknown>) {
-    return ok(await this.records.create(resource, body));
+  async createRecord(@Param('resource') resource: string, @Body() body: Record<string, unknown>, @CurrentUser() actor: AuthUser) {
+    return ok(await this.records.create(resource, body, actor.email));
   }
 
   @Put('records/:resource/:id')
-  async updateRecord(@Param('resource') resource: string, @Param('id') id: string, @Body() body: Record<string, unknown>) {
-    return ok(await this.records.update(resource, id, body));
+  async updateRecord(@Param('resource') resource: string, @Param('id') id: string, @Body() body: Record<string, unknown>, @CurrentUser() actor: AuthUser) {
+    return ok(await this.records.update(resource, id, body, actor.email));
   }
 
   @Delete('records/:resource/:id')

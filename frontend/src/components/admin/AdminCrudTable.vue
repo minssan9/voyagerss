@@ -18,7 +18,7 @@
       </template>
       <template #top-right>
         <q-btn flat dense round icon="refresh" aria-label="새로고침" class="q-mr-sm" @click="load" />
-        <q-btn color="primary" unelevated no-caps dense icon="add" label="추가" data-testid="admin-crud-add" @click="open()" />
+        <q-btn v-if="!readOnly" color="primary" unelevated no-caps dense icon="add" label="추가" data-testid="admin-crud-add" @click="open()" />
       </template>
       <template #body-cell="cell">
         <q-td :props="cell">
@@ -63,7 +63,8 @@
               :label="fieldLabel(field)"
               :hint="field.hint"
               :autocomplete="field.type === 'password' ? 'new-password' : 'off'"
-              :rows="field.type === 'text' ? 3 : undefined"
+              :rows="field.type === 'text' ? 6 : undefined"
+              :step="field.type === 'float' ? 'any' : undefined"
               outlined dense stack-label
             />
           </template>
@@ -90,6 +91,7 @@ const props = withDefaults(defineProps<{
   rowKey?: string
   deleteLabel?: string
   canDelete?: (row: any) => boolean
+  readOnly?: boolean
 }>(), { rowKey: 'id' })
 
 const $q = useQuasar()
@@ -105,7 +107,7 @@ const activeFields = computed(() => (typeof props.fields === 'function' ? props.
 const visibleFields = computed(() => formFields(activeFields.value, Boolean(editing.value)))
 const tableColumns = computed(() => [
   ...props.columns.map((col) => ({ name: col.name, label: col.label ?? col.name, field: col.name, align: 'left' as const, sortable: true })),
-  { name: 'actions', label: '', field: 'actions', align: 'right' as const },
+  ...(props.readOnly ? [] : [{ name: 'actions', label: '', field: 'actions', align: 'right' as const }]),
 ])
 
 function display(value: unknown) {
@@ -119,7 +121,7 @@ function fieldLabel(field: AdminField) {
 }
 
 function inputType(field: AdminField) {
-  return ({ text: 'textarea', int: 'number', date: 'datetime-local', password: 'password' } as const)[field.type as string] ?? 'text'
+  return ({ text: 'textarea', int: 'number', float: 'number', date: 'datetime-local', password: 'password' } as const)[field.type as string] ?? 'text'
 }
 
 function fail(error: any, fallback: string) {

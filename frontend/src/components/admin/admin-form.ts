@@ -1,7 +1,11 @@
 import type { AdminField } from '@/api/system/api-admin'
 
 export function formFields(fields: AdminField[], editing: boolean): AdminField[] {
-  return fields.filter((field) => (editing ? !field.createOnly : !field.updateOnly))
+  return fields
+    .filter((field) => (editing ? !field.createOnly : !field.updateOnly))
+    .map((field) => (editing && field.type === 'password' && field.required
+      ? { ...field, required: false, hint: field.hint ?? '바꿀 때만 입력하세요' }
+      : field))
 }
 
 function toLocalInput(value: string): string {
@@ -28,7 +32,7 @@ export function formPayload(fields: AdminField[], form: Record<string, any>, edi
     const empty = value === '' || value === null || value === undefined
     if (empty && (!editing || field.type === 'password' || field.type === 'bool')) continue
     if (empty) payload[field.name] = null
-    else if (field.type === 'int') payload[field.name] = Number(value)
+    else if (field.type === 'int' || field.type === 'float') payload[field.name] = Number(value)
     else if (field.type === 'date') payload[field.name] = new Date(value).toISOString()
     else payload[field.name] = value
   }

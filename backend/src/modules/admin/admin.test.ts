@@ -6,16 +6,22 @@ jest.mock('../../config/prisma', () => {
     findMany: jest.fn(), findUnique: jest.fn(), findFirst: jest.fn(),
     create: jest.fn(), update: jest.fn(), updateMany: jest.fn(), delete: jest.fn(),
   });
+  const client = () => new Proxy({} as Record<string, any>, { get: (t, k: string) => (t[k] ??= model()) });
   return {
-    workschdPrisma: { account: model(), team: model(), shop: model(), funeralHome: model() },
-    aviationPrisma: { navTerminal: model(), navFlightGate: model() },
-    aiprPrisma: { issue: model(), allowedOrigin: model() },
-    commonPrisma: { productPrice: model(), feedback: model(), systemConfig: model() },
+    workschdPrisma: client(),
+    aviationPrisma: client(),
+    aiprPrisma: client(),
+    commonPrisma: client(),
+    consultingPrisma: client(),
     rbacPrisma: { $transaction: jest.fn() },
   };
 });
 
-import { commonPrisma, workschdPrisma } from '../../config/prisma';
+jest.mock('@prisma/client-airspace', () => ({
+  PrismaClient: class { airspaceEvent = { findFirst: jest.fn(), findMany: jest.fn(async () => [{ id: BigInt(5) }]), delete: jest.fn() }; },
+}));
+
+import { aiprPrisma, aviationPrisma, commonPrisma, consultingPrisma, workschdPrisma } from '../../config/prisma';
 import { configService } from '../../config/config-service';
 import { SuperAdminGuard } from '../rbac/guards/super-admin.guard';
 import { JwtAuthGuard } from '../workschd/guards/jwt-auth.guard';
@@ -34,7 +40,8 @@ it('guards every admin endpoint with SUPER_ADMIN', () => {
 });
 
 describe('AdminRecordService', () => {
-  const service = new AdminRecordService();
+  const content: any = { save: jest.fn(), reset: jest.fn() };
+  const service = new AdminRecordService(content);
 
   it('keeps only declared fields and converts types', () => {
     const data = parseRecordInput(
@@ -45,17 +52,52 @@ describe('AdminRecordService', () => {
     expect(data).toEqual({ name: 'A', capacity: 3, phone: null });
   });
 
-  it('rejects missing, invalid and unknown input', () => {
+  it('rejects missing, invalid and unknown input', async () => {
     expect(() => parseRecordInput([{ name: 'name', required: true }], {}, true)).toThrow(BadRequestException);
     expect(() => parseRecordInput([{ name: 's', options: ['A'] }], { s: 'B' }, false)).toThrow(BadRequestException);
-    expect(() => service.list('toString')).toThrow(NotFoundException);
+    await expect(service.list('toString')).rejects.toBeInstanceOf(NotFoundException);
   });
 
-  it('never selects secret columns', () => {
-    service.list('teams');
-    expect(mock(workschdPrisma.team.findMany).mock.calls[0][0].select).not.toHaveProperty('invitationHash');
-    service.list('feedback');
-    expect(mock(commonPrisma.feedback.findMany).mock.calls[0][0].select).not.toHaveProperty('fileData');
+  it('never selects secret columns', async () => {
+    for (const [key, model, column] of [
+      ['teams', workschdPrisma.team, 'invitationHash'],
+      ['feedback', commonPrisma.feedback, 'fileData'],
+      ['gitProviders', aiprPrisma.gitProvider, 'token'],
+    ] as const) {
+      mock(model.findMany).mockResolvedValue([]);
+      await service.list(key);
+      expect(mock(model.findMany).mock.calls[0][0].select).not.toHaveProperty(column);
+    }
+  });
+
+  it('keeps the git provider token when an update leaves it empty', () => {
+    const fields = [{ name: 'token', type: 'password' as const, required: true }];
+    expect(parseRecordInput(fields, { token: '' }, false)).toEqual({});
+    expect(parseRecordInput(fields, { token: 'abc' }, true)).toEqual({ token: 'abc' });
+  });
+
+  it('refuses writes to consulting payments', async () => {
+    await expect(service.create('consultingPayments', { amount: 1 })).rejects.toBeInstanceOf(BadRequestException);
+    await expect(service.update('consultingPayments', '1', { status: 'REFUNDED' })).rejects.toBeInstanceOf(BadRequestException);
+    await expect(service.remove('consultingPayments', '1')).rejects.toBeInstanceOf(BadRequestException);
+  });
+
+  it('hides resources whose table is missing', async () => {
+    mock(aviationPrisma.chartPlate.findFirst).mockRejectedValue({ code: 'P2021' });
+    const keys = (await service.describe()).map((r) => r.key);
+    expect(keys).toContain('tasks');
+    expect(keys).not.toContain('chartPlates');
+  });
+
+  it('serializes bigint ids', async () => {
+    expect(await service.list('airspaceEvents')).toEqual([{ id: '5' }]);
+  });
+
+  it('saves consulting content through its service', async () => {
+    mock(consultingPrisma.consultingContent.findUnique).mockResolvedValue({ locale: 'ko', content: '{}' });
+    await expect(service.update('consultingContent', 'ko', { content: 'nope' })).rejects.toBeInstanceOf(BadRequestException);
+    await service.update('consultingContent', 'ko', { content: '{"a":1}' }, 'me');
+    expect(content.save).toHaveBeenCalledWith('ko', { a: 1 }, 'me');
   });
 
   it('maps relation errors to conflicts', async () => {

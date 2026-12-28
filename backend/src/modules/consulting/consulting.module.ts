@@ -9,5 +9,6 @@ import { ConsultingContentService } from './services/consulting-content.service'
 @Module({
   controllers: [ConsultingSubmissionController, ConsultingPaymentController, ConsultingContentController],
   providers: [ConsultingSubmissionService, ConsultingPaymentService, ConsultingContentService],
+  exports: [ConsultingContentService],
 })
 export class ConsultingModule {}
