@@ -1,36 +1,77 @@
 ﻿<template>
-  <WorkschdPage :title="t('task.mobileManage.pageTitle')" :subtitle="t('task.mobileManage.pageSubtitle')">
+  <WorkschdPage :title="t('task.mobileManage.pageTitle')" :subtitle="t('task.mobileManage.pageSubtitle')" test-id="task-manage-mobile-page">
     <template #actions>
-      <q-btn class="workschd-btn" unelevated no-caps dense icon="add" :label="t('task.mobileManage.addTask')" @click="openAddTaskDialog" />
+      <q-btn
+        flat
+        round
+        dense
+        color="grey-7"
+        icon="refresh"
+        :aria-label="t('team.manage.refreshTeams')"
+        :loading="isLoading"
+        @click="loadTasks"
+      />
+      <q-btn
+        class="workschd-btn"
+        unelevated
+        no-caps
+        dense
+        icon="add"
+        :label="t('task.mobileManage.addTask')"
+        @click="openAddTaskDialog"
+      />
     </template>
 
-    <!-- Task List -->
-    <q-list separator bordered class="rounded-borders">
-      <q-item v-if="tasks.length === 0">
-        <q-item-section class="text-center text-grey">
-          {{ t('task.mobileManage.empty') }}
-        </q-item-section>
-      </q-item>
+    <!-- Search & Status Filter -->
+    <div class="workschd-crud-bar">
+      <q-input
+        v-model="searchQuery"
+        :placeholder="t('task.manage.searchPlaceholder')"
+        outlined
+        dense
+        clearable
+        class="workschd-crud-bar__search"
+      >
+        <template #prepend>
+          <q-icon name="search" />
+        </template>
+      </q-input>
 
-      <q-item v-for="task in tasks" :key="task.id" clickable @click="openManageDialog(task)">
-        <q-item-section>
-          <q-item-label class="text-weight-bold">{{ task.title }}</q-item-label>
-          <q-item-label caption lines="2">{{ task.description }}</q-item-label>
-          <div class="row items-center q-mt-xs text-caption text-grey">
-            <q-icon name="store" size="xs" class="q-mr-xs" />
-            <span>{{ task.shopName || t('task.mobileManage.noShop') }}</span>
+      <div class="workschd-crud-bar__chips" role="group" :aria-label="t('task.status')">
+        <button
+          v-for="opt in statusFilterChips"
+          :key="opt.value || 'ALL'"
+          type="button"
+          class="workschd-crud-chip"
+          :class="{ 'workschd-crud-chip--active': statusFilter === opt.value }"
+          @click="selectStatusFilter(opt.value)"
+        >
+          {{ opt.label }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Task Cards -->
+    <q-list class="workschd-mobile-list">
+      <div v-if="!isLoading && filteredTasks.length === 0" class="workschd-empty">
+        <q-icon name="event_busy" size="40px" />
+        <div>{{ t('task.mobileManage.empty') }}</div>
+      </div>
+
+      <q-item
+        v-for="task in filteredTasks"
+        :key="task.id"
+        clickable
+        class="workschd-mobile-card workschd-mobile-card--interactive column items-stretch"
+        @click="openManageDialog(task, 'view')"
+      >
+        <div class="workschd-mobile-card__header">
+          <div>
+            <q-item-label class="workschd-mobile-card__title">{{ task.title }}</q-item-label>
+            <q-item-label v-if="task.description" caption lines="2" class="workschd-mobile-card__subtitle">
+              {{ task.description }}
+            </q-item-label>
           </div>
-          <div class="row items-center text-caption text-grey">
-            <q-icon name="group" size="xs" class="q-mr-xs" />
-            <span>Workers: {{ task.workerCount }}</span>
-          </div>
-          <div class="row items-center text-caption text-grey">
-             <q-icon name="event" size="xs" class="q-mr-xs" />
-             <span>{{ formatDateRange(task.startDateTime, task.endDateTime) }}</span>
-          </div>
-        </q-item-section>
-        
-        <q-item-section side>
           <q-chip
             :color="getTaskStatusColor(task.status)"
             text-color="white"
@@ -39,174 +80,100 @@
           >
             {{ getTaskStatusLabel(task.status) }}
           </q-chip>
-        </q-item-section>
+        </div>
+
+        <div class="workschd-mobile-card__meta">
+          <span class="workschd-mobile-card__meta-item">
+            <q-icon name="store" size="16px" />
+            {{ resolveShopName(task) }}
+          </span>
+          <span class="workschd-mobile-card__meta-item">
+            <q-icon name="group" size="16px" />
+            {{ t('task.manage.staffCount', { current: task.currentWorkerCount ?? 0, total: task.workerCount ?? 0 }) }}
+          </span>
+          <span class="workschd-mobile-card__meta-item">
+            <q-icon name="event" size="16px" />
+            {{ formatDateRange(task.startDateTime, task.endDateTime) }}
+          </span>
+        </div>
+
+        <div class="workschd-mobile-card__actions" @click.stop>
+          <q-btn
+            flat
+            no-caps
+            class="workschd-btn-tonal"
+            icon="people"
+            :label="t('task.manage.manageWorkers')"
+            @click="openManageDialog(task, 'view')"
+          />
+          <div class="workschd-mobile-card__actions-end">
+            <q-btn
+              flat
+              no-caps
+              color="secondary"
+              icon="edit"
+              :label="t('common.edit')"
+              @click="openManageDialog(task, 'edit')"
+            />
+            <q-btn
+              flat
+              round
+              color="negative"
+              icon="delete"
+              :aria-label="t('common.delete')"
+              @click="confirmDelete(task)"
+            />
+          </div>
+        </div>
       </q-item>
     </q-list>
 
-    <!-- Task Form Dialog -->
-    <q-dialog v-model="showTaskDialog" persistent>
-      <q-card class="dialog-card small">
-        <q-card-section>
-          <div class="text-h6">{{ isEditMode ? 'Edit Task' : 'Register New Task' }}</div>    
-        </q-card-section>
+    <Pagination
+      v-if="totalCount > 0"
+      :total-items="totalCount"
+      :initial-page="pageRequest.page + 1"
+      :initial-page-size="pageRequest.size"
+      :emit-on-mount="false"
+      @page-change="onPageChange"
+    />
 
-        <q-card-section class="q-pt-none">
-          <q-form @submit="handleSubmit">
-            <!-- Title -->
-            <q-input
-              v-model="formData.title"
-              label="Task Title *"
-              outlined
-              dense
-              class="q-mb-md"
-              :rules="[val => !!val || 'Title is required']"
-            />
-
-            <!-- Description -->
-            <q-input
-              v-model="formData.description"
-              label="Description"
-              outlined
-              dense
-              type="textarea"
-              rows="3"
-              class="q-mb-md"
-            />
-
-            <!-- Shop Selection -->
-            <q-select
-              v-model="formData.shopId"
-              :options="shopOptions"
-              label="Shop"
-              outlined
-              dense
-              emit-value
-              map-options
-              class="q-mb-md"
-            />
-
-            <!-- Worker Count -->
-            <q-input
-              v-model.number="formData.workerCount"
-              label="Required Workers *"
-              outlined
-              dense
-              type="number"
-              min="1"
-              class="q-mb-md"
-              :rules="[val => val > 0 || 'At least 1 worker required']"
-            />
-
-            <!-- Date Range -->
-            <div class="row q-col-gutter-sm q-mb-md">
-              <div class="col-6">
-                <q-input
-                  v-model="startDate"
-                  label="Start Date *"
-                  outlined
-                  dense
-                  type="date"
-                  :rules="[val => !!val || 'Start date required']"
-                />
-              </div>
-              <div class="col-6">
-                <q-input
-                  v-model="endDate"
-                  label="End Date *"
-                  outlined
-                  dense
-                  type="date"
-                  :rules="[val => !!val || 'End date required']"
-                />
-              </div>
-            </div>
-
-            <!-- Time Range -->
-            <div class="row q-col-gutter-sm q-mb-md">
-              <div class="col-6">
-                <q-input
-                  v-model="startTime"
-                  label="Start Time *"
-                  outlined
-                  dense
-                  type="time"
-                  :rules="[val => !!val || 'Start time required']"
-                />
-              </div>
-              <div class="col-6">
-                <q-input
-                  v-model="endTime"
-                  label="End Time *"
-                  outlined
-                  dense
-                  type="time"
-                  :rules="[val => !!val || 'End time required']"
-                />
-              </div>
-            </div>
-
-            <!-- Status -->
-            <q-select
-              v-model="formData.status"
-              :options="statusOptions"
-              label="Status"
-              outlined
-              dense
-              emit-value
-              map-options
-              class="q-mb-md"
-            />
-          </q-form>
-        </q-card-section>
-
-        <q-card-actions align="right">
-          <q-btn flat label="Cancel" color="grey" v-close-popup @click="resetForm" />     
-          <q-btn
-            flat
-            label="Save"
-            color="primary"
-            :loading="isSubmitting"
-            @click="handleSubmit"
-          />
-          <q-btn
-            v-if="isEditMode"
-            flat
-            label="Delete"
-            color="negative"
-            :loading="isSubmitting"
-            @click="handleDelete"
-          />
-        </q-card-actions>
-      </q-card>
-    </q-dialog>
-
+    <!-- Unified Mobile-Friendly Task Dialog (Create, View, Edit, Delete, Approve, Assign, Complete) -->
     <TaskDialog
       v-model="showManageDialog"
       :task="selectedTask"
-      :shops="teamStore.shops"
+      :initial-mode="dialogInitialMode"
+      :teams="teams"
+      :shops="activeShops"
       :requests="selectedTaskRequests"
       :teamMembers="teamMembers"
       :isSubmitting="isSubmitting"
+      @add="handleCreateTask"
       @submit="handleManagedTaskUpdate"
+      @delete="handleDeleteTask"
+      @team-change="handleDialogTeamChange"
       @approve="handleApproveRequest"
       @reject="handleRejectRequest"
       @complete="handleCompleteTask"
       @assign="handleAssignEmployee"
+      @cancel="handleCancelTask"
     />
   </WorkschdPage>
 </template>
 
 <script setup lang="ts">
-import WorkschdPage from '@/modules/workschd/components/WorkschdPage.vue'
-import { useI18n } from 'vue-i18n'
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useQuasar, date } from 'quasar'
+import { useI18n } from 'vue-i18n'
+import WorkschdPage from '@/modules/workschd/components/WorkschdPage.vue'
+import Pagination from '@/components/common/Pagination.vue'
+import TaskDialog from '@/modules/workschd/components/dialog/TaskDialog.vue'
 import { useUserStore } from '@/stores/common/store_user'
 import { useTeamStore } from '@/modules/workschd/store/store_team'
 import taskApi from '@/modules/workschd/api/api-task'
-import apiTeam from '@/modules/workschd/api/api-team'
-import TaskDialog from '@/modules/workschd/components/dialog/TaskDialog.vue'
-import { Task, JoinRequest, TaskEmployee, createDefaultTask } from '@/types/workschd/task'
+import apiTeam, { TeamDTO } from '@/modules/workschd/api/api-team'
+import apiTeamShop, { Shop } from '@/modules/workschd/api/api-team-shop'
+import { PageDTO } from '@/api/common/api-common'
+import { Task, JoinRequest, TaskEmployee } from '@/types/workschd/task'
 import { TaskStatus, RequestStatus, getTaskStatusLabel, getTaskStatusColor } from '@/types/workschd/status'
 
 const { t } = useI18n()
@@ -214,67 +181,159 @@ const $q = useQuasar()
 const userStore = useUserStore()
 const teamStore = useTeamStore()
 
-// State
 const tasks = ref<Task[]>([])
-const showTaskDialog = ref(false)
+const totalCount = ref(0)
+const isLoading = ref(false)
+const searchQuery = ref('')
+const statusFilter = ref('')
+const pageRequest = ref<PageDTO>({ page: 0, size: 20 })
+
 const showManageDialog = ref(false)
+const dialogInitialMode = ref<'view' | 'edit' | 'add'>('view')
 const selectedTask = ref<Task | null>(null)
 const selectedTaskRequests = ref<JoinRequest[]>([])
 const teamMembers = ref<Array<{ accountId: number; username?: string }>>([])
-const isEditMode = ref(false)
+const teams = ref<TeamDTO[]>([])
+const dialogShops = ref<Shop[] | null>(null)
+const activeShops = computed(() => dialogShops.value ?? teamStore.shops)
 const isSubmitting = ref(false)
 
-// Form data
-const formData = ref<Task>(createDefaultTask(userStore.user?.teamId || 0))
-const startDate = ref('')
-const startTime = ref('')
-const endDate = ref('')
-const endTime = ref('')
+const statusFilterChips = computed(() => [
+  { label: t('task.manage.allStatuses'), value: '' },
+  { label: getTaskStatusLabel(TaskStatus.OPEN), value: TaskStatus.OPEN },
+  { label: getTaskStatusLabel(TaskStatus.SCHEDULED), value: TaskStatus.SCHEDULED },
+  { label: getTaskStatusLabel(TaskStatus.IN_PROGRESS), value: TaskStatus.IN_PROGRESS },
+  { label: getTaskStatusLabel(TaskStatus.CLOSED), value: TaskStatus.CLOSED },
+  { label: getTaskStatusLabel(TaskStatus.COMPLETED), value: TaskStatus.COMPLETED },
+  { label: getTaskStatusLabel(TaskStatus.CANCELLED), value: TaskStatus.CANCELLED },
+])
 
-// Shop options from team store
-const shopOptions = computed(() => {
-  return teamStore.shops.map(shop => ({
-    label: shop.name,
-    value: shop.id
-  }))
+function resolveShopName(task: any): string {
+  return task?.shop?.name || task?.shopName || t('task.mobileManage.noShop')
+}
+
+const filteredTasks = computed(() => {
+  const q = searchQuery.value.trim().toLowerCase()
+  return tasks.value.filter((task) => {
+    if (statusFilter.value && task.status !== statusFilter.value) return false
+    if (!q) return true
+    return (task.title || '').toLowerCase().includes(q)
+      || (task.description || '').toLowerCase().includes(q)
+      || resolveShopName(task).toLowerCase().includes(q)
+  })
 })
 
-// Status options
-const statusOptions = [
-  { label: 'Scheduled', value: TaskStatus.SCHEDULED },
-  { label: 'In Progress', value: TaskStatus.IN_PROGRESS },
-  { label: 'Completed', value: TaskStatus.COMPLETED },
-  { label: 'Cancelled', value: TaskStatus.CANCELLED }
-]
+watch(() => userStore.user?.teamId, (newTeamId) => {
+  if (newTeamId) {
+    dialogShops.value = null
+    if (typeof teamStore.loadShops === 'function') {
+      void teamStore.loadShops()
+    }
+  }
+})
 
-// Load tasks on mount
 onMounted(async () => {
   await loadTasks()
-  await teamStore.fetchShops()
+  if (typeof teamStore.loadShops === 'function') {
+    await teamStore.loadShops()
+  } else if (typeof (teamStore as any).fetchShops === 'function') {
+    await (teamStore as any).fetchShops()
+  }
+  await loadTeams()
+  if (!userStore.user?.teamId && teams.value[0]?.id) {
+    await loadShopsForTeam(teams.value[0].id)
+  }
 })
 
-// Load tasks
-async function loadTasks() {
+async function loadTeams() {
+  if (typeof apiTeam.getTeams !== 'function') return
   try {
-    const response = await taskApi.fetchTasks()
-    tasks.value = Array.isArray(response.data) ? response.data : (response.data.content || [])
-  } catch (error) {
-    console.error('Error loading tasks:', error)
-    $q.notify({ type: 'negative', message: 'Failed to load tasks.' })
+    const response = await apiTeam.getTeams({ page: 0, size: 100 })
+    const payload = response.data as any
+    teams.value = Array.isArray(payload) ? payload : (payload?.content ?? [])
+  } catch {
+    teams.value = []
   }
 }
 
-// Open add task dialog
-function openAddTaskDialog() {
-  isEditMode.value = false
-  resetForm()
-  showTaskDialog.value = true
+async function loadShopsForTeam(teamId: number) {
+  try {
+    const response = await apiTeamShop.getShopsByTeamId(teamId)
+    dialogShops.value = Array.isArray(response.data) ? response.data : []
+  } catch {
+    dialogShops.value = null
+  }
 }
 
-async function openManageDialog(task: Task) {
-  selectedTask.value = task
+async function handleDialogTeamChange(teamId: number) {
+  await Promise.all([loadShopsForTeam(teamId), loadTeamMembers(teamId)])
+}
+
+async function loadTasks() {
+  isLoading.value = true
+  try {
+    const response = await taskApi.fetchTasks({
+      page: pageRequest.value.page,
+      size: pageRequest.value.size,
+      status: statusFilter.value || undefined,
+    })
+    const payload = response.data as any
+    tasks.value = Array.isArray(payload) ? payload : (payload?.content || [])
+    totalCount.value = Array.isArray(payload) ? payload.length : (payload?.totalElements ?? tasks.value.length)
+    if (selectedTask.value?.id) {
+      const updated = tasks.value.find((item) => item.id === selectedTask.value?.id)
+      if (updated) selectedTask.value = updated
+    }
+  } catch (error) {
+    console.error('Error loading tasks:', error)
+    $q.notify({ type: 'negative', message: t('task.manage.notify.fetchFailed') })
+  } finally {
+    isLoading.value = false
+  }
+}
+
+function selectStatusFilter(status: string) {
+  statusFilter.value = status
+  pageRequest.value.page = 0
+  void loadTasks()
+}
+
+function onPageChange(next: PageDTO) {
+  pageRequest.value = { ...pageRequest.value, ...next }
+  void loadTasks()
+}
+
+async function openAddTaskDialog() {
+  const defaultTeamId = userStore.user?.teamId || teams.value[0]?.id || 0
+  if (defaultTeamId) {
+    await loadShopsForTeam(defaultTeamId)
+  }
+  const now = new Date()
+  selectedTask.value = {
+    title: '',
+    description: '',
+    workerCount: 1,
+    startDateTime: date.formatDate(now, 'YYYY-MM-DD') + 'T09:00',
+    endDateTime: date.formatDate(now, 'YYYY-MM-DD') + 'T18:00',
+    status: TaskStatus.OPEN,
+    teamId: defaultTeamId,
+    shopId: activeShops.value?.[0]?.id ?? null,
+    active: true,
+    taskEmployees: []
+  }
+  dialogInitialMode.value = 'add'
   showManageDialog.value = true
-  await Promise.all([loadPendingRequests(task.id), loadTeamMembers(task.teamId)])
+}
+
+async function openManageDialog(task: Task, mode: 'view' | 'edit' = 'view') {
+  selectedTask.value = task
+  dialogInitialMode.value = mode
+  showManageDialog.value = true
+  await Promise.all([
+    loadPendingRequests(task.id),
+    loadTeamMembers(task.teamId),
+    task.teamId ? loadShopsForTeam(task.teamId) : Promise.resolve(),
+  ])
 }
 
 async function loadTeamMembers(teamId?: number | null) {
@@ -315,6 +374,63 @@ async function loadPendingRequests(taskId?: number) {
       }))
   } catch {
     selectedTaskRequests.value = []
+  }
+}
+
+async function handleCreateTask(newTask: Task) {
+  isSubmitting.value = true
+  try {
+    await taskApi.createTask(newTask)
+    showManageDialog.value = false
+    await loadTasks()
+    $q.notify({ type: 'positive', message: t('task.manage.notify.registerSuccess') })
+  } catch (error: any) {
+    $q.notify({ type: 'negative', message: error?.response?.data?.message || t('task.manage.notify.registerFailed') })
+  } finally {
+    isSubmitting.value = false
+  }
+}
+
+async function handleManagedTaskUpdate(updatedTask: Task) {
+  isSubmitting.value = true
+  try {
+    await taskApi.updateTask(updatedTask)
+    selectedTask.value = updatedTask
+    showManageDialog.value = false
+    await loadTasks()
+    $q.notify({ type: 'positive', message: t('task.manage.notify.updateSuccess') })
+  } catch {
+    $q.notify({ type: 'negative', message: t('task.manage.notify.updateFailed') })
+  } finally {
+    isSubmitting.value = false
+  }
+}
+
+function confirmDelete(task: Task) {
+  if (!task.id) return
+  $q.dialog({
+    title: t('task.deleteConfirmTitle'),
+    message: t('task.deleteConfirmMessage', { title: task.title }),
+    cancel: true,
+    persistent: true,
+    ok: { color: 'negative', label: t('common.delete') }
+  }).onOk(() => {
+    void handleDeleteTask(task)
+  })
+}
+
+async function handleDeleteTask(task: Task) {
+  if (!task.id) return
+  isSubmitting.value = true
+  try {
+    await taskApi.deleteTask(task.id)
+    showManageDialog.value = false
+    await loadTasks()
+    $q.notify({ type: 'positive', message: t('task.manage.notify.deleteSuccess') })
+  } catch (error: any) {
+    $q.notify({ type: 'negative', message: error?.response?.data?.message || t('task.manage.notify.deleteFailed') })
+  } finally {
+    isSubmitting.value = false
   }
 }
 
@@ -372,99 +488,22 @@ async function handleAssignEmployee(accountId: number) {
   }
 }
 
-async function handleManagedTaskUpdate(updatedTask: Task) {
+async function handleCancelTask(task: Task) {
+  if (!task?.id) return
   try {
-    await taskApi.updateTask(updatedTask)
-    selectedTask.value = updatedTask
+    await taskApi.updateTask({ ...task, status: TaskStatus.CANCELLED })
     await loadTasks()
-    $q.notify({ type: 'positive', message: t('task.manage.notify.updateSuccess') })
+    $q.notify({ type: 'positive', message: t('task.manage.notify.cancelSuccess') })
   } catch {
-    $q.notify({ type: 'negative', message: t('task.manage.notify.updateFailed') })
+    $q.notify({ type: 'negative', message: t('task.manage.notify.cancelFailed') })
   }
 }
 
-// Reset form
-function resetForm() {
-  formData.value = createDefaultTask(userStore.user?.teamId || 0)
-  const now = new Date()
-  startDate.value = date.formatDate(now, 'YYYY-MM-DD')
-  startTime.value = '08:00'
-  endDate.value = date.formatDate(now, 'YYYY-MM-DD')
-  endTime.value = '17:00'
-}
-
-// Handle submit
-async function handleSubmit() {
-  // Combine date and time
-  formData.value.startDateTime = `${startDate.value}T${startTime.value}:00`
-  formData.value.endDateTime = `${endDate.value}T${endTime.value}:00`
-
-  // Set teamId
-  formData.value.teamId = userStore.user?.teamId || 0
-
-  isSubmitting.value = true
-  try {
-    if (isEditMode.value) {
-      // Update existing task
-      await taskApi.updateTask(formData.value)
-      $q.notify({ type: 'positive', message: 'Task updated successfully.' })
-    } else {
-      // Create new task
-      await taskApi.createTask(formData.value)
-      $q.notify({ type: 'positive', message: 'Task created successfully.' })
-    }
-
-    showTaskDialog.value = false
-    await loadTasks()
-  } catch (error: any) {
-    console.error('Error saving task:', error)
-    $q.notify({
-      type: 'negative',
-      message: error.response?.data?.message || 'Failed to save task.'
-    })
-  } finally {
-    isSubmitting.value = false
-  }
-}
-
-// Handle delete
-async function handleDelete() {
-  $q.dialog({
-    title: 'Confirm Delete',
-    message: 'Are you sure you want to delete this task?',
-    cancel: true,
-    persistent: true
-  }).onOk(async () => {
-    isSubmitting.value = true
-    try {
-      if (formData.value.id) {
-        await taskApi.deleteTask(formData.value.id)
-        $q.notify({ type: 'positive', message: 'Task deleted successfully.' })
-        showTaskDialog.value = false
-        await loadTasks()
-      }
-    } catch (error: any) {
-      console.error('Error deleting task:', error)
-      $q.notify({
-        type: 'negative',
-        message: error.response?.data?.message || 'Failed to delete task.'
-      })
-    } finally {
-      isSubmitting.value = false
-    }
-  })
-}
-
-// Format date range
 function formatDateRange(start?: string, end?: string): string {
   if (!start || !end) return '-'
-
-  const startDate = date.formatDate(start, 'YYYY.MM.DD')
-  const endDate = date.formatDate(end, 'YYYY.MM.DD')
-
-  if (startDate === endDate) {
-    return startDate
-  }
-  return `${startDate} - ${endDate}`
+  const sDate = date.formatDate(start, 'YYYY.MM.DD')
+  const eDate = date.formatDate(end, 'YYYY.MM.DD')
+  if (sDate === eDate) return `${sDate} ${date.formatDate(start, 'HH:mm')}-${date.formatDate(end, 'HH:mm')}`
+  return `${sDate} - ${eDate}`
 }
 </script>

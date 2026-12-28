@@ -4,7 +4,35 @@
       <q-btn class="workschd-btn" unelevated no-caps dense icon="add" :label="t('rbac.roles.addRole')" @click="openCreateDialog" />
     </teleport>
 
-    <q-card flat bordered>
+    <!-- Mobile Card List -->
+    <div v-if="$q.screen.lt.md" class="workschd-mobile-list">
+      <div v-for="role in roles" :key="role.id" class="workschd-mobile-card">
+        <div class="workschd-mobile-card__header">
+          <div>
+            <h4 class="workschd-mobile-card__title">{{ role.name }}</h4>
+            <p class="workschd-mobile-card__subtitle">{{ role.code }}</p>
+          </div>
+          <q-chip :color="role.isSystem ? 'orange' : 'grey-4'" :text-color="role.isSystem ? 'white' : 'grey-8'" dense size="sm">
+            {{ role.isSystem ? t('rbac.common.system') : t('rbac.common.custom') }}
+          </q-chip>
+        </div>
+        <div v-if="role.description" class="text-caption text-grey-7 q-mb-sm">{{ role.description }}</div>
+        <div class="workschd-mobile-card__meta">
+          <q-chip dense color="blue-1" text-color="blue-9" icon="lock" size="sm">
+            {{ t('rbac.common.permissionsCount', { count: role._count?.rolePermissions ?? 0 }) }}
+          </q-chip>
+          <q-chip dense color="green-1" text-color="green-9" icon="people" size="sm">
+            {{ t('rbac.common.subjectsCount', { count: role._count?.subjectRoles ?? 0 }) }}
+          </q-chip>
+        </div>
+        <div class="workschd-mobile-card__actions">
+          <q-btn outline no-caps color="primary" icon="edit" :label="t('rbac.common.edit')" :disable="role.isSystem" @click="openEditDialog(role)" />
+          <q-btn flat no-caps color="negative" icon="delete" :label="t('rbac.common.delete')" :disable="role.isSystem" @click="confirmDelete(role)" />
+        </div>
+      </div>
+    </div>
+
+    <q-card v-else flat bordered>
       <q-table
         :rows="roles"
         :columns="columns"
@@ -42,25 +70,26 @@
     </q-card>
 
     <!-- Create/Edit Dialog -->
-    <q-dialog v-model="dialog" persistent>
+    <q-dialog v-model="dialog" :maximized="$q.screen.lt.sm" persistent>
       <q-card class="dialog-card small">
-        <q-card-section>
+        <q-card-section class="dialog-title">
           <div class="text-h6">{{ editingRole ? t('rbac.roles.editRole') : t('rbac.roles.addRole') }}</div>
+          <q-btn icon="close" flat round dense :aria-label="t('common.close')" v-close-popup />
         </q-card-section>
-        <q-card-section class="q-pt-none q-gutter-sm">
+        <q-card-section class="dialog-content q-gutter-y-md">
           <q-input
             v-if="!editingRole"
             v-model="form.code"
             :label="t('rbac.roles.roleCode')"
-            outlined dense
+            outlined
             :hint="t('rbac.roles.roleCodeHint')"
           />
-          <q-input v-model="form.name" :label="t('rbac.roles.roleName')" outlined dense />
-          <q-input v-model="form.description" :label="t('rbac.common.description')" outlined dense type="textarea" rows="2" />
+          <q-input v-model="form.name" :label="t('rbac.roles.roleName')" outlined />
+          <q-input v-model="form.description" :label="t('rbac.common.description')" outlined type="textarea" rows="3" />
         </q-card-section>
-        <q-card-actions align="right">
-          <q-btn flat :label="t('rbac.common.cancel')" @click="dialog = false" />
-          <q-btn color="primary" :label="editingRole ? t('rbac.common.save') : t('rbac.common.add')" :loading="saving" @click="saveRole" />
+        <q-card-actions class="dialog-actions">
+          <q-btn flat no-caps :label="t('rbac.common.cancel')" @click="dialog = false" />
+          <q-btn unelevated no-caps color="primary" :label="editingRole ? t('rbac.common.save') : t('rbac.common.add')" :loading="saving" @click="saveRole" />
         </q-card-actions>
       </q-card>
     </q-dialog>

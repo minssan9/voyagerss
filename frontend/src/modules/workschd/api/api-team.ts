@@ -21,20 +21,25 @@ export interface TeamDTO {
   preferredPlaces?: string[];
 
   // Team member properties (when used as a team member)
+  accountId?: number;
+  username?: string;
+  role?: string;
+  joinedAt?: string;
+  profileImageUrl?: string;
   email?: string;
   joinDate?: string;
   status?: string;
   userId?: number;
   userName?: string;
   requestDate?: string;
-  page: number;
-  size: number;
+  page?: number;
+  size?: number;
   sort?: string;
 }
 
 // For backward compatibility and type safety in specific contexts
 export type JoinRequest = Pick<TeamDTO, 'id' | 'userId' | 'userName' | 'email' | 'requestDate' | 'status'>;
-export type TeamMember = Pick<TeamDTO, 'id' | 'name' | 'email' | 'joinDate' | 'status'>;
+export type TeamMember = Pick<TeamDTO, 'id' | 'accountId' | 'username' | 'name' | 'email' | 'role' | 'joinedAt' | 'joinDate' | 'status' | 'profileImageUrl'>;
 export type TeamForm = Pick<TeamDTO, 'name' | 'region' | 'scheduleType' | 'preferredPlaces'>;
 
 export interface TeamMemberParams {
@@ -53,8 +58,16 @@ export type { PageDTO, PageResponseDTO };
 
 const apiTeam = {
   // TeamRegistrationDialog APIs
-  registerTeam: (teamData: TeamDTO): Promise<AxiosResponse<TeamDTO>> => {
+  registerTeam: (teamData: Partial<TeamDTO>): Promise<AxiosResponse<TeamDTO>> => {
     return service.post('/workschd/team', teamData);
+  },
+
+  updateTeam: (teamId: number, teamData: Partial<TeamDTO>): Promise<AxiosResponse<TeamDTO>> => {
+    return service.put(`/workschd/team/${teamId}`, teamData);
+  },
+
+  deleteTeam: (teamId: number): Promise<AxiosResponse<any>> => {
+    return service.delete(`/workschd/team/${teamId}`);
   },
 
   generateInviteLink: (teamData: { teamName?: string; region?: string; teamId?: number }): Promise<AxiosResponse> => {

@@ -1,129 +1,160 @@
 ﻿<template>
-  <q-dialog v-model="isOpen" @hide="resetForm">
-    <q-card class="dialog-card large">
+  <q-dialog
+    v-model="isOpen"
+    :maximized="$q.screen.lt.sm"
+    persistent
+    @hide="resetForm"
+  >
+    <q-card class="dialog-card medium">
       <q-card-section class="dialog-title">
-        <div class="text-h6">Team Registration</div>
-        <q-btn icon="close" flat round dense v-close-popup />
+        <div class="text-h6">
+          {{ isEditMode ? t('team.manage.editTeam') : t('team.manage.registerNewTeam') }}
+        </div>
+        <q-btn icon="close" flat round dense :aria-label="t('common.close')" v-close-popup />
       </q-card-section>
 
       <q-card-section class="dialog-content">
-        <q-form @submit="onSubmit" class="dialog-form q-gutter-y-md"> 
-          
-          <!-- Team Information -->
-          <div class="row q-col-gutter-md">
-            <div class="col-12 col-md-4">
-              <q-input
-                v-model="teamForm.name"
-                label="Team Name"
-                required
-                filled
-                :rules="[val => !!val || 'Team name is required']"
-              />
-            </div>
-            <div class="col-12 col-md-4">
-              <q-input
-                v-model="teamForm.region"
-                label="Region"
-                required
-                filled
-                :rules="[val => !!val || 'Region is required']"
-              />
-            </div>
-            <div class="col-12 col-md-4">
-              <q-select
-                v-model="teamForm.scheduleType"
-                :options="scheduleTypes"
-                label="Schedule Type"
-                required
-                filled
-                :rules="[val => !!val || 'Schedule type is required']"
-              />
-            </div>
-          </div>
-          
-          <div class="dialog-actions">
-            <q-btn
-              type="submit"
-              label="Register Team"
-              color="primary"
-              unelevated
-            />
-          </div>
+        <q-form id="team-registration-form" @submit.prevent="onSubmit" class="dialog-form q-gutter-y-md">
+          <q-input
+            v-model="teamForm.name"
+            :label="`${t('team.manage.grid.teamName')} *`"
+            outlined
+            :rules="[val => !!val?.trim() || t('validation.required')]"
+          />
+          <q-input
+            v-model="teamForm.region"
+            :label="`${t('team.manage.grid.region')} *`"
+            outlined
+            :rules="[val => !!val?.trim() || t('validation.required')]"
+          />
+          <q-select
+            v-model="teamForm.scheduleType"
+            :options="scheduleTypes"
+            :label="`${t('team.manage.grid.scheduleType')} *`"
+            outlined
+            :rules="[val => !!val || t('validation.required')]"
+          />
+          <q-input
+            v-model="teamForm.location"
+            :label="t('team.manage.location')"
+            outlined
+          />
         </q-form>
       </q-card-section>
+
+      <q-card-actions class="dialog-actions">
+        <q-btn flat no-caps color="grey-7" :label="t('common.cancel')" v-close-popup />
+        <q-btn
+          type="submit"
+          form="team-registration-form"
+          unelevated
+          no-caps
+          color="primary"
+          :label="isEditMode ? t('common.save') : t('team.manage.registerNewTeam')"
+          :loading="isSubmitting"
+        />
+      </q-card-actions>
     </q-card>
   </q-dialog>
 </template>
 
 <script setup lang="ts">
-import {defineEmits, defineModel, defineProps, ref} from 'vue'
-import {useQuasar} from 'quasar'
-import {TeamDTO} from '@/modules/workschd/api/api-team'
-import apiTeam from '@/modules/workschd/api/api-team'
+import { computed, ref, watch } from 'vue'
+import { useQuasar } from 'quasar'
+import { useI18n } from 'vue-i18n'
+import apiTeam, { TeamDTO } from '@/modules/workschd/api/api-team'
 
-// Props and emits
-const props = defineProps({
-  modelValue: {
-    type: Boolean,
-    default: false
-  }
-})
+const props = defineProps<{
+  team?: TeamDTO | null
+}>()
 
-const emit = defineEmits(['update:modelValue', 'team-registered'])
-const isOpen = defineModel('modelValue')
+const emit = defineEmits<{
+  (e: 'team-registered', team: TeamDTO): void
+  (e: 'team-updated', team: TeamDTO): void
+}>()
 
-// Setup
+const isOpen = defineModel<boolean>({ default: false })
 const $q = useQuasar()
- 
+const { t } = useI18n()
+const isSubmitting = ref(false)
 
-// Schedule types
-const scheduleTypes = [
-  'Weekly',
-  'Bi-weekly',
-  'Monthly',
-  'Custom'
-]
+const isEditMode = computed(() => Boolean(props.team?.id))
 
-// Form data
+const scheduleTypes = ['Weekly', 'Bi-weekly', 'Monthly', 'Custom']
+
 const teamForm = ref<Partial<TeamDTO>>({
   name: '',
   region: '',
   scheduleType: 'Weekly',
+  location: '',
   preferredPlaces: []
 })
 
-// Reset form function
-const resetForm = () => {
+function syncFormFromProps() {
+  if (props.team?.id) {
+    teamForm.value = {
+      name: props.team.name || '',
+      region: props.team.region || '',
+      scheduleType: props.team.scheduleType || 'Weekly',
+      location: props.team.location || '',
+      preferredPlaces: props.team.preferredPlaces || []
+    }
+  } else {
+    resetForm()
+  }
+}
+
+function resetForm() {
   teamForm.value = {
     name: '',
     region: '',
     scheduleType: 'Weekly',
+    location: '',
     preferredPlaces: []
-  }  
-}
-
-
-const onSubmit = async () => {
-  try {
-    const response = await apiTeam.registerTeam(teamForm.value as TeamDTO)
-
-    // Check response status
-    if (response.status >= 200 && response.status < 300) {
-      const newTeam = response.data
-      emit('team-registered', newTeam)
-      
-      // Show success notification
-      $q.notify({ type: 'positive', message: 'Team registered successfully' })
-      
-      // Close the dialog - this will trigger resetForm via @hide
-      isOpen.value = false
-    } else {
-      throw new Error(`API error: ${response.status}`)
-    }
-  } catch (error) {
-    console.error('Failed to register team:', error)
-    $q.notify({ type: 'negative', message: 'Failed to register team' })
   }
 }
-</script> 
 
+watch(isOpen, (open) => {
+  if (open) syncFormFromProps()
+})
+
+watch(() => props.team, () => {
+  if (isOpen.value) syncFormFromProps()
+})
+
+async function onSubmit() {
+  if (!teamForm.value.name?.trim() || !teamForm.value.region?.trim()) return
+  isSubmitting.value = true
+  try {
+    if (isEditMode.value && props.team?.id) {
+      const response = await apiTeam.updateTeam(props.team.id, {
+        name: teamForm.value.name.trim(),
+        region: teamForm.value.region.trim(),
+        scheduleType: teamForm.value.scheduleType,
+        location: teamForm.value.location?.trim() || undefined,
+      })
+      emit('team-updated', response.data)
+      $q.notify({ type: 'positive', message: t('team.manage.teamUpdated') })
+      isOpen.value = false
+    } else {
+      const response = await apiTeam.registerTeam({
+        name: teamForm.value.name.trim(),
+        region: teamForm.value.region.trim(),
+        scheduleType: teamForm.value.scheduleType,
+        location: teamForm.value.location?.trim() || undefined,
+      })
+      emit('team-registered', response.data)
+      $q.notify({ type: 'positive', message: t('team.manage.teamRegistered') })
+      isOpen.value = false
+    }
+  } catch (error: any) {
+    console.error('Failed to save team:', error)
+    $q.notify({
+      type: 'negative',
+      message: error?.response?.data?.message || (isEditMode.value ? t('team.manage.updateFailed') : t('team.manage.registerFailed'))
+    })
+  } finally {
+    isSubmitting.value = false
+  }
+}
+</script>

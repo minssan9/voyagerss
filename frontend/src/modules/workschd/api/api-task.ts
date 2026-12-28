@@ -5,9 +5,22 @@ import { Task, TaskEmployee } from '@/types/workschd/task'
 export type { Task, TaskEmployee }
 
 
+export interface TaskQueryParams {
+  page?: number
+  size?: number
+  region?: string
+  status?: string
+  startDate?: string
+  endDate?: string
+}
+
 // Task APIs
-const fetchTasks = (): Promise<AxiosResponse<PageResponseDTO<Task>>> => {
-  return service.get('/workschd/task')
+const fetchTasks = (params?: TaskQueryParams): Promise<AxiosResponse<PageResponseDTO<Task>>> => {
+  return service.get('/workschd/task', params ? { params } : undefined)
+}
+
+const getTaskById = (taskId: number): Promise<AxiosResponse<Task>> => {
+  return service.get(`/workschd/task/${taskId}`)
 }
 // Worker-specific API to fetch available tasks with pagination
 const fetchTasksForWorker = (params?: any): Promise<AxiosResponse<PageResponseDTO<TaskEmployee>>> => {
@@ -77,6 +90,7 @@ const assignEmployee = (taskId: number, accountId: number): Promise<AxiosRespons
 
 export default {
   fetchTasks,
+  getTaskById,
   fetchTasksForWorker,
   getUserTaskRequests,
   createTaskEmployeeRequest,

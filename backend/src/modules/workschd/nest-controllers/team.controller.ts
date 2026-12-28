@@ -1,5 +1,5 @@
 import {
-  Controller, Get, Post, Param, Body, Query, UseGuards, HttpCode,
+  Controller, Get, Post, Put, Delete, Param, Body, Query, UseGuards, HttpCode,
 } from '@nestjs/common';
 import { TeamService } from '../services/TeamService';
 import { JwtAuthGuard } from '../guards/jwt-auth.guard';
@@ -24,6 +24,24 @@ export class TeamNestController {
   @Roles('ADMIN', 'SUPER_ADMIN', 'TEAM_LEADER')
   createTeam(@Body() body: any, @CurrentWorkschdUser() user: WorkschdAuthUser) {
     return this.teamService.createTeam(body, user.accountId);
+  }
+
+  @Put('team/:id')
+  @UseGuards(RolesGuard)
+  @Roles('ADMIN', 'SUPER_ADMIN', 'TEAM_LEADER')
+  updateTeam(
+    @Param('id') id: string,
+    @Body() body: any,
+    @CurrentWorkschdUser() user: WorkschdAuthUser,
+  ) {
+    return this.teamService.updateTeam(parseInt(id, 10), body, user.accountId, user.roles);
+  }
+
+  @Delete('team/:id')
+  @UseGuards(RolesGuard)
+  @Roles('ADMIN', 'SUPER_ADMIN', 'TEAM_LEADER')
+  deleteTeam(@Param('id') id: string, @CurrentWorkschdUser() user: WorkschdAuthUser) {
+    return this.teamService.deleteTeam(parseInt(id, 10), user.accountId, user.roles);
   }
 
   @Post('team/generate-invite')

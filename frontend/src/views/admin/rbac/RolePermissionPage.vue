@@ -62,7 +62,26 @@
           />
         </teleport>
 
-        <q-card flat bordered>
+        <!-- Mobile Checkbox Card List -->
+        <div v-if="$q.screen.lt.md" class="workschd-mobile-list">
+          <div v-for="perm in filteredPermissions" :key="perm.id" class="workschd-mobile-card">
+            <div class="row items-start no-wrap q-gutter-sm">
+              <q-checkbox v-model="selectedPermIds" :val="perm.id" />
+              <div class="col min-width-0">
+                <div class="workschd-mobile-card__title">{{ perm.name }}</div>
+                <div class="workschd-mobile-card__subtitle">{{ perm.code }}</div>
+                <div class="row q-gutter-xs q-mt-xs">
+                  <q-chip dense size="sm" :color="perm.type === 'PAGE' ? 'purple-2' : 'blue-2'" :text-color="perm.type === 'PAGE' ? 'purple-9' : 'blue-9'">
+                    {{ perm.type === 'PAGE' ? t('rbac.common.typePage') : t('rbac.common.typeApi') }}
+                  </q-chip>
+                  <q-chip dense size="sm" color="grey-3" text-color="grey-9">{{ perm.module }}</q-chip>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <q-card v-else flat bordered>
           <q-table
             :rows="filteredPermissions"
             :columns="permColumns"

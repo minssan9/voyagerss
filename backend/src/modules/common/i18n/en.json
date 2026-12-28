@@ -39,8 +39,13 @@
       "joinApproved": "Join request approved",
       "joinRejected": "Join request rejected",
       "notFound": "Team not found",
+      "hasTasks": "Cannot delete a team that still has tasks",
       "nameRegionRequired": "Name and region are required",
       "unauthorized": "Authentication required"
+    },
+    "shop": {
+      "notFound": "Shop not found",
+      "hasTasks": "Cannot delete a shop that still has tasks"
     },
     "account": {
       "notFound": "Account not found",

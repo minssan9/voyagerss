@@ -1,6 +1,7 @@
-import { Injectable } from '@nestjs/common';
+import { HttpStatus, Injectable } from '@nestjs/common';
 import { Shop } from '@prisma/client-workschd';
 import { workschdPrisma as prisma } from '../../../config/prisma';
+import { I18nHttpException } from '../../common/i18n-http.exception';
 
 @Injectable()
 export class ShopService {
@@ -9,9 +10,13 @@ export class ShopService {
             data: {
                 teamId: data.teamId,
                 name: data.name,
-                district: data.district,
+                district: data.district || data.region || null,
                 status: data.status || 'ACTIVE',
-                address: data.address
+                address: data.address || null,
+                phone: data.phone || null,
+                capacity: data.capacity !== undefined && data.capacity !== '' && data.capacity !== null
+                    ? Number(data.capacity)
+                    : null,
             }
         });
     }
@@ -22,19 +27,33 @@ export class ShopService {
         });
     }
 
-    async updateShop(id: number, data: any): Promise<void> {
-        await prisma.shop.update({
+    async updateShop(id: number, data: any): Promise<Shop> {
+        return await prisma.shop.update({
             where: { id },
             data: {
                 name: data.name,
-                district: data.district,
+                district: data.district !== undefined ? data.district : data.region,
                 status: data.status,
-                address: data.address
+                address: data.address,
+                phone: data.phone,
+                capacity: data.capacity !== undefined
+                    ? (data.capacity === '' || data.capacity === null ? null : Number(data.capacity))
+                    : undefined,
             }
         });
     }
 
     async deleteShop(id: number): Promise<void> {
+        const existing = await prisma.shop.findUnique({
+            where: { id },
+            include: { _count: { select: { tasks: true } } },
+        });
+        if (!existing) {
+            throw new I18nHttpException('workschd.shop.notFound', HttpStatus.NOT_FOUND);
+        }
+        if (existing._count.tasks > 0) {
+            throw new I18nHttpException('workschd.shop.hasTasks', HttpStatus.BAD_REQUEST);
+        }
         await prisma.shop.delete({
             where: { id }
         });

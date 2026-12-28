@@ -189,11 +189,29 @@ export class TaskService {
     }
 
     /**
-     * 장례식 삭제
+     * 장례식 삭제 (관련 참여자·알림·빈소 링크 정리)
      */
     async deleteTask(id: number): Promise<void> {
-        await prisma.task.delete({
-            where: { id }
+        const existing = await prisma.task.findUnique({ where: { id } });
+        if (!existing) {
+            throw new I18nHttpException('workschd.task.funeralNotFound', HttpStatus.NOT_FOUND);
+        }
+
+        await prisma.$transaction(async (tx) => {
+            await tx.funeralEvent.updateMany({
+                where: { taskId: id },
+                data: { taskId: null },
+            });
+            await tx.notification.updateMany({
+                where: { taskId: id },
+                data: { taskId: null },
+            });
+            await tx.taskEmployee.deleteMany({
+                where: { taskId: id },
+            });
+            await tx.task.delete({
+                where: { id },
+            });
         });
     }
 

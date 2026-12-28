@@ -11,6 +11,10 @@ body {
   background-color: var(--voy-bg, $background-color);
 }
 
+.q-layout-container > div {
+  overflow-x: clip !important;
+}
+
 .q-drawer {
   background-color: $drawer-bg-color;
   color: $drawer-text-color;
@@ -355,6 +359,7 @@ body {
 }
 
 // The off-canvas right drawer must not let focus scroll the whole layout sideways.
-.q-layout-container.overflow-hidden {
-  overflow: clip !important;
+.q-layout-container.overflow-hidden,
+.q-layout-container > div {
+  overflow-x: clip !important;
 }

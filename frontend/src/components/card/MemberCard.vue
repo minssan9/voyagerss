@@ -1,17 +1,18 @@
 ﻿<template>
-  <q-card class="card q-pa-md" style="min-width: 280px;">
+  <q-card flat bordered class="q-pa-md">
     <div class="row items-center q-col-gutter-md">
       <div class="col-auto">
-        <q-avatar size="64px" :src="member.avatarUrl" color="primary" text-color="white">
-          <span v-if="!member.avatarUrl">{{ member.name?.charAt(0) }}</span>
+        <q-avatar size="56px" color="primary" text-color="white">
+          <img v-if="member.avatarUrl" :src="member.avatarUrl" :alt="member.name" />
+          <span v-else>{{ member.name?.charAt(0) || '?' }}</span>
         </q-avatar>
       </div>
-      <div class="col">
+      <div class="col min-width-0">
         <div class="text-h6 q-mb-xs">{{ member.name }}</div>
         <div class="text-subtitle2 q-mb-xs">{{ member.role }}</div>
-        <div class="text-caption text-grey-7">{{ member.email }}</div>
-        <div class="q-mt-sm">
-          <q-badge color="primary" class="q-mr-sm">{{ member.team }}</q-badge>
+        <div class="text-caption text-grey-7">{{ member.email || '-' }}</div>
+        <div class="q-mt-sm row q-gutter-xs">
+          <q-badge color="primary">{{ member.team }}</q-badge>
           <q-badge :color="member.status === 'active' ? 'positive' : 'negative'">
             {{ member.status === 'active' ? t('common.active') : t('common.inactive') }}
           </q-badge>
@@ -26,8 +27,10 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
+
 const { t } = useI18n()
-const props = defineProps<{
+
+defineProps<{
   member: {
     id: number
     name: string
@@ -40,8 +43,3 @@ const props = defineProps<{
   }
 }>()
 </script>
-
-<style scoped lang="scss">
-/* Uses global .card styles from components.scss */
-</style> 
-

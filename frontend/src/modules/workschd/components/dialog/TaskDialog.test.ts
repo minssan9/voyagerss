@@ -1,0 +1,96 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { createPinia, setActivePinia } from 'pinia'
+import { mount, flushPromises } from '@vue/test-utils'
+import { Screen } from 'quasar'
+import TaskDialog from './TaskDialog.vue'
+
+vi.mock('leaflet', () => ({
+  default: {
+    map: vi.fn(() => ({ setView: vi.fn().mockReturnThis(), remove: vi.fn(), invalidateSize: vi.fn() })),
+    tileLayer: vi.fn(() => ({ addTo: vi.fn() })),
+    marker: vi.fn(() => ({ addTo: vi.fn().mockReturnThis(), setLatLng: vi.fn(), bindPopup: vi.fn().mockReturnThis(), openPopup: vi.fn() })),
+  }
+}))
+
+vi.mock('@/modules/workschd/components/grid/TaskEmployeeGrid.vue', () => ({
+  default: { name: 'TaskEmployeeGrid', template: '<div class="emp-grid-stub" />' }
+}))
+
+vi.mock('@/stores/common/store_user', () => ({
+  useUserStore: () => ({
+    user: { accountId: '1', teamId: 1 },
+    isTeamLeader: true,
+    isManager: true,
+    rbacProfile: { isSuperAdmin: true, permissions: ['workschd_tasks_admin'] },
+  })
+}))
+
+vi.mock('vue-i18n', () => ({
+  useI18n: () => ({ t: (k: string) => k, locale: { value: 'ko' } }),
+  createI18n: () => ({ global: { t: (k: string) => k, locale: { value: 'ko' } }, install: () => {} }),
+}))
+
+describe('TaskDialog.vue', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    Screen.lt.sm = true
+  })
+
+  it('mounts safely when closed with null task (no TDZ error)', () => {
+    const wrapper = mount(TaskDialog, {
+      props: {
+        modelValue: false,
+        task: null,
+        teams: [{ id: 1, name: 'Team A' }],
+        shops: [{ id: 11, name: 'Shop 1' }],
+      },
+      global: {
+        stubs: { teleport: true },
+      },
+    })
+    expect(wrapper.exists()).toBe(true)
+  })
+
+  it('submits add payload preserving startDateTime/endDateTime and string status', async () => {
+    const wrapper = mount(TaskDialog, {
+      props: {
+        modelValue: true,
+        task: {
+          title: 'Morning Shift',
+          description: 'Hall 1',
+          workerCount: 2,
+          startDateTime: '2026-12-29T09:00',
+          endDateTime: '2026-12-29T18:00',
+          status: 'OPEN',
+          teamId: 1,
+          shopId: 11,
+          active: true,
+        },
+        initialMode: 'add',
+        teams: [{ id: 1, name: 'Team A' }],
+        shops: [{ id: 11, name: 'Shop 1' }],
+      },
+      global: {
+        stubs: {
+          QDialog: { template: '<div class="q-dialog-stub"><slot /></div>' },
+          QMenu: { template: '<div />' },
+        },
+      },
+    })
+
+    await flushPromises()
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+
+    const emitted = wrapper.emitted('add')
+    expect(emitted).toBeTruthy()
+    expect(emitted![0][0]).toMatchObject({
+      title: 'Morning Shift',
+      startDateTime: '2026-12-29T09:00',
+      endDateTime: '2026-12-29T18:00',
+      status: 'OPEN',
+      teamId: 1,
+      shopId: 11,
+    })
+  })
+})

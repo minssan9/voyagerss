@@ -1,7 +1,16 @@
 <template>
   <AdminPage :title="t('rbac.title')" :subtitle="t('rbac.subtitle')">
     <template #toolbar>
-      <q-tabs :model-value="activeTab" dense no-caps align="left" indicator-color="primary" class="text-primary">
+      <q-tabs
+        :model-value="activeTab"
+        dense
+        no-caps
+        align="left"
+        outside-arrows
+        mobile-arrows
+        indicator-color="primary"
+        class="text-primary"
+      >
         <q-route-tab name="roles" :label="t('rbac.tabs.roles')" to="/admin/rbac/roles" />
         <q-route-tab name="permissions" :label="t('rbac.tabs.permissions')" to="/admin/rbac/permissions" />
         <q-route-tab name="role-permissions" :label="t('rbac.tabs.rolePermissions')" to="/admin/rbac/role-permissions" />

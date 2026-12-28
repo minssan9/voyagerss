@@ -4,8 +4,10 @@
     "backToHome": "홈으로",
     "cancel": "취소",
     "close": "닫기",
+    "delete": "삭제",
     "edit": "수정",
     "inactive": "비활성",
+    "itemsPerPage": "표시 수",
     "reset": "초기화",
     "save": "저장",
     "submit": "등록",
@@ -72,6 +74,7 @@
     "sidebarShortcut": "사이드바 (F4)"
   },
   "modules": {
+    "admin": "시스템 관리자",
     "aviation": "Aviation",
     "workschd": "WorkSchd",
     "aipr": "AI Operations",

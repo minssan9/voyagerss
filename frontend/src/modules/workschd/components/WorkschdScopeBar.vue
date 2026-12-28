@@ -9,7 +9,6 @@
       map-options
       :label="t('common.drawer.selectTeam')"
       class="workschd-scope__team"
-      @update:model-value="handleTeamChange"
     />
     <q-btn
       flat
@@ -22,7 +21,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
 import { useUserStore } from '@/stores/common/store_user'
@@ -32,10 +31,12 @@ const { t } = useI18n()
 const userStore = useUserStore()
 const teamStore = useTeamStore()
 const { teamOptions } = storeToRefs(userStore)
-const selectedTeam = ref(userStore.user.teamId)
 
-function handleTeamChange(teamId: number | null) {
-  userStore.setTeam(teamId)
-  teamStore.setTeam(teamId)
-}
+const selectedTeam = computed({
+  get: () => userStore.user.teamId,
+  set: (teamId: number | null) => {
+    userStore.setTeam(teamId)
+    void teamStore.setTeam(teamId)
+  }
+})
 </script>

@@ -4,11 +4,24 @@
     :subtitle="t('moduleSettings.workschdSubtitle')"
     test-id="workschd-settings"
   >
+    <template #actions>
+      <q-btn
+        class="workschd-btn"
+        unelevated
+        no-caps
+        dense
+        icon="save"
+        :label="t('systemConfig.saveAll')"
+        :loading="saving"
+        data-testid="workschd-settings-save"
+        @click="savePage"
+      />
+    </template>
+
     <q-banner v-if="loadError" class="bg-negative text-white q-mb-md" rounded>{{ loadError }}</q-banner>
     <q-card flat bordered>
       <q-card-section class="admin-config-card">
         <div class="text-caption text-grey-7">{{ t('moduleSettings.workschdHint') }}</div>
-        <q-btn unelevated no-caps dense color="primary" :label="t('systemConfig.saveAll')" :loading="saving" data-testid="workschd-settings-save" @click="savePage" />
       </q-card-section>
       <q-separator />
       <q-card-section>
@@ -54,6 +67,15 @@ async function loadPage() {
 }
 
 async function savePage() {
+  const rawJson = (values.WORKSCHD_SCRAPER_LISTING_URL_OVERRIDES_JSON ?? '').trim()
+  if (rawJson) {
+    try {
+      JSON.parse(rawJson)
+    } catch {
+      $q.notify({ type: 'negative', message: t('moduleSettings.invalidJson') })
+      return
+    }
+  }
   try {
     await save()
     $q.notify({ type: 'positive', message: t('systemConfig.saveSuccess') })

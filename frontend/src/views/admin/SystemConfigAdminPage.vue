@@ -17,7 +17,16 @@
       />
     </template>
     <template #toolbar>
-      <q-tabs v-model="tab" dense no-caps align="left" indicator-color="primary" class="text-primary">
+      <q-tabs
+        v-model="tab"
+        dense
+        no-caps
+        align="left"
+        outside-arrows
+        mobile-arrows
+        indicator-color="primary"
+        class="text-primary"
+      >
         <q-tab name="integrations" :label="t('systemConfig.tabs.integrations')" data-testid="admin-config-tab-integrations" />
         <q-tab name="collection" :label="t('systemConfig.tabs.collection')" data-testid="admin-config-tab-collection" />
         <q-tab name="site" :label="t('systemConfig.tabs.site')" data-testid="admin-config-tab-site" />

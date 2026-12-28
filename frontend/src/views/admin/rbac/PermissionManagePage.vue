@@ -44,7 +44,30 @@
       </template>
     </q-banner>
 
-    <q-card flat bordered>
+    <!-- Mobile Card List -->
+    <div v-if="$q.screen.lt.md" class="workschd-mobile-list">
+      <div v-for="perm in filteredPermissions" :key="perm.id" class="workschd-mobile-card">
+        <div class="workschd-mobile-card__header">
+          <div>
+            <h4 class="workschd-mobile-card__title">{{ perm.name }}</h4>
+            <p class="workschd-mobile-card__subtitle">{{ perm.code }}</p>
+          </div>
+          <q-chip dense size="sm" :color="perm.type === 'PAGE' ? 'purple-2' : 'blue-2'" :text-color="perm.type === 'PAGE' ? 'purple-9' : 'blue-9'">
+            {{ perm.type === 'PAGE' ? t('rbac.common.typePage') : t('rbac.common.typeApi') }}
+          </q-chip>
+        </div>
+        <div class="workschd-mobile-card__meta">
+          <q-chip dense size="sm" color="grey-3" text-color="grey-9">{{ perm.module }}</q-chip>
+          <code class="text-caption">{{ perm.resource }}</code>
+        </div>
+        <div class="workschd-mobile-card__actions">
+          <q-btn outline no-caps color="primary" icon="edit" :label="t('rbac.common.edit')" @click="openEditDialog(perm)" />
+          <q-btn flat no-caps color="negative" icon="delete" :label="t('rbac.common.delete')" @click="confirmDelete(perm)" />
+        </div>
+      </div>
+    </div>
+
+    <q-card v-else flat bordered>
       <q-table
         :rows="filteredPermissions"
         :columns="columns"
@@ -130,49 +153,50 @@
     </q-card>
 
     <!-- Create/Edit Dialog -->
-    <q-dialog v-model="dialog" persistent>
+    <q-dialog v-model="dialog" :maximized="$q.screen.lt.sm" persistent>
       <q-card class="dialog-card small">
-        <q-card-section>
+        <q-card-section class="dialog-title">
           <div class="text-h6">{{ editingPerm ? t('rbac.permissions.editPermission') : t('rbac.permissions.addPermission') }}</div>
+          <q-btn icon="close" flat round dense :aria-label="t('common.close')" v-close-popup />
         </q-card-section>
-        <q-card-section class="q-pt-none q-gutter-y-sm">
+        <q-card-section class="dialog-content q-gutter-y-md">
           <q-input
             v-if="!editingPerm"
             v-model="form.code"
             :label="t('rbac.permissions.permissionCode')"
-            outlined dense
+            outlined
             :hint="t('rbac.permissions.permissionCodeHint')"
           />
-          <q-input v-model="form.name" :label="t('rbac.permissions.permissionName')" outlined dense />
+          <q-input v-model="form.name" :label="t('rbac.permissions.permissionName')" outlined />
           <div class="row q-col-gutter-sm">
-            <div class="col">
+            <div class="col-6">
               <q-select
                 v-model="form.type"
                 :options="typeOptions"
                 :label="t('rbac.common.type') + ' *'"
-                outlined dense emit-value map-options
+                outlined emit-value map-options
               />
             </div>
-            <div class="col">
+            <div class="col-6">
               <q-select
                 v-model="form.module"
                 :options="moduleOptions"
                 :label="t('rbac.common.module') + ' *'"
-                outlined dense emit-value map-options
+                outlined emit-value map-options
               />
             </div>
           </div>
           <q-input
             v-model="form.resource"
             :label="t('rbac.permissions.resourcePath')"
-            outlined dense
+            outlined
             :hint="form.type === 'PAGE' ? t('rbac.permissions.resourceHintPage') : t('rbac.permissions.resourceHintApi')"
           />
-          <q-input v-model="form.description" :label="t('rbac.common.description')" outlined dense type="textarea" rows="2" />
+          <q-input v-model="form.description" :label="t('rbac.common.description')" outlined type="textarea" rows="2" />
         </q-card-section>
-        <q-card-actions align="right">
-          <q-btn flat :label="t('rbac.common.cancel')" @click="dialog = false" />
-          <q-btn color="primary" :label="editingPerm ? t('rbac.common.save') : t('rbac.common.add')" :loading="saving" @click="savePerm" />
+        <q-card-actions class="dialog-actions">
+          <q-btn flat no-caps :label="t('rbac.common.cancel')" @click="dialog = false" />
+          <q-btn unelevated no-caps color="primary" :label="editingPerm ? t('rbac.common.save') : t('rbac.common.add')" :loading="saving" @click="savePerm" />
         </q-card-actions>
       </q-card>
     </q-dialog>

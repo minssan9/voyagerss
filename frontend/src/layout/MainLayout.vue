@@ -24,7 +24,7 @@
       </q-page-container>
       <WorkerBottomNav v-if="userStore.isWorker" />
       <FeedbackFloatingButton v-if="$q.screen.gt.sm && userStore.user.accountId" />
-      <Footer />
+      <Footer v-if="!hideMobileAdminFooter" />
     </q-layout>
   </div>
 </template>
@@ -57,6 +57,12 @@ const isMobileLayout = computed(() => {
   const path = route.path.replace(/\/$/, '')
   if (path.startsWith('/workschd/m/') || path === '/workschd/admin/tasks/mobile') return true
   return viewportMobile.value && (path === '/workschd' || path === '/dashboard' || path.startsWith('/workschd/') || path.startsWith('/platform') || path.startsWith('/admin'))
+})
+
+const hideMobileAdminFooter = computed(() => {
+  if (!viewportMobile.value) return false
+  const path = route.path.replace(/\/$/, '')
+  return path.startsWith('/workschd/admin') || path.startsWith('/admin')
 })
 
 const layoutClasses = computed(() => [

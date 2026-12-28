@@ -19,7 +19,27 @@
       <q-btn class="workschd-btn" unelevated no-caps dense icon="person_add" :label="t('rbac.subjects.assignRole')" @click="openAssignDialog" />
     </teleport>
 
-    <q-card flat bordered>
+    <!-- Mobile Card List -->
+    <div v-if="$q.screen.lt.md" class="workschd-mobile-list">
+      <div v-for="sr in subjectRoles" :key="sr.id" class="workschd-mobile-card">
+        <div class="workschd-mobile-card__header">
+          <div>
+            <h4 class="workschd-mobile-card__title">{{ sr.subjectId }}</h4>
+            <p class="workschd-mobile-card__subtitle">{{ sr.role.name }} ({{ sr.role.code }})</p>
+          </div>
+          <q-chip dense size="sm" color="grey-3" text-color="grey-9">{{ sr.module }}</q-chip>
+        </div>
+        <div class="workschd-mobile-card__actions">
+          <q-btn flat no-caps class="workschd-btn-tonal" icon="lock" :label="t('rbac.subjects.viewPermissions')" @click="viewPerms(sr)" />
+          <div class="workschd-mobile-card__actions-end">
+            <q-btn flat no-caps color="primary" icon="edit" :label="t('rbac.common.edit')" @click="openEditDialog(sr)" />
+            <q-btn flat round color="negative" icon="delete" :aria-label="t('rbac.common.revoke')" @click="confirmRevoke(sr)" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <q-card v-else flat bordered>
       <q-table
         :rows="subjectRoles"
         :columns="columns"
@@ -41,7 +61,7 @@
         </template>
         <template v-slot:body-cell-viewPerms="props">
           <q-td :props="props">
-            <q-btn flat dense round icon="visibility" :aria-label="t('rbac.subjects.viewPermissions')" @click="viewPerms(props.row)" />
+            <q-btn flat dense no-caps color="primary" icon="lock" :label="t('rbac.subjects.viewPermissions')" @click="viewPerms(props.row)" />
           </q-td>
         </template>
         <template v-slot:body-cell-actions="props">
@@ -58,36 +78,37 @@
     </q-card>
 
     <!-- Assign Role Dialog -->
-    <q-dialog v-model="assignDialog" persistent>
+    <q-dialog v-model="assignDialog" :maximized="$q.screen.lt.sm" persistent>
       <q-card class="dialog-card small">
-        <q-card-section>
+        <q-card-section class="dialog-title">
           <div class="text-h6">{{ t('rbac.subjects.assignDialogTitle') }}</div>
+          <q-btn icon="close" flat round dense :aria-label="t('common.close')" v-close-popup />
         </q-card-section>
-        <q-card-section class="q-pt-none q-gutter-sm">
+        <q-card-section class="dialog-content q-gutter-y-md">
           <q-select
             v-model="assignForm.module"
             :options="moduleOptions"
             :label="t('rbac.common.module') + ' *'"
-            outlined dense emit-value map-options
+            outlined emit-value map-options
             :disable="Boolean(editing)"
           />
           <q-input
             v-model="assignForm.subjectId"
             :disable="Boolean(editing)"
             :label="t('rbac.subjects.subjectId')"
-            outlined dense
+            outlined
             :hint="t('rbac.subjects.subjectIdHint')"
           />
           <q-select
             v-model="assignForm.roleId"
             :options="roleOptions"
             :label="t('rbac.subjects.role')"
-            outlined dense emit-value map-options
+            outlined emit-value map-options
           />
         </q-card-section>
-        <q-card-actions align="right">
-          <q-btn flat :label="t('rbac.common.cancel')" @click="assignDialog = false" />
-          <q-btn color="primary" :label="t('rbac.common.assign')" :loading="saving" @click="assignRole" />
+        <q-card-actions class="dialog-actions">
+          <q-btn flat no-caps :label="t('rbac.common.cancel')" @click="assignDialog = false" />
+          <q-btn unelevated no-caps color="primary" :label="t('rbac.common.assign')" :loading="saving" @click="assignRole" />
         </q-card-actions>
       </q-card>
     </q-dialog>

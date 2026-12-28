@@ -6,65 +6,30 @@
     body-class="admin-dashboard"
   >
     <template #actions>
-      <q-btn class="workschd-btn" unelevated no-caps dense :label="t('admin.refresh')" icon="refresh" @click="refreshData" :loading="loading" />
+      <q-btn
+        flat
+        round
+        dense
+        color="primary"
+        icon="refresh"
+        :aria-label="t('admin.refresh')"
+        :loading="loading"
+        @click="refreshData"
+      />
     </template>
 
-    <!-- Statistics Cards Row 1 -->
-    <div class="row q-col-gutter-md q-mb-lg">
-      <!-- 전체 업무 -->
-      <div class="col-12 col-sm-6 col-md-3">
-        <q-card>
+    <!-- Statistics KPI Cards FIRST (2-col on mobile, 4-col on desktop) -->
+    <div class="row q-col-gutter-sm q-mb-md">
+      <div v-for="kpi in kpiCards" :key="kpi.key" class="col-6 col-md-3">
+        <q-card class="workschd-kpi-card">
           <q-card-section>
-            <div class="row items-center">
-              <q-icon name="assignment" size="40px" color="blue" class="q-mr-md" />
-              <div>
-                <div class="text-h4">{{ statistics.totalTasks }}</div>
-                <div class="text-grey-7">{{ t('admin.stats.totalTasks') }}</div>
+            <div class="workschd-kpi-card__row">
+              <div :class="['workschd-kpi-icon', `workschd-kpi-icon--${kpi.color}`]">
+                <q-icon :name="kpi.icon" size="20px" aria-hidden="true" />
               </div>
-            </div>
-          </q-card-section>
-        </q-card>
-      </div>
-
-      <!-- 모집 중 -->
-      <div class="col-12 col-sm-6 col-md-3">
-        <q-card>
-          <q-card-section>
-            <div class="row items-center">
-              <q-icon name="schedule" size="40px" color="green" class="q-mr-md" />
-              <div>
-                <div class="text-h4">{{ statistics.openTasks }}</div>
-                <div class="text-grey-7">{{ t('admin.stats.openTasks') }}</div>
-              </div>
-            </div>
-          </q-card-section>
-        </q-card>
-      </div>
-
-      <!-- 마감 -->
-      <div class="col-12 col-sm-6 col-md-3">
-        <q-card>
-          <q-card-section>
-            <div class="row items-center">
-              <q-icon name="check_circle" size="40px" color="teal" class="q-mr-md" />
-              <div>
-                <div class="text-h4">{{ statistics.closedTasks }}</div>
-                <div class="text-grey-7">{{ t('admin.stats.closedTasks') }}</div>
-              </div>
-            </div>
-          </q-card-section>
-        </q-card>
-      </div>
-
-      <!-- 취소 -->
-      <div class="col-12 col-sm-6 col-md-3">
-        <q-card>
-          <q-card-section>
-            <div class="row items-center">
-              <q-icon name="cancel" size="40px" color="red" class="q-mr-md" />
-              <div>
-                <div class="text-h4">{{ statistics.cancelledTasks }}</div>
-                <div class="text-grey-7">{{ t('admin.stats.cancelledTasks') }}</div>
+              <div class="min-width-0">
+                <div class="workschd-kpi-card__value">{{ kpi.value }}</div>
+                <div class="workschd-kpi-card__label">{{ kpi.label }}</div>
               </div>
             </div>
           </q-card-section>
@@ -72,264 +37,271 @@
       </div>
     </div>
 
-    <!-- Statistics Cards Row 2 -->
-    <div class="row q-col-gutter-md q-mb-lg">
-      <!-- 전체 인력 -->
-      <div class="col-12 col-sm-6 col-md-3">
-        <q-card>
-          <q-card-section>
-            <div class="row items-center">
-              <q-icon name="group" size="40px" color="orange" class="q-mr-md" />
-              <div>
-                <div class="text-h4">{{ statistics.totalWorkers }}</div>
-                <div class="text-grey-7">{{ t('admin.stats.totalWorkers') }}</div>
-              </div>
+    <!-- Quick Navigation Hub -->
+    <q-card class="q-mb-md">
+      <q-card-section>
+        <div class="workschd-section-title">{{ t('admin.adminMenu') }}</div>
+        <div class="workschd-quick-grid">
+          <router-link :to="{ name: 'TeamManage' }" class="workschd-quick-tile">
+            <div class="workschd-kpi-icon workschd-kpi-icon--blue">
+              <q-icon name="groups" size="18px" aria-hidden="true" />
             </div>
-          </q-card-section>
-        </q-card>
-      </div>
-
-      <!-- Active Workers -->
-      <div class="col-12 col-sm-6 col-md-3">
-        <q-card>
-          <q-card-section>
-            <div class="row items-center">
-              <q-icon name="person_check" size="40px" color="purple" class="q-mr-md" />
-              <div>
-                <div class="text-h4">{{ statistics.activeWorkers }}</div>
-                <div class="text-grey-7">{{ t('admin.stats.activeWorkers') }}</div>
-              </div>
+            <span>{{ t('routes.teamManage') }}</span>
+          </router-link>
+          <router-link :to="{ name: 'TaskManage' }" class="workschd-quick-tile">
+            <div class="workschd-kpi-icon workschd-kpi-icon--green">
+              <q-icon name="assignment" size="18px" aria-hidden="true" />
             </div>
-          </q-card-section>
-        </q-card>
-      </div>
-
-      <!-- 전체 팀 -->
-      <div class="col-12 col-sm-6 col-md-3">
-        <q-card>
-          <q-card-section>
-            <div class="row items-center">
-              <q-icon name="groups" size="40px" color="indigo" class="q-mr-md" />
-              <div>
-                <div class="text-h4">{{ statistics.totalTeams }}</div>
-                <div class="text-grey-7">{{ t('admin.stats.totalTeams') }}</div>
-              </div>
+            <span>{{ t('routes.taskManage') }}</span>
+          </router-link>
+          <router-link :to="{ name: 'WorkschdSettings' }" class="workschd-quick-tile">
+            <div class="workschd-kpi-icon workschd-kpi-icon--teal">
+              <q-icon name="tune" size="18px" aria-hidden="true" />
             </div>
-          </q-card-section>
-        </q-card>
-      </div>
-
-      <!-- Active Teams -->
-      <div class="col-12 col-sm-6 col-md-3">
-        <q-card>
-          <q-card-section>
-            <div class="row items-center">
-              <q-icon name="verified" size="40px" color="pink" class="q-mr-md" />
-              <div>
-                <div class="text-h4">{{ statistics.activeTeams }}</div>
-                <div class="text-grey-7">{{ t('admin.stats.activeTeams') }}</div>
-              </div>
+            <span>{{ t('routes.workschdSettings') }}</span>
+          </router-link>
+          <router-link v-if="isSuperAdmin" to="/admin/rbac" class="workschd-quick-tile">
+            <div class="workschd-kpi-icon workschd-kpi-icon--purple">
+              <q-icon name="admin_panel_settings" size="18px" aria-hidden="true" />
             </div>
-          </q-card-section>
-        </q-card>
-      </div>
-    </div>
+            <span>{{ t('admin.rbacManage') }}</span>
+          </router-link>
+          <router-link v-if="isSuperAdmin" to="/admin/config" class="workschd-quick-tile">
+            <div class="workschd-kpi-icon workschd-kpi-icon--indigo">
+              <q-icon name="settings" size="18px" aria-hidden="true" />
+            </div>
+            <span>{{ t('admin.systemSettings') }}</span>
+          </router-link>
+        </div>
+        <div v-if="!isSuperAdmin" class="text-caption text-grey-7 q-mt-sm">
+          {{ t('admin.moduleAdminHint') }}
+        </div>
+      </q-card-section>
+    </q-card>
 
-    <!-- Charts Row -->
-    <div class="row q-col-gutter-md q-mb-lg">
-      <!-- 업무 상태 -->
-      <div class="col-12 col-md-6">
-        <q-card>
-          <q-card-section>
-            <div class="text-h6 q-mb-md">{{ t('admin.taskStatusDistribution') }}</div>
-            <q-list separator>
-              <q-item v-for="status in statistics.tasksByStatus" :key="status.status">
-                <q-item-section>
-                  <q-item-label class="text-weight-medium">{{ status.status }}</q-item-label>
-                  <q-linear-progress
-                    :value="status.count / statistics.totalTasks"
-                    :color="getStatusColor(status.status)"
-                    size="20px"
-                    class="q-mt-xs"
-                  >
-                    <div class="absolute-full flex flex-center">
-                      <q-badge color="white" text-color="black" :label="status.count" />
-                    </div>
-                  </q-linear-progress>
-                </q-item-section>
-              </q-item>
-              <q-item v-if="statistics.tasksByStatus.length === 0">
-                <q-item-section class="text-center text-grey-7">
-                  {{ t('admin.noData') }}
-                </q-item-section>
-              </q-item>
-            </q-list>
-          </q-card-section>
-        </q-card>
-      </div>
+    <!-- Teams Overview (Responsive Cards on mobile, Table on desktop) -->
+    <q-card class="q-mb-md">
+      <q-card-section>
+        <div class="workschd-detail-header">
+          <div class="workschd-section-title q-mb-none">{{ t('admin.teamsOverview') }}</div>
+          <q-btn
+            flat
+            no-caps
+            dense
+            color="primary"
+            icon="add"
+            class="workschd-btn-tonal"
+            :label="t('team.manage.registerNewTeam')"
+            @click="router.push({ name: 'TeamManage' })"
+          />
+        </div>
 
-      <!-- 지역별 업무 -->
-      <div class="col-12 col-md-6">
-        <q-card>
-          <q-card-section>
-            <div class="text-h6 q-mb-md">{{ t('admin.tasksByRegion') }}</div>
-            <q-list separator>
-              <q-item v-for="region in statistics.tasksByRegion.slice(0, 8)" :key="region.region">
-                <q-item-section>
-                  <q-item-label class="text-weight-medium">{{ region.region }}</q-item-label>
-                  <q-linear-progress
-                    :value="region.count / statistics.totalTasks"
-                    color="blue"
-                    size="20px"
-                    class="q-mt-xs"
-                  >
-                    <div class="absolute-full flex flex-center">
-                      <q-badge color="white" text-color="black" :label="region.count" />
-                    </div>
-                  </q-linear-progress>
-                </q-item-section>
-              </q-item>
-              <q-item v-if="statistics.tasksByRegion.length === 0">
-                <q-item-section class="text-center text-grey-7">
-                  {{ t('admin.noData') }}
-                </q-item-section>
-              </q-item>
-            </q-list>
-          </q-card-section>
-        </q-card>
-      </div>
-    </div>
+        <div v-if="teams.length === 0" class="workschd-empty">
+          <q-icon name="groups" size="36px" />
+          <div>{{ t('admin.noTeams') }}</div>
+        </div>
 
-    <!-- 최근 활동 Row -->
-    <div class="row q-col-gutter-md q-mb-lg">
-      <div class="col-12">
-        <q-card>
-          <q-card-section>
-            <div class="text-h6 q-mb-md">{{ t('admin.recentActivity') }}</div>
-            <q-list separator>
-              <q-item v-for="activity in recentActivities" :key="activity.id">
-                <q-item-section avatar>
-                  <q-avatar
-                    :icon="activity.icon"
-                    :color="activity.color"
-                    text-color="white"
-                  />
-                </q-item-section>
-                <q-item-section>
-                  <q-item-label>{{ activity.title }}</q-item-label>
-                  <q-item-label caption>{{ activity.description }}</q-item-label>
-                </q-item-section>
-                <q-item-section side>
-                  <q-item-label caption>{{ formatDate(activity.timestamp) }}</q-item-label>
-                </q-item-section>
-              </q-item>
-              <q-item v-if="recentActivities.length === 0">
-                <q-item-section class="text-center text-grey-7">
-                  {{ t('admin.noRecentActivity') }}
-                </q-item-section>
-              </q-item>
-            </q-list>
-          </q-card-section>
-        </q-card>
-      </div>
-    </div>
-
-    <!-- Teams Table -->
-    <div class="row q-mb-lg">
-      <div class="col-12">
-        <q-card>
-          <q-card-section>
-            <div class="text-h6 q-mb-md">{{ t('admin.teamsOverview') }}</div>
-            <q-table
-              :rows="teams"
-              :columns="teamColumns"
-              row-key="id"
-              flat
-              bordered
-              :pagination="{ rowsPerPage: 10 }"
-            >
-              <template v-slot:body-cell-status="props">
-                <q-td :props="props">
-                  <q-chip
-                    :color="props.row.status === 'ACTIVE' ? 'green' : 'grey'"
-                    text-color="white"
-                    dense
-                  >
-                    {{ props.row.status }}
-                  </q-chip>
-                </q-td>
-              </template>
-
-              <template v-slot:body-cell-actions="props">
-                <q-td :props="props">
+        <template v-else>
+          <!-- Mobile Card List -->
+          <div v-if="$q.screen.lt.md" class="workschd-mobile-list">
+            <div v-for="team in teams" :key="team.id" class="workschd-mobile-card">
+              <div class="workschd-mobile-card__header">
+                <div class="min-width-0">
+                  <h3 class="workschd-mobile-card__title">{{ team.name }}</h3>
+                  <p class="workschd-mobile-card__subtitle">{{ team.region || '-' }}</p>
+                </div>
+                <q-chip
+                  v-if="(team.joinRequests?.length ?? 0) > 0"
+                  dense
+                  color="orange"
+                  text-color="white"
+                  size="sm"
+                >
+                  {{ t('team.manage.grid.pendingRequests') }} {{ team.joinRequests?.length }}
+                </q-chip>
+              </div>
+              <div class="workschd-mobile-card__meta">
+                <span class="workschd-mobile-card__meta-item">
+                  <q-icon name="people" size="15px" />
+                  {{ t('admin.columns.members') }} {{ team.memberCount ?? 0 }}
+                </span>
+                <span v-if="team.scheduleType" class="workschd-mobile-card__meta-item">
+                  <q-icon name="schedule" size="15px" />
+                  {{ team.scheduleType }}
+                </span>
+              </div>
+              <div class="workschd-mobile-card__actions">
+                <q-btn
+                  flat
+                  no-caps
+                  class="workschd-btn-tonal"
+                  icon="visibility"
+                  :label="t('admin.viewTeam')"
+                  @click="viewTeam(team.id!)"
+                />
+                <div class="workschd-mobile-card__actions-end">
                   <q-btn
                     flat
-                    dense
-                    round
-                    icon="visibility"
-                    @click="viewTeam(props.row.id)"
-                  />
-                  <q-btn
-                    flat
-                    dense
-                    round
+                    no-caps
+                    color="secondary"
                     icon="edit"
-                    @click="editTeam(props.row.id)"
+                    :label="t('admin.editTeam')"
+                    @click="editTeam(team.id!)"
                   />
-                </q-td>
-              </template>
-            </q-table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Desktop Table -->
+          <q-table
+            v-else
+            :rows="teams"
+            :columns="teamColumns"
+            row-key="id"
+            flat
+            bordered
+            :pagination="{ rowsPerPage: 10 }"
+          >
+            <template #body-cell-pending="props">
+              <q-td :props="props">
+                <q-chip
+                  :color="(props.row.joinRequests?.length ?? 0) > 0 ? 'orange' : 'grey-4'"
+                  :text-color="(props.row.joinRequests?.length ?? 0) > 0 ? 'white' : 'grey-8'"
+                  dense
+                >
+                  {{ props.row.joinRequests?.length ?? 0 }}
+                </q-chip>
+              </q-td>
+            </template>
+
+            <template #body-cell-actions="props">
+              <q-td :props="props">
+                <q-btn
+                  flat
+                  dense
+                  round
+                  icon="visibility"
+                  color="primary"
+                  :aria-label="t('admin.viewTeam')"
+                  @click="viewTeam(props.row.id)"
+                />
+                <q-btn
+                  flat
+                  dense
+                  round
+                  icon="edit"
+                  color="secondary"
+                  :aria-label="t('admin.editTeam')"
+                  @click="editTeam(props.row.id)"
+                />
+              </q-td>
+            </template>
+          </q-table>
+        </template>
+      </q-card-section>
+    </q-card>
+
+    <!-- Distribution Charts Row -->
+    <div class="row q-col-gutter-md q-mb-md">
+      <div class="col-12 col-md-6">
+        <q-card>
+          <q-card-section>
+            <div class="workschd-section-title">{{ t('admin.taskStatusDistribution') }}</div>
+            <div v-if="statistics.tasksByStatus.length === 0" class="text-center text-grey-7 q-py-md">
+              {{ t('admin.noData') }}
+            </div>
+            <div v-else class="workschd-dist-list">
+              <div v-for="status in statistics.tasksByStatus" :key="status.status">
+                <div class="workschd-dist-item__head">
+                  <span class="workschd-dist-item__label">{{ getTaskStatusLabel(status.status) }}</span>
+                  <span class="workschd-dist-item__val">{{ status.count }} ({{ progressPercent(status.count) }}%)</span>
+                </div>
+                <q-linear-progress
+                  :value="progressRatio(status.count)"
+                  :color="getTaskStatusColor(status.status)"
+                  size="8px"
+                  rounded
+                />
+              </div>
+            </div>
           </q-card-section>
         </q-card>
       </div>
-    </div>
 
-    <!-- 관리 바로가기 -->
-    <div class="row q-col-gutter-md q-mb-lg">
-      <div class="col-12">
+      <div class="col-12 col-md-6">
         <q-card>
           <q-card-section>
-            <div class="text-h6 q-mb-md">{{ t('admin.adminMenu') }}</div>
-            <div class="row q-gutter-sm">
-              <q-btn
-                v-if="isSuperAdmin"
-                outline color="primary" icon="admin_panel_settings" :label="t('admin.rbacManage')"
-                @click="router.push('/admin/rbac')"
-              />
-              <q-btn
-                v-if="isSuperAdmin"
-                outline color="grey-7" icon="settings" :label="t('admin.systemSettings')"
-                @click="router.push('/admin/config')"
-              />
-              <q-btn
-                outline color="primary" icon="tune" :label="t('routes.workschdSettings')"
-                @click="router.push('/workschd/admin/settings')"
-              />
-              <div v-if="!isSuperAdmin" class="text-caption text-grey-7">{{ t('admin.moduleAdminHint') }}</div>
+            <div class="workschd-section-title">{{ t('admin.tasksByRegion') }}</div>
+            <div v-if="statistics.tasksByRegion.length === 0" class="text-center text-grey-7 q-py-md">
+              {{ t('admin.noData') }}
+            </div>
+            <div v-else class="workschd-dist-list">
+              <div v-for="region in statistics.tasksByRegion.slice(0, 8)" :key="region.region">
+                <div class="workschd-dist-item__head">
+                  <span class="workschd-dist-item__label">{{ region.region }}</span>
+                  <span class="workschd-dist-item__val">{{ region.count }} ({{ progressPercent(region.count) }}%)</span>
+                </div>
+                <q-linear-progress
+                  :value="progressRatio(region.count)"
+                  color="primary"
+                  size="8px"
+                  rounded
+                />
+              </div>
             </div>
           </q-card-section>
         </q-card>
       </div>
     </div>
+
+    <!-- Recent Activity -->
+    <q-card>
+      <q-card-section>
+        <div class="workschd-section-title">{{ t('admin.recentActivity') }}</div>
+        <q-list separator>
+          <q-item v-for="activity in recentActivities" :key="activity.id" class="q-px-none">
+            <q-item-section avatar>
+              <q-avatar :icon="activity.icon" :color="activity.color" text-color="white" size="34px" />
+            </q-item-section>
+            <q-item-section>
+              <q-item-label class="text-weight-medium">{{ activity.title }}</q-item-label>
+              <q-item-label caption>{{ activity.description }}</q-item-label>
+            </q-item-section>
+            <q-item-section side>
+              <q-item-label caption>{{ formatDate(activity.timestamp) }}</q-item-label>
+            </q-item-section>
+          </q-item>
+          <q-item v-if="recentActivities.length === 0">
+            <q-item-section class="text-center text-grey-7">
+              {{ t('admin.noRecentActivity') }}
+            </q-item-section>
+          </q-item>
+        </q-list>
+      </q-card-section>
+    </q-card>
   </WorkschdPage>
 </template>
 
 <script setup lang="ts">
-import WorkschdPage from '@/modules/workschd/components/WorkschdPage.vue'
 import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { useQuasar } from 'quasar'
 import { formatDistanceToNow } from 'date-fns'
+import WorkschdPage from '@/modules/workschd/components/WorkschdPage.vue'
 import apiStatistics, { DashboardStatistics, RecentActivity } from '@/modules/workschd/api/api-statistics'
+import apiTeam, { TeamDTO } from '@/modules/workschd/api/api-team'
 import { useUserStore } from '@/stores/common/store_user'
+import { getTaskStatusLabel, getTaskStatusColor } from '@/types/workschd/status'
 
 const { t } = useI18n()
 const router = useRouter()
 const $q = useQuasar()
 const userStore = useUserStore()
+
 const isSuperAdmin = computed(() =>
-  Boolean(userStore.rbacProfile?.roles?.some((role) => role.code === 'SUPER_ADMIN'))
+  Boolean(userStore.rbacProfile?.isSuperAdmin || userStore.rbacProfile?.roles?.some((role) => role.code === 'SUPER_ADMIN'))
 )
 
 const loading = ref(false)
@@ -352,88 +324,83 @@ const statistics = ref<DashboardStatistics>({
 })
 
 const recentActivities = ref<RecentActivity[]>([])
+const teams = ref<TeamDTO[]>([])
 
-const teams = ref([
-  {
-    id: 1,
-    name: '서울 팀',
-    region: 'Seoul',
-    members: 15,
-    status: 'ACTIVE'
-  },
-  {
-    id: 2,
-    name: '부산 팀',
-    region: 'Busan',
-    members: 12,
-    status: 'ACTIVE'
-  },
-  {
-    id: 3,
-    name: '인천 팀',
-    region: 'Incheon',
-    members: 8,
-    status: 'INACTIVE'
-  }
+const kpiCards = computed(() => [
+  { key: 'totalTasks', icon: 'assignment', color: 'blue', value: statistics.value.totalTasks, label: t('admin.stats.totalTasks') },
+  { key: 'openTasks', icon: 'schedule', color: 'green', value: statistics.value.openTasks, label: t('admin.stats.openTasks') },
+  { key: 'closedTasks', icon: 'check_circle', color: 'teal', value: statistics.value.closedTasks, label: t('admin.stats.closedTasks') },
+  { key: 'cancelledTasks', icon: 'cancel', color: 'red', value: statistics.value.cancelledTasks, label: t('admin.stats.cancelledTasks') },
+  { key: 'totalWorkers', icon: 'group', color: 'orange', value: statistics.value.totalWorkers, label: t('admin.stats.totalWorkers') },
+  { key: 'activeWorkers', icon: 'how_to_reg', color: 'purple', value: statistics.value.activeWorkers, label: t('admin.stats.activeWorkers') },
+  { key: 'totalTeams', icon: 'groups', color: 'indigo', value: statistics.value.totalTeams, label: t('admin.stats.totalTeams') },
+  { key: 'activeTeams', icon: 'verified', color: 'pink', value: statistics.value.activeTeams, label: t('admin.stats.activeTeams') },
 ])
 
 const teamColumns = computed(() => [
-  { name: 'id', label: t('admin.columns.id'), field: 'id', align: 'left' },
-  { name: 'name', label: t('admin.columns.teamName'), field: 'name', align: 'left' },
-  { name: 'region', label: t('admin.columns.region'), field: 'region', align: 'left' },
-  { name: 'members', label: t('admin.columns.members'), field: 'members', align: 'center' },
-  { name: 'status', label: t('admin.columns.status'), field: 'status', align: 'center' },
-  { name: 'actions', label: t('admin.columns.actions'), field: 'actions', align: 'center' },
+  { name: 'id', label: t('admin.columns.id'), field: 'id', align: 'left' as const },
+  { name: 'name', label: t('admin.columns.teamName'), field: 'name', align: 'left' as const },
+  { name: 'region', label: t('admin.columns.region'), field: 'region', align: 'left' as const },
+  { name: 'members', label: t('admin.columns.members'), field: (row: TeamDTO) => row.memberCount ?? 0, align: 'center' as const },
+  { name: 'pending', label: t('team.manage.grid.pendingRequests'), field: (row: TeamDTO) => row.joinRequests?.length ?? 0, align: 'center' as const },
+  { name: 'actions', label: t('admin.columns.actions'), field: 'actions', align: 'center' as const },
 ])
 
-const refreshData = async () => {
+function progressRatio(count: number): number {
+  if (!statistics.value.totalTasks) return 0
+  return Math.min(1, Math.max(0, count / statistics.value.totalTasks))
+}
+
+function progressPercent(count: number): number {
+  return Math.round(progressRatio(count) * 100)
+}
+
+async function refreshData() {
   loading.value = true
   try {
-    const response = await apiStatistics.getDashboardStatistics()
-    statistics.value = response.data
-    recentActivities.value = response.data.recentActivities
-  } catch (error: any) {
-    console.error('Failed to fetch statistics:', error)
-    $q.notify({
-      type: 'negative',
-      message: t('admin.notifyLoadFailed'),
-      caption: error.response?.data?.message || error.message,
-      position: 'top'
-    })
+    const [statsResult, teamsResult] = await Promise.allSettled([
+      apiStatistics.getDashboardStatistics(),
+      apiTeam.getTeams({ page: 0, size: 20 }),
+    ])
+
+    if (statsResult.status === 'fulfilled') {
+      statistics.value = statsResult.value.data
+      recentActivities.value = statsResult.value.data.recentActivities ?? []
+    } else {
+      const error: any = statsResult.reason
+      $q.notify({
+        type: 'negative',
+        message: t('admin.notifyLoadFailed'),
+        caption: error?.response?.data?.message || error?.message,
+        position: 'top'
+      })
+    }
+
+    if (teamsResult.status === 'fulfilled') {
+      const payload = teamsResult.value.data
+      teams.value = Array.isArray(payload) ? payload : (payload?.content ?? [])
+    }
   } finally {
     loading.value = false
   }
 }
 
-const formatDate = (date: Date | string): string => {
-  const dateObj = typeof date === 'string' ? new Date(date) : date
+function formatDate(value: Date | string): string {
+  if (!value) return '-'
+  const dateObj = typeof value === 'string' ? new Date(value) : value
+  if (Number.isNaN(dateObj.getTime())) return '-'
   return formatDistanceToNow(dateObj, { addSuffix: true })
 }
 
-const getStatusColor = (status: string): string => {
-  switch (status) {
-    case 'OPEN':
-      return 'green'
-    case 'CLOSED':
-      return 'teal'
-    case 'CANCELLED':
-      return 'red'
-    case 'IN_PROGRESS':
-      return 'blue'
-    default:
-      return 'grey'
-  }
+function viewTeam(teamId: number) {
+  router.push({ name: 'TeamManage', query: { teamId: String(teamId) } })
 }
 
-const viewTeam = (teamId: number) => {
-  router.push({ name: 'TeamManage (Manager)', query: { teamId } })
-}
-
-const editTeam = (teamId: number) => {
-  router.push({ name: 'TeamManage (Manager)', query: { teamId, edit: 'true' } })
+function editTeam(teamId: number) {
+  router.push({ name: 'TeamManage', query: { teamId: String(teamId), edit: 'true' } })
 }
 
 onMounted(() => {
-  refreshData()
+  void refreshData()
 })
 </script>

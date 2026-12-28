@@ -2,14 +2,18 @@
 import service from '@/api/common/axios-voyagerss'; 
 
 
-export interface Shop { 
+export interface Shop {
   id?: number
   name: string
   teamId?: number
-  region?: string
+  district?: string | null
+  region?: string | null
+  status?: string
   active?: boolean
-  isActive?: boolean; 
-  address?: string;  
+  isActive?: boolean
+  address?: string | null
+  phone?: string | null
+  capacity?: number | null
 }
  
 

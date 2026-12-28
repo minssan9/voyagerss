@@ -4,8 +4,10 @@
     "backToHome": "Back to Home",
     "cancel": "Cancel",
     "close": "Close",
+    "delete": "Delete",
     "edit": "Edit",
     "inactive": "Inactive",
+    "itemsPerPage": "Items / page",
     "reset": "Reset",
     "save": "Save",
     "submit": "Submit",
@@ -72,6 +74,7 @@
     "sidebarShortcut": "Sidebar (F4)"
   },
   "modules": {
+    "admin": "System Admin",
     "aviation": "Aviation",
     "workschd": "WorkSchd",
     "aipr": "AI Operations",

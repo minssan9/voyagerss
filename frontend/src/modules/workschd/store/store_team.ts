@@ -93,6 +93,10 @@ export const useTeamStore = defineStore('team', {
       }
     },
 
+    async fetchShops() {
+      await this.loadShops();
+    },
+
     async fetchShopsByTeamId(teamId: number): Promise<void> {
       try {
         this.isLoadingShops = true;

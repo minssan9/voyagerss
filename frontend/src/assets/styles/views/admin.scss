@@ -15,23 +15,23 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 8px 12px;
-  margin-bottom: 12px;
-  padding: 10px 12px;
-  background: var(--voy-surface);
-  border: 1px solid var(--voy-border);
-  border-radius: 12px;
+  margin-bottom: 14px;
+  padding: 4px 2px;
+  background: transparent;
+  border: none;
 }
 
 .admin-page__title {
   margin: 0;
-  font-size: 15px;
+  font-size: 20px;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
 }
 
 .admin-page__subtitle {
-  margin: 0;
-  font-size: 12px;
+  margin: 2px 0 0;
+  font-size: 13px;
   color: var(--voy-text-secondary);
 }
 
@@ -56,6 +56,7 @@
 
 .admin-config-card {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -64,7 +65,20 @@
 .admin-config-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px 12px;
+  gap: 12px;
+}
+
+.admin-config-grid__field {
+  min-width: 0;
+
+  .q-toggle {
+    min-height: 44px;
+  }
+
+  .q-toggle__label,
+  .q-field__label {
+    overflow-wrap: anywhere;
+  }
 }
 
 .admin-config-grid__field--wide {
@@ -77,6 +91,28 @@
 }
 
 @media (max-width: 720px) {
+  .admin-page__inner {
+    padding: 12px 12px calc(72px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .admin-page__header {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-page__actions {
+    justify-content: flex-start;
+    width: 100%;
+  }
+
+  .admin-page__toolbar .q-field,
+  .admin-page__toolbar .q-tabs {
+    width: 100%;
+  }
+
+  .admin-config-card .q-btn {
+    min-height: 44px;
+  }
+
   .admin-config-grid {
     grid-template-columns: 1fr;
   }

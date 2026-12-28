@@ -27,6 +27,11 @@ const routes: RouteRecordRaw[] = [
                 meta: { icon: 'group_add', hidden: true, ...workschdAccess }
             },
             {
+                path: 'admin',
+                redirect: { name: 'AdminDashboard' },
+                meta: { hidden: true }
+            },
+            {
                 path: 'admin/team',
                 name: 'TeamManage',
                 component: () => import('@/modules/workschd/views/admin/TeamManage.vue'),

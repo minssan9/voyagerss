@@ -1,10 +1,19 @@
 ﻿<template>
-  <q-dialog v-model="isOpen" :maximized="dialogMode === 'view'" persistent :transition-show="transitionShow" :transition-hide="transitionHide">
-    <q-card :class="{
-      'task-details-dialog': dialogMode === 'view',
-      'dialog-card': dialogMode === 'add',
-      'approval-dialog': dialogMode === 'approval'
-    }">
+  <q-dialog
+    v-model="isOpen"
+    :maximized="dialogMode === 'view' || $q.screen.lt.sm"
+    persistent
+    :transition-show="transitionShow"
+    :transition-hide="transitionHide"
+  >
+    <q-card
+      :class="{
+        'dialog-card': true,
+        'task-details-dialog': dialogMode === 'view',
+        large: dialogMode === 'edit' || dialogMode === 'add',
+        small: dialogMode === 'approval' || dialogMode === 'join' || dialogMode === 'cancel'
+      }"
+    >
       <q-card-section class="dialog-title">
         <div class="text-h6">
           <template v-if="dialogMode === 'view'">{{ task?.title }}</template>
@@ -14,190 +23,328 @@
           <template v-else-if="dialogMode === 'join'">{{ t('task.joinRequest') }}</template>
           <template v-else-if="dialogMode === 'cancel'">{{ t('task.cancelTask') }}</template>
         </div>
-        <q-btn icon="close" flat round dense v-close-popup />
+        <q-btn icon="close" flat round dense :aria-label="t('common.close')" v-close-popup />
       </q-card-section>
 
-      <!-- UNIFIED FORM SECTION -->
-      <template v-if="dialogMode !== 'approval' && dialogMode !== 'join' && dialogMode !== 'cancel'">
+      <!-- VIEW MODE (Clean Summary Hero + Info Grid + Employee List) -->
+      <template v-if="dialogMode === 'view'">
         <q-card-section class="dialog-content">
-          <q-form @submit.prevent="handleFormSubmit" class="q-gutter-y-md">
+          <div v-if="task" class="workschd-view-hero">
+            <div class="workschd-view-hero__top">
+              <h3 class="workschd-view-hero__title">{{ task.title }}</h3>
+              <q-chip
+                :color="getTaskStatusColor(task.status)"
+                text-color="white"
+                dense
+                size="sm"
+              >
+                {{ getTaskStatusLabel(task.status) }}
+              </q-chip>
+            </div>
+            <p v-if="task.description" class="workschd-view-hero__desc">{{ task.description }}</p>
+
+            <div class="workschd-info-grid">
+              <div class="workschd-info-cell">
+                <div class="workschd-info-cell__label">{{ t('task.shop') }}</div>
+                <div class="workschd-info-cell__value">{{ resolvedViewShopName }}</div>
+              </div>
+              <div class="workschd-info-cell">
+                <div class="workschd-info-cell__label">{{ t('task.team') }}</div>
+                <div class="workschd-info-cell__value">{{ resolvedViewTeamName }}</div>
+              </div>
+              <div class="workschd-info-cell">
+                <div class="workschd-info-cell__label">{{ t('task.startDateTime') }}</div>
+                <div class="workschd-info-cell__value">{{ formatDateTime(task.startDateTime) }}</div>
+              </div>
+              <div class="workschd-info-cell">
+                <div class="workschd-info-cell__label">{{ t('task.endDateTime') }}</div>
+                <div class="workschd-info-cell__value">{{ formatDateTime(task.endDateTime) }}</div>
+              </div>
+            </div>
+
+            <div class="workschd-capacity-bar">
+              <div class="workschd-dist-item__head">
+                <span class="workschd-dist-item__label">{{ t('task.workerCount') }}</span>
+                <span class="workschd-dist-item__val">
+                  {{ t('task.manage.staffCount', { current: task.currentWorkerCount ?? 0, total: task.workerCount ?? 0 }) }}
+                </span>
+              </div>
+              <q-linear-progress
+                :value="capacityRatio"
+                :color="capacityRatio >= 1 ? 'teal' : 'primary'"
+                size="8px"
+                rounded
+              />
+            </div>
+          </div>
+
+          <!-- Collapsible Map Section -->
+          <q-expansion-item
+            v-if="currentForm.shopId"
+            v-model="mapExpanded"
+            icon="place"
+            :label="t('task.location')"
+            header-class="text-weight-medium"
+            class="rounded-borders q-mb-md"
+            bordered
+          >
+            <div class="q-pa-sm">
+              <div ref="mapContainerRef" class="task-dialog__map"></div>
+            </div>
+          </q-expansion-item>
+
+          <!-- Task Employees Grid -->
+          <div v-if="task?.id && canManageTask">
+            <div class="workschd-detail-header">
+              <div class="workschd-section-title q-mb-none">
+                <q-icon name="people" size="18px" color="primary" />
+                {{ t('events.taskEmployees') }}
+              </div>
+              <q-btn
+                v-if="showAssignBtn"
+                flat
+                no-caps
+                class="workschd-btn-tonal"
+                icon="person_add"
+                :label="t('task.addEmployee')"
+                @click="showAddEmployeeDialog = true"
+              />
+            </div>
+            <TaskEmployeeGrid
+              ref="employeeGridRef"
+              :task-id="task.id"
+              @employee-selected="handleEmployeeSelected"
+              @approve="approveRequest"
+              @reject="rejectRequest"
+            />
+          </div>
+        </q-card-section>
+
+        <!-- Pinned Action Bar (View Mode) -->
+        <q-card-actions class="dialog-actions">
+          <q-btn v-if="showJoinBtn" unelevated no-caps color="primary" :label="t('task.joinRequest')" @click="showJoinRequestDialog" />
+          <q-btn v-if="showApprovalBtn" unelevated no-caps color="orange" icon="how_to_reg" :label="`${t('task.approveRequests')} (${requests.length})`" @click="dialogMode = 'approval'" />
+          <q-btn v-if="showAssignBtn" flat no-caps class="workschd-btn-tonal" icon="person_add" :label="t('task.addEmployee')" @click="showAddEmployeeDialog = true" />
+          <q-btn v-if="showEditBtn" unelevated no-caps color="primary" icon="edit" :label="t('task.edit')" @click="dialogMode = 'edit'" />
+
+          <template v-if="!$q.screen.lt.sm">
+            <q-btn v-if="showCompleteBtn" unelevated no-caps color="positive" icon="check_circle" :label="t('task.complete')" @click="submitComplete" />
+            <q-btn v-if="showCancelBtn" outline no-caps color="negative" :label="t('task.cancel')" @click="showCancelDialog" />
+            <q-btn v-if="showDeleteBtn" flat no-caps color="negative" icon="delete" :label="t('task.delete')" @click="confirmDeleteTask" />
+          </template>
+
+          <q-btn
+            v-else-if="showCompleteBtn || showCancelBtn || showDeleteBtn"
+            outline
+            round
+            color="grey-7"
+            icon="more_vert"
+            :aria-label="t('team.manage.grid.actions')"
+          >
+            <q-menu anchor="top right" self="bottom right">
+              <q-list style="min-width: 160px">
+                <q-item v-if="showCompleteBtn" clickable v-close-popup @click="submitComplete">
+                  <q-item-section avatar><q-icon name="check_circle" color="positive" /></q-item-section>
+                  <q-item-section>{{ t('task.complete') }}</q-item-section>
+                </q-item>
+                <q-item v-if="showCancelBtn" clickable v-close-popup @click="showCancelDialog">
+                  <q-item-section avatar><q-icon name="cancel" color="warning" /></q-item-section>
+                  <q-item-section>{{ t('task.cancel') }}</q-item-section>
+                </q-item>
+                <q-separator v-if="showDeleteBtn && (showCompleteBtn || showCancelBtn)" />
+                <q-item v-if="showDeleteBtn" clickable v-close-popup class="text-negative" @click="confirmDeleteTask">
+                  <q-item-section avatar><q-icon name="delete" color="negative" /></q-item-section>
+                  <q-item-section>{{ t('task.delete') }}</q-item-section>
+                </q-item>
+              </q-list>
+            </q-menu>
+          </q-btn>
+        </q-card-actions>
+      </template>
+
+      <!-- ADD / EDIT FORM MODE (Flat, Spacious Sections without Double Cards) -->
+      <template v-else-if="dialogMode === 'edit' || dialogMode === 'add'">
+        <q-card-section class="dialog-content">
+          <q-form id="task-crud-form" @submit.prevent="handleFormSubmit">
             <div class="row q-col-gutter-md">
-              <!-- Basic Info Card -->
+              <!-- Basic Info -->
               <div class="col-12 col-md-4">
-                <q-card flat bordered>
-                  <q-card-section>
-                    <div class="text-h6">{{ t('events.basicInfo') }}</div>
-                    <q-separator class="q-my-sm" />
-                    <div class="q-gutter-y-md">
-                      <q-input
-                        v-model="currentForm.title"
-                        :label="t('task.title')"
-                        :disable="dialogMode === 'view'"
-                        required
-                        :rules="[val => !!val || t('validation.required')]"
-                      />
-                      <q-select 
-                        v-model="currentForm.shopId" 
-                        :options="shopOptions" 
-                        :label="t('task.shop')" 
-                        :disable="dialogMode === 'view'"
-                        emit-value 
-                        map-options 
-                        :rules="[val => val !== null || t('validation.required')]" 
-                      />
-                      <q-select 
-                        v-model="currentForm.status" 
-                        :options="statusOptions" 
-                        :label="t('task.status')" 
-                        :disable="dialogMode === 'view'"
-                        required 
-                        :rules="[val => !!val || t('validation.required')]" 
-                      />
-                      <q-toggle 
-                        v-model="currentForm.active" 
-                        :label="t('task.active')" 
-                        :disable="dialogMode === 'view'" 
-                      />
-                    </div>
-                  </q-card-section>
-                </q-card>
-              </div>
-
-              <!-- Time & Assignment Card -->
-              <div class="col-12 col-md-4">
-                <q-card flat bordered>
-                  <q-card-section>
-                    <div class="text-h6">{{ t('events.timeAndAssignment') }}</div>
-                    <q-separator class="q-my-sm" />
-                    <div class="q-gutter-y-md">
-                      <q-input 
-                        v-model="currentForm.startDateTime" 
-                        type="datetime-local" 
-                        :label="t('task.startDateTime')" 
-                        :disable="dialogMode === 'view'"
-                        required 
-                        :rules="[val => !!val || t('validation.required')]" 
-                      />
-                      <q-input 
-                        v-model="currentForm.endDateTime" 
-                        type="datetime-local" 
-                        :label="t('task.endDateTime')" 
-                        :disable="dialogMode === 'view'"
-                        required 
-                        :rules="[val => !!val || t('validation.required')]" 
-                      />
-                      <q-input 
-                        v-model.number="currentForm.workerCount" 
-                        type="number" 
-                        min="1" 
-                        :label="t('task.workerCount')" 
-                        :disable="dialogMode === 'view'"
-                        required 
-                        :rules="[
-                          val => !!val || t('validation.required'),
-                          val => val > 0 || t('validation.min')
-                        ]" 
-                      />
-                    </div>
-                  </q-card-section>
-                </q-card>
-              </div>
-
-              <!-- Description Card -->
-              <div class="col-12 col-md-4">
-                <q-card flat bordered>
-                  <q-card-section>
-                    <div class="text-h6">{{ t('events.description') }}</div>
-                    <q-separator class="q-my-sm" />
+                <div class="workschd-form-section">
+                  <div class="workschd-section-title">
+                    <q-icon name="info" size="17px" color="primary" />
+                    {{ t('events.basicInfo') }}
+                  </div>
+                  <div class="q-gutter-y-sm">
                     <q-input
-                      v-model="currentForm.description"
-                      type="textarea"
-                      :label="t('task.description')"
-                      :disable="dialogMode === 'view'"
-                      rows="3"
-                      autogrow
+                      v-model="currentForm.title"
+                      :label="`${t('task.title')} *`"
+                      outlined
+                      :rules="[val => !!val?.trim() || t('validation.required')]"
                     />
-                  </q-card-section>
-                </q-card>
+                    <q-select
+                      v-if="teamOptions.length > 0"
+                      v-model="currentForm.teamId"
+                      :options="teamOptions"
+                      :label="`${t('task.team')} *`"
+                      outlined
+                      :disable="dialogMode !== 'add'"
+                      emit-value
+                      map-options
+                      :rules="[val => !!val || t('validation.required')]"
+                      @update:model-value="onTeamChanged"
+                    />
+                    <q-select
+                      v-model="currentForm.shopId"
+                      :options="shopOptions"
+                      :label="`${t('task.shop')} *`"
+                      outlined
+                      emit-value
+                      map-options
+                      :rules="[val => val !== null && val !== undefined || t('validation.required')]"
+                    />
+                    <q-banner
+                      v-if="shopOptions.length === 0"
+                      dense
+                      rounded
+                      class="bg-orange-1 text-orange-10"
+                    >
+                      <div class="text-caption">{{ t('task.dialog.noShopsHint') }}</div>
+                      <template #action>
+                        <q-btn
+                          flat
+                          dense
+                          no-caps
+                          color="primary"
+                          :label="t('task.dialog.goToTeamShops')"
+                          :to="{ name: 'TeamManage' }"
+                          v-close-popup
+                        />
+                      </template>
+                    </q-banner>
+                    <q-select
+                      v-model="currentForm.status"
+                      :options="statusOptions"
+                      :label="`${t('task.status')} *`"
+                      outlined
+                      emit-value
+                      map-options
+                      :rules="[val => !!val || t('validation.required')]"
+                    />
+                    <q-toggle
+                      v-model="currentForm.active"
+                      :label="t('task.active')"
+                    />
+                  </div>
+                </div>
               </div>
-            </div>
 
-            <!-- Map Section -->
-            <div class="row q-col-gutter-md q-mt-md">
-              <div class="col-12">
-                <q-card flat bordered>
-                  <q-card-section>
-                    <div class="text-h6">{{ t('task.location') }}</div>
-                    <q-separator class="q-my-sm" />
-                    <div id="map" class="task-dialog__map"></div>
-                  </q-card-section>
-                </q-card>
+              <!-- Time & Assignment -->
+              <div class="col-12 col-md-4">
+                <div class="workschd-form-section">
+                  <div class="workschd-section-title">
+                    <q-icon name="schedule" size="17px" color="primary" />
+                    {{ t('events.timeAndAssignment') }}
+                  </div>
+                  <div class="q-gutter-y-sm">
+                    <q-input
+                      v-model="currentForm.startDateTime"
+                      type="datetime-local"
+                      :label="`${t('task.startDateTime')} *`"
+                      outlined
+                      stack-label
+                      :rules="[val => !!val || t('validation.required')]"
+                    />
+                    <q-input
+                      v-model="currentForm.endDateTime"
+                      type="datetime-local"
+                      :label="`${t('task.endDateTime')} *`"
+                      outlined
+                      stack-label
+                      :rules="[
+                        val => !!val || t('validation.required'),
+                        val => !currentForm.startDateTime || new Date(val).getTime() > new Date(currentForm.startDateTime).getTime() || t('task.dialog.endAfterStart')
+                      ]"
+                    />
+                    <q-input
+                      v-model.number="currentForm.workerCount"
+                      type="number"
+                      inputmode="numeric"
+                      min="1"
+                      :label="`${t('task.workerCount')} *`"
+                      outlined
+                      :rules="[
+                        val => !!val || t('validation.required'),
+                        val => Number(val) > 0 || t('validation.min')
+                      ]"
+                    />
+                  </div>
+                </div>
               </div>
-            </div>
 
-            <!-- Action Buttons -->
-            <div class="row justify-end q-mt-md">
-              <template v-if="dialogMode === 'view'">
-                <q-btn v-if="showJoinBtn" color="primary" :label="t('task.joinRequest')" @click="showJoinRequestDialog" class="q-mr-md" />
-                <q-btn v-if="showEditBtn" color="secondary" :label="t('task.edit')" @click="dialogMode = 'edit'" class="q-mr-md" />
-                <q-btn v-if="showApprovalBtn" color="info" :label="t('task.approveRequests')" @click="dialogMode = 'approval'" class="q-mr-md" />
-                <q-btn v-if="showAssignBtn" color="primary" :label="t('task.addEmployee')" @click="showAddEmployeeDialog = true" class="q-mr-md" />
-                <q-btn v-if="showCompleteBtn" color="positive" :label="t('task.complete')" @click="submitComplete" class="q-mr-md" />
-                <q-btn v-if="showCancelBtn" color="negative" :label="t('task.cancel')" @click="showCancelDialog" class="q-mr-md" />
-              </template>
-              <template v-else>
-                <q-btn flat :label="t('common.cancel')" color="grey-7" @click="handleCancel" class="q-mr-md" />
-                <q-btn v-if="dialogMode === 'edit'" flat :label="t('common.save')" color="primary" type="submit" :loading="isSubmitting" />
-                <q-btn v-else-if="dialogMode === 'add'" flat :label="t('common.submit')" color="primary" type="submit" :loading="isSubmitting" />
-              </template>
+              <!-- Description -->
+              <div class="col-12 col-md-4">
+                <div class="workschd-form-section">
+                  <div class="workschd-section-title">
+                    <q-icon name="notes" size="17px" color="primary" />
+                    {{ t('events.description') }}
+                  </div>
+                  <q-input
+                    v-model="currentForm.description"
+                    type="textarea"
+                    outlined
+                    :label="t('task.description')"
+                    rows="4"
+                    autogrow
+                  />
+                </div>
+              </div>
             </div>
           </q-form>
         </q-card-section>
 
-        <!-- Task Employees Grid (outside form) -->
-        <q-card-section v-if="dialogMode === 'view' && task?.id && canManageTask" class="dialog-content">
-          <div class="row justify-between items-center q-mb-md">
-            <h6 class="q-my-none">{{ t('events.taskEmployees') }}</h6>
-            <q-btn
-              v-if="showAssignBtn"
-              color="primary"
-              :label="t('task.addEmployee')"
-              size="sm"
-              @click="showAddEmployeeDialog = true"
-            />
-          </div>
-          <TaskEmployeeGrid 
-            :task-id="task.id"
-            @employee-selected="handleEmployeeSelected"
+        <!-- Pinned Action Bar (Add/Edit Mode) -->
+        <q-card-actions class="dialog-actions">
+          <q-btn v-if="dialogMode === 'edit' && task?.id && canManageTask" flat no-caps color="negative" icon="delete" :label="t('task.delete')" @click="confirmDeleteTask" />
+          <q-space v-if="dialogMode === 'edit'" />
+          <q-btn flat no-caps :label="t('common.cancel')" color="grey-7" @click="handleCancel" />
+          <q-btn
+            unelevated
+            no-caps
+            color="primary"
+            type="submit"
+            form="task-crud-form"
+            :label="dialogMode === 'edit' ? t('common.save') : t('common.submit')"
+            :loading="isSubmitting"
           />
-        </q-card-section>
+        </q-card-actions>
       </template>
 
       <!-- APPROVAL MODE -->
       <template v-else-if="dialogMode === 'approval'">
         <q-card-section class="dialog-content">
-          <div v-if="!requests || requests.length === 0" class="text-center q-pa-md">
-            {{ t('task.dialog.noPendingRequests') }}
+          <div v-if="!requests || requests.length === 0" class="workschd-empty">
+            <q-icon name="how_to_reg" size="36px" />
+            <div>{{ t('task.dialog.noPendingRequests') }}</div>
           </div>
-          <div v-else>
-            <q-list separator>
-              <q-item v-for="request in requests" :key="request.id">
-                <q-item-section>
-                  <q-item-label>{{ request.workerName }}</q-item-label>
-                  <q-item-label caption>{{ t('task.dialog.requestDate', { date: formatDateTime(request.requestDate) }) }}</q-item-label>
-                </q-item-section>
-                <q-item-section side>
-                  <div class="row q-gutter-xs">
-                    <q-btn color="positive" :label="t('task.dialog.approve')" size="sm" @click="approveRequest(request)" />
-                    <q-btn color="negative" :label="t('task.dialog.reject')" size="sm" outline @click="rejectRequest(request)" />
-                  </div>
-                </q-item-section>
-              </q-item>
-            </q-list>
+          <div v-else class="workschd-mobile-list">
+            <div v-for="request in requests" :key="request.id" class="workschd-mobile-card">
+              <div class="workschd-mobile-card__header">
+                <div>
+                  <h4 class="workschd-mobile-card__title">{{ request.workerName }}</h4>
+                  <p class="workschd-mobile-card__subtitle">
+                    {{ t('task.dialog.requestDate', { date: formatDateTime(request.requestDate) }) }}
+                  </p>
+                </div>
+              </div>
+              <div class="workschd-mobile-card__actions">
+                <q-btn unelevated no-caps color="positive" icon="check" :label="t('task.dialog.approve')" @click="approveRequest(request)" />
+                <q-btn outline no-caps color="negative" icon="close" :label="t('task.dialog.reject')" @click="rejectRequest(request)" />
+              </div>
+            </div>
           </div>
         </q-card-section>
         <q-card-actions class="dialog-actions">
-          <q-btn flat :label="t('task.dialog.back')" @click="dialogMode = 'view'" />
+          <q-btn flat no-caps :label="t('task.dialog.back')" @click="dialogMode = 'view'" />
         </q-card-actions>
       </template>
 
@@ -209,8 +356,8 @@
           <p>{{ formatDateRange(task?.startDateTime, task?.endDateTime) }} {{ formatTimeRange(task?.startDateTime, task?.endDateTime) }}</p>
         </q-card-section>
         <q-card-actions class="dialog-actions">
-          <q-btn flat :label="t('common.cancel')" @click="dialogMode = 'view'" />
-          <q-btn color="primary" :label="t('task.dialog.apply')" @click="submitJoinRequest" :loading="isSubmitting" />
+          <q-btn flat no-caps :label="t('common.cancel')" @click="dialogMode = 'view'" />
+          <q-btn unelevated no-caps color="primary" :label="t('task.dialog.apply')" :loading="isSubmitting" @click="submitJoinRequest" />
         </q-card-actions>
       </template>
 
@@ -222,19 +369,21 @@
           <p>{{ formatDateRange(task?.startDateTime, task?.endDateTime) }} {{ formatTimeRange(task?.startDateTime, task?.endDateTime) }}</p>
         </q-card-section>
         <q-card-actions class="dialog-actions">
-          <q-btn flat :label="t('common.cancel')" @click="dialogMode = 'view'" />
-          <q-btn color="negative" :label="t('task.dialog.confirmCancel')" @click="submitCancelTask" :loading="isSubmitting" />
+          <q-btn flat no-caps :label="t('common.cancel')" @click="dialogMode = 'view'" />
+          <q-btn unelevated no-caps color="negative" :label="t('task.dialog.confirmCancel')" :loading="isSubmitting" @click="submitCancelTask" />
         </q-card-actions>
       </template>
     </q-card>
   </q-dialog>
 
-  <q-dialog v-model="showAddEmployeeDialog">
+  <!-- Direct Assign Employee Dialog -->
+  <q-dialog v-model="showAddEmployeeDialog" :maximized="$q.screen.lt.sm">
     <q-card class="dialog-card small">
-      <q-card-section>
+      <q-card-section class="dialog-title">
         <div class="text-h6">{{ t('task.addEmployee') }}</div>
+        <q-btn icon="close" flat round dense :aria-label="t('common.close')" v-close-popup />
       </q-card-section>
-      <q-card-section>
+      <q-card-section class="dialog-content">
         <q-select
           v-model="selectedMemberId"
           :options="memberOptions"
@@ -242,329 +391,265 @@
           emit-value
           map-options
           outlined
-          dense
         />
       </q-card-section>
-      <q-card-actions align="right">
-        <q-btn flat :label="t('common.cancel')" v-close-popup />
-        <q-btn color="primary" :label="t('task.dialog.assign')" :disable="!selectedMemberId" @click="submitAssign" />
+      <q-card-actions class="dialog-actions">
+        <q-btn flat no-caps :label="t('common.cancel')" v-close-popup />
+        <q-btn unelevated no-caps color="primary" :label="t('task.dialog.assign')" :disable="!selectedMemberId" @click="submitAssign" />
       </q-card-actions>
     </q-card>
   </q-dialog>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, nextTick, onBeforeUnmount } from 'vue';
-import { useI18n } from 'vue-i18n';
-import { useQuasar, date } from 'quasar';
-import { useUserStore } from '@/stores/common/store_user';
-import { Task, JoinRequest } from '@/types/workschd/task';
-import { Shop } from '@/types/workschd/shop';
-import { TaskStatus, getTaskStatusLabel, getTaskStatusColor } from '@/types/workschd/status';
+import { ref, computed, watch, nextTick, onBeforeUnmount } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuasar, date } from 'quasar'
+import { useUserStore } from '@/stores/common/store_user'
+import { Task, JoinRequest } from '@/types/workschd/task'
+import { Shop } from '@/types/workschd/shop'
+import { TaskStatus, getTaskStatusLabel, getTaskStatusColor } from '@/types/workschd/status'
 import TaskEmployeeGrid from '@/modules/workschd/components/grid/TaskEmployeeGrid.vue'
 import 'leaflet/dist/leaflet.css'
-import L, { Map as LMap, Marker, TileLayer } from 'leaflet'
+import L from 'leaflet'
 
-type DialogMode = 'view' | 'edit' | 'add' | 'approval' | 'join' | 'cancel';
+type DialogMode = 'view' | 'edit' | 'add' | 'approval' | 'join' | 'cancel'
 
 const props = defineProps<{
-  modelValue: boolean;
-  task: Task | null;
-  shops?: Shop[];
-  requests?: JoinRequest[];
-  teamMembers?: Array<{ accountId: number; username?: string }>;
-  isSubmitting?: boolean;
-}>();
+  modelValue: boolean
+  task: Task | null
+  initialMode?: 'view' | 'edit' | 'add'
+  teams?: Array<{ id?: number; name?: string }>
+  shops?: Shop[]
+  requests?: JoinRequest[]
+  teamMembers?: Array<{ accountId: number; username?: string }>
+  isSubmitting?: boolean
+}>()
 
 const emit = defineEmits<{
-  (e: 'update:modelValue', value: boolean): void;
-  (e: 'submit', task: Task): void;
-  (e: 'add', task: Task): void;
-  (e: 'join-request', task: Task): void;
-  (e: 'cancel', task: Task): void;
-  (e: 'approve', request: JoinRequest): void;
-  (e: 'reject', request: JoinRequest): void;
-  (e: 'complete', task: Task): void;
-  (e: 'assign', accountId: number): void;
-}>();
+  (e: 'update:modelValue', value: boolean): void
+  (e: 'submit', task: Task): void
+  (e: 'add', task: Task): void
+  (e: 'delete', task: Task): void
+  (e: 'team-change', teamId: number): void
+  (e: 'join-request', task: Task): void
+  (e: 'cancel', task: Task): void
+  (e: 'approve', request: JoinRequest): void
+  (e: 'reject', request: JoinRequest): void
+  (e: 'complete', task: Task): void
+  (e: 'assign', accountId: number): void
+}>()
 
-const $q = useQuasar();
-const { t } = useI18n();
-const userStore = useUserStore();
+const $q = useQuasar()
+const { t } = useI18n()
+const userStore = useUserStore()
 
-const dialogMode = ref<DialogMode>('view');
+// Map management state (declared before watchers that run immediately)
+const mapExpanded = ref(false)
+const mapContainerRef = ref<HTMLElement | null>(null)
+const map = ref<any>(null)
+const marker = ref<any>(null)
+
+function cleanupMap() {
+  if (map.value) {
+    map.value.remove()
+    map.value = null
+    marker.value = null
+  }
+}
+
+const dialogMode = ref<DialogMode>('view')
 const isOpen = computed({
   get: () => props.modelValue,
   set: (value) => emit('update:modelValue', value)
-});
-const isSubmitting = computed(() => props.isSubmitting || false);
+})
+const isSubmitting = computed(() => props.isSubmitting || false)
 
-// Transition effects based on dialog mode
-const transitionShow = computed(() => dialogMode.value === 'view' ? 'slide-up' : 'fade');
-const transitionHide = computed(() => dialogMode.value === 'view' ? 'slide-down' : 'fade');
+const transitionShow = computed(() => (dialogMode.value === 'view' || $q.screen.lt.sm) ? 'slide-up' : 'fade')
+const transitionHide = computed(() => (dialogMode.value === 'view' || $q.screen.lt.sm) ? 'slide-down' : 'fade')
 
-// Task form for edit mode
-const form = ref<Task>({
-  title: '',
-  description: '',
-  workerCount: 1,
-  startDateTime: '',
-  endDateTime: '',
-  status: TaskStatus.SCHEDULED,
-  teamId: null,
-  shopId: null,
-  active: true
-});
-
-// For Add Task Dialog
-const addForm = ref<Task>({
-  title: '',
-  description: '',
-  workerCount: 1,
-  startDateTime: '',
-  endDateTime: '',
-status: TaskStatus.SCHEDULED,
-  teamId: userStore.user?.teamId || 0,
-  shopId: null,
-  active: true,
-  taskEmployees: null
-});
-
-// Split date and time for easier input in add mode
-const startDate = ref(new Date().toISOString().split('T')[0]);
-const startTime = ref('08:00');
-const endDate = ref(new Date().toISOString().split('T')[0]);
-const endTime = ref('17:00');
-
-// Shop selection for add mode
-const selectedShop = ref(null);
-
-// Combine date and time into ISO strings for add mode
-const updateStartDateTime = () => {
-  addForm.value.startDateTime = `${startDate.value}T${startTime.value}:00`;
-};
-
-const updateEndDateTime = () => {
-  addForm.value.endDateTime = `${endDate.value}T${endTime.value}:00`;
-};
-
-// TaskStatus options for the dropdown
-const statusOptions = [
-  { label: getTaskStatusLabel(TaskStatus.SCHEDULED), value: TaskStatus.SCHEDULED },
-  { label: getTaskStatusLabel(TaskStatus.IN_PROGRESS), value: TaskStatus.IN_PROGRESS },
-  { label: getTaskStatusLabel(TaskStatus.COMPLETED), value: TaskStatus.COMPLETED },
-  { label: getTaskStatusLabel(TaskStatus.CANCELLED), value: TaskStatus.CANCELLED }
-];
-
-// Shop options
-const shopOptions = computed(() => {
-  if (!props.shops || props.shops.length === 0) return [];
-  
-  return props.shops.map(shop => ({
-    label: shop.name,
-    value: shop.id
-  }));
-});
-
-// Permissions for task actions
-const canRequestToJoin = computed(() => {
-  if (!props.task) return false;
-  
-  // Check if task is active and user is logged in
-  const filled = props.task.currentWorkerCount ?? props.task.taskEmployees?.length ?? 0;
-  return (
-    (props.task.status === TaskStatus.SCHEDULED ||
-     props.task.status === TaskStatus.IN_PROGRESS ||
-     props.task.status === 'OPEN') &&
-    !!userStore.user?.accountId &&
-    filled < props.task.workerCount
-  );
-});
-
-const canManageTask = computed(() => {
-  if (!props.task) return false;
-  return Boolean(
-    userStore.isTeamLeader
-    || userStore.rbacProfile?.permissions?.includes('workschd_tasks_admin')
-    || userStore.rbacProfile?.isSuperAdmin
-  );
-});
-
-const canCancelTask = computed(() => {
-  if (!props.task) return false;
-  
-  // Only allow cancellation by team managers for scheduled tasks
-  return (
-    props.task.status === TaskStatus.SCHEDULED && 
-    userStore.isManager
-  );
-});
-
-const hasApprovalRequests = computed(() => {
-  return props.requests && props.requests.length > 0;
-});
-
-// Requests accessor
-const requests = computed(() => props.requests || []);
-
-// Helper function to format date range
-function formatDateRange(start?: string, end?: string): string {
-  if (!start || !end) return '-';
-  
-  const startDate = date.formatDate(start, 'YYYY.MM.DD');
-  const endDate = date.formatDate(end, 'YYYY.MM.DD');
-  
-  if (startDate === endDate) {
-    return startDate;
-  }
-  return `${startDate} - ${endDate}`;
+function toDateTimeLocal(value?: string): string {
+  if (!value) return ''
+  const parsed = new Date(value)
+  if (Number.isNaN(parsed.getTime())) return value.slice(0, 16)
+  return date.formatDate(parsed, 'YYYY-MM-DDTHH:mm')
 }
 
-// Helper function to format time range
-function formatTimeRange(start?: string, end?: string): string {
-  if (!start || !end) return '-';
-  
-  const startTime = date.formatDate(start, 'HH:mm');
-  const endTime = date.formatDate(end, 'HH:mm');
-  
-  return `${startTime} - ${endTime}`;
-}
-
-// Helper function to format date time
-function formatDateTime(dateTimeString?: string): string {
-  if (!dateTimeString) return 'N/A';
-  const date = new Date(dateTimeString);
-  return date.toLocaleString();
-}
-
-// Watch for task changes to update the form
-watch(() => props.task, (newTask) => {
-  if (newTask) {
-    form.value = { ...newTask };
-    
-    // Adjust datetime format for HTML datetime-local input
-    if (form.value.startDateTime) {
-      form.value.startDateTime = form.value.startDateTime.slice(0, 16);
-    }
-    if (form.value.endDateTime) {
-      form.value.endDateTime = form.value.endDateTime.slice(0, 16);
-    }
-  }
-}, { immediate: true });
-
-// Reset edit mode when dialog closes
-watch(() => isOpen.value, (newValue) => {
-  if (!newValue) {
-    dialogMode.value = 'view';
-  }
-});
-
-// Watch selected shop and update shopId for add mode
-watch(() => selectedShop.value, (newValue) => {
-  if (newValue) {
-    addForm.value.shopId = newValue.id;
-  } else {
-    addForm.value.shopId = null;
-  }
-});
-
-// Form submission for edit mode
-const onEditSubmit = () => {
-  try {
-    emit('submit', form.value);
-    dialogMode.value = 'view';
-  } catch (error) {
-    $q.notify({
-      type: 'negative',
-      message: t('task.updateError')
-    });
-  }
-};
-
-// Form submission for add mode
-const onAddSubmit = () => {
-  try {
-    // Ensure dates are up to date
-    updateStartDateTime();
-    updateEndDateTime();
-    
-    emit('add', addForm.value);
-    // Reset will happen when dialog closes
-  } catch (error) {
-    $q.notify({
-      type: 'negative',
-      message: t('task.addError')
-    });
-  }
-};
-
-// Reset form for add mode
-const handleReset = () => {
-  // Reset date/time values
-  startDate.value = new Date().toISOString().split('T')[0];
-  startTime.value = '08:00';
-  endDate.value = new Date().toISOString().split('T')[0];
-  endTime.value = '17:00';
-  
-  // Reset shop selection
-  selectedShop.value = null;
-  
-  // Reset task data
-  addForm.value = {    
+function makeDefaultAddForm(): Task {
+  const now = new Date()
+  const start = date.formatDate(now, 'YYYY-MM-DD') + 'T09:00'
+  const end = date.formatDate(now, 'YYYY-MM-DD') + 'T18:00'
+  return {
     title: '',
     description: '',
     workerCount: 1,
-    startDateTime: `${startDate.value}T${startTime.value}:00`,
-    endDateTime: `${endDate.value}T${endTime.value}:00`,
-    status: TaskStatus.SCHEDULED,
+    startDateTime: start,
+    endDateTime: end,
+    status: TaskStatus.OPEN,
     teamId: userStore.user?.teamId || 0,
-    shopId: null,
+    shopId: props.shops?.[0]?.id ?? null,
     active: true,
-    taskEmployees: null
-  };
-};
-
-// Show join request dialog
-const showJoinRequestDialog = () => {
-  dialogMode.value = 'join';
-};
-
-// Show cancel dialog
-const showCancelDialog = () => {
-  dialogMode.value = 'cancel';
-};
-
-// Submit join request
-const submitJoinRequest = () => {
-  if (props.task) {
-    emit('join-request', props.task);
-    dialogMode.value = 'view';
+    taskEmployees: []
   }
-};
+}
 
-// Submit cancel task
-const submitCancelTask = () => {
-  if (props.task) {
-    emit('cancel', props.task);
-    dialogMode.value = 'view';
+const form = ref<Task>(makeDefaultAddForm())
+const addForm = ref<Task>(makeDefaultAddForm())
+
+const statusOptions = computed(() => [
+  { label: getTaskStatusLabel(TaskStatus.OPEN), value: TaskStatus.OPEN },
+  { label: getTaskStatusLabel(TaskStatus.SCHEDULED), value: TaskStatus.SCHEDULED },
+  { label: getTaskStatusLabel(TaskStatus.IN_PROGRESS), value: TaskStatus.IN_PROGRESS },
+  { label: getTaskStatusLabel(TaskStatus.CLOSED), value: TaskStatus.CLOSED },
+  { label: getTaskStatusLabel(TaskStatus.COMPLETED), value: TaskStatus.COMPLETED },
+  { label: getTaskStatusLabel(TaskStatus.CANCELLED), value: TaskStatus.CANCELLED }
+])
+
+const teamOptions = computed(() =>
+  (props.teams || [])
+    .filter((team): team is { id: number; name?: string } => Boolean(team.id))
+    .map((team) => ({
+      label: team.name || `#${team.id}`,
+      value: team.id,
+    }))
+)
+
+const shopOptions = computed(() => {
+  const list = (props.shops || []).map((shop) => ({
+    label: shop.name,
+    value: shop.id
+  }))
+  const currentShopId = currentForm.value?.shopId
+  if (currentShopId && !list.some((opt) => opt.value === currentShopId)) {
+    const taskAny = props.task as any
+    const fallbackLabel = taskAny?.shop?.name || taskAny?.shopName || `#${currentShopId}`
+    list.unshift({ label: fallbackLabel, value: currentShopId })
   }
-};
+  return list
+})
 
-// Approve request
-const approveRequest = (request: JoinRequest) => {
-  emit('approve', request);
-};
+function onTeamChanged(teamId: number | null) {
+  if (!teamId) return
+  currentForm.value.shopId = null
+  emit('team-change', teamId)
+}
 
-const rejectRequest = (request: JoinRequest) => {
-  emit('reject', request);
-};
+const canRequestToJoin = computed(() => {
+  if (!props.task) return false
+  const filled = props.task.currentWorkerCount ?? props.task.taskEmployees?.length ?? 0
+  return (
+    (props.task.status === TaskStatus.SCHEDULED
+      || props.task.status === TaskStatus.IN_PROGRESS
+      || props.task.status === TaskStatus.OPEN)
+    && Boolean(userStore.user?.accountId)
+    && filled < props.task.workerCount
+  )
+})
 
-const submitComplete = () => {
-  if (props.task) emit('complete', props.task);
-};
+const canManageTask = computed(() => {
+  return Boolean(
+    userStore.isTeamLeader
+    || userStore.isManager
+    || userStore.rbacProfile?.permissions?.includes('workschd_tasks_admin')
+    || userStore.rbacProfile?.isSuperAdmin
+  )
+})
 
-// Button visibility computed properties
-const showJoinBtn = computed(() => dialogMode.value === 'view' && canRequestToJoin.value)
+const canCancelTask = computed(() => {
+  if (!props.task) return false
+  return (
+    (props.task.status === TaskStatus.SCHEDULED || props.task.status === TaskStatus.OPEN)
+    && canManageTask.value
+  )
+})
+
+const requests = computed(() => props.requests || [])
+const hasApprovalRequests = computed(() => requests.value.length > 0)
+
+const resolvedViewShopName = computed(() => {
+  const tAny = props.task as any
+  const byProp = props.shops?.find((s) => s.id === props.task?.shopId)?.name
+  return tAny?.shop?.name || tAny?.shopName || byProp || t('task.mobileManage.noShop')
+})
+
+const resolvedViewTeamName = computed(() => {
+  const tAny = props.task as any
+  const byProp = props.teams?.find((tm) => tm.id === props.task?.teamId)?.name
+  return tAny?.team?.name || tAny?.teamName || byProp || '-'
+})
+
+const capacityRatio = computed(() => {
+  const total = props.task?.workerCount ?? 0
+  if (!total) return 0
+  return Math.min(1, Math.max(0, (props.task?.currentWorkerCount ?? 0) / total))
+})
+
+function formatDateRange(start?: string, end?: string): string {
+  if (!start || !end) return '-'
+  const startDate = date.formatDate(start, 'YYYY.MM.DD')
+  const endDate = date.formatDate(end, 'YYYY.MM.DD')
+  return startDate === endDate ? startDate : `${startDate} - ${endDate}`
+}
+
+function formatTimeRange(start?: string, end?: string): string {
+  if (!start || !end) return '-'
+  return `${date.formatDate(start, 'HH:mm')} - ${date.formatDate(end, 'HH:mm')}`
+}
+
+function formatDateTime(dateTimeString?: string): string {
+  if (!dateTimeString) return '-'
+  return date.formatDate(dateTimeString, 'YYYY-MM-DD HH:mm')
+}
+
+function syncEditForm(newTask: Task | null) {
+  if (!newTask) return
+  form.value = {
+    ...newTask,
+    startDateTime: toDateTimeLocal(newTask.startDateTime),
+    endDateTime: toDateTimeLocal(newTask.endDateTime),
+    active: newTask.active ?? true
+  }
+}
+
+watch(() => props.task, (newTask) => {
+  if (newTask?.id) {
+    syncEditForm(newTask)
+  } else if (newTask) {
+    addForm.value = {
+      ...makeDefaultAddForm(),
+      ...newTask,
+      startDateTime: toDateTimeLocal(newTask.startDateTime) || makeDefaultAddForm().startDateTime,
+      endDateTime: toDateTimeLocal(newTask.endDateTime) || makeDefaultAddForm().endDateTime,
+      shopId: newTask.shopId ?? props.shops?.[0]?.id ?? null,
+    }
+  }
+}, { immediate: true })
+
+watch(() => props.modelValue, (open) => {
+  if (open) {
+    if (!props.task?.id) {
+      dialogMode.value = 'add'
+      addForm.value = props.task
+        ? {
+            ...makeDefaultAddForm(),
+            ...props.task,
+            startDateTime: toDateTimeLocal(props.task.startDateTime) || makeDefaultAddForm().startDateTime,
+            endDateTime: toDateTimeLocal(props.task.endDateTime) || makeDefaultAddForm().endDateTime,
+            shopId: props.task.shopId ?? props.shops?.[0]?.id ?? null,
+          }
+        : makeDefaultAddForm()
+    } else {
+      syncEditForm(props.task)
+      dialogMode.value = props.initialMode || 'view'
+    }
+  } else {
+    cleanupMap()
+    mapExpanded.value = false
+    dialogMode.value = 'view'
+  }
+}, { immediate: true })
+
+const showJoinBtn = computed(() => dialogMode.value === 'view' && canRequestToJoin.value && !canManageTask.value)
 const showEditBtn = computed(() => dialogMode.value === 'view' && canManageTask.value)
 const showApprovalBtn = computed(() => dialogMode.value === 'view' && canManageTask.value && hasApprovalRequests.value)
 const showCompleteBtn = computed(() =>
@@ -574,15 +659,17 @@ const showCompleteBtn = computed(() =>
   && props.task?.status !== TaskStatus.CANCELLED
 )
 const showCancelBtn = computed(() => dialogMode.value === 'view' && canCancelTask.value)
+const showDeleteBtn = computed(() => dialogMode.value === 'view' && canManageTask.value && Boolean(props.task?.id))
 const showAssignBtn = computed(() =>
   dialogMode.value === 'view'
   && canManageTask.value
   && Boolean(props.task?.id)
   && props.task?.status !== TaskStatus.COMPLETED
   && props.task?.status !== TaskStatus.CANCELLED
-  && props.task?.status !== 'CLOSED'
+  && props.task?.status !== TaskStatus.CLOSED
   && (props.task?.currentWorkerCount ?? 0) < (props.task?.workerCount ?? 0)
 )
+
 const memberOptions = computed(() =>
   (props.teamMembers || []).map((member) => ({
     label: member.username || String(member.accountId),
@@ -590,40 +677,74 @@ const memberOptions = computed(() =>
   }))
 )
 
-// View items for display
-const viewItems = computed(() => [
-  { label: t('task.status'), value: '', type: 'chip' },
-  { label: t('task.shop'), value: props.task?.shopName || 'N/A' },
-  { label: t('task.team'), value: props.task?.teamName || 'N/A' },
-  { label: t('task.date'), value: formatDateRange(props.task?.startDateTime, props.task?.endDateTime) },
-  { label: t('task.time'), value: formatTimeRange(props.task?.startDateTime, props.task?.endDateTime) },
-  { label: t('task.workerCount'), value: `${props.task?.workerCount} ${t('task.people')}` },
-  { label: t('task.currentWorkers'), value: `${props.task?.taskEmployees?.length || 0} ${t('task.people')}` }
-])
-
-// Override dialogMode to 'add' when no task is provided
-watch(() => props.modelValue, (isOpen) => {
-  if (isOpen && !props.task?.id) {
-    dialogMode.value = 'add';
-  }
-}, { immediate: true });
-
 const showAddEmployeeDialog = ref(false)
 const selectedMemberId = ref<number | null>(null)
-function handleEmployeeSelected(employee: any) {
-  // Implement employee selection logic or emit event
+const employeeGridRef = ref<InstanceType<typeof TaskEmployeeGrid> | null>(null)
+
+function handleEmployeeSelected(_employee: any) {
+  // Handled inline in TaskEmployeeGrid
 }
+
 function submitAssign() {
   if (!selectedMemberId.value) return
   emit('assign', selectedMemberId.value)
   showAddEmployeeDialog.value = false
   selectedMemberId.value = null
+  setTimeout(() => employeeGridRef.value?.reload?.(), 300)
+}
+
+function showJoinRequestDialog() {
+  dialogMode.value = 'join'
+}
+
+function showCancelDialog() {
+  dialogMode.value = 'cancel'
+}
+
+function submitJoinRequest() {
+  if (props.task) {
+    emit('join-request', props.task)
+    dialogMode.value = 'view'
+  }
+}
+
+function submitCancelTask() {
+  if (props.task) {
+    emit('cancel', props.task)
+    dialogMode.value = 'view'
+  }
+}
+
+function approveRequest(request: JoinRequest) {
+  emit('approve', request)
+  setTimeout(() => employeeGridRef.value?.reload?.(), 300)
+}
+
+function rejectRequest(request: JoinRequest) {
+  emit('reject', request)
+  setTimeout(() => employeeGridRef.value?.reload?.(), 300)
+}
+
+function submitComplete() {
+  if (props.task) emit('complete', props.task)
+}
+
+function confirmDeleteTask() {
+  if (!props.task?.id) return
+  $q.dialog({
+    title: t('task.deleteConfirmTitle'),
+    message: t('task.deleteConfirmMessage', { title: props.task.title }),
+    cancel: true,
+    persistent: true,
+    ok: { color: 'negative', label: t('common.delete') }
+  }).onOk(() => {
+    if (props.task) emit('delete', props.task)
+  })
 }
 
 const currentForm = computed<Task>({
   get() {
-    if (dialogMode.value === 'add') return addForm.value
-    return form.value
+    return dialogMode.value === 'add' ? addForm.value : form.value
   },
   set(val: Task) {
     if (dialogMode.value === 'add') addForm.value = val
@@ -631,73 +752,82 @@ const currentForm = computed<Task>({
   }
 })
 
+watch(() => props.shops, (newShops) => {
+  if (dialogMode.value === 'add' && !addForm.value.shopId && newShops && newShops.length > 0) {
+    addForm.value.shopId = newShops[0].id ?? null
+  }
+})
+
+function normalizePayload(raw: Task): Task {
+  const statusVal = typeof raw.status === 'object' && raw.status !== null
+    ? (raw.status as any).value
+    : raw.status
+  return {
+    ...raw,
+    title: raw.title.trim(),
+    status: statusVal || TaskStatus.OPEN,
+    workerCount: Math.max(1, Number(raw.workerCount) || 1),
+    teamId: raw.teamId || props.teams?.[0]?.id || userStore.user?.teamId || 0,
+  }
+}
+
 function handleFormSubmit() {
   if (dialogMode.value === 'add') {
-    updateStartDateTime();
-    updateEndDateTime();
-    emit('add', addForm.value);
+    emit('add', normalizePayload(addForm.value))
   } else if (dialogMode.value === 'edit') {
-    emit('submit', form.value);
-    dialogMode.value = 'view';
+    emit('submit', normalizePayload(form.value))
+    dialogMode.value = 'view'
   }
 }
 
 function handleCancel() {
-  if (dialogMode.value === 'edit') dialogMode.value = 'view'
-  else isOpen.value = false
+  if (dialogMode.value === 'edit' && props.initialMode !== 'edit') {
+    dialogMode.value = 'view'
+  } else {
+    isOpen.value = false
+  }
 }
 
-// Update ref types
-const map = ref<any>(null)
-const marker = ref<any>(null)
-
-// Update watch effect to handle missing coordinates
-watch(() => currentForm.value.shopId, async (newShopId) => {
-  if (!newShopId) {
-    if (map.value) {
-      map.value.remove()
-      map.value = null
-      marker.value = null
-    }
+// Map rendering (safe ref-based, collapsible on mobile)
+async function renderShopMap() {
+  if (!mapExpanded.value || !currentForm.value.shopId) {
+    cleanupMap()
     return
   }
-  
-  const shop = props.shops?.find(s => s.id === newShopId)
+
+  const shop = props.shops?.find((s) => s.id === currentForm.value.shopId)
   if (!shop) return
 
-  const lat = shop.latitude ?? 37.5665 // Default to Seoul if no coordinates
+  const lat = shop.latitude ?? 37.5665
   const lng = shop.longitude ?? 126.9780
 
   await nextTick()
+  if (!mapContainerRef.value) return
+
   if (!map.value) {
-    map.value = L.map('map').setView([lat, lng], 15)
+    map.value = L.map(mapContainerRef.value).setView([lat, lng], 15)
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '© OpenStreetMap contributors'
     }).addTo(map.value)
   } else {
     map.value.setView([lat, lng], 15)
+    map.value.invalidateSize()
   }
-  
+
   if (marker.value) {
     marker.value.setLatLng([lat, lng])
   } else {
     marker.value = L.marker([lat, lng]).addTo(map.value)
   }
 
-  // Add popup with shop info
-  marker.value.bindPopup(`
-    <b>${shop.name}</b><br>
-    ${shop.region || ''}
-  `).openPopup()
+  marker.value.bindPopup(`<b>${shop.name}</b><br>${shop.region || ''}`).openPopup()
+}
+
+watch([mapExpanded, () => currentForm.value.shopId], () => {
+  void renderShopMap()
 })
 
-// Add cleanup
 onBeforeUnmount(() => {
-  if (map.value) {
-    map.value.remove()
-    map.value = null
-    marker.value = null
-  }
+  cleanupMap()
 })
 </script>
-

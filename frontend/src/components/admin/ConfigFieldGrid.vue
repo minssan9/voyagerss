@@ -11,7 +11,6 @@
         :model-value="values[item.key] === 'true'"
         :label="item.key"
         color="primary"
-        dense
         :data-testid="item.key === 'WORKSCHD_KAKAO_NOTIFICATIONS_ENABLED' ? 'config-kakao-notifications' : undefined"
         @update:model-value="(on) => $emit('update', item.key, on ? 'true' : 'false')"
       />
@@ -19,7 +18,8 @@
         v-else
         :model-value="item.isSecret ? secrets[item.key] ?? '' : values[item.key] ?? ''"
         :label="item.key"
-        :type="item.isSecret ? 'password' : 'text'"
+        :type="inputType(item)"
+        :autogrow="isJson(item.key)"
         :hint="item.description || undefined"
         outlined
         dense
@@ -37,7 +37,7 @@ import ApiKeyAcquisitionGuide from '@/modules/workschd/components/admin/ApiKeyAc
 import { guideForConfigKey } from '@/modules/workschd/config/api-key-acquisition-guides'
 import type { ConfigCatalogItem } from '@/modules/workschd/api/api-system-config'
 
-const props = defineProps<{
+defineProps<{
   items: ConfigCatalogItem[]
   values: Record<string, string>
   secrets: Record<string, string>
@@ -52,8 +52,18 @@ function isToggle(key: string): boolean {
   return key.endsWith('_ENABLED') || key === 'CORS_ENABLED' || key === 'HELMET_ENABLED' || key === 'ENABLE_CACHE' || key === 'ENABLE_SCHEDULER' || key === 'WEEKEND_DATA_COLLECTION'
 }
 
+function isJson(key: string): boolean {
+  return key.includes('JSON')
+}
+
 function isWide(key: string): boolean {
   return /JSON|URL|ORIGINS|ADDRESS|OVERRIDES|PATH/.test(key)
+}
+
+function inputType(item: ConfigCatalogItem): 'password' | 'textarea' | 'text' {
+  if (item.isSecret) return 'password'
+  if (isJson(item.key)) return 'textarea'
+  return 'text'
 }
 
 function hasGuide(key: string): boolean {

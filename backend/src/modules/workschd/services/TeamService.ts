@@ -127,6 +127,72 @@ export class TeamService {
         });
     }
 
+    async updateTeam(
+        id: number,
+        data: { name?: string; region?: string; scheduleType?: string; location?: string },
+        accountId: number,
+        userRoles: string[],
+    ) {
+        await this.assertTeamLeaderOrAdmin(id, accountId, userRoles);
+
+        const existing = await prisma.team.findUnique({ where: { id } });
+        if (!existing) {
+            throw new I18nHttpException('workschd.team.notFound', HttpStatus.NOT_FOUND);
+        }
+
+        const updated = await prisma.team.update({
+            where: { id },
+            data: {
+                ...(data.name !== undefined ? { name: data.name } : {}),
+                ...(data.region !== undefined ? { region: data.region } : {}),
+                ...(data.scheduleType !== undefined ? { scheduleType: data.scheduleType } : {}),
+                ...(data.location !== undefined ? { location: data.location } : {}),
+            },
+            include: {
+                teamMembers: { select: { id: true } },
+                teamJoinRequests: {
+                    where: { status: 'PENDING' },
+                    include: {
+                        account: {
+                            select: { accountId: true, username: true, email: true },
+                        },
+                    },
+                },
+            },
+        });
+
+        return {
+            ...updated,
+            memberCount: updated.teamMembers.length,
+            joinRequests: updated.teamJoinRequests.map((r) => this.mapJoinRequest(r)),
+            teamJoinRequests: undefined,
+        };
+    }
+
+    async deleteTeam(id: number, accountId: number, userRoles: string[]) {
+        await this.assertTeamLeaderOrAdmin(id, accountId, userRoles);
+
+        const existing = await prisma.team.findUnique({
+            where: { id },
+            include: { _count: { select: { tasks: true } } },
+        });
+        if (!existing) {
+            throw new I18nHttpException('workschd.team.notFound', HttpStatus.NOT_FOUND);
+        }
+        if (existing._count.tasks > 0) {
+            throw new I18nHttpException('workschd.team.hasTasks', HttpStatus.BAD_REQUEST);
+        }
+
+        await prisma.$transaction(async (tx) => {
+            await tx.teamJoinRequest.deleteMany({ where: { teamId: id } });
+            await tx.teamMember.deleteMany({ where: { teamId: id } });
+            await tx.shop.deleteMany({ where: { teamId: id } });
+            await tx.team.delete({ where: { id } });
+        });
+
+        return apiSuccess('Team deleted', { id });
+    }
+
     async generateInviteLink(teamId: number) {
         const hash = crypto.randomBytes(16).toString('hex');
         const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);

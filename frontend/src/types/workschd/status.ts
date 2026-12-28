@@ -2,6 +2,8 @@
 
 // Task status enum
 export enum TaskStatus {
+  OPEN = 'OPEN',
+  CLOSED = 'CLOSED',
   SCHEDULED = 'SCHEDULED',
   IN_PROGRESS = 'IN_PROGRESS',
   COMPLETED = 'COMPLETED',
@@ -18,6 +20,8 @@ export enum RequestStatus {
 }
 
 export const taskStatusColors: Record<TaskStatus, string> = {
+  [TaskStatus.OPEN]: 'positive',
+  [TaskStatus.CLOSED]: 'teal',
   [TaskStatus.SCHEDULED]: 'blue',
   [TaskStatus.IN_PROGRESS]: 'green',
   [TaskStatus.COMPLETED]: 'purple',

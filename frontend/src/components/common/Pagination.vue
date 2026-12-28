@@ -1,28 +1,32 @@
 ﻿<template>
-  <div class="flex justify-between items-center my-sm">
+  <div class="pagination-bar">
     <q-pagination
       v-model="currentPage"
-      :max="totalPages"
-      :max-pages="6"
-      :boundary-links="true"
-      :direction-links="true"
+      :max="Math.max(1, totalPages)"
+      :max-pages="5"
+      boundary-links
+      direction-links
       @update:model-value="onPageChange"
     />
-    
+
     <q-select
       v-model="pageSize"
       :options="pageSizeOptions"
-      label="Items per page"
+      :label="t('common.itemsPerPage', 'Items / page')"
       dense
+      outlined
       options-dense
-      style="width: 150px"
+      class="pagination-bar__size"
       @update:model-value="onPageSizeChange"
     />
   </div>
 </template>
 
 <script setup lang="ts">
-import {onMounted, ref, watch} from 'vue';
+import { onMounted, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 
 const props = defineProps({
   totalItems: {
@@ -40,61 +44,63 @@ const props = defineProps({
   pageSizeOptions: {
     type: Array,
     default: () => [5, 10, 20, 50, 100]
+  },
+  emitOnMount: {
+    type: Boolean,
+    default: true
   }
-});
+})
 
-const emit = defineEmits(['page-change']);
+const emit = defineEmits(['page-change'])
 
-const currentPage = ref(props.initialPage);
-const pageSize = ref(props.initialPageSize);
-const totalPages = ref(Math.ceil(props.totalItems / pageSize.value));
+const currentPage = ref(props.initialPage)
+const pageSize = ref(props.initialPageSize)
+const totalPages = ref(Math.max(1, Math.ceil(props.totalItems / pageSize.value)))
 
-// Watch for changes in total items to recalculate total pages
 watch(() => props.totalItems, (newValue) => {
-  totalPages.value = Math.ceil(newValue / pageSize.value);
-  
-  // If current page is greater than total pages, reset to last page
-  if (currentPage.value > totalPages.value && totalPages.value > 0) {
-    currentPage.value = totalPages.value;
-    onPageChange(currentPage.value);
-  }
-});
+  totalPages.value = Math.max(1, Math.ceil(newValue / pageSize.value))
 
-// Watch for changes in page size to recalculate total pages
-watch(pageSize, (newValue) => {
-  totalPages.value = Math.ceil(props.totalItems / newValue);
-  
-  // If current page is greater than total pages, reset to last page
   if (currentPage.value > totalPages.value && totalPages.value > 0) {
-    currentPage.value = totalPages.value;
+    currentPage.value = totalPages.value
+    onPageChange(currentPage.value)
   }
-});
+})
+
+watch(() => props.initialPage, (newPage) => {
+  if (newPage >= 1 && newPage !== currentPage.value) {
+    currentPage.value = newPage
+  }
+})
+
+watch(pageSize, (newValue) => {
+  totalPages.value = Math.max(1, Math.ceil(props.totalItems / newValue))
+
+  if (currentPage.value > totalPages.value && totalPages.value > 0) {
+    currentPage.value = totalPages.value
+  }
+})
 
 function onPageChange(page: number) {
   emit('page-change', {
-    page: page - 1, // Convert to 0-based for API
+    page: page - 1,
     size: pageSize.value
-  });
+  })
 }
 
 function onPageSizeChange(size: number) {
-  // Reset to first page when changing page size
-  currentPage.value = 1;
+  currentPage.value = 1
   emit('page-change', {
-    page: 0, // 0-based for API
-    size: size
-  });
+    page: 0,
+    size
+  })
 }
 
 onMounted(() => {
-  // Initial emit to load first page
-  emit('page-change', {
-    page: currentPage.value - 1, // Convert to 0-based for API
-    size: pageSize.value
-  });
-});
+  if (props.emitOnMount) {
+    emit('page-change', {
+      page: currentPage.value - 1,
+      size: pageSize.value
+    })
+  }
+})
 </script>
-
-<style scoped>
-/* Using utility classes from design system */
-</style>

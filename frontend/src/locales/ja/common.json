@@ -1,5 +1,10 @@
 {
+  "modules": {
+    "admin": "システム管理者"
+  },
   "common": {
+    "delete": "削除",
+    "itemsPerPage": "表示件数",
     "language": {
       "label": "言語",
       "english": "英語",
