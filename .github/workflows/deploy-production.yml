@@ -88,6 +88,15 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # LaunchAgent runner cannot write to the macOS keychain, and docker auto-selects it unless credHelpers is set.
+      # RUNNER_TEMP is wiped by the runner after each job.
+      - name: Use job-scoped Docker config
+        run: |
+          umask 077
+          mkdir -p "$RUNNER_TEMP/docker"
+          printf '{"cliPluginsExtraDirs":["%s/.docker/cli-plugins"],"credHelpers":{"%s":""}}\n' "$HOME" "$REGISTRY" > "$RUNNER_TEMP/docker/config.json"
+          echo "DOCKER_CONFIG=$RUNNER_TEMP/docker" >> "$GITHUB_ENV"
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
