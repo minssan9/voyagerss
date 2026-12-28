@@ -29,8 +29,9 @@ services:
       BACKEND_HOST: "0.0.0.0"
       REDIS_HOST: redis
       REDIS_PORT: "6379"
-      # Must match the URI registered in Google Cloud Console; overrides system_config.
+      # Must match the URIs registered with Google and Kakao; overrides .env and system_config.
       GOOGLE_REDIRECT_URI: "https://voyagerss.com/api/identity/auth/google/callback"
+      KAKAO_REDIRECT_URI: "https://voyagerss.com/api/identity/auth/kakao/callback"
     extra_hosts:
       - "db-host:host-gateway"
     ports:
