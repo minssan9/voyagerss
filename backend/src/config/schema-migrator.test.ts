@@ -110,6 +110,10 @@ describe('schema migrator', () => {
     const v8 = splitSqlStatements(loaded[7].sql);
     expect(v8.filter((statement) => statement.startsWith('PREPARE '))).toHaveLength(3);
     expect(v8.some((statement) => statement.includes(';'))).toBe(false);
+
+    const v14 = splitSqlStatements(loaded[13].sql);
+    expect(v14.some((statement) => statement.startsWith('ALTER TABLE `chart_plates`'))).toBe(false);
+    expect(v14.filter((statement) => statement.startsWith('PREPARE '))).toHaveLength(1);
   });
 
   it('applies pending migrations in version order and skips a matching checksum', async () => {
