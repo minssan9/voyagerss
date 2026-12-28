@@ -64,6 +64,9 @@ export interface RbacProfile {
   pages: RbacMePage[];
   modules: string[];
   isAdmin: boolean;
+  isSuperAdmin?: boolean;
+  subscriptions?: string[];
+  permissions?: string[];
 }
 
 const apiRbac = {

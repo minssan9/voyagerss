@@ -23,5 +23,9 @@ declare module 'vue-router' {
     mobile?: boolean
     workerNav?: boolean
     rbacPermission?: string
+    ownerPermission?: string
+    requiresModule?: string
+    superAdminOnly?: boolean
+    requiresSuperAdmin?: boolean
   }
 }

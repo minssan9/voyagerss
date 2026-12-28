@@ -1,11 +1,12 @@
 import { Controller, Get, Post, Put, Delete, Param, Body, Query, UseGuards, HttpCode } from '@nestjs/common';
 import { ShopService } from '../services/ShopService';
 import { JwtAuthGuard } from '../guards/jwt-auth.guard';
+import { WorkschdSubscriptionGuard } from '../guards/workschd-subscription.guard';
 import { RolesGuard } from '../guards/roles.guard';
 import { Roles } from '../decorators/roles.decorator';
 
 @Controller('workschd/team/:teamId/shop')
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, WorkschdSubscriptionGuard)
 export class ShopNestController {
   constructor(private readonly shopService: ShopService) {}
 

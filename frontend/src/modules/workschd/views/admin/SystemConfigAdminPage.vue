@@ -50,6 +50,32 @@
         </q-card-section>
       </q-card>
 
+      <q-card flat bordered class="q-mb-lg">
+        <q-card-section>
+          <div class="text-subtitle1">{{ t('systemConfig.kakaoSection') }}</div>
+          <div class="text-caption text-grey-7">{{ t('systemConfig.kakaoHint') }}</div>
+        </q-card-section>
+        <q-separator />
+        <q-card-section>
+          <q-toggle
+            v-model="kakaoEnabled"
+            :label="t('systemConfig.kakaoEnabled')"
+            color="primary"
+            data-testid="config-kakao-notifications"
+          />
+          <q-btn
+            class="q-mt-md"
+            unelevated
+            no-caps
+            color="primary"
+            :label="t('systemConfig.saveAll')"
+            :loading="savingKakao"
+            data-testid="config-kakao-save"
+            @click="saveKakao"
+          />
+        </q-card-section>
+      </q-card>
+
       <q-card flat bordered>
         <q-card-section>
           <div class="text-subtitle1">{{ t('systemConfig.integrationsSection') }}</div>
@@ -135,9 +161,10 @@ const smtp = reactive({
   SMTP_PASS: '',
   SMTP_FROM: '',
 });
+const savingKakao = ref(false);
 
 const TAB_CATEGORIES: Record<string, string[]> = {
-  collection: ['finance', 'primary_data', 'scraper', 'scheduler', 'dart_alert'],
+  collection: ['finance', 'primary_data', 'scraper', 'scheduler', 'dart_alert', 'workschd'],
   site: ['app', 'frontend', 'docs', 'oauth2'],
   payment: ['payment', 'frontend'],
   security: ['security', 'jwt', 'logging', 'cache', 'sms', 'telegram', 'notifications', 'ai'],
@@ -157,10 +184,35 @@ const tabCatalog = computed(() => {
   });
 });
 
+const kakaoEnabled = computed({
+  get: () => values.WORKSCHD_KAKAO_NOTIFICATIONS_ENABLED === 'true',
+  set: (v: boolean) => {
+    values.WORKSCHD_KAKAO_NOTIFICATIONS_ENABLED = v ? 'true' : 'false';
+  },
+});
+
 function displayValue(item: ConfigCatalogItem): string {
   if (item.isSecret) return values[item.key] ? t('systemConfig.configured') : t('systemConfig.notConfigured');
   return values[item.key] || '—';
 }
+
+async function saveKakao(): Promise<void> {
+  savingKakao.value = true;
+  try {
+    await saveConfigValue('WORKSCHD_KAKAO_NOTIFICATIONS_ENABLED', {
+      value: kakaoEnabled.value ? 'true' : 'false',
+      category: 'workschd',
+    });
+    await reloadSystemConfig();
+    $q.notify({ type: 'positive', message: t('systemConfig.saveSuccess') });
+    await loadPage();
+  } catch (e: unknown) {
+    $q.notify({ type: 'negative', message: e instanceof Error ? e.message : t('systemConfig.saveError') });
+  } finally {
+    savingKakao.value = false;
+  }
+}
+
 
 async function loadPage(): Promise<void> {
   loadError.value = '';
@@ -169,7 +221,7 @@ async function loadPage(): Promise<void> {
     catalog.value = await fetchConfigCatalog([]);
     for (const item of catalog.value) {
       const detail = await fetchConfigValue(item.key);
-      values[item.key] = detail?.value ?? '';
+      values[item.key] = detail?.value || (item.key === 'WORKSCHD_KAKAO_NOTIFICATIONS_ENABLED' ? 'false' : '');
     }
     smtp.SMTP_HOST = values.SMTP_HOST ?? '';
     smtp.SMTP_PORT = values.SMTP_PORT ?? '';

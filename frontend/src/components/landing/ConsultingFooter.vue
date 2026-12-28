@@ -19,7 +19,7 @@
 
       <nav class="cl-footer__links" lang="en">
         <router-link to="/consulting/documents">Documents</router-link>
-        <router-link to="/platform">Platform</router-link>
+        <router-link to="/workschd">Platform</router-link>
         <router-link to="/legal/terms">Terms of Service</router-link>
         <router-link to="/legal/refund">Refund Policy</router-link>
         <router-link to="/legal/privacy">Privacy Policy</router-link>
@@ -44,7 +44,7 @@ const year = new Date().getFullYear()
 const get = (key: string) => appConfig.get(key).trim()
 
 const company = computed(() => ({
-  name: get('COMPANY_NAME_EN') || 'VoyagerSS',
+  name: get('COMPANY_NAME_EN') || 'Voyagerss',
   ceo: get('COMPANY_CEO_EN'),
   regNo: get('COMPANY_BUSINESS_REG_NO'),
   address: get('COMPANY_ADDRESS_EN') || DEFAULT_COMPANY_ADDRESS_EN,

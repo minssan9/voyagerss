@@ -105,6 +105,21 @@ describe('RbacService', () => {
         ],
         modules: ['workschd', 'vision'],
         isAdmin: true,
+        isSuperAdmin: false,
+        subscriptions: [],
+        permissions: [],
+      });
+    });
+  });
+
+  describe('listSubjectRoles', () => {
+    it('hides roles parked under off: subject ids', async () => {
+      (rbac.subjectRole.findMany as jest.Mock).mockResolvedValue([]);
+      await service.listSubjectRoles();
+      expect(rbac.subjectRole.findMany).toHaveBeenCalledWith({
+        where: { NOT: { subjectId: { startsWith: 'off:' } } },
+        include: { role: true },
+        orderBy: [{ module: 'asc' }, { subjectId: 'asc' }],
       });
     });
   });

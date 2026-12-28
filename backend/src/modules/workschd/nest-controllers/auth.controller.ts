@@ -18,7 +18,7 @@ export class AuthNestController {
   async signup(@Body() body: { email: string; password: string; username: string }, @Res() res: Response) {
     try {
       const account = await this.authService.signup(body.email, body.password, body.username);
-      return res.status(201).json({ accountId: account.accountId, email: account.email });
+      return res.status(201).json({ id: account.id, email: account.email });
     } catch (err: any) {
       if (err.status === 409) return res.status(409).json({ message: err.message });
       return res.status(500).json({ message: tApi('auth.signupFailed') });

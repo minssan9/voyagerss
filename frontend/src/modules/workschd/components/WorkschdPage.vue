@@ -11,6 +11,7 @@
           <div id="workschd-page-actions" />
         </div>
         <div class="workschd-page__toolbar">
+          <WorkschdScopeBar />
           <slot name="toolbar" />
           <div id="workschd-page-toolbar" />
         </div>
@@ -23,6 +24,8 @@
 </template>
 
 <script setup lang="ts">
+import WorkschdScopeBar from './WorkschdScopeBar.vue'
+
 defineProps<{
   title: string
   subtitle?: string

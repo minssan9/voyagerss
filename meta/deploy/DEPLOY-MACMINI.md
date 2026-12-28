@@ -229,6 +229,10 @@ curl -4 https://api.ipify.org; echo; curl -4 --interface en0 https://api.ipify.o
 
 Tailscale 망 안에서만 쓸 경우: 관리 콘솔 → DNS에서 MagicDNS·HTTPS Certificates 활성화 → `.env`에 `TS_HOSTNAME=macmini-min.<tailnet>.ts.net` 추가 → `scripts/renew-tailscale-cert.sh` 실행(launchd: `com.voyagerss.tailscale-cert.plist`, 매일) → `docker-compose.yml`의 caddy에 `- ./certs:/certs:ro` 마운트 추가 → `Caddyfile` 하단 주석 블록 해제. 공인 도메인 설정과 함께 써도 됩니다. AXGATE가 `100.64.0.0/10` 경로나 MagicDNS(`100.100.100.100`)를 가로채면 동작하지 않을 수 있습니다.
 
+## 3D 스캔 작업기
+
+`/vision/scan`에서 올린 HEIC 사진은 backend 컨테이너가 `SCAN_STORAGE_HOST_DIR`(기본 `/Users/Shared/voyagerss-scans`)에 저장하고, 호스트에서 도는 `scan_worker`가 Object Capture로 복원합니다. Docker 안에서는 Metal을 쓸 수 없어 작업기는 컨테이너 밖에서 실행합니다. 설치·launchd 등록은 [scan_worker/README.md](../../scan_worker/README.md), 드롭릿에서 NFS로 같은 폴더를 쓰는 방법은 [CHART-STORAGE-NFS.md](CHART-STORAGE-NFS.md#3d-scan-storage-scan_storage_dir-compose-nfs-volume) 참고.
+
 ## 차트 저장소
 
 compose가 `CHART_STORAGE_DIR=/charts`로 `CHART_STORAGE_HOST_DIR`를 마운트합니다. sentinel 파일, 장애 시 FAA 직접 스트리밍, NFS 공유(드롭릿 등 다른 호스트에서 이 Mac의 폴더 사용)는 [CHART-STORAGE-NFS.md](CHART-STORAGE-NFS.md) 참고.

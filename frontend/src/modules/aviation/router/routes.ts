@@ -10,7 +10,7 @@ const routes: RouteRecordRaw[] = [
         path: '/aviation',
         name: 'Aviation',
         component: () => import('@/layout/RouteView.vue'),
-        meta: { icon: 'flight', project: 'aviation' },
+        meta: { icon: 'flight', project: 'aviation', requiresModule: 'aviation' },
         redirect: { name: 'aviation-dashboard' },
         children: [
             {

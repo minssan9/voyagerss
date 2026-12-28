@@ -22,7 +22,8 @@ import {
     QItem,
     QItemSection,
     QDialog,
-    ClosePopup
+    ClosePopup,
+    Notify
 } from 'quasar';
 
 // Mock Window matchMedia
@@ -41,7 +42,7 @@ Object.defineProperty(window, 'matchMedia', {
 });
 
 // Configure global test environment
-config.global.plugins = [[Quasar, {}]];
+config.global.plugins = [[Quasar, { plugins: { Notify } }]];
 
 config.global.components = {
     QBtn,

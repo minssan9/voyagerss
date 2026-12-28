@@ -23,10 +23,10 @@
         <h1 class="cl-hero__title cl-reveal" style="--i: 1">{{ t('consulting.hero.title') }}</h1>
         <p class="cl-hero__subtitle cl-reveal" style="--i: 2">{{ t('consulting.hero.subtitle') }}</p>
         <div class="cl-hero__actions cl-reveal" style="--i: 3">
-          <a v-if="mailtoHref" :href="mailtoHref" class="cl-btn cl-btn--primary">{{ t('consulting.hero.ctaPrimary') }}</a>
-          <router-link v-else to="/consulting/documents" class="cl-btn cl-btn--primary">{{ t('consulting.nav.documents') }}</router-link>
-          <a href="#services" class="cl-btn cl-btn--ghost" @click.prevent="goTo('services')">{{ t('consulting.hero.ctaSecondary') }} →</a>
+          <router-link to="/consulting/documents" class="cl-btn cl-btn--primary">{{ t('consulting.hero.ctaPrimary') }}</router-link>
+          <a href="#engagement" class="cl-btn cl-btn--ghost" @click.prevent="goTo('engagement')">{{ t('consulting.hero.ctaSecondary') }} →</a>
         </div>
+        <p class="cl-hero__micro cl-reveal" style="--i: 4">{{ t('consulting.hero.micro') }}</p>
         <ul class="cl-stats">
           <li v-for="(stat, i) in stats" :key="i" class="cl-stats__item cl-reveal" :style="{ '--i': 4 + i }">
             <span class="cl-stats__value">{{ stat.value }}</span>
@@ -34,17 +34,34 @@
           </li>
         </ul>
       </div>
-      <button type="button" class="cl-scroll-hint" aria-label="next" @click="goTo('services')"><span /></button>
+      <button type="button" class="cl-scroll-hint" aria-label="next" @click="goTo('problem')"><span /></button>
     </section>
 
-    <!-- 2. Services : 3D 틸트 카드 -->
+    <!-- 2. Problem : 만들기는 쉬워졌지만 운영은 어렵다 -->
+    <section id="problem" class="cl-snap cl-section cl-section--alt" data-section>
+      <div class="cl-container">
+        <header class="cl-section__header">
+          <h2 class="cl-section__title cl-section__title--preline cl-reveal" style="--i: 0">{{ t('consulting.problem.title') }}</h2>
+          <p class="cl-section__subtitle cl-reveal" style="--i: 1">{{ t('consulting.problem.subtitle') }}</p>
+        </header>
+        <div class="cl-grid cl-grid--2">
+          <article v-for="(item, i) in problems" :key="i" class="cl-card cl-reveal" :style="{ '--i': 2 + i }">
+            <span class="cl-card__icon-wrap"><q-icon :name="item.icon" size="28px" class="cl-card__icon" /></span>
+            <h3 class="cl-card__title">{{ item.title }}</h3>
+            <p class="cl-card__text">{{ item.text }}</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Services : 대신 맡는 네 가지 -->
     <section id="services" class="cl-snap cl-section" data-section>
       <div class="cl-container">
         <header class="cl-section__header">
           <h2 class="cl-section__title cl-reveal" style="--i: 0">{{ t('consulting.services.title') }}</h2>
           <p class="cl-section__subtitle cl-reveal" style="--i: 1">{{ t('consulting.services.subtitle') }}</p>
         </header>
-        <div class="cl-grid cl-grid--3 cl-tilt-stage">
+        <div class="cl-grid cl-grid--2 cl-tilt-stage">
           <div v-for="(item, i) in services" :key="i" class="cl-reveal cl-reveal--3d" :style="{ '--i': 2 + i }">
             <article class="cl-card cl-tilt" @pointermove="onTilt" @pointerleave="onTiltLeave">
               <span class="cl-card__glare" />
@@ -57,7 +74,7 @@
       </div>
     </section>
 
-    <!-- 3. Process : 2D 타임라인 드로잉 + 펄스 -->
+    <!-- 4. Process : 2D 타임라인 드로잉 + 펄스 -->
     <section id="process" class="cl-snap cl-section cl-section--alt" data-section>
       <div class="cl-container">
         <header class="cl-section__header">
@@ -77,7 +94,22 @@
       </div>
     </section>
 
-    <!-- 4. Engagement : 3D 캐러셀 배치 -->
+    <!-- 5. Audience : 이런 분께 맞습니다 -->
+    <section id="audience" class="cl-snap cl-section cl-section--alt" data-section>
+      <div class="cl-container cl-container--narrow">
+        <header class="cl-section__header">
+          <h2 class="cl-section__title cl-reveal" style="--i: 0">{{ t('consulting.audience.title') }}</h2>
+          <p class="cl-section__subtitle cl-reveal" style="--i: 1">{{ t('consulting.audience.subtitle') }}</p>
+        </header>
+        <ul class="cl-audience">
+          <li v-for="(item, i) in audience" :key="i" class="cl-audience__item cl-reveal cl-reveal--left" :style="{ '--i': 2 + i }">
+            <q-icon name="check_circle" size="22px" /> {{ item }}
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 6. Engagement : 가격 / 협업 모델 -->
     <section id="engagement" class="cl-snap cl-section" data-section>
       <div class="cl-container">
         <header class="cl-section__header">
@@ -136,7 +168,7 @@
       </div>
     </section>
 
-    <!-- 5. Subscribe : 3D 멤버십 카드 -->
+    <!-- 7. Subscribe : 3D 멤버십 카드 -->
     <section id="subscribe" class="cl-snap cl-section cl-sub" data-section>
       <div class="cl-container cl-sub__grid">
         <div class="cl-sub__copy">
@@ -154,7 +186,7 @@
           <article class="cl-member cl-tilt" @pointermove="onTilt" @pointerleave="onTiltLeave">
             <span class="cl-member__shine" />
             <div class="cl-member__top">
-              <span class="cl-member__brand">VoyagerSS<span class="cl-nav__brand-dot">.</span>AI</span>
+              <span class="cl-member__brand">Voyagerss</span>
               <span class="cl-member__chip" />
             </div>
             <p class="cl-member__plan">{{ t('consulting.subscribe.planName') }}</p>
@@ -186,7 +218,7 @@
       </div>
     </section>
 
-    <!-- 6. FAQ : 2D 플로팅 오브 -->
+    <!-- 8. FAQ : 2D 플로팅 오브 -->
     <section id="faq" class="cl-snap cl-section cl-section--alt cl-faq-section" data-section>
       <span class="cl-orb cl-orb--a" aria-hidden="true" />
       <span class="cl-orb cl-orb--b" aria-hidden="true" />
@@ -201,7 +233,7 @@
       </div>
     </section>
 
-    <!-- 7. CTA + Footer : 3D 자이로 링 -->
+    <!-- 9. CTA + Footer : 3D 자이로 링 -->
     <section id="contact" class="cl-snap cl-cta" data-section>
       <div class="cl-gyro" aria-hidden="true">
         <span class="cl-gyro__ring cl-gyro__ring--1" />
@@ -212,11 +244,10 @@
       <div class="cl-cta__body">
         <h2 class="cl-cta__title cl-reveal" style="--i: 0">{{ t('consulting.cta.title') }}</h2>
         <p class="cl-cta__subtitle cl-reveal" style="--i: 1">{{ t('consulting.cta.subtitle') }}</p>
-        <template v-if="mailtoHref">
-          <a :href="mailtoHref" class="cl-btn cl-btn--light cl-reveal" style="--i: 2">{{ t('consulting.cta.button') }}</a>
-          <p class="cl-cta__email cl-reveal" style="--i: 3">{{ contactEmail }}</p>
-        </template>
-        <router-link v-else to="/consulting/documents" class="cl-btn cl-btn--light cl-reveal" style="--i: 2">{{ t('consulting.nav.documents') }}</router-link>
+        <router-link to="/consulting/documents" class="cl-btn cl-btn--light cl-reveal" style="--i: 2">{{ t('consulting.cta.button') }}</router-link>
+        <p v-if="mailtoHref" class="cl-cta__email cl-reveal" style="--i: 3">
+          <a :href="mailtoHref">{{ contactEmail }}</a>
+        </p>
       </div>
       <ConsultingFooter />
     </section>
@@ -250,7 +281,7 @@ const CONTACT_EMAIL_KEY = 'CONSULTING_CONTACT_EMAIL'
 const DEFAULT_SUB_PRICE_USD = 20
 const DEFAULT_HOURLY_RATE_USD = 40
 const FEATURED_PLAN = 1
-const SECTION_IDS = ['top', 'services', 'process', 'engagement', 'subscribe', 'faq', 'contact'] as const
+const SECTION_IDS = ['top', 'problem', 'services', 'process', 'audience', 'engagement', 'subscribe', 'faq', 'contact'] as const
 const SNAP_ROOT_CLASS = 'cl-snap-root'
 
 const { t, tm, rt, locale } = useI18n()
@@ -259,7 +290,9 @@ const route = useRoute()
 const resolve = <T>(key: string) => resolveMessages<T[]>(tm, rt, key)
 
 const stats = computed(() => resolve<Stat>('consulting.stats'))
+const problems = computed(() => resolve<Service>('consulting.problem.items'))
 const services = computed(() => resolve<Service>('consulting.services.items'))
+const audience = computed(() => resolve<string>('consulting.audience.items'))
 const steps = computed(() => resolve<Step>('consulting.process.steps'))
 const plans = computed(() => resolve<Plan>('consulting.engagement.items'))
 const faqs = computed(() => resolve<Faq>('consulting.faq.items'))

@@ -8,18 +8,18 @@
 .workschd-page__inner {
   max-width: 1120px;
   margin: 0 auto;
-  padding: 12px 16px 24px;
+  padding: 16px 20px 28px;
 }
 
 .workschd-page__header {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 2px 8px;
-  margin-bottom: 8px;
-  padding: 6px 10px;
+  gap: 10px 12px;
+  margin-bottom: 16px;
+  padding: 12px 14px;
   background: var(--voy-surface);
-  border: 1px solid rgba(0, 0, 0, 0.06);
+  border: 1px solid var(--voy-border);
   border-radius: 12px;
 }
 
@@ -61,7 +61,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 10px;
 }
 
 .workschd-page__toolbar {
@@ -73,7 +73,7 @@
   display: none;
 }
 
-.workschd-page__toolbar:not(:has(.q-btn, .q-field, .q-chip, .q-toggle, .q-tabs)) {
+.workschd-page__toolbar:not(:has(.q-btn, .q-field, .q-chip, .q-toggle, .q-tabs, .workschd-scope)) {
   display: none;
 }
 
@@ -86,7 +86,7 @@
 .workschd-page .lp-card {
   background: var(--voy-surface);
   border-radius: 16px;
-  border: 1px solid rgba(0, 0, 0, 0.06);
+  border: 1px solid var(--voy-border);
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
 }
 
@@ -101,11 +101,11 @@
 .workschd-page__header .q-btn:not(.q-btn--round),
 .workschd-page__header .workschd-btn,
 .workschd-page__header .q-btn.bg-primary:not(.q-btn--outline):not(.q-btn--flat) {
-  min-height: 28px !important;
-  height: 28px !important;
-  padding: 0 8px !important;
-  font-size: 12px !important;
-  line-height: 28px !important;
+  min-height: 36px !important;
+  height: 36px !important;
+  padding: 0 12px !important;
+  font-size: 13px !important;
+  line-height: 36px !important;
   border-radius: 8px !important;
 }
 
@@ -134,32 +134,32 @@
 
 .workschd-page__header .q-btn-group,
 .workschd-page__header .q-btn-toggle {
-  height: 28px;
+  height: 36px;
   border-radius: 8px;
 }
 
 .workschd-page__header .q-chip {
-  height: 28px;
-  min-height: 28px;
+  height: 36px;
+  min-height: 36px;
   margin: 0;
-  padding: 0 8px;
-  font-size: 12px;
+  padding: 0 12px;
+  font-size: 13px;
   border-radius: 8px;
 }
 
 .workschd-page__header .q-field {
-  width: 160px;
+  width: 200px;
   margin: 0;
   padding: 0 !important;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .workschd-page__header .q-field__control,
 .workschd-page__header .q-field__marginal,
 .workschd-page__header .q-field__prepend,
 .workschd-page__header .q-field__append {
-  min-height: 28px !important;
-  height: 28px !important;
+  min-height: 36px !important;
+  height: 36px !important;
 }
 
 .workschd-page__header .q-field__control {
@@ -170,9 +170,9 @@
 .workschd-page__header .q-field__native,
 .workschd-page__header .q-field__input {
   min-height: 0 !important;
-  height: 28px !important;
+  height: 36px !important;
   padding: 0 !important;
-  line-height: 28px !important;
+  line-height: 36px !important;
 }
 
 .workschd-page__header .q-field__label {
@@ -217,6 +217,7 @@
 .workschd-grid {
   width: 100%;
   min-height: 280px;
+  overflow-x: auto;
 }
 
 .workschd-page .clickable-cell {
@@ -230,12 +231,22 @@
 }
 
 @media (max-width: 700px) {
+  .workschd-page__inner {
+    padding: 12px 12px 88px;
+  }
+
   .workschd-page__header {
     grid-template-columns: minmax(0, 1fr);
   }
 
   .workschd-page__actions {
     justify-content: flex-start;
+  }
+
+  .workschd-scope,
+  .workschd-scope__team {
+    width: 100%;
+    min-width: 0;
   }
 }
 
@@ -474,7 +485,7 @@
   padding-bottom: env(safe-area-inset-bottom);
   transform: translateX(-50%);
   background: var(--voy-surface);
-  border-top: 1px solid #e8e8ed;
+  border-top: 1px solid var(--voy-border-strong);
   box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.04);
 }
 
@@ -504,17 +515,49 @@
   }
 }
 
+.worker-filter-chip {
+  background: var(--voy-surface-raised) !important;
+  color: var(--voy-text) !important;
+  border: 1px solid var(--voy-border-strong);
+}
+
+.worker-filter-chip--active {
+  background: var(--voy-primary) !important;
+  color: var(--voy-text-inverse) !important;
+  border-color: var(--voy-primary);
+}
+
+.worker-task-banner {
+  background: var(--voy-surface);
+  color: var(--voy-text);
+  border: 1px solid var(--voy-border);
+}
+
+.worker-task-calendar-card {
+  padding: 12px;
+  background: var(--voy-surface);
+}
+
 .worker-task-list {
   border: none;
   background: transparent;
 
-  .q-item {
-    margin-bottom: 12px;
-    padding: 16px;
-    border: 1px solid #e8e8ed;
+  .q-item,
+  .worker-task-list__item {
+    margin-bottom: 16px;
+    padding: 20px;
+    border: 1px solid var(--voy-border-strong);
     border-radius: 16px;
     background: var(--voy-surface);
+    color: var(--voy-text);
   }
+}
+
+.worker-task-list__caption,
+.worker-task-list__meta {
+  margin-top: 8px;
+  color: var(--voy-text-secondary);
+  font-size: 13px;
 }
 
 .task-calendar-row {
@@ -524,5 +567,114 @@
   .col {
     flex: 0 0 140px;
     max-width: 140px;
+  }
+}
+
+.worker-join-btn {
+  background: var(--voy-primary) !important;
+  color: #fff !important;
+}
+
+.workschd-scope {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.workschd-scope__team {
+  min-width: 160px;
+}
+
+.funeral-board__split {
+  display: grid;
+  grid-template-columns: minmax(200px, 280px) 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.funeral-board__homes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 70vh;
+  overflow: auto;
+}
+
+.funeral-home-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--voy-border);
+  border-radius: 12px;
+  background: var(--voy-surface);
+  color: var(--voy-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.funeral-home-item--active {
+  border-color: var(--voy-primary);
+  background: var(--voy-primary-muted);
+}
+
+.funeral-board__rooms-title {
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.funeral-room-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+}
+
+.funeral-room {
+  min-height: 96px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--voy-border);
+  background: var(--voy-surface);
+  color: var(--voy-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.funeral-room--busy {
+  border-color: rgba(0, 55, 235, 0.25);
+}
+
+.funeral-room__label {
+  font-size: 12px;
+  color: var(--voy-text-secondary);
+}
+
+.funeral-room__name {
+  font-weight: 600;
+  margin-top: 6px;
+}
+
+.funeral-room__empty,
+.funeral-room__action {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--voy-text-secondary);
+}
+
+.funeral-room__action {
+  color: var(--voy-primary);
+  font-weight: 600;
+}
+
+@media (max-width: 800px) {
+  .funeral-board__split {
+    grid-template-columns: 1fr;
+  }
+
+  .funeral-board__homes {
+    max-height: 220px;
   }
 }

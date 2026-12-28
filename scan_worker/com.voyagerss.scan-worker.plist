@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Install: scan_worker/README.md (replace REPO_DIR with the checkout path). -->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.voyagerss.scan-worker</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>REPO_DIR/scan_worker/.build/release/ScanWorker</string>
+    <string>/Users/Shared/voyagerss-scans</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:/Applications/Docker.app/Contents/Resources/bin:/Applications/OrbStack.app/Contents/MacOS/xbin:/Applications/Tailscale.app/Contents/MacOS</string>
+  </dict>
+  <key>KeepAlive</key>
+  <true/>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>StandardOutPath</key>
+  <string>/tmp/voyagerss-scan-worker.log</string>
+  <key>StandardErrorPath</key>
+  <string>/tmp/voyagerss-scan-worker.log</string>
+</dict>
+</plist>

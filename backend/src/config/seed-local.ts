@@ -4,6 +4,7 @@ import { workschdPrisma, aiprPrisma, rbacPrisma } from './prisma';
 import { incheonFuneralHomes } from './incheon-funeral-homes';
 import { seedConfig } from './seed-config';
 import { seedAiprConfig } from './seed-aipr-config';
+import { assignSuperAdmins } from '../modules/rbac/assign-super-admin';
 import * as bcrypt from 'bcrypt';
 
 function isLocalhostDb(url?: string): boolean {
@@ -110,6 +111,19 @@ export async function seedLocalAll(force = false) {
     console.log('[seed-local] platform test accounts ready.');
   } catch (err) {
     console.error('[seed-local] Error seeding platform test accounts:', err);
+  }
+
+  try {
+    const report = await assignSuperAdmins(true);
+    for (const row of report) {
+      if (!row.userId) {
+        console.log(`[seed-local] SUPER_ADMIN skipped; identity user missing for ${row.email}`);
+      } else {
+        console.log(`[seed-local] SUPER_ADMIN assigned to ${row.email}`);
+      }
+    }
+  } catch (err) {
+    console.error('[seed-local] Error assigning SUPER_ADMIN:', err);
   }
 
   try {

@@ -225,14 +225,14 @@ const allModules = computed<LandingModule[]>(() =>
 )
 
 const visibleModules = computed(() => {
-  if (import.meta.env.DEV) return allModules.value
   const profile = userStore.rbacProfile
-  if (!profile) return allModules.value
-  if (profile.isAdmin) return allModules.value
-  return allModules.value.filter((mod) => profile.modules.includes(mod.code))
+  if (!profile) return []
+  if (profile.isSuperAdmin) return allModules.value
+  const allowed = profile.subscriptions ?? profile.modules
+  return allModules.value.filter((mod) => allowed.includes(mod.code))
 })
 
-const primaryCtaPath = computed(() => visibleModules.value[0]?.path ?? '/workschd')
+const primaryCtaPath = computed(() => visibleModules.value[0]?.path ?? '/dashboard')
 
 let observer: IntersectionObserver | null = null
 

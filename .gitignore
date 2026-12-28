@@ -9,8 +9,8 @@
 backend/package-lock.json
 
 .env
-.env.local
-.env.*.local
+.env.*
+!.env*.example
 
 _bmad
 _bmad-output

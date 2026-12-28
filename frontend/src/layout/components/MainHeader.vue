@@ -14,7 +14,7 @@
       </q-btn>
 
       <!-- Brand -->
-      <router-link :to="userStore.isWorker && !isTestAccount ? { name: 'TaskListMobile' } : { name: 'home' }" class="app-header__brand">
+      <router-link :to="{ name: 'home' }" class="app-header__brand">
         Voyagerss
       </router-link>
 
@@ -44,6 +44,11 @@
           {{ formatRouteLabel(route) }}
         </router-link>
       </nav>
+
+      <NotificationCenter v-if="showWorkschdNotifications" />
+
+      <!-- 모바일에서는 플로팅 버튼이 화면 버튼을 가려 헤더에 둔다 -->
+      <FeedbackFloatingButton v-if="$q.screen.lt.md && userStore.user.accountId && showAppChrome" inline />
 
       <q-btn
         flat round dense
@@ -76,6 +81,8 @@ import { useUserStore } from '@/stores/common/store_user'
 import { useRoute, useRouter } from 'vue-router'
 import { useDarkMode } from '@/composables/useDarkMode'
 import * as moduleAccess from '@/utils/module-access'
+import NotificationCenter from '@/components/workschd/notification/NotificationCenter.vue'
+import FeedbackFloatingButton from '@/components/feedback/FeedbackFloatingButton.vue'
 
 const { t } = useI18n()
 const $q          = useQuasar()
@@ -85,17 +92,35 @@ const route       = useRoute()
 const router      = useRouter()
 const { isDark, toggleDark } = useDarkMode()
 
-const isTestAccount = computed(() => moduleAccess.isLocalTestAccount(userStore.user?.email))
-const showAppChrome = computed(() => !userStore.isWorker || isTestAccount.value)
+const showAppChrome = computed(() => {
+  if (!userStore.isWorker) return true
+  const path = route.path.replace(/\/$/, '') || '/'
+  return path === '/' || path === '/workschd' || path === '/dashboard' || path.startsWith('/platform/') || path.startsWith('/workschd')
+})
+
+const showWorkschdNotifications = computed(() =>
+  moduleAccess.canAccessModule(
+    {
+      isWorker: userStore.isWorker,
+      rbacProfile: userStore.rbacProfile,
+    },
+    'workschd',
+  )
+)
 
 const filteredRoutes = computed(() => {
   const excludedNames = [
     'PrivacyPolicy', 'Terms', 'login', 'redirect', 'Signup',
     'AccountProfile', 'AccountSchedule', 'Unauthorized', 'Forbidden',
-    'NotFound', 'Aviation', 'Workschd', 'Aipr', 'Vision', 'Admin', 'Dashboard'
+    'NotFound', 'Aviation', 'Workschd', 'Aipr', 'Vision', 'Admin', 'Dashboard',
+    'WorkschdLogin', 'WorkschdSignup', 'AuthCallback', 'platform'
   ]
   return router.options.routes
-    .filter((r: any) => !excludedNames.includes(r.name as string) && !r.hidden && !r.meta?.hidden)
+    .filter((r: any) => {
+      if (excludedNames.includes(r.name as string) || r.hidden || r.meta?.hidden) return false
+      if (r.meta?.superAdminOnly && !userStore.rbacProfile?.isSuperAdmin) return false
+      return true
+    })
     .slice(0, 3)
 })
 
@@ -109,7 +134,6 @@ const MODULE_ROUTE_CODES: Record<string, string> = {
 function canAccessModule(moduleCode: string): boolean {
   return moduleAccess.canAccessModule(
     {
-      email: userStore.user?.email,
       isWorker: userStore.isWorker,
       rbacProfile: userStore.rbacProfile,
     },

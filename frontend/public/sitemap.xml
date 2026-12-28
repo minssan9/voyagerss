@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://voyagerss.com/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" type="text/markdown" href="https://voyagerss.com/index.md"/>
+  </url>
+  <url>
+    <loc>https://voyagerss.com/portfolio</loc>
+    <lastmod>2026-12-16</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" type="text/markdown" href="https://voyagerss.com/portfolio.md"/>
+  </url>
+  <url>
+    <loc>https://voyagerss.com/about</loc>
+    <lastmod>2026-12-16</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" type="text/markdown" href="https://voyagerss.com/about.md"/>
+  </url>
+  <url>
+    <loc>https://voyagerss.com/consulting/documents</loc>
+    <lastmod>2026-12-16</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" type="text/markdown" href="https://voyagerss.com/consulting/documents.md"/>
+  </url>
+  <url>
+    <loc>https://voyagerss.com/platform</loc>
+    <lastmod>2026-12-16</lastmod>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" type="text/markdown" href="https://voyagerss.com/platform.md"/>
+  </url>
+  <url>
+    <loc>https://voyagerss.com/subscription</loc>
+    <lastmod>2026-12-16</lastmod>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" type="text/markdown" href="https://voyagerss.com/subscription.md"/>
+  </url>
+  <url>
+    <loc>https://voyagerss.com/help</loc>
+    <lastmod>2026-12-16</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" type="text/markdown" href="https://voyagerss.com/help.md"/>
+  </url>
+  <url>
+    <loc>https://voyagerss.com/legal/terms</loc>
+    <lastmod>2026-12-16</lastmod>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" type="text/markdown" href="https://voyagerss.com/legal/terms.md"/>
+  </url>
+  <url>
+    <loc>https://voyagerss.com/legal/refund</loc>
+    <lastmod>2026-12-16</lastmod>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" type="text/markdown" href="https://voyagerss.com/legal/refund.md"/>
+  </url>
+  <url>
+    <loc>https://voyagerss.com/legal/privacy</loc>
+    <lastmod>2026-12-16</lastmod>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" type="text/markdown" href="https://voyagerss.com/legal/privacy.md"/>
+  </url>
+</urlset>

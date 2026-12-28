@@ -18,7 +18,7 @@ export class RolesGuard implements CanActivate {
     const { user }: { user: AuthUser } = ctx.switchToHttp().getRequest();
     if (!user) throw new ForbiddenException('Unauthorized');
 
-    const hasRole = user.roles.some((role) => requiredRoles.includes(role));
+    const hasRole = user.roles.includes('SUPER_ADMIN') || user.roles.some((role) => requiredRoles.includes(role));
     if (!hasRole) {
       throw new ForbiddenException({
         message: 'Forbidden',

@@ -1,24 +1,30 @@
 import { RouteRecordRaw } from 'vue-router';
 
+const workschdAccess = {
+    requiresAuth: true,
+    loginPath: '/login?service=workschd',
+    requiresModule: 'workschd',
+} as const;
+
 const routes: RouteRecordRaw[] = [
     {
         path: '/workschd',
         name: 'Workschd',
         component: () => import('@/layout/RouteView.vue'),
-        meta: { icon: 'business_center', project: 'workschd' },
+        meta: { icon: 'business_center', project: 'workschd', requiresAuth: true, loginPath: '/login', ownerPermission: 'platform_hub' },
         redirect: { name: 'workschd-home' },
         children: [
             {
                 path: '',
                 name: 'workschd-home',
                 component: () => import('@/modules/workschd/views/main/Home.vue'),
-                meta: { icon: 'home', titleKey: 'routes.workschdHome', public: true }
+                meta: { icon: 'home', titleKey: 'routes.workschdHome', requiresAuth: true, loginPath: '/login', integrated: true, ownerPermission: 'platform_hub' }
             },
             {
                 path: 'team/join/:token',
                 name: 'TeamJoin',
                 component: () => import('@/modules/workschd/views/team/TeamJoin.vue'),
-                meta: { icon: 'group_add', hidden: true, requiresAuth: true, loginPath: '/login?service=workschd' }
+                meta: { icon: 'group_add', hidden: true, ...workschdAccess }
             },
             {
                 path: 'admin/team',
@@ -28,9 +34,8 @@ const routes: RouteRecordRaw[] = [
                     icon: 'manage_accounts',
                     titleKey: 'routes.teamManage',
                     surface: 'admin',
-                    requiresAuth: true,
-                    loginPath: '/login?service=workschd',
-                    roles: ['ADMIN', 'TEAM_LEADER']
+                    ...workschdAccess,
+                    roles: ['ADMIN', 'TEAM_LEADER', 'SUPER_ADMIN']
                 }
             },
             {
@@ -41,9 +46,9 @@ const routes: RouteRecordRaw[] = [
                     icon: 'list',
                     titleKey: 'routes.taskManage',
                     surface: 'admin',
-                    requiresAuth: true,
-                    loginPath: '/login?service=workschd',
-                    roles: ['ADMIN', 'TEAM_LEADER']
+                    ...workschdAccess,
+                    roles: ['ADMIN', 'TEAM_LEADER', 'SUPER_ADMIN'],
+                    ownerPermission: 'workschd_tasks_admin'
                 }
             },
             {
@@ -55,9 +60,9 @@ const routes: RouteRecordRaw[] = [
                     titleKey: 'routes.taskManageMobile',
                     surface: 'admin',
                     mobile: true,
-                    requiresAuth: true,
-                    loginPath: '/login?service=workschd',
-                    roles: ['ADMIN', 'TEAM_LEADER']
+                    ...workschdAccess,
+                    roles: ['ADMIN', 'TEAM_LEADER', 'SUPER_ADMIN'],
+                    ownerPermission: 'workschd_tasks_admin'
                 }
             },
             {
@@ -69,10 +74,10 @@ const routes: RouteRecordRaw[] = [
                     titleKey: 'routes.myTasks',
                     surface: 'worker',
                     mobile: true,
-                    requiresAuth: true,
-                    loginPath: '/login?service=workschd',
+                    ...workschdAccess,
                     workerNav: true,
-                    roles: ['ADMIN', 'TEAM_LEADER', 'MEMBER', 'WORKER', 'HELPER', 'USER', 'ROLE_USER']
+                    ownerPermission: 'workschd_tasks',
+                    roles: ['ADMIN', 'TEAM_LEADER', 'MEMBER', 'WORKER', 'HELPER', 'USER', 'ROLE_USER', 'SUPER_ADMIN']
                 }
             },
             {
@@ -84,9 +89,9 @@ const routes: RouteRecordRaw[] = [
                     titleKey: 'routes.funeralBoard',
                     surface: 'worker',
                     mobile: true,
-                    requiresAuth: true,
-                    loginPath: '/login?service=workschd',
-                    workerNav: true
+                    ...workschdAccess,
+                    workerNav: true,
+                    ownerPermission: 'workschd_funeral'
                 }
             },
             {
@@ -97,9 +102,8 @@ const routes: RouteRecordRaw[] = [
                     icon: 'dashboard',
                     titleKey: 'routes.adminDashboard',
                     surface: 'admin',
-                    requiresAuth: true,
-                    loginPath: '/login?service=workschd',
-                    roles: ['ADMIN']
+                    ...workschdAccess,
+                    roles: ['ADMIN', 'SUPER_ADMIN']
                 }
             },
             {
@@ -110,10 +114,10 @@ const routes: RouteRecordRaw[] = [
                     icon: 'settings',
                     titleKey: 'routes.systemConfig',
                     surface: 'admin',
-                    requiresAuth: true,
-                    loginPath: '/login?service=workschd',
-                    roles: ['ADMIN'],
+                    ...workschdAccess,
+                    roles: ['ADMIN', 'SUPER_ADMIN'],
                     requiresSuperAdmin: true,
+                    superAdminOnly: true,
                     rbacPermission: 'workschd:page:admin-config'
                 }
             },
@@ -124,10 +128,10 @@ const routes: RouteRecordRaw[] = [
                 meta: {
                     icon: 'admin_panel_settings',
                     surface: 'admin',
-                    requiresAuth: true,
-                    loginPath: '/login?service=workschd',
-                    roles: ['ADMIN'],
+                    ...workschdAccess,
+                    roles: ['ADMIN', 'SUPER_ADMIN'],
                     requiresSuperAdmin: true,
+                    superAdminOnly: true,
                     rbacPermission: 'workschd:page:admin-rbac'
                 },
                 redirect: { name: 'RbacRoles' },
@@ -142,7 +146,8 @@ const routes: RouteRecordRaw[] = [
                             surface: 'admin',
                             requiresAuth: true,
                             requiresSuperAdmin: true,
-                            roles: ['ADMIN']
+                            superAdminOnly: true,
+                            roles: ['ADMIN', 'SUPER_ADMIN']
                         }
                     },
                     {
@@ -155,7 +160,8 @@ const routes: RouteRecordRaw[] = [
                             surface: 'admin',
                             requiresAuth: true,
                             requiresSuperAdmin: true,
-                            roles: ['ADMIN']
+                            superAdminOnly: true,
+                            roles: ['ADMIN', 'SUPER_ADMIN']
                         }
                     },
                     {
@@ -168,7 +174,8 @@ const routes: RouteRecordRaw[] = [
                             surface: 'admin',
                             requiresAuth: true,
                             requiresSuperAdmin: true,
-                            roles: ['ADMIN']
+                            superAdminOnly: true,
+                            roles: ['ADMIN', 'SUPER_ADMIN']
                         }
                     },
                     {
@@ -181,7 +188,8 @@ const routes: RouteRecordRaw[] = [
                             surface: 'admin',
                             requiresAuth: true,
                             requiresSuperAdmin: true,
-                            roles: ['ADMIN']
+                            superAdminOnly: true,
+                            roles: ['ADMIN', 'SUPER_ADMIN']
                         }
                     }
                 ]

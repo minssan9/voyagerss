@@ -393,6 +393,8 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
   }
 
   &__actions { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+
+  &__micro { margin: 20px 0 0; font-size: 13.5px; color: $cl-text-2; letter-spacing: 0.02em; }
 }
 
 .cl-stats {
@@ -469,12 +471,15 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
   }
 
   &__subtitle { font-size: 18px; color: $cl-text-2; margin: 0; }
+
+  &__title--preline { white-space: pre-line; }
 }
 
 .cl-grid {
   display: grid;
   gap: 16px;
   &--3 { grid-template-columns: repeat(3, 1fr); }
+  &--2 { grid-template-columns: repeat(2, 1fr); }
 }
 
 // ─── 2. Services : 3D 틸트 카드 ─────────────────────
@@ -533,6 +538,29 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
 @keyframes cl-float {
   0%, 100% { transform: translateZ(40px) translateY(0); }
   50% { transform: translateZ(40px) translateY(-6px); }
+}
+
+// ─── Audience : 이런 분께 맞습니다 ───────────────────
+.cl-audience {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 14px;
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 20px 24px;
+    border-radius: 18px;
+    background: $cl-surface;
+    border: 1px solid $cl-line;
+    font-size: 17px;
+    text-align: left;
+
+    .q-icon { color: lighten($primary-light, 25%); flex-shrink: 0; }
+  }
 }
 
 // ─── 3. Process : 타임라인 드로잉 ────────────────────
@@ -1024,7 +1052,7 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
   .cl-hero__actions .cl-btn { flex: 1 1 100%; justify-content: center; }
   .cl-section { padding: 88px 0 56px; }
   .cl-container { padding: 0 16px; }
-  .cl-grid--3, .cl-steps { grid-template-columns: 1fr; }
+  .cl-grid--3, .cl-grid--2, .cl-steps { grid-template-columns: 1fr; }
   .cl-gyro { width: 340px; height: 340px; margin: -170px 0 0 -170px; }
   .cl-footer__copy { margin-left: 0; }
   .cl-member { aspect-ratio: auto; min-height: 240px; }

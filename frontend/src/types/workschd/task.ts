@@ -44,6 +44,8 @@ export interface TaskEmployee {
   requestDate?: string;
   approvedAt?: string;
   rejectedAt?: string;
+  joinedAt?: string;
+  leftAt?: string;
   reason?: string;
   content?: string;
   description?: string;

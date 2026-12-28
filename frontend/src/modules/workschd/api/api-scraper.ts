@@ -3,6 +3,7 @@ import service from './axios';
 
 export interface ScrapedFuneral {
   id: number;
+  funeralHomeId?: number;
   funeralHomeName: string;
   funeralHomeUrl: string;
   region: 'INCHEON' | 'BUCHEON';
@@ -97,11 +98,20 @@ const linkFuneralToTask = (funeralId: number, taskId: number): Promise<AxiosResp
   return service.post(`/workschd/scraped-funerals/${funeralId}/link-task`, { taskId });
 };
 
+const createManualFuneral = (body: {
+  funeralHomeId: number;
+  deceasedName: string;
+  roomNumber?: string;
+}): Promise<AxiosResponse<ScrapedFuneral>> => {
+  return service.post('/workschd/scraped-funerals', body);
+};
+
 export default {
   triggerScrape,
   getScrapedFunerals,
   getFuneralHomes,
   syncFuneralHomes,
   getScraperStatus,
-  linkFuneralToTask
+  linkFuneralToTask,
+  createManualFuneral
 };

@@ -5,7 +5,7 @@ const routes: RouteRecordRaw[] = [
         path: '/vision',
         name: 'Vision',
         component: () => import('@/layout/RouteView.vue'),
-        meta: { icon: 'visibility', project: 'vision' },
+        meta: { icon: 'visibility', project: 'vision', requiresModule: 'vision' },
         redirect: { name: 'vision-home' },
         children: [
             {
@@ -31,6 +31,12 @@ const routes: RouteRecordRaw[] = [
                 name: 'vision-judge',
                 component: () => import('@/modules/vision/views/VisionJudgeTest.vue'),
                 meta: { icon: 'psychology', titleKey: 'routes.visionJudge' }
+            },
+            {
+                path: 'scan',
+                name: 'vision-scan',
+                component: () => import('@/modules/vision/views/VisionScan.vue'),
+                meta: { icon: 'view_in_ar', titleKey: 'routes.visionScan' }
             },
             {
                 path: 'airspace',

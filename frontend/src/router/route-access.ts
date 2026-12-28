@@ -17,6 +17,11 @@ export interface EffectiveRouteMeta {
   rbacPermission: string | undefined
   /** Top-level system admin only */
   requiresSuperAdmin: boolean
+  /** Owner-facing 모듈_권한 name, e.g. workschd_tasks */
+  ownerPermission: string | undefined
+  /** Module subscription required, e.g. workschd */
+  requiresModule: string | undefined
+  superAdminOnly: boolean
 }
 
 export const MODULE_LANDING_PATHS: Record<string, string> = {
@@ -26,9 +31,9 @@ export const MODULE_LANDING_PATHS: Record<string, string> = {
   vision: '/vision'
 }
 
-/** Integrated hub is visible to admins or users with two or more modules. */
-export function canSeeIntegrated(isAdmin: boolean, modules: readonly string[]): boolean {
-  return isAdmin || modules.length >= 2
+/** Default landing /workschd is open to any logged-in account. */
+export function canSeeIntegrated(_isAdmin: boolean, _modules: readonly string[]): boolean {
+  return true
 }
 
 /** Redirect target when the user has exactly one module. */
@@ -58,6 +63,9 @@ export function getEffectiveMeta(matched: readonly MatchedWithMeta[]): Effective
   let loginPath: string | undefined
   let rbacPermission: string | undefined
   let requiresSuperAdmin = false
+  let ownerPermission: string | undefined
+  let requiresModule: string | undefined
+  let superAdminOnly = false
 
   for (const m of matched) {
     const meta = m.meta as Record<string, unknown> | undefined
@@ -67,6 +75,7 @@ export function getEffectiveMeta(matched: readonly MatchedWithMeta[]): Effective
     if (meta.adminAuth === true) adminAuth = true
     if (meta.integrated === true) integrated = true
     if (meta.requiresSuperAdmin === true) requiresSuperAdmin = true
+    if (meta.superAdminOnly === true) superAdminOnly = true
     if (typeof meta.loginPath === 'string' && meta.loginPath.length > 0) {
       loginPath = meta.loginPath
     }
@@ -77,9 +86,27 @@ export function getEffectiveMeta(matched: readonly MatchedWithMeta[]): Effective
     if (typeof meta.rbacPermission === 'string' && meta.rbacPermission.length > 0) {
       rbacPermission = meta.rbacPermission
     }
+    if (typeof meta.ownerPermission === 'string' && meta.ownerPermission.length > 0) {
+      ownerPermission = meta.ownerPermission
+    }
+    if (typeof meta.requiresModule === 'string' && meta.requiresModule.length > 0) {
+      requiresModule = meta.requiresModule
+    }
   }
 
-  return { public: publicMeta, requiresAuth, adminAuth, integrated, requiredRoles, loginPath, rbacPermission, requiresSuperAdmin }
+  return {
+    public: publicMeta,
+    requiresAuth,
+    adminAuth,
+    integrated,
+    requiredRoles,
+    loginPath,
+    rbacPermission,
+    requiresSuperAdmin,
+    ownerPermission,
+    requiresModule,
+    superAdminOnly
+  }
 }
 
 export function userRoleTypes(
@@ -137,8 +164,9 @@ export function decideRouteAccess(input: {
   rbacModules?: readonly string[]
   /** Platform admin flag from GET /api/rbac/me */
   rbacIsAdmin?: boolean
-  /** SUPER_ADMIN role from GET /api/rbac/me */
   rbacIsSuperAdmin?: boolean
+  rbacSubscriptions?: readonly string[]
+  ownerPermissions?: readonly string[]
 }): RouteAccessDecision {
   const meta = getEffectiveMeta(input.matched)
 
@@ -152,25 +180,19 @@ export function decideRouteAccess(input: {
       }
     }
 
-    const modules = input.rbacModules ?? []
-    const isAdmin = input.rbacIsAdmin ?? false
-
-    if (canSeeIntegrated(isAdmin, modules)) {
-      return { action: 'allow' }
-    }
-    if (modules.length === 1) {
-      return { action: 'redirect', path: landingPath(modules) }
-    }
-    return { action: 'redirect', path: '/403' }
+    return { action: 'allow' }
   }
 
   const wl = isWhitelisted(input.path, input.whiteList)
 
-  if (meta.public || wl) {
+  const hasMain = hasMainAccessToken(input.storeAccessToken, input.cookieAccessToken)
+  // 비로그인에게는 공개, 로그인 계정은 아래 모듈 구독 검사를 받는다
+  const guestPage = input.matched.some((m) => m.meta?.publicForGuests === true)
+
+  if (meta.public || wl || (guestPage && !hasMain)) {
     return { action: 'allow' }
   }
 
-  const hasMain = hasMainAccessToken(input.storeAccessToken, input.cookieAccessToken)
   const adminTok = readAdminTokenFromWindow()
 
   if (meta.adminAuth) {
@@ -207,18 +229,33 @@ export function decideRouteAccess(input: {
     }
   }
 
-  if (meta.requiresAuth && meta.requiredRoles?.length) {
+  const isSuperAdmin = input.rbacIsSuperAdmin ?? false
+
+  if (meta.requiresAuth && meta.requiredRoles?.length && !isSuperAdmin) {
     if (!userHasAnyRequiredRole(input.accountRoles, meta.requiredRoles)) {
       return { action: 'redirect', path: '/403' }
     }
   }
 
-  if (meta.requiresSuperAdmin && !input.rbacIsSuperAdmin) {
+  if ((meta.requiresSuperAdmin || meta.superAdminOnly) && !isSuperAdmin) {
     return { action: 'redirect', path: '/403' }
   }
 
+  if (meta.requiresModule && !isSuperAdmin) {
+    const subscriptions = input.rbacSubscriptions ?? input.rbacModules ?? []
+    if (!subscriptions.includes(meta.requiresModule)) {
+      return { action: 'redirect', path: '/403' }
+    }
+  }
+
+  if (meta.ownerPermission && !isSuperAdmin) {
+    if (!input.ownerPermissions?.includes(meta.ownerPermission)) {
+      return { action: 'redirect', path: '/403' }
+    }
+  }
+
   // RBAC page permission check (when the route declares meta.rbacPermission)
-  if (!meta.requiresSuperAdmin && meta.rbacPermission && input.rbacPagePermissions?.length) {
+  if (!meta.requiresSuperAdmin && !meta.superAdminOnly && meta.rbacPermission && input.rbacPagePermissions?.length) {
     if (!input.rbacPagePermissions.includes(meta.rbacPermission)) {
       return { action: 'redirect', path: '/403' }
     }

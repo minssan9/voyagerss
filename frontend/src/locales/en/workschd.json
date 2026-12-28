@@ -175,6 +175,7 @@
     "addError": "Failed to add task",
     "approvalRequests": "Approval Requests",
     "approveRequests": "Approval requests",
+    "complete": "Mark complete",
     "cancel": "Cancel task",
     "cancelTask": "Cancel task",
     "currentWorkers": "Current staff",
@@ -215,7 +216,10 @@
       "noPendingRequests": "No pending requests",
       "requestDate": "Request date: {date}",
       "approve": "Approve",
-      "back": "Back"
+      "reject": "Reject",
+      "back": "Back",
+      "selectMember": "Team member",
+      "assign": "Assign"
     },
     "manage": {
       "addNewTask": "Add new task",
@@ -226,6 +230,12 @@
         "registerFailed": "Failed to register task",
         "approveSuccess": "Request approved successfully",
         "approveFailed": "Failed to approve request",
+        "rejectSuccess": "Request rejected",
+        "rejectFailed": "Failed to reject request",
+        "completeSuccess": "Task marked complete",
+        "completeFailed": "Failed to mark task complete",
+        "assignSuccess": "Team member assigned",
+        "assignFailed": "Failed to assign team member",
         "fetchFailed": "Failed to fetch tasks",
         "updateSuccess": "Task updated successfully",
         "updateFailed": "Failed to update task",
@@ -385,6 +395,7 @@
     "subtitleLine2": "manage everything in one team-based hub",
     "cta": {
       "taskManage": "Task management",
+      "myTasks": "My tasks",
       "funeralBoard": "Funeral board"
     },
     "stats": {
@@ -547,11 +558,14 @@
     "checkOut": "Check out",
     "checkedInAt": "Checked in: {time}",
     "joinRequest": "Request to join",
+    "cancelRequest": "Cancel request",
     "teamLabel": "Team: {name}",
     "notify": {
       "loadFailed": "Failed to load tasks.",
       "joinSuccess": "Join request submitted.",
       "joinFailed": "Failed to submit join request.",
+      "cancelRequestSuccess": "Join request cancelled.",
+      "cancelRequestFailed": "Failed to cancel join request.",
       "cancelSuccess": "Task cancelled.",
       "cancelFailed": "Failed to cancel task.",
       "checkInSuccess": "Checked in successfully.",
@@ -560,7 +574,8 @@
       "checkOutFailed": "Check-out failed."
     },
     "pageTitle": "My tasks",
-    "pageSubtitle": "View your requests and all schedules"
+    "pageSubtitle": "View your requests and all schedules",
+    "adminManage": "Manage tasks"
   },
   "subscription": {
     "title": "Subscription",
@@ -685,6 +700,14 @@
       "paddle": "Paddle"
     },
     "guideOfficialLinks": "Official docs & application URLs",
+    "primaryDataSection": "Primary data collection options",
+    "kakaoSection": "Work schedule notifications",
+    "kakaoHint": "Kakao messages cost money. Default is off. Email and in-app notifications still send.",
+    "kakaoEnabled": "Send Kakao notifications (WORKSCHD_KAKAO_NOTIFICATIONS_ENABLED)",
+    "ingestionEnabled": "Enable daily ingestion scheduler (PD_INGESTION_ENABLED)",
+    "tradeUniverseHint": "JSON array: [{\"hsSgn\":\"8542\",\"cntyCd\":\"US\"}] — bounds collection scope",
+    "twseSymbolsHint": "Comma-separated tickers; empty = full TWSE snapshot",
+    "saveAll": "Save all",
     "saveSuccess": "Settings saved",
     "saveError": "Failed to save settings",
     "reloadCache": "Reload config cache",

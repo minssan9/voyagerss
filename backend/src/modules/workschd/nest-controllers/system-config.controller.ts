@@ -77,7 +77,7 @@ export class SystemConfigNestController {
     @Body() body: any,
     @CurrentUser() user: AuthUser,
   ) {
-    if (!key.startsWith('SMTP_')) {
+    if (!key.startsWith('SMTP_') && key !== 'WORKSCHD_KAKAO_NOTIFICATIONS_ENABLED') {
       throw new BadRequestException('Only SMTP settings can be changed here; other keys come from env');
     }
     if (key === 'SMTP_PASS' && !String(body?.value ?? '').trim()) {

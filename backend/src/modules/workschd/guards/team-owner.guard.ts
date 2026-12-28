@@ -10,7 +10,7 @@ export class TeamOwnerGuard implements CanActivate {
     const req = ctx.switchToHttp().getRequest();
     const user: AuthUser = req.user;
     if (!user) throw new ForbiddenException('Unauthorized');
-    if (user.roles.includes('ADMIN')) return true;
+    if (user.roles.includes('ADMIN') || user.roles.includes('SUPER_ADMIN')) return true;
 
     const teamId = parseInt(req.params.teamId ?? req.body?.teamId);
     if (!teamId) throw new ForbiddenException('Team ID is required');

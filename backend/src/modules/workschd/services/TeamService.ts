@@ -9,7 +9,7 @@ import { apiSuccess } from '../utils/api-response';
 @Injectable()
 export class TeamService {
     private async assertTeamLeaderOrAdmin(teamId: number, accountId: number, userRoles: string[]) {
-        if (userRoles.includes('ADMIN')) return;
+        if (userRoles.includes('ADMIN') || userRoles.includes('SUPER_ADMIN')) return;
 
         const leader = await prisma.teamMember.findFirst({
             where: { teamId, accountId, role: 'LEADER' },

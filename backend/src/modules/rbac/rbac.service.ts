@@ -3,13 +3,14 @@ import { IsString, IsNotEmpty, IsOptional, IsEnum } from 'class-validator';
 import { RbacPrismaService } from '../../prisma/rbac-prisma.service';
 
 export type PermissionType = 'PAGE' | 'API';
-export type ModuleScope = 'workschd' | 'aipr' | 'aviation' | 'vision' | 'ALL';
+export type ModuleScope = 'workschd' | 'aipr' | 'aviation' | 'vision' | 'platform' | 'ALL';
 
 export const VALID_MODULES: ReadonlySet<string> = new Set([
   'workschd',
   'aipr',
   'aviation',
   'vision',
+  'platform',
   'ALL',
 ]);
 
@@ -19,7 +20,11 @@ export interface RbacMeProfile {
   pages: { code: string; module: string; resource: string }[];
   modules: string[];
   isAdmin: boolean;
+  isSuperAdmin: boolean;
+  subscriptions: string[];
+  permissions: string[];
 }
+
 export const VALID_TYPES: ReadonlySet<string> = new Set(['PAGE', 'API']);
 
 function assertValidModule(module: string) {
@@ -49,7 +54,7 @@ export class CreatePermissionDto {
   @IsString() @IsNotEmpty() code: string;
   @IsString() @IsNotEmpty() name: string;
   @IsEnum(['PAGE', 'API']) type: PermissionType;
-  @IsEnum(['workschd', 'aipr', 'aviation', 'vision', 'ALL']) module: ModuleScope;
+  @IsEnum(['workschd', 'aipr', 'aviation', 'vision', 'platform', 'ALL']) module: ModuleScope;
   @IsString() @IsNotEmpty() resource: string;
   @IsString() @IsOptional() description?: string;
 }
@@ -57,7 +62,7 @@ export class CreatePermissionDto {
 export class UpdatePermissionDto {
   @IsString() @IsOptional() name?: string;
   @IsEnum(['PAGE', 'API']) @IsOptional() type?: PermissionType;
-  @IsEnum(['workschd', 'aipr', 'aviation', 'vision', 'ALL']) @IsOptional() module?: ModuleScope;
+  @IsEnum(['workschd', 'aipr', 'aviation', 'vision', 'platform', 'ALL']) @IsOptional() module?: ModuleScope;
   @IsString() @IsOptional() resource?: string;
   @IsString() @IsOptional() description?: string;
 }
@@ -121,9 +126,19 @@ export class RbacService {
     const isAdmin = subjectRoles.some(
       (sr) => sr.role.code === 'ADMIN' || sr.role.code === 'SUPER_ADMIN',
     );
+    const isSuperAdmin = subjectRoles.some((sr) => sr.role.code === 'SUPER_ADMIN');
 
     if (subjectRoles.length === 0) {
-      return { userId: identityUserId, roles: [], pages: [], modules: [], isAdmin: false };
+      return {
+        userId: identityUserId,
+        roles: [],
+        pages: [],
+        modules: [],
+        isAdmin: false,
+        isSuperAdmin: false,
+        subscriptions: [],
+        permissions: [],
+      };
     }
 
     const roleIds = subjectRoles.map((sr) => sr.roleId);
@@ -146,7 +161,16 @@ export class RbacService {
     const pages = Array.from(pageMap.values());
     const modules = [...new Set(pages.map((p) => p.module))];
 
-    return { userId: identityUserId, roles, pages, modules, isAdmin };
+    return {
+      userId: identityUserId,
+      roles,
+      pages,
+      modules,
+      isAdmin,
+      isSuperAdmin,
+      subscriptions: [],
+      permissions: [],
+    };
   }
 
   async getSubjectPermissions(module: string, subjectId: string) {
@@ -303,7 +327,7 @@ export class RbacService {
     return this.rbac.subjectRole.findMany({
       where: {
         ...(module ? { module } : {}),
-        ...(subjectId ? { subjectId } : {}),
+        ...(subjectId ? { subjectId } : { NOT: { subjectId: { startsWith: 'off:' } } }),
       },
       include: { role: true },
       orderBy: [{ module: 'asc' }, { subjectId: 'asc' }],

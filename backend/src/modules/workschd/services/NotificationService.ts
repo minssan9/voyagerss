@@ -68,8 +68,9 @@ export class NotificationService {
       }
 
       // 팀 내 도우미 필터링
+      const recruitRoles = ['HELPER', 'USER', 'ROLE_USER', 'MEMBER', 'WORKER'];
       const helpers = task.team.teamMembers.filter(member =>
-        member.account.accountRoles.some(role => role.roleType === 'HELPER')
+        member.account.accountRoles.some(role => recruitRoles.includes(role.roleType))
       );
 
       console.log(`Sending task created notifications to ${helpers.length} helpers`);
@@ -238,15 +239,26 @@ export class NotificationService {
         return;
       }
 
-      console.log(`Sending task closed notifications to ${task.team.teamMembers.length} team members`);
+      const applicants = await prisma.taskEmployee.findMany({
+        where: { taskId: task.id },
+        include: { account: true },
+      });
+      const recipients = new Map<number, any>();
+      for (const member of task.team?.teamMembers ?? []) {
+        recipients.set(member.accountId, member.account);
+      }
+      for (const applicant of applicants) {
+        recipients.set(applicant.accountId, applicant.account);
+      }
 
-      // 팀 전체에 알림
-      for (const member of task.team.teamMembers) {
+      console.log(`Sending task closed notifications to ${recipients.size} team members and applicants`);
+
+      for (const [accountId, account] of recipients) {
         await this.createAndSendNotification({
-          accountId: member.accountId,
+          accountId,
           taskId: task.id,
           type: NotificationType.TASK_CLOSED,
-          account: member.account,
+          account,
           task
         });
       }
@@ -322,8 +334,8 @@ export class NotificationService {
     let kakaoSuccess = false;
     let emailSuccess = false;
 
-    // 카카오톡 발송 (전화번호가 있는 경우)
-    if (account.phone) {
+    const kakaoEnabled = configService.get('WORKSCHD_KAKAO_NOTIFICATIONS_ENABLED', 'false') === 'true';
+    if (kakaoEnabled && account.phone) {
       const templateId = this.getTemplateId(type);
       const variables = this.getTemplateVariables(type, task);
 

@@ -78,10 +78,16 @@ import { useQuasar } from 'quasar'
 import notificationApi, { Notification } from '@/modules/workschd/api/api-notification'
 import NotificationItem from './NotificationItem.vue'
 import { useWebSocket } from '@/composables/useWebSocket'
+import { useUserStore } from '@/stores/common/store_user'
 
 const router = useRouter()
 const { t } = useI18n()
 const $q = useQuasar()
+const userStore = useUserStore()
+
+function taskListRouteName() {
+  return userStore.isTeamLeader ? 'TaskManage' : 'TaskListMobile'
+}
 
 // Use WebSocket composable for real-time notifications
 const {
@@ -191,13 +197,12 @@ const handleNotificationClick = (notification: Notification) => {
 
   // 관련 페이지로 이동
   if (notification.taskId) {
-    router.push({ name: 'TaskManage (Manager)', query: { taskId: notification.taskId } })
+    router.push({ name: taskListRouteName(), query: { taskId: String(notification.taskId) } })
   }
 }
 
-// 전체 알림 보기
 const viewAllNotifications = () => {
-  router.push({ name: 'NotificationList' })
+  router.push({ name: taskListRouteName() })
 }
 
 // Initial load on mount

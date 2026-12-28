@@ -285,6 +285,37 @@ export async function queryFuneralHomes(params: {
   };
 }
 
+export async function createManualFuneral(input: {
+  funeralHomeId: number;
+  deceasedName: string;
+  roomNumber?: string;
+}): Promise<ReturnType<typeof mapRow>> {
+  const deceasedName = input.deceasedName.trim();
+  if (!deceasedName) {
+    throw new Error('deceasedName is required');
+  }
+  const home = await prisma.funeralHome.findUnique({ where: { id: input.funeralHomeId } });
+  if (!home) {
+    throw new Error('Funeral home not found');
+  }
+  const roomNumber = input.roomNumber?.trim() || null;
+  const sourceHash = crypto
+    .createHash('sha256')
+    .update(`manual|${home.id}|${normalize(roomNumber ?? undefined)}|${normalize(deceasedName)}|${Date.now()}`)
+    .digest('hex');
+  const row = await prisma.funeralEvent.create({
+    data: {
+      funeralHomeId: home.id,
+      deceasedName,
+      roomNumber,
+      scrapedAt: new Date(),
+      sourceHash,
+    },
+    include: { funeralHome: true },
+  });
+  return mapRow(row);
+}
+
 export async function linkFuneralToTask(funeralId: number, taskId: number): Promise<void> {
   await prisma.funeralEvent.update({
     where: {

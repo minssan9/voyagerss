@@ -5,6 +5,7 @@ import { configService } from '../../../config/config-service';
 import { WorkschdPrismaService } from '../../../prisma/workschd-prisma.service';
 import { IdentityPrismaService } from '../../identity/identity-prisma.service';
 import { AuthUser } from '../decorators/user.decorator';
+import { RbacPrismaService } from '../../../prisma/rbac-prisma.service';
 
 interface JwtPayload {
   sub?: string;
@@ -19,6 +20,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   constructor(
     private readonly prisma: WorkschdPrismaService,
     private readonly identityPrisma: IdentityPrismaService,
+    private readonly rbacPrisma: RbacPrismaService,
   ) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
@@ -43,11 +45,26 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       });
 
       if (!link) {
-        return {
-          email: identityUser.email ?? payload.email ?? '',
-          roles: [],
-          identityUserId,
-        };
+        const roles = await this.rolesWithSuperAdmin(identityUserId, []);
+        const email = identityUser.email ?? payload.email ?? '';
+        if (roles.includes('SUPER_ADMIN') && email) {
+          const account = await this.prisma.account.findFirst({
+            where: { email },
+            include: { accountRoles: true },
+          });
+          if (account?.status === 'ACTIVE') {
+            return {
+              accountId: account.accountId,
+              email: account.email ?? email,
+              roles: await this.rolesWithSuperAdmin(
+                identityUserId,
+                account.accountRoles.map((r: { roleType: string }) => r.roleType),
+              ),
+              identityUserId,
+            };
+          }
+        }
+        return { email, roles, identityUserId };
       }
 
       const accountId = Number(link.subjectId);
@@ -63,7 +80,10 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       return {
         accountId: account.accountId,
         email: account.email ?? payload.email ?? '',
-        roles: account.accountRoles.map((r: { roleType: string }) => r.roleType),
+        roles: await this.rolesWithSuperAdmin(
+          identityUserId,
+          account.accountRoles.map((r: { roleType: string }) => r.roleType),
+        ),
         identityUserId,
       };
     }
@@ -85,5 +105,21 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       email: account.email ?? '',
       roles: account.accountRoles.map((r: { roleType: string }) => r.roleType),
     };
+  }
+
+  private async rolesWithSuperAdmin(identityUserId: string, roles: string[]): Promise<string[]> {
+    const next = [...roles];
+    const superAdmin = await this.rbacPrisma.subjectRole.findFirst({
+      where: { subjectId: identityUserId, role: { code: 'SUPER_ADMIN' } },
+    });
+    if (superAdmin) {
+      if (!next.includes('SUPER_ADMIN')) next.push('SUPER_ADMIN');
+      if (!next.includes('ADMIN')) next.push('ADMIN');
+    }
+    const storedAdmin = await this.rbacPrisma.subjectRole.findFirst({
+      where: { module: 'owner', subjectId: identityUserId, role: { code: 'workschd_tasks_admin' } },
+    });
+    if (storedAdmin && !next.includes('ADMIN')) next.push('ADMIN');
+    return next;
   }
 }
