@@ -96,7 +96,8 @@ function onResize() {
 }
 
 onMounted(() => {
-  layoutStore.resetDrawers()
+  if (window.innerWidth >= 1024) layoutStore.setLeftDrawer(true)
+  else layoutStore.resetDrawers()
   if (Cookies.get('accessToken')) {
     userStore.fetchUser()
   }

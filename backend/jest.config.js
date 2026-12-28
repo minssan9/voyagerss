@@ -12,6 +12,8 @@ module.exports = {
     '^@prisma/client-aipr$': '<rootDir>/node_modules/@prisma/client-aipr',
     '^@prisma/client-identity$': '<rootDir>/node_modules/@prisma/client-identity',
     '^@prisma/client-airspace$': '<rootDir>/node_modules/@prisma/client-airspace',
+    '^@prisma/client-common$': '<rootDir>/node_modules/@prisma/client-common',
+    '^@prisma/client-consulting$': '<rootDir>/node_modules/@prisma/client-consulting',
   },
   collectCoverageFrom: [
     'src/**/*.ts',

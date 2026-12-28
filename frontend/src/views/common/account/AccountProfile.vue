@@ -1,170 +1,165 @@
 ﻿<template>
-  <q-page padding class="q-px-sm q-px-md-lg">
+  <q-page padding class="q-px-sm q-px-md-lg page-account-profile">
     <div class="row q-col-gutter-md justify-center">
-      <!-- Profile Settings Card -->
       <div class="col-12 col-sm-10 col-md-8">
         <q-card class="q-mb-md">
           <q-card-section class="bg-primary text-white q-py-sm">
             <div class="text-subtitle1">{{ t('profile.title') }}</div>
           </q-card-section>
 
-          <q-card-section class="q-pa-sm-md">
-            <q-form @submit.prevent="handleProfileUpdate" class="q-gutter-y-md">
-              <!-- Profile Image -->
-              <div class="row justify-center q-mb-md">
-                <q-avatar size="100px" class="q-mb-sm">
-                  <q-img
-                    :src="userStore.user.profileImageUrl || 'https://cdn.quasar.dev/img/boy-avatar.png'"
-                    class="cursor-pointer"
-                    @click="$refs.fileInput.click()"
-                  >
-                    <div class="absolute-bottom text-caption text-center bg-black q-pa-xs" style="opacity: 0.7">
-                      {{ t('profile.image.change') }}
-                    </div>
-                  </q-img>
-                </q-avatar>
-                <input
-                  type="file"
-                  ref="fileInput"
-                  accept="image/*"
-                  style="display: none"
-                  @change="handleImageUpload"
-                />
+          <q-card-section>
+            <div class="row q-col-gutter-sm">
+              <div class="col-12">
+                <q-input
+                  v-model="profileForm.username"
+                  :label="t('profile.label.username')"
+                  dense
+                  outlined
+                >
+                  <template #prepend>
+                    <q-icon size="sm" name="person" />
+                  </template>
+                </q-input>
               </div>
-
-              <!-- Profile Form -->
-              <div class="row q-col-gutter-sm">
-                <div class="col-12">
-                  <q-input
-                    v-model="profileForm.username"
-                    :label="t('profile.label.username')"
-                    dense
-                    outlined
-                    :rules="[val => !!val || t('profile.validation.usernameRequired')]"
-                  >
-                    <template v-slot:prepend>
-                      <q-icon size="sm" name="person" />
-                    </template>
-                  </q-input>
-                </div>
-
-                <div class="col-12">
-                  <q-input
-                    v-model="profileForm.email"
-                    :label="t('profile.label.email')"
-                    dense
-                    outlined
-                    type="email"
-                    :rules="[
-                      val => !!val || t('profile.validation.emailRequired'),
-                      val => /^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/.test(val) || t('profile.validation.emailInvalid')
-                    ]"
-                    :readonly="!userStore.isManager"
-                  >
-                    <template v-slot:prepend>
-                      <q-icon size="sm" name="email" />
-                    </template>
-                  </q-input>
-                </div>
-
-                <div class="col-12">
-                  <q-input
-                    v-model="profileForm.phone"
-                    :label="t('profile.label.phone')"
-                    dense
-                    outlined
-                    type="tel"
-                    mask="###-####-####"
-                    :rules="[val => !val || /^\d{3}-\d{4}-\d{4}$/.test(val) || t('profile.validation.phoneInvalid')]"
-                  >
-                    <template v-slot:prepend>
-                      <q-icon size="sm" name="phone" />
-                    </template>
-                  </q-input>
-                </div>
-
-                <div class="col-12">
-                  <q-input
-                    v-model="userStore.user.role"
-                    :label="t('profile.label.role')"
-                    dense
-                    outlined
-                    readonly
-                  >
-                    <template v-slot:prepend>
-                      <q-icon size="sm" name="badge" />
-                    </template>
-                  </q-input>
-                </div>
+              <div class="col-12">
+                <q-input
+                  v-model="profileForm.email"
+                  :label="t('profile.label.email')"
+                  dense
+                  outlined
+                  readonly
+                >
+                  <template #prepend>
+                    <q-icon size="sm" name="email" />
+                  </template>
+                </q-input>
               </div>
-
-              <!-- Submit Button -->
-              <div class="row justify-end q-mt-sm">
-                <q-btn
-                  :label="t('profile.button.update')"
-                  type="submit"
-                  color="primary"
-                  :loading="isUpdating"
-                  size="sm"
-                />
+              <div class="col-12">
+                <q-input
+                  v-model="profileForm.phone"
+                  :label="t('profile.label.phone')"
+                  dense
+                  outlined
+                >
+                  <template #prepend>
+                    <q-icon size="sm" name="phone" />
+                  </template>
+                </q-input>
               </div>
-            </q-form>
+            </div>
+            <div class="row justify-end q-mt-sm">
+              <q-btn
+                :label="t('profile.button.update')"
+                color="primary"
+                :loading="isUpdating"
+                size="sm"
+                @click="handleProfileUpdate"
+              />
+            </div>
           </q-card-section>
         </q-card>
 
-        <!-- Notification Settings Card -->
         <q-card>
           <q-card-section class="bg-primary text-white q-py-sm">
-            <div class="text-subtitle1">{{ t('profile.notifications.title') }}</div>
+            <div class="text-subtitle1">{{ t('profile.channels.title') }}</div>
           </q-card-section>
+          <q-card-section>
+            <p class="page-account-profile__hint">{{ t('profile.channels.hint') }}</p>
 
-          <q-card-section class="q-pa-sm-md">
-            <div class="q-gutter-y-sm">
-              <q-item dense tag="label" v-ripple>
-                <q-item-section>
-                  <q-item-label class="text-subtitle2">{{ t('profile.notifications.email') }}</q-item-label>
-                  <q-item-label caption>
-                    {{ t('profile.notifications.emailDesc') }}
-                  </q-item-label>
-                </q-item-section>
-                <q-item-section side>
-                  <q-toggle dense v-model="notificationSettings.email" color="primary" />
-                </q-item-section>
-              </q-item>
-
-              <q-item tag="label" v-ripple>
-                <q-item-section>
-                  <q-item-label>{{ t('profile.notifications.push') }}</q-item-label>
-                  <q-item-label caption>
-                    {{ t('profile.notifications.pushDesc') }}
-                  </q-item-label>
-                </q-item-section>
-                <q-item-section side>
-                  <q-toggle v-model="notificationSettings.push" color="primary" />
-                </q-item-section>
-              </q-item>
-
-              <q-item tag="label" v-ripple>
-                <q-item-section>
-                  <q-item-label>{{ t('profile.notifications.accountWorkHour') }}</q-item-label>
-                  <q-item-label caption>
-                    {{ t('profile.notifications.scheduleDesc') }}
-                  </q-item-label>
-                </q-item-section>
-                <q-item-section side>
-                  <q-toggle v-model="notificationSettings.accountWorkHour" color="primary" />
-                </q-item-section>
-              </q-item>
+            <div class="page-account-profile__channel" data-testid="notify-channel-email">
+              <div class="row items-center justify-between">
+                <div class="text-subtitle2">{{ t('profile.channels.email') }}</div>
+                <q-toggle
+                  :model-value="channelState.EMAIL.enabled"
+                  color="primary"
+                  @update:model-value="(v) => saveEnabled('EMAIL', v)"
+                />
+              </div>
+              <q-input
+                v-model="emailTarget"
+                dense
+                outlined
+                stack-label
+                :label="t('profile.channels.emailTarget')"
+              />
+              <div class="row items-center q-gutter-sm q-mt-sm">
+                <q-btn size="sm" outline :label="t('profile.channels.save')" @click="saveEmail" />
+                <q-btn size="sm" color="primary" :label="t('profile.channels.test')" @click="testChannel('EMAIL')" />
+                <q-badge v-if="channelState.EMAIL.verified" color="positive">{{ t('profile.channels.verified') }}</q-badge>
+              </div>
             </div>
 
-            <div class="row justify-end q-mt-sm">
-              <q-btn
-                :label="t('profile.notifications.saveButton')"
-                color="primary"
-                :loading="isSavingNotifications"
-                @click="handleNotificationUpdate"
-                size="sm"
+            <div class="page-account-profile__channel" data-testid="notify-channel-slack">
+              <div class="row items-center justify-between">
+                <div class="text-subtitle2">{{ t('profile.channels.slack') }}</div>
+                <q-toggle
+                  :model-value="channelState.SLACK.enabled"
+                  color="primary"
+                  @update:model-value="(v) => saveEnabled('SLACK', v)"
+                />
+              </div>
+              <q-input
+                v-model="slackTarget"
+                dense
+                outlined
+                stack-label
+                :label="t('profile.channels.slackTarget')"
+                :hint="channelState.SLACK.targetMasked || t('profile.channels.slackHint')"
               />
+              <div class="row items-center q-gutter-sm q-mt-sm">
+                <q-btn size="sm" outline :label="t('profile.channels.save')" @click="saveSlack" />
+                <q-btn size="sm" color="primary" :label="t('profile.channels.test')" @click="testChannel('SLACK')" />
+                <q-btn
+                  v-if="channelState.SLACK.linked"
+                  size="sm"
+                  flat
+                  :label="t('profile.channels.unlink')"
+                  @click="unlink('SLACK')"
+                />
+                <q-badge v-if="channelState.SLACK.verified" color="positive">{{ t('profile.channels.verified') }}</q-badge>
+              </div>
+            </div>
+
+            <div class="page-account-profile__channel" data-testid="notify-channel-telegram">
+              <div class="row items-center justify-between">
+                <div class="text-subtitle2">{{ t('profile.channels.telegram') }}</div>
+                <q-toggle
+                  :model-value="channelState.TELEGRAM.enabled"
+                  color="primary"
+                  :disable="!channelState.TELEGRAM.linked"
+                  @update:model-value="(v) => saveEnabled('TELEGRAM', v)"
+                />
+              </div>
+              <p class="page-account-profile__hint">
+                {{ channelState.TELEGRAM.linked
+                  ? t('profile.channels.telegramLinked', { id: channelState.TELEGRAM.targetMasked })
+                  : t('profile.channels.telegramHint') }}
+              </p>
+              <div class="row items-center q-gutter-sm">
+                <q-btn
+                  v-if="!channelState.TELEGRAM.linked"
+                  size="sm"
+                  color="primary"
+                  :loading="linkingTelegram"
+                  :label="t('profile.channels.telegramConnect')"
+                  @click="connectTelegram"
+                />
+                <q-btn
+                  v-else
+                  size="sm"
+                  color="primary"
+                  :label="t('profile.channels.test')"
+                  @click="testChannel('TELEGRAM')"
+                />
+                <q-btn
+                  v-if="channelState.TELEGRAM.linked"
+                  size="sm"
+                  flat
+                  :label="t('profile.channels.unlink')"
+                  @click="unlink('TELEGRAM')"
+                />
+                <q-badge v-if="channelState.TELEGRAM.verified" color="positive">{{ t('profile.channels.verified') }}</q-badge>
+              </div>
             </div>
           </q-card-section>
         </q-card>
@@ -174,167 +169,169 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { onMounted, onUnmounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useQuasar } from 'quasar'
 import { useUserStore } from '@/stores/common/store_user'
 import apiAccount from '@/api/account/api-account'
+import {
+  listNotifyChannels,
+  saveNotifyChannel,
+  startTelegramLink,
+  testNotifyChannel,
+  unlinkNotifyChannel,
+  type NotifyChannelName,
+  type NotifyChannelView,
+} from '@/api/account/api-notify-channel'
 
 const { t } = useI18n()
 const $q = useQuasar()
 const userStore = useUserStore()
 
-interface ProfileForm {
-  username: string
-  email: string
-  phone: string
-}
-
-const profileForm = ref<ProfileForm>({
-  username: '',
-  email: '',
-  phone: ''
-})
-
+const profileForm = reactive({ username: '', email: '', phone: '' })
 const isUpdating = ref(false)
+const emailTarget = ref('')
+const slackTarget = ref('')
+const linkingTelegram = ref(false)
+let pollTimer: number | undefined
 
-// Add new interface for notification settings
-interface NotificationSettings {
-  email: boolean
-  push: boolean
-  accountWorkHour: boolean
-}
-
-// Add new ref for notification settings
-const notificationSettings = ref<NotificationSettings>({
-  email: false,
-  push: false,
-  accountWorkHour: false
+const emptyChannel = (channel: NotifyChannelName): NotifyChannelView => ({
+  channel,
+  enabled: false,
+  verified: false,
+  linked: false,
+  targetMasked: null,
 })
 
-const isSavingNotifications = ref(false)
+const channelState = reactive<Record<NotifyChannelName, NotifyChannelView>>({
+  EMAIL: emptyChannel('EMAIL'),
+  SLACK: emptyChannel('SLACK'),
+  TELEGRAM: emptyChannel('TELEGRAM'),
+})
 
-// Initialize form with user data
+function applyChannels(rows: NotifyChannelView[]) {
+  for (const row of rows) {
+    channelState[row.channel] = row
+  }
+  if (!emailTarget.value && channelState.EMAIL.targetMasked) {
+    emailTarget.value = channelState.EMAIL.targetMasked
+  }
+}
+
+async function loadChannels() {
+  applyChannels(await listNotifyChannels())
+}
+
 onMounted(async () => {
-  profileForm.value = {
-    username: userStore.user.username || '',
-    email: userStore.user.email || '',
-    phone: userStore.user.phone || ''
-  }
-
-  // Initialize notification settings
   try {
-    const response = await apiAccount.getNotificationSettings()
-    notificationSettings.value = response.data
-  } catch (error) {
-    $q.notify({
-      type: 'negative',
-      message: t('profile.notifications.loadError')
-    })
+    const res = await apiAccount.getUser()
+    profileForm.username = res.data.username || ''
+    profileForm.email = res.data.email || ''
+    profileForm.phone = res.data.phone || ''
+    userStore.user = { ...userStore.user, ...res.data }
+  } catch {
+    profileForm.username = userStore.user.username || ''
+    profileForm.email = userStore.user.email || ''
+    profileForm.phone = userStore.user.phone || ''
+  }
+  try {
+    await loadChannels()
+    if (!emailTarget.value) emailTarget.value = profileForm.email
+  } catch {
+    $q.notify({ type: 'negative', message: t('profile.channels.loadError') })
   }
 })
 
-const handleImageUpload = async (event: Event) => {
-  const file = (event.target as HTMLInputElement).files?.[0]
-  if (file) {
-    try {
-      isUpdating.value = true
-      const formData = new FormData()
-      formData.append('file', file)
-      
-      // Assuming you have an API endpoint for image upload
-      const response = await apiAccount.uploadProfileImage(formData)
-      
-      if (response.data?.imageUrl) {
-        await userStore.updateProfileImage(response.data.imageUrl)
-        $q.notify({
-          type: 'positive',
-          message: t('profile.notification.imageUpdateSuccess')
-        })
-      }
-    } catch (error) {
-      $q.notify({
-        type: 'negative',
-        message: t('profile.notification.imageUpdateError')
-      })
-    } finally {
-      isUpdating.value = false
-    }
-  }
-}
+onUnmounted(() => {
+  if (pollTimer) window.clearInterval(pollTimer)
+})
 
-const handleProfileUpdate = async () => {
+async function handleProfileUpdate() {
+  if (!profileForm.username) {
+    $q.notify({ type: 'negative', message: t('profile.validation.usernameRequired') })
+    return
+  }
   try {
     isUpdating.value = true
-    
-    // Update profile through API
-    const response = await apiAccount.updateProfile({
-      username: profileForm.value.username,
-      email: profileForm.value.email,
-      phone: profileForm.value.phone
+    const response = await apiAccount.putUser({
+      name: profileForm.username,
+      phone: profileForm.phone,
     })
-
-    // Update store with new user data
-    await userStore.updateProfile(response.data)
-
-    $q.notify({
-      type: 'positive',
-      message: t('profile.notification.updateSuccess')
-    })
-  } catch (error) {
-    $q.notify({
-      type: 'negative',
-      message: t('profile.notification.updateError')
-    })
+    userStore.user = { ...userStore.user, ...response.data }
+    $q.notify({ type: 'positive', message: t('profile.notification.updateSuccess') })
+  } catch {
+    $q.notify({ type: 'negative', message: t('profile.notification.updateError') })
   } finally {
     isUpdating.value = false
   }
 }
 
-// Add new method for updating notification settings
-const handleNotificationUpdate = async () => {
+async function saveEnabled(channel: NotifyChannelName, enabled: boolean) {
   try {
-    isSavingNotifications.value = true
-    await apiAccount.updateNotificationSettings(notificationSettings.value)
-    
+    applyChannels(await saveNotifyChannel(channel, { enabled }))
+  } catch {
+    $q.notify({ type: 'negative', message: t('profile.channels.saveError') })
+  }
+}
+
+async function saveEmail() {
+  try {
+    applyChannels(await saveNotifyChannel('EMAIL', { enabled: true, target: emailTarget.value }))
+    $q.notify({ type: 'positive', message: t('profile.channels.saved') })
+  } catch {
+    $q.notify({ type: 'negative', message: t('profile.channels.saveError') })
+  }
+}
+
+async function saveSlack() {
+  try {
+    applyChannels(await saveNotifyChannel('SLACK', { enabled: true, target: slackTarget.value }))
+    slackTarget.value = ''
+    $q.notify({ type: 'positive', message: t('profile.channels.saved') })
+  } catch {
+    $q.notify({ type: 'negative', message: t('profile.channels.saveError') })
+  }
+}
+
+async function testChannel(channel: NotifyChannelName) {
+  try {
+    const result = await testNotifyChannel(channel)
+    await loadChannels()
     $q.notify({
-      type: 'positive',
-      message: t('profile.notifications.updateSuccess')
+      type: result.ok ? 'positive' : 'negative',
+      message: result.ok ? t('profile.channels.testOk') : t('profile.channels.testFail'),
     })
-  } catch (error) {
-    $q.notify({
-      type: 'negative',
-      message: t('profile.notifications.updateError')
-    })
-  } finally {
-    isSavingNotifications.value = false
+  } catch {
+    $q.notify({ type: 'negative', message: t('profile.channels.testFail') })
+  }
+}
+
+async function unlink(channel: NotifyChannelName) {
+  try {
+    applyChannels(await unlinkNotifyChannel(channel))
+  } catch {
+    $q.notify({ type: 'negative', message: t('profile.channels.saveError') })
+  }
+}
+
+async function connectTelegram() {
+  try {
+    linkingTelegram.value = true
+    const link = await startTelegramLink()
+    window.open(link.url, '_blank', 'noopener')
+    const started = Date.now()
+    if (pollTimer) window.clearInterval(pollTimer)
+    pollTimer = window.setInterval(async () => {
+      await loadChannels()
+      if (channelState.TELEGRAM.linked || Date.now() - started > 120000) {
+        if (pollTimer) window.clearInterval(pollTimer)
+        pollTimer = undefined
+        linkingTelegram.value = false
+      }
+    }, 3000)
+  } catch {
+    linkingTelegram.value = false
+    $q.notify({ type: 'negative', message: t('profile.channels.telegramError') })
   }
 }
 </script>
-
-<style lang="scss" scoped>
-.q-avatar {
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  
-  .q-img {
-    transition: opacity 0.3s ease;
-    
-    &:hover {
-      opacity: 0.8;
-    }
-  }
-}
-
-// Add responsive padding
-@media (max-width: 599px) {
-  .q-card-section {
-    padding: 8px !important;
-  }
-  
-  .q-gutter-y-md > * {
-    margin-top: 8px !important;
-    margin-bottom: 8px !important;
-  }
-}
-</style> 
-

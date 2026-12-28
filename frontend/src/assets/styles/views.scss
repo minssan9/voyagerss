@@ -923,6 +923,20 @@
     min-height: 400px;
 }
 
+.page-account-profile__hint {
+  color: #546e7a;
+  font-size: 13px;
+  margin: 0 0 12px;
+}
+.page-account-profile__channel {
+  border-top: 1px solid #eceff1;
+  padding: 12px 0;
+}
+.page-account-profile__channel:first-of-type {
+  border-top: 0;
+  padding-top: 0;
+}
+
 // 관리자: 컨설팅 결제·문구
 .admin-filter { min-width: 180px; }
 .admin-json-editor {

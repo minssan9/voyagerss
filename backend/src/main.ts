@@ -10,6 +10,9 @@ import { aiprConfigService } from './config/aipr-config-service';
 import { webSocketService } from './modules/workschd/services/WebSocketService';
 import { startWorkschdScraperScheduler } from './modules/workschd/scraper/scheduler';
 import { startPrimaryDataScheduler } from './modules/primary-data/scheduler';
+import { startDartOfficerAlertScheduler } from './modules/notify/dart-officer/scheduler';
+import { startTelegramLinkPoller } from './modules/notify/telegram-poller';
+import { NotifyChannelService } from './modules/notify/notify-channel.service';
 import { resolveBackendHost, resolveBackendPort, TRUST_PROXY_HOPS } from './server-config';
 import { configureLoggerFromConfig } from './utils/logger';
 import { bootstrapDatabase } from './config/bootstrap-database';
@@ -75,6 +78,8 @@ async function bootstrap() {
 
   startWorkschdScraperScheduler();
   startPrimaryDataScheduler();
+  startDartOfficerAlertScheduler();
+  startTelegramLinkPoller(app.get(NotifyChannelService));
   initWorkers();
 
   const PORT = resolveBackendPort();

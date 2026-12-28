@@ -1,0 +1,83 @@
+.admin-page {
+  background: var(--voy-bg);
+  min-height: 100%;
+  color: var(--voy-text);
+}
+
+.admin-page__inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 16px 20px 28px;
+}
+
+.admin-page__header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  background: var(--voy-surface);
+  border: 1px solid var(--voy-border);
+  border-radius: 12px;
+}
+
+.admin-page__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.admin-page__subtitle {
+  margin: 0;
+  font-size: 12px;
+  color: var(--voy-text-secondary);
+}
+
+.admin-page__actions,
+.admin-page__toolbar,
+.admin-page__toolbar #workschd-page-toolbar,
+.admin-page__actions #workschd-page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-page__toolbar {
+  grid-column: 1 / -1;
+}
+
+.admin-page .q-field,
+.admin-config-grid .q-field {
+  margin-bottom: 0;
+}
+
+.admin-config-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.admin-config-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+}
+
+.admin-config-grid__field--wide {
+  grid-column: 1 / -1;
+}
+
+.admin-page .font-mono,
+.admin-config-grid .font-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@media (max-width: 720px) {
+  .admin-config-grid {
+    grid-template-columns: 1fr;
+  }
+}

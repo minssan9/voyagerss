@@ -167,7 +167,9 @@
       "widgetOriginsDesc": "피드백 위젯 iframe을 삽입하여 호출할 수 있는 도메인을 등록합니다.",
       "originPlaceholder": "https://your-site.com",
       "originAdded": "Origin이 추가되었습니다.",
-      "originAddFailed": "Origin 추가에 실패했습니다."
+      "originAddFailed": "Origin 추가에 실패했습니다.",
+      "consultingSection": "컨설팅·회사 정보",
+      "consultingDesc": "AIPR과 컨설팅은 하나의 서비스입니다. 상담 메일과 푸터 회사 정보를 여기서 바꿉니다."
     },
     "repoIssues": {
       "title": "Remote Issues",

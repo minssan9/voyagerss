@@ -36,7 +36,7 @@ model Account {
   oauthAccounts   AccountOAuth[]
 
   createdAt       DateTime  @default(now()) @map("created_at")
-  updatedAt       DateTime  @updatedAt @map("updated_at")
+  updatedAt       DateTime  @default(now()) @updatedAt @map("updated_at")
 
   @@map("account")
 }
@@ -91,7 +91,7 @@ model Team {
   tasks               Task[]
 
   createdAt           DateTime  @default(now()) @map("created_at")
-  updatedAt           DateTime  @updatedAt @map("updated_at")
+  updatedAt           DateTime  @default(now()) @updatedAt @map("updated_at")
 
   @@map("team")
 }
@@ -139,7 +139,7 @@ model Shop {
   tasks     Task[]
 
   createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
 
   @@map("shop")
 }
@@ -165,7 +165,7 @@ model Task {
   creator            Account        @relation("TaskCreator", fields: [createdBy], references: [accountId])
 
   createdAt          DateTime @default(now()) @map("created_at")
-  updatedAt          DateTime @updatedAt @map("updated_at")
+  updatedAt          DateTime @default(now()) @updatedAt @map("updated_at")
 
   @@map("task")
 }
@@ -224,7 +224,7 @@ model FuneralHome {
   funeralEvents FuneralEvent[]
 
   createdAt     DateTime @default(now()) @map("created_at")
-  updatedAt     DateTime @updatedAt @map("updated_at")
+  updatedAt     DateTime @default(now()) @updatedAt @map("updated_at")
 
   @@unique([name, region], map: "uq_funeral_home_name_region")
   @@unique([listingUrl], map: "uq_funeral_home_listing_url")
@@ -251,7 +251,7 @@ model FuneralEvent {
   task           Task?       @relation(fields: [taskId], references: [id])
 
   createdAt      DateTime    @default(now()) @map("created_at")
-  updatedAt      DateTime    @updatedAt @map("updated_at")
+  updatedAt      DateTime    @default(now()) @updatedAt @map("updated_at")
 
   @@unique([sourceHash], map: "uq_funeral_event_source_hash")
   @@index([funeralHomeId], map: "idx_funeral_event_funeral_home_id")

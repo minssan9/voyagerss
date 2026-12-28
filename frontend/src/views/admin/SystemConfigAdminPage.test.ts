@@ -1,10 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { mount, flushPromises } from '@vue/test-utils';
 import { Quasar } from 'quasar';
-import SystemConfigAdminPage from './SystemConfigAdminPage.vue';
+import WorkschdSettings from '@/modules/workschd/views/admin/WorkschdSettings.vue';
 
 vi.mock('@/modules/workschd/api/api-system-config', () => ({
-  ensureConfigCatalog: vi.fn().mockResolvedValue(0),
   fetchConfigCatalog: vi.fn().mockResolvedValue([
     { key: 'WORKSCHD_KAKAO_NOTIFICATIONS_ENABLED', category: 'workschd', description: null, isSecret: false },
   ]),
@@ -14,11 +13,15 @@ vi.mock('@/modules/workschd/api/api-system-config', () => ({
 }));
 
 vi.mock('@/modules/workschd/components/WorkschdPage.vue', () => ({
-  default: { name: 'WorkschdPage', template: '<div><slot name="actions" /><slot /></div>' },
+  default: { name: 'WorkschdPage', template: '<div><slot name="actions" /><slot name="toolbar" /><slot /></div>' },
 }));
 
 vi.mock('@/modules/workschd/components/admin/ApiKeyAcquisitionGuide.vue', () => ({
   default: { name: 'ApiKeyAcquisitionGuide', template: '<div />' },
+}));
+
+vi.mock('@/modules/workschd/config/api-key-acquisition-guides', () => ({
+  guideForConfigKey: () => undefined,
 }));
 
 vi.mock('vue-i18n', () => ({
@@ -28,13 +31,13 @@ vi.mock('vue-i18n', () => ({
   }),
 }));
 
-describe('SystemConfigAdminPage Kakao switch', () => {
+describe('WorkschdSettings Kakao switch', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
   it('defaults the Kakao notification switch to off', async () => {
-    const wrapper = mount(SystemConfigAdminPage, {
+    const wrapper = mount(WorkschdSettings, {
       global: {
         plugins: [[Quasar, {}]],
         stubs: {

@@ -16,7 +16,7 @@ model User {
   status       String         @default("ACTIVE")
   passwordHash String?        @map("password_hash") @db.VarChar(255)
   createdAt    DateTime       @default(now()) @map("created_at")
-  updatedAt    DateTime       @updatedAt @map("updated_at")
+  updatedAt    DateTime       @default(now()) @updatedAt @map("updated_at")
   oauthAccounts OauthAccount[]
   moduleLinks  ModuleLink[]
 

@@ -56,9 +56,20 @@ describe('bootstrap config order', () => {
     delete process.env.BOOTSTRAP_KEY;
   });
 
-  it('should read env before initialize and DB after initialize', async () => {
+  it('should keep env value after initialize even when DB has the same key', async () => {
     expect(service.get('BOOTSTRAP_KEY')).toBe('env-only');
 
+    (commonPrisma.systemConfig.findMany as jest.Mock).mockResolvedValue([
+      { key: 'BOOTSTRAP_KEY', value: 'db-value', isEncrypted: false },
+    ]);
+
+    await service.initialize();
+
+    expect(service.get('BOOTSTRAP_KEY')).toBe('env-only');
+  });
+
+  it('should use DB value after initialize when env key is absent', async () => {
+    delete process.env.BOOTSTRAP_KEY;
     (commonPrisma.systemConfig.findMany as jest.Mock).mockResolvedValue([
       { key: 'BOOTSTRAP_KEY', value: 'db-value', isEncrypted: false },
     ]);

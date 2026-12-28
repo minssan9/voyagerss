@@ -1,13 +1,12 @@
 ﻿<template>
   <div class="team-members q-mb-md">
     <div class="text-h6">{{ t('team.manage.teamMembers') }}</div>
-    <div class="ag-theme-alpine">
+    <div class="team-members__grid">
       <GridDefault
         :columnDefs="memberColumnDefs"
         :rowData="members"
         @grid-ready="$emit('grid-ready')"
         @row-clicked="handleRowClicked"
-        light
       />
       <Pagination
         :total-items="totalCount"

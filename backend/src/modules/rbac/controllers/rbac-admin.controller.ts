@@ -14,14 +14,14 @@ import {
 } from '@nestjs/common';
 import { JwtAuthGuard } from '../../workschd/guards/jwt-auth.guard';
 import { RbacGuard } from '../guards/rbac.guard';
-import { RbacAdminAccess } from '../decorators/require-rbac-admin.decorator';
+import { RequireSuperAdmin } from '../decorators/require-super-admin.decorator';
 import { RequirePermission } from '../decorators/require-permission.decorator';
 import { RbacService, CreateRoleDto, UpdateRoleDto, CreatePermissionDto, UpdatePermissionDto } from '../rbac.service';
 import { RbacSyncService } from '../rbac-sync.service';
 
 @Controller('rbac')
 @UseGuards(JwtAuthGuard, RbacGuard)
-@RbacAdminAccess()
+@RequireSuperAdmin()
 export class RbacAdminController {
   constructor(
     private readonly rbacService: RbacService,

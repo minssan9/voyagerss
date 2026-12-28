@@ -19,7 +19,7 @@ model NavTerminal {
   nameEn      String    @map("name_en") @db.VarChar(100)
   airportCode String    @default("ICN") @map("airport_code") @db.VarChar(3)
   createdAt   DateTime  @default(now()) @map("created_at")
-  updatedAt   DateTime  @updatedAt @map("updated_at")
+  updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at")
 
   floors      NavFloor[]
   waypoints   NavWaypoint[]
@@ -35,7 +35,7 @@ model NavFloor {
   mapSvgPath    String?     @map("map_svg_path") @db.VarChar(500)
   mapImagePath  String?     @map("map_image_path") @db.VarChar(500)
   createdAt     DateTime    @default(now()) @map("created_at")
-  updatedAt     DateTime    @updatedAt @map("updated_at")
+  updatedAt     DateTime    @default(now()) @updatedAt @map("updated_at")
 
   terminal      NavTerminal @relation(fields: [terminalId], references: [id], onDelete: Cascade)
 
@@ -57,7 +57,7 @@ model NavWaypoint {
   metadata      Json?
   isAccessible  Boolean            @default(true) @map("is_accessible")
   createdAt     DateTime           @default(now()) @map("created_at")
-  updatedAt     DateTime           @updatedAt @map("updated_at")
+  updatedAt     DateTime           @default(now()) @updatedAt @map("updated_at")
 
   terminal      NavTerminal        @relation(fields: [terminalId], references: [id], onDelete: Cascade)
   
@@ -90,7 +90,7 @@ model NavWaypointConnection {
   isAccessible      Boolean                 @default(true) @map("is_accessible")
   connectionType    NavConnectionType       @default(WALK) @map("connection_type")
   createdAt         DateTime                @default(now()) @map("created_at")
-  updatedAt         DateTime                @updatedAt @map("updated_at")
+  updatedAt         DateTime                @default(now()) @updatedAt @map("updated_at")
 
   fromWaypoint      NavWaypoint             @relation("FromWaypoint", fields: [fromWaypointId], references: [id], onDelete: Cascade)
   toWaypoint        NavWaypoint             @relation("ToWaypoint", fields: [toWaypointId], references: [id], onDelete: Cascade)
@@ -122,7 +122,7 @@ model NavFlightGate {
   lastCallTime      DateTime?     @map("last_call_time")
   status            NavFlightStatus @default(SCHEDULED)
   createdAt         DateTime      @default(now()) @map("created_at")
-  updatedAt         DateTime      @updatedAt @map("updated_at")
+  updatedAt         DateTime      @default(now()) @updatedAt @map("updated_at")
 
   gateWaypoint      NavWaypoint?  @relation("GateWaypoint", fields: [gateWaypointId], references: [id], onDelete: SetNull)
   counterWaypoint   NavWaypoint?  @relation("CounterWaypoint", fields: [counterWaypointId], references: [id], onDelete: SetNull)
@@ -170,7 +170,7 @@ model NavNavigationRoute {
   startedAt           DateTime      @default(now()) @map("started_at")
   completedAt         DateTime?     @map("completed_at")
   createdAt           DateTime      @default(now()) @map("created_at")
-  updatedAt           DateTime      @updatedAt @map("updated_at")
+  updatedAt           DateTime      @default(now()) @updatedAt @map("updated_at")
 
   startWaypoint       NavWaypoint   @relation("StartWaypoint", fields: [startWaypointId], references: [id])
   endWaypoint         NavWaypoint   @relation("EndWaypoint", fields: [endWaypointId], references: [id])
@@ -274,7 +274,7 @@ model ChartPlate {
   height     Int?
   analyzedAt DateTime?        @map("analyzed_at")
   createdAt  DateTime         @default(now()) @map("created_at")
-  updatedAt  DateTime         @updatedAt @map("updated_at")
+  updatedAt  DateTime         @default(now()) @updatedAt @map("updated_at")
 
   symbols ChartSymbol[]
   georef  ChartGeoref?

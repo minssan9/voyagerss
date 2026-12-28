@@ -55,7 +55,7 @@ cp .env.example .env.local
 # Edit .env.local — uncomment "Local development overrides" block in .env.example
 ```
 
-Boot-time keys only (`DATABASE_URL`, `CONFIG_ENCRYPTION_KEY`, `REDIS_*`, `VITE_*`). JWT, API keys, OAuth, and CORS live in DB — see [Boot env vs DB config](#boot-env-vs-db-config).
+Boot-time keys and app settings share `.env.local` / `.env`. Keep the sections separate — see [Boot env vs DB config](#boot-env-vs-db-config).
 
 ```bash
 # Example .env.local (see .env.example for full list)
@@ -106,37 +106,27 @@ Backend will be available at: `http://localhost:14003` (or your `BACKEND_PORT`)
 
 ## Boot env vs DB config
 
-Runtime settings (JWT, OAuth, SMTP, API keys, CORS, schedulers, etc.) are stored in MySQL — not in `.env.local`.
+Most runtime settings (JWT, OAuth, API keys, CORS, schedulers) are read from the process environment. Production source of truth for those keys is `/data/voyagerss/.env`. Local source of truth is `.env.local` then `.env`. SMTP (`SMTP_*`) is the exception: DB `system_config` is primary, and env is used only when the DB value is empty.
 
 | Storage | Scope | Examples |
 |---------|-------|----------|
-| `.env.local` (boot only) | Required before DB connects | `DATABASE_URL`, `BACKEND_PORT`, `CONFIG_ENCRYPTION_KEY`, `REDIS_*`, `VITE_*` |
-| `workschd.system_config` | Shared backend modules | JWT, OAuth, BOK/KIS/DART keys, CORS, scraper |
-| `aipr.system_config` | Auto-PR module | GitHub App, Anthropic, S3, AIPR JWT |
+| `.env` / `.env.local` boot section | Required before DB connects | `DATABASE_URL`, `BACKEND_PORT`, `CONFIG_ENCRYPTION_KEY`, `REDIS_*`, `VITE_*` |
+| `.env` / `.env.local` app section | Shared backend modules | JWT, OAuth, BOK/KIS/DART keys, CORS, scraper |
+| `system_config` | SMTP primary; fallback for other keys when env is absent | `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS` |
 
-**First-time setup (migrate from a full `.env`):**
+**First-time setup:**
 
 ```bash
+# Put boot keys and app keys in the repo-root env file, then:
 cd backend
-
-# 1. Apply AIPR system_config table (once)
-npm run migrate:aipr-config
-
-# 2. Seed DB from current .env (idempotent)
-npm run seed:config
-npm run seed:aipr-config
-
-# 3. Keep .env.local boot-only (see .env.example), restart server
 npm run dev
 ```
 
-**Change settings in production:**
+`npm run seed:config` / `seed:aipr-config` only fill DB fallback rows. They are not required for runtime.
 
-- Workschd/shared: `GET/PUT /api/workschd/admin/config` (ADMIN role)
-- AIPR: `/aipr/admin/config` (AIPR admin JWT)
-- Reload cache: `POST /api/workschd/admin/config/reload`
+**Change settings in production:** edit `/data/voyagerss/.env` and restart the backend so the container reloads `env_file`. The admin config page is read-only.
 
-**Important:** `CONFIG_ENCRYPTION_KEY` encrypts secrets in both `system_config` tables. Changing it without re-seeding will break decryption of existing rows.
+**Important:** `CONFIG_ENCRYPTION_KEY` still decrypts leftover `system_config` fallback rows.
 
 Frontend build-time vars stay in `.env.local` — only `VITE_API_*` (see **Local development overrides** in [`.env.example`](../../.env.example)). Client-side API keys (Gemini, Kakao, etc.) are not stored in frontend env; use backend APIs instead.
 
@@ -210,13 +200,7 @@ npm run test:aipr
 npm run lint:aipr
 ```
 
-Copy boot-time variables from **`.env.example`** (see [Boot env vs DB config](#boot-env-vs-db-config)). Seed AIPR settings:
-
-```bash
-cd backend
-npm run migrate:aipr-config
-npm run seed:aipr-config
-```
+Copy boot-time and app variables from **`.env.example`** (see [Boot env vs DB config](#boot-env-vs-db-config)).
 
 **Windows / `pnpm install`:** Use the `.npmrc` in `backend/aipr` and `frontend/aipr` (hoisted + copy). If Nuxt `admin-web` build fails with symlink/`EISDIR` errors, enable **Developer Mode** or build on WSL/Linux CI; `widget-embed` typically builds on Windows.
 

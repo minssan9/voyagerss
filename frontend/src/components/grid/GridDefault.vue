@@ -12,7 +12,7 @@
           :columnDefs="columnDefs"
           :rowData="rowData"
           @grid-ready="onGridReady"
-          :class="gridThemeClass"
+          class="ag-theme-alpine"
           :gridOptions="gridOptions"
           @row-clicked="onRowClicked"
       />
@@ -25,9 +25,8 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref, computed } from 'vue'
+import { onMounted, ref } from 'vue'
 import { AgGridVue } from 'ag-grid-vue3'
-import { useQuasar } from 'quasar'
 
 import type { GridReadyEvent } from 'ag-grid-community'
 import type { ColumnApi } from 'ag-grid-community/dist/lib/columns/columnApi'
@@ -47,10 +46,7 @@ const columnApi = ref<ColumnApi | null>(null)
 
 const columnDefs = defineModel('columnDefs')
 const rowData = defineModel('rowData')
-const props = withDefaults(defineProps<{ light?: boolean }>(), { light: false })
 const emits = defineEmits(['onCellClicked', 'rowClicked'])
-
-const $q = useQuasar()
 
 const autoSizeStrategy = ref<
     | SizeColumnsToFitGridStrategy
@@ -198,11 +194,6 @@ function autoAddRows(params) {
 function onRowClicked(params) {
   emits('rowClicked', params)
 }
-
-// Add computed property for grid theme class
-const gridThemeClass = computed(() =>
-  props.light || !$q.dark.isActive ? 'ag-theme-alpine' : 'ag-theme-alpine-dark'
-)
 
 onMounted(() => {
   const body = document.body

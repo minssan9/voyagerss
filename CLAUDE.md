@@ -53,7 +53,7 @@ frontend (`frontend/package.json`):
 ## Gotchas
 - 환경변수 로딩: `backend/src/load-env.ts`가 루트의 `../.env.local` → `../.env` 순으로 로드. backend 디렉터리에서 실행해야 경로가 맞음
 - `DATABASE_URL` 하나로 모든 스키마 공유. 레거시 `DATABASE_URL_*` 키는 자동으로 채워짐
-- JWT/OAuth/API 키/SMTP/CORS 등 런타임 설정은 공유 `system_config` 테이블(`common.prisma` 클라이언트)에 저장되며 `CONFIG_ENCRYPTION_KEY`로 암호화. 신규 DB는 `seed:config`, `seed:aipr-config` 필요. AIPR API JWT는 동일 `JWT_SECRET` 값에 `:aipr` 네임스페이스를 붙여 서명·검증
+- JWT/OAuth/API 키/CORS 등 런타임 설정의 원본은 `.env` / `.env.local`(운영은 `/data/voyagerss/.env`). SMTP(`SMTP_*`)는 `system_config`가 1차이고 env는 DB 값이 없을 때만 쓴다. 나머지 키는 env에 없을 때만 DB 폴백. `CONFIG_ENCRYPTION_KEY`로 암호화. AIPR API JWT는 동일 `JWT_SECRET` 값에 `:aipr` 네임스페이스를 붙여 서명·검증
 - `backend/src/modules/workschd/controllers/`는 import되지 않는 레거시 Express 컨트롤러. 실제 라우트는 `nest-controllers/`
 - aipr 모듈은 `AppModule`에 없고 `main.ts`에서 Express 라우터로 직접 마운트됨
 - 루트 스크립트는 `npm`과 `pnpm`이 섞여 있음 (`setup`은 npm, `dev`는 pnpm)
