@@ -5,6 +5,7 @@
     test-id="admin-system-config"
   >
     <template #actions>
+      <q-btn outline no-caps dense icon="playlist_add" label="기본 키 채우기" :loading="ensuring" @click="ensureDefaults" />
       <q-btn
         unelevated
         no-caps
@@ -22,6 +23,7 @@
         <q-tab name="site" :label="t('systemConfig.tabs.site')" data-testid="admin-config-tab-site" />
         <q-tab name="payment" :label="t('systemConfig.tabs.payment')" data-testid="admin-config-tab-payment" />
         <q-tab name="security" :label="t('systemConfig.tabs.security')" data-testid="admin-config-tab-security" />
+        <q-tab name="all" label="전체 키" data-testid="admin-config-tab-all" />
       </q-tabs>
     </template>
 
@@ -78,6 +80,14 @@
       </q-card>
     </div>
 
+    <AdminCrudTable
+      v-else-if="tab === 'all'"
+      :api="configApi"
+      :fields="configFields"
+      :columns="configColumns"
+      row-key="key"
+    />
+
     <q-card v-else flat bordered>
       <q-card-section class="admin-config-card">
         <div class="text-caption text-grey-7">{{ t('systemConfig.editHint') }}</div>
@@ -97,6 +107,8 @@ import { useI18n } from 'vue-i18n'
 import { useQuasar } from 'quasar'
 import AdminPage from '@/views/admin/AdminPage.vue'
 import ConfigFieldGrid from '@/components/admin/ConfigFieldGrid.vue'
+import AdminCrudTable from '@/components/admin/AdminCrudTable.vue'
+import { adminConfig, type AdminConfigEntry, type AdminField } from '@/api/system/api-admin'
 import { useConfigEditor } from '@/composables/useConfigEditor'
 import {
   ensureConfigCatalog,
@@ -126,6 +138,7 @@ const $q = useQuasar()
 const tab = ref('integrations')
 const integrations = ref<IntegrationStatus[]>([])
 const reloading = ref(false)
+const ensuring = ref(false)
 const testingId = ref('')
 const { catalog, values, secrets, loadError, saving, load, save } = useConfigEditor()
 
@@ -160,7 +173,6 @@ function setSecret(key: string, value: string) {
 async function loadPage() {
   loadError.value = ''
   try {
-    await ensureConfigCatalog([])
     await load([])
     integrations.value = (await fetchIntegrations()).filter((item) => item.id !== 'smtp')
   } catch (e: unknown) {
@@ -186,6 +198,44 @@ async function runTest(id: string) {
     $q.notify({ type: 'negative', message: e instanceof Error ? e.message : t('systemConfig.testError') })
   } finally {
     testingId.value = ''
+  }
+}
+
+const configColumns = [
+  { name: 'key', label: '키' },
+  { name: 'category', label: '분류' },
+  { name: 'value', label: '값' },
+  { name: 'description', label: '설명' },
+  { name: 'updatedBy', label: '수정자' },
+]
+
+function configFields(row?: AdminConfigEntry): AdminField[] {
+  return [
+    { name: 'key', label: '키', required: true, createOnly: true, hint: '대문자, 숫자, 밑줄' },
+    row?.isSecret
+      ? { name: 'value', label: '값', type: 'password', hint: '바꿀 때만 입력하세요' }
+      : { name: 'value', label: '값' },
+    { name: 'description', label: '설명' },
+    { name: 'isSecret', label: '비밀 값으로 저장', type: 'bool', createOnly: true },
+  ]
+}
+
+const configApi = {
+  ...adminConfig,
+  update: (id: string | number, body: Record<string, unknown>) =>
+    adminConfig.update(id, Object.fromEntries(Object.entries(body).map(([k, v]) => [k, v ?? '']))),
+}
+
+async function ensureDefaults() {
+  ensuring.value = true
+  try {
+    const created = await ensureConfigCatalog([])
+    $q.notify({ type: 'positive', message: `${created}개 키를 추가했습니다.` })
+    await loadPage()
+  } catch (e: unknown) {
+    $q.notify({ type: 'negative', message: e instanceof Error ? e.message : t('systemConfig.saveError') })
+  } finally {
+    ensuring.value = false
   }
 }
 

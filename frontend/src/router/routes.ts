@@ -7,15 +7,17 @@ import visionRoutes from '@/modules/vision/router/routes';
 // ─── Common Routes ───────────────────────────────────────────────
 const commonRoutes: RouteRecordRaw[] = [
     // 메인: AI 구축 설계 컨설팅 랜딩 (공개, 브라우저 언어 기반 ko/en/ja)
-    { path: '/', name: 'home', component: () => import('@/views/ConsultingLanding.vue'), meta: { icon: 'home', titleKey: 'consulting.meta.title', descriptionKey: 'consulting.meta.description', public: true, layout: 'blank', hidden: true } },
+    { path: '/', name: 'home', component: () => import('@/views/ConsultingLanding.vue'), meta: { icon: 'home', titleKey: 'consulting.meta.title', descriptionKey: 'consulting.meta.description', public: true, hidden: true } },
     // 컨설팅: 필요 문서 안내 + 기업/시스템 분석 문서 제출 (공개)
-    { path: '/portfolio', name: 'ConsultingPortfolio', component: () => import('@/views/ConsultingPortfolio.vue'), meta: { icon: 'work', titleKey: 'consulting.portfolio.meta.title', descriptionKey: 'consulting.portfolio.meta.description', public: true, layout: 'blank', hidden: true } },
-    { path: '/legal/terms', name: 'ConsultingLegalTerms', component: () => import('@/views/ConsultingLegal.vue'), props: { doc: 'terms' }, meta: { icon: 'gavel', titleKey: 'consulting.legal.terms.title', public: true, layout: 'blank', hidden: true } },
-    { path: '/legal/refund', name: 'ConsultingLegalRefund', component: () => import('@/views/ConsultingLegal.vue'), props: { doc: 'refund' }, meta: { icon: 'gavel', titleKey: 'consulting.legal.refund.title', public: true, layout: 'blank', hidden: true } },
-    { path: '/legal/privacy', name: 'ConsultingLegalPrivacy', component: () => import('@/views/ConsultingLegal.vue'), props: { doc: 'privacy' }, meta: { icon: 'gavel', titleKey: 'consulting.legal.privacy.title', public: true, layout: 'blank', hidden: true } },
-    { path: '/consulting/documents', name: 'ConsultingDocuments', component: () => import('@/views/ConsultingDocuments.vue'), meta: { icon: 'upload_file', titleKey: 'consulting.documents.meta.title', descriptionKey: 'consulting.documents.meta.description', public: true, layout: 'blank', hidden: true } },
+    { path: '/portfolio', name: 'ConsultingPortfolio', component: () => import('@/views/ConsultingPortfolio.vue'), meta: { icon: 'work', titleKey: 'consulting.portfolio.meta.title', descriptionKey: 'consulting.portfolio.meta.description', public: true, hidden: true } },
+    { path: '/legal/terms', name: 'ConsultingLegalTerms', component: () => import('@/views/ConsultingLegal.vue'), props: { doc: 'terms' }, meta: { icon: 'gavel', titleKey: 'consulting.legal.terms.title', public: true, hidden: true } },
+    { path: '/legal/refund', name: 'ConsultingLegalRefund', component: () => import('@/views/ConsultingLegal.vue'), props: { doc: 'refund' }, meta: { icon: 'gavel', titleKey: 'consulting.legal.refund.title', public: true, hidden: true } },
+    { path: '/legal/privacy', name: 'ConsultingLegalPrivacy', component: () => import('@/views/ConsultingLegal.vue'), props: { doc: 'privacy' }, meta: { icon: 'gavel', titleKey: 'consulting.legal.privacy.title', public: true, hidden: true } },
+    { path: '/consulting/documents', name: 'ConsultingDocuments', component: () => import('@/views/ConsultingDocuments.vue'), meta: { icon: 'upload_file', titleKey: 'consulting.documents.meta.title', descriptionKey: 'consulting.documents.meta.description', public: true, hidden: true } },
     { path: '/platform', name: 'platform', redirect: '/workschd', meta: { hidden: true } },
     { path: '/platform/subscriptions', redirect: '/admin/subscriptions', meta: { hidden: true } },
+    { path: '/admin', redirect: '/admin/users', meta: { hidden: true } },
+    { path: '/admin/users', name: 'AdminUsers', component: () => import('@/views/admin/AdminUsersView.vue'), meta: { icon: 'group', requiresAuth: true, loginPath: '/login', superAdminOnly: true, titleKey: 'routes.adminUsers' } },
     { path: '/admin/subscriptions', name: 'platform-subscriptions', component: () => import('@/views/admin/ModuleSubscriptionsView.vue'), meta: { icon: 'manage_accounts', requiresAuth: true, loginPath: '/login', superAdminOnly: true, ownerPermission: 'platform_user_permission', titleKey: 'routes.userPermissions' } },
     { path: '/admin/config', name: 'SystemConfigAdmin', component: () => import('@/views/admin/SystemConfigAdminPage.vue'), meta: { icon: 'settings', requiresAuth: true, loginPath: '/login', superAdminOnly: true, titleKey: 'routes.systemConfig', rbacPermission: 'workschd:page:admin-config' } },
     {
@@ -31,16 +33,17 @@ const commonRoutes: RouteRecordRaw[] = [
             { path: 'subjects', name: 'RbacSubjects', component: () => import('@/views/admin/rbac/SubjectRolePage.vue'), meta: { hidden: true, requiresAuth: true, superAdminOnly: true, titleKey: 'routes.rbacSubjectRoles' } },
         ],
     },
-    { path: '/about', name: 'about', component: () => import('@/modules/workschd/views/main/About.vue'), meta: { icon: 'info', titleKey: 'routes.about', public: true, layout: 'blank', hidden: true } },
-    { path: '/subscription', name: 'Subscription', component: () => import('@/modules/workschd/views/main/Subscription.vue'), meta: { icon: 'card_membership', titleKey: 'routes.subscription', public: true, layout: 'blank', hidden: true } },
+    { path: '/admin/records', name: 'AdminRecords', component: () => import('@/views/admin/AdminRecordsView.vue'), meta: { icon: 'storage', requiresAuth: true, loginPath: '/login', superAdminOnly: true, titleKey: 'routes.adminRecords' } },
+    { path: '/about', name: 'about', component: () => import('@/modules/workschd/views/main/About.vue'), meta: { icon: 'info', titleKey: 'routes.about', public: true, hidden: true } },
+    { path: '/subscription', name: 'Subscription', component: () => import('@/modules/workschd/views/main/Subscription.vue'), meta: { icon: 'card_membership', titleKey: 'routes.subscription', public: true, hidden: true } },
     { path: '/privacy-policy', name: 'PrivacyPolicy', component: () => import('@/modules/workschd/views/main/PrivacyPolicy.vue'), meta: { icon: 'policy', hidden: true, titleKey: 'routes.privacy' } },
     { path: '/terms', name: 'Terms', component: () => import('@/modules/workschd/views/main/Terms.vue'), meta: { icon: 'description', hidden: true, titleKey: 'routes.terms' } },
     { path: '/dashboard', name: 'Dashboard', component: () => import('@/modules/workschd/views/main/Dashboard.vue'), meta: { icon: 'dashboard', titleKey: 'routes.dashboard', requiresAuth: true, loginPath: '/login', ownerPermission: 'platform_dashboard' } },
     { path: '/consulting-admin/payments', name: 'consulting-payments-admin', component: () => import('@/views/admin/ConsultingPaymentsAdminView.vue'), meta: { icon: 'payments', hidden: true, requiresAuth: true, roles: ['ADMIN'], loginPath: '/login', titleKey: 'routes.paymentsAdmin' } },
     { path: '/consulting-admin/content', name: 'consulting-content-admin', component: () => import('@/views/admin/ConsultingContentAdminView.vue'), meta: { icon: 'edit_note', hidden: true, requiresAuth: true, roles: ['ADMIN'], loginPath: '/login', titleKey: 'routes.contentAdmin' } },
     { path: '/feedback-admin', name: 'feedback-admin', component: () => import('@/views/admin/FeedbackAdminView.vue'), meta: { icon: 'feedback', hidden: true, requiresAuth: true, roles: ['ADMIN'], loginPath: '/login', titleKey: 'routes.feedbackAdmin' } },
-    { path: '/help', name: 'help', component: () => import('@/views/help/HelpView.vue'), meta: { icon: 'help', titleKey: 'routes.help', public: true, layout: 'blank', hidden: true } },
-    { path: '/help/:section', name: 'help-section', component: () => import('@/views/help/HelpView.vue'), meta: { icon: 'help', titleKey: 'routes.help', public: true, layout: 'blank', hidden: true } },
+    { path: '/help', name: 'help', component: () => import('@/views/help/HelpView.vue'), meta: { icon: 'help', titleKey: 'routes.help', public: true, hidden: true } },
+    { path: '/help/:section', name: 'help-section', component: () => import('@/views/help/HelpView.vue'), meta: { icon: 'help', titleKey: 'routes.help', public: true, hidden: true } },
 ];
 
 // ─── Auth & Account Routes ───────────────────────────────────────

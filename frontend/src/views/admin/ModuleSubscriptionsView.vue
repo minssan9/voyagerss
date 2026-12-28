@@ -1,12 +1,23 @@
 <template>
   <AdminPage title="사용자별 모듈 권한" subtitle="슈퍼관리자만 사용자별 모듈 구독과 모듈_권한을 바꿀 수 있습니다." test-id="admin-subscriptions">
     <div class="admin-config-grid q-mb-md">
-      <q-input v-model="email" outlined dense stack-label label="이메일" @keyup.enter="lookup" />
-      <div>
-        <q-btn color="primary" unelevated no-caps dense label="조회" :loading="loading" @click="lookup" />
-      </div>
+      <q-select
+        v-model="selectedId"
+        :options="userOptions"
+        emit-value
+        map-options
+        use-input
+        input-debounce="0"
+        outlined
+        dense
+        stack-label
+        label="사용자"
+        data-testid="admin-subscriptions-user"
+        @filter="filterUsers"
+        @update:model-value="lookup"
+      />
     </div>
-    <div v-if="userId" class="column q-gutter-lg">
+    <div v-if="userId" class="column q-gutter-lg q-mb-lg">
       <section>
         <h2 class="text-subtitle1">모듈 구독</h2>
         <div v-for="module in available" :key="module" class="row items-center q-gutter-md">
@@ -31,17 +42,39 @@
         </div>
       </section>
     </div>
+    <q-card flat bordered>
+      <q-table
+        title="구독 현황"
+        :rows="users"
+        :columns="columns"
+        row-key="id"
+        flat
+        dense
+        :loading="loading"
+        :pagination="{ rowsPerPage: 15 }"
+        @row-click="(_, row) => select(row.id)"
+      >
+        <template #body-cell-modules="cell">
+          <q-td :props="cell">{{ cell.value.join(', ') || '-' }}</q-td>
+        </template>
+      </q-table>
+    </q-card>
   </AdminPage>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onMounted, ref } from 'vue'
+import { useRoute } from 'vue-router'
 import { useQuasar } from 'quasar'
 import service from '@/api/common/axios-voyagerss'
+import { adminUsers, type AdminUser } from '@/api/system/api-admin'
 import AdminPage from '@/views/admin/AdminPage.vue'
 
 const $q = useQuasar()
-const email = ref('')
+const route = useRoute()
+const users = ref<AdminUser[]>([])
+const userOptions = ref<{ label: string; value: string }[]>([])
+const selectedId = ref<string | null>(null)
 const loading = ref(false)
 const userId = ref<string | null>(null)
 const modules = ref<string[]>([])
@@ -49,18 +82,44 @@ const available = ref<string[]>([])
 const permissions = ref<string[]>([])
 const availablePermissions = ref<string[]>([])
 
+const columns = [
+  { name: 'email', label: '이메일', field: 'email', align: 'left' as const, sortable: true },
+  { name: 'displayName', label: '이름', field: 'displayName', align: 'left' as const },
+  { name: 'modules', label: '구독 모듈', field: 'modules', align: 'left' as const },
+]
+
+function optionsFor(query = '') {
+  const q = query.toLowerCase()
+  return users.value
+    .map((user) => ({ label: `${user.email ?? user.id}${user.displayName ? ` (${user.displayName})` : ''}`, value: user.id }))
+    .filter((option) => option.label.toLowerCase().includes(q))
+}
+
+function filterUsers(query: string, update: (fn: () => void) => void) {
+  update(() => { userOptions.value = optionsFor(query) })
+}
+
 function applyProfile(data: any) {
   userId.value = data.userId
   modules.value = data.modules ?? []
   available.value = data.available ?? []
   permissions.value = data.permissions ?? []
   availablePermissions.value = data.availablePermissions ?? []
+  const row = users.value.find((user) => user.id === data.userId)
+  if (row) row.modules = modules.value
+}
+
+function select(id: string) {
+  userOptions.value = optionsFor()
+  selectedId.value = id
+  void lookup()
 }
 
 async function lookup() {
+  if (!selectedId.value) return
   loading.value = true
   try {
-    const res = await service.get('/rbac/user-permissions', { params: { email: email.value } })
+    const res = await service.get('/rbac/user-permissions', { params: { userId: selectedId.value } })
     applyProfile(res.data.data)
     if (!userId.value) $q.notify({ type: 'warning', message: '계정을 찾을 수 없습니다.' })
   } catch {
@@ -70,26 +129,56 @@ async function lookup() {
   }
 }
 
-async function setModule(module: string, enabled: boolean) {
-  if (!userId.value) return
-  try {
-    await service.put(`/rbac/subscriptions/${module}`, { userId: userId.value, enabled })
-    await lookup()
-  } catch {
-    $q.notify({ type: 'negative', message: '구독 변경에 실패했습니다.' })
-  }
+function confirmRemoval(label: string, action: () => Promise<void>) {
+  $q.dialog({
+    title: '해제',
+    message: `${label}을(를) 해제할까요?`,
+    cancel: { flat: true, label: '취소' },
+    ok: { color: 'negative', label: '해제' },
+  }).onOk(action)
 }
 
-async function setPermission(permission: string, enabled: boolean) {
-  if (!userId.value) return
-  const next = enabled
-    ? [...new Set([...permissions.value, permission])]
-    : permissions.value.filter((code) => code !== permission)
-  try {
-    const res = await service.put('/rbac/user-permissions', { userId: userId.value, permissions: next })
-    applyProfile(res.data.data)
-  } catch {
-    $q.notify({ type: 'negative', message: '권한 변경에 실패했습니다.' })
+function setModule(module: string, enabled: boolean) {
+  const run = async () => {
+    if (!userId.value) return
+    try {
+      await service.put(`/rbac/subscriptions/${module}`, { userId: userId.value, enabled })
+      await lookup()
+    } catch {
+      $q.notify({ type: 'negative', message: '구독 변경에 실패했습니다.' })
+    }
   }
+  if (enabled) void run()
+  else confirmRemoval(module, run)
 }
+
+function setPermission(permission: string, enabled: boolean) {
+  const run = async () => {
+    if (!userId.value) return
+    const next = enabled
+      ? [...new Set([...permissions.value, permission])]
+      : permissions.value.filter((code) => code !== permission)
+    try {
+      const res = await service.put('/rbac/user-permissions', { userId: userId.value, permissions: next })
+      applyProfile(res.data.data)
+    } catch {
+      $q.notify({ type: 'negative', message: '권한 변경에 실패했습니다.' })
+    }
+  }
+  if (enabled) void run()
+  else confirmRemoval(permission, run)
+}
+
+onMounted(async () => {
+  loading.value = true
+  try {
+    users.value = await adminUsers.list()
+    userOptions.value = optionsFor()
+  } catch {
+    $q.notify({ type: 'negative', message: '사용자 목록을 불러오지 못했습니다.' })
+  } finally {
+    loading.value = false
+  }
+  if (typeof route.query.userId === 'string') select(route.query.userId)
+})
 </script>

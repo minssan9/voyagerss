@@ -1,11 +1,11 @@
 <template>
   <AdminPage :title="t('rbac.title')" :subtitle="t('rbac.subtitle')">
     <template #toolbar>
-      <q-tabs v-model="activeTab" dense no-caps align="left" indicator-color="primary" class="text-primary">
-        <q-tab name="roles" :label="t('rbac.tabs.roles')" @click="$router.push('/admin/rbac/roles')" />
-        <q-tab name="permissions" :label="t('rbac.tabs.permissions')" @click="$router.push('/admin/rbac/permissions')" />
-        <q-tab name="role-permissions" :label="t('rbac.tabs.rolePermissions')" @click="$router.push('/admin/rbac/role-permissions')" />
-        <q-tab name="subjects" :label="t('rbac.tabs.subjects')" @click="$router.push('/admin/rbac/subjects')" />
+      <q-tabs :model-value="activeTab" dense no-caps align="left" indicator-color="primary" class="text-primary">
+        <q-route-tab name="roles" :label="t('rbac.tabs.roles')" to="/admin/rbac/roles" />
+        <q-route-tab name="permissions" :label="t('rbac.tabs.permissions')" to="/admin/rbac/permissions" />
+        <q-route-tab name="role-permissions" :label="t('rbac.tabs.rolePermissions')" to="/admin/rbac/role-permissions" />
+        <q-route-tab name="subjects" :label="t('rbac.tabs.subjects')" to="/admin/rbac/subjects" />
       </q-tabs>
     </template>
     <router-view />

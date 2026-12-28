@@ -15,7 +15,7 @@
       :class="layoutClasses"
     >
       <MainHeader />
-      <LeftDrawer v-if="showAppChrome" />
+      <LeftDrawer />
       <RightDrawer />
       <q-page-container>
         <q-page>
@@ -23,8 +23,8 @@
         </q-page>
       </q-page-container>
       <WorkerBottomNav v-if="userStore.isWorker" />
-      <FeedbackFloatingButton v-if="$q.screen.gt.sm && userStore.user.accountId && showAppChrome" />
-      <Footer v-if="showAppChrome" />
+      <FeedbackFloatingButton v-if="$q.screen.gt.sm && userStore.user.accountId" />
+      <Footer />
     </q-layout>
   </div>
 </template>
@@ -50,25 +50,19 @@ const route = useRoute()
 const notifications = ref([])
 const viewportMobile = ref(typeof window !== 'undefined' && window.innerWidth < 1024)
 
-const platformSurface = computed(() => {
-  const path = route.path.replace(/\/$/, '') || '/'
-  return path === '/' || path === '/workschd' || path === '/dashboard' || path.startsWith('/platform/') || path.startsWith('/workschd')
-})
-const showAppChrome = computed(() => !userStore.isWorker || platformSurface.value)
-
 const isMobileLayout = computed(() => {
   for (let i = route.matched.length - 1; i >= 0; i--) {
     if (route.matched[i].meta?.mobile) return true
   }
   const path = route.path.replace(/\/$/, '')
   if (path.startsWith('/workschd/m/') || path === '/workschd/admin/tasks/mobile') return true
-  return viewportMobile.value && (path === '/workschd' || path === '/dashboard' || path.startsWith('/workschd/') || path.startsWith('/platform'))
+  return viewportMobile.value && (path === '/workschd' || path === '/dashboard' || path.startsWith('/workschd/') || path.startsWith('/platform') || path.startsWith('/admin'))
 })
 
 const layoutClasses = computed(() => [
   'shadow-2 rounded-borders',
   {
-    'with-sidebar': layoutStore.drawerLeft && showAppChrome.value,
+    'with-sidebar': layoutStore.drawerLeft,
     'layout-worker': userStore.isWorker,
     'layout-mobile': isMobileLayout.value,
   },

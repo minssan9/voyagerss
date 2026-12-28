@@ -116,11 +116,7 @@ const searchPerm = ref('')
 const filterType = ref<string | null>(null)
 const filterModule = ref<string | null>(null)
 
-const moduleOptions = [
-  { label: 'workschd', value: 'workschd' },
-  { label: 'aipr', value: 'aipr' },
-  { label: 'aviation', value: 'aviation' },
-]
+const moduleOptions = ['workschd', 'aipr', 'aviation', 'vision', 'platform', 'ALL'].map((value) => ({ label: value, value }))
 
 const typeOptions = computed(() => [
   { label: t('rbac.common.typePage'), value: 'PAGE' },

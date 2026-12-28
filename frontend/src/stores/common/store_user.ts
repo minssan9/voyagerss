@@ -103,6 +103,7 @@ export const useUserStore = defineStore('user', {
     accessToken: (state): string | null => state.user.accessToken,
     refreshToken: (state): string | null => state.user.refreshToken,
     isWorker: (state): boolean => {
+      if (state.rbacProfile?.isSuperAdmin) return false
       const subscribed = state.rbacProfile?.subscriptions?.includes('workschd')
         || state.rbacProfile?.modules?.includes('workschd')
       if (!subscribed) return false

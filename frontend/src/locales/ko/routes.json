@@ -47,6 +47,8 @@
     "aiprRemoteIssues": "원격 이슈",
     "description": "Voyagerss — 일정·재무·항공·자동 PR을 하나의 플랫폼에서 관리하세요.",
     "platform": "플랫폼",
+    "adminUsers": "사용자 관리",
+    "adminRecords": "모듈 데이터",
     "userPermissions": "사용자별 모듈 권한",
     "billing": "결제 관리",
     "profile": "프로필",

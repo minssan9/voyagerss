@@ -200,10 +200,22 @@
 - Page: `frontend/src/modules/workschd/views/admin/WorkschdSettings.vue`
 - Selectors: [data-testid=workschd-settings], [data-testid=workschd-settings-save], [data-testid=config-kakao-notifications]
 
+## 사용자 관리
+- Route: `/admin/users`
+- Page: `frontend/src/views/admin/AdminUsersView.vue`
+- Components: `frontend/src/components/admin/AdminCrudTable.vue`
+- Selectors: [data-testid=admin-users], [data-testid=admin-crud-add], [data-testid=admin-crud-save]
+
+## 모듈 데이터
+- Route: `/admin/records`
+- Page: `frontend/src/views/admin/AdminRecordsView.vue`
+- Components: `frontend/src/components/admin/AdminCrudTable.vue`
+- Selectors: [data-testid=admin-records], [data-testid=admin-records-select], [data-testid=admin-records-note], [data-testid=admin-crud-add], [data-testid=admin-crud-save]
+
 ## 시스템 설정
 - Route: `/admin/config`
 - Page: `frontend/src/views/admin/SystemConfigAdminPage.vue`
-- Selectors: [data-testid=admin-system-config], [data-testid=admin-config-tab-integrations], [data-testid=admin-config-tab-collection], [data-testid=admin-config-tab-site], [data-testid=admin-config-tab-payment], [data-testid=admin-config-tab-security], [data-testid=admin-smtp-save], [data-testid=admin-integration-test-smtp]
+- Selectors: [data-testid=admin-system-config], [data-testid=admin-config-tab-all], [data-testid=admin-config-tab-integrations], [data-testid=admin-config-tab-collection], [data-testid=admin-config-tab-site], [data-testid=admin-config-tab-payment], [data-testid=admin-config-tab-security], [data-testid=admin-smtp-save], [data-testid=admin-integration-test-smtp]
 
 ## 시스템 설정 별칭
 - Route: `/workschd/admin/config`

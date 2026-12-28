@@ -205,12 +205,7 @@ const form = ref<{
   code: string; name: string; type: 'PAGE' | 'API'; module: string; resource: string; description: string
 }>({ code: '', name: '', type: 'PAGE', module: 'workschd', resource: '', description: '' })
 
-const moduleOptions = [
-  { label: 'workschd', value: 'workschd' },
-  { label: 'aipr', value: 'aipr' },
-  { label: 'aviation', value: 'aviation' },
-  { label: 'ALL', value: 'ALL' },
-]
+const moduleOptions = ['workschd', 'aipr', 'aviation', 'vision', 'platform', 'ALL'].map((value) => ({ label: value, value }))
 
 const typeOptions = computed(() => [
   { label: t('rbac.common.typePage'), value: 'PAGE' },

@@ -3,7 +3,6 @@
     <q-toolbar class="app-toolbar">
       <!-- Hamburger -->
       <q-btn
-        v-if="showAppChrome"
         flat round dense
         :icon="layoutStore.drawerLeft ? 'close' : 'menu'"
         class="app-header__menu-btn"
@@ -21,7 +20,7 @@
       <q-space />
 
       <!-- Desktop module nav -->
-      <nav v-if="showAppChrome" class="app-header__module-nav">
+      <nav class="app-header__module-nav">
         <router-link
           v-for="mod in moduleRoutes"
           :key="String(mod.name)"
@@ -34,7 +33,7 @@
       </nav>
 
       <!-- Desktop common nav -->
-      <nav v-if="showAppChrome" class="app-header__common-nav">
+      <nav class="app-header__common-nav">
         <router-link
           v-for="route in filteredRoutes"
           :key="String(route.name)"
@@ -48,7 +47,7 @@
       <NotificationCenter v-if="showWorkschdNotifications" />
 
       <!-- 모바일에서는 플로팅 버튼이 화면 버튼을 가려 헤더에 둔다 -->
-      <FeedbackFloatingButton v-if="$q.screen.lt.md && userStore.user.accountId && showAppChrome" inline />
+      <FeedbackFloatingButton v-if="$q.screen.lt.md && userStore.user.accountId" inline />
 
       <q-btn
         flat round dense
@@ -91,12 +90,6 @@ const userStore   = useUserStore()
 const route       = useRoute()
 const router      = useRouter()
 const { isDark, toggleDark } = useDarkMode()
-
-const showAppChrome = computed(() => {
-  if (!userStore.isWorker) return true
-  const path = route.path.replace(/\/$/, '') || '/'
-  return path === '/' || path === '/workschd' || path === '/dashboard' || path.startsWith('/platform/') || path.startsWith('/workschd')
-})
 
 const showWorkschdNotifications = computed(() =>
   moduleAccess.canAccessModule(

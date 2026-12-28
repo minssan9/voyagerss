@@ -64,7 +64,7 @@ export class SystemConfigService {
 
     return {
       key,
-      value: publicConfigValue(key, value),
+      value: row?.category === 'custom' && row.isEncrypted ? (value ? '********' : '') : publicConfigValue(key, value),
       isEncrypted: row?.isEncrypted ?? WORKSCHD_SENSITIVE_KEYS.has(key),
       description: row?.description ?? seed?.description ?? null,
       category: row?.category ?? seed?.category ?? 'general',

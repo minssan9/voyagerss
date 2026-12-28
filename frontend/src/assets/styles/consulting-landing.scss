@@ -17,7 +17,8 @@ $cl-gradient: linear-gradient(120deg, lighten($primary-light, 12%) 0%, $accent-l
 $cl-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
 // ─── 스크롤 스냅 ─────────────────────────────────────
-html.cl-snap-root {
+html.cl-snap-root .q-layout-container > .scroll {
+  scroll-padding-top: var(--voy-header-height, 44px);
   scroll-snap-type: y mandatory;
   scroll-behavior: smooth;
   background: $cl-bg;
@@ -89,7 +90,7 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
 // ─── Nav ─────────────────────────────────────────────
 .cl-nav {
   position: fixed;
-  inset: 0 0 auto;
+  inset: var(--voy-header-height, 44px) 0 auto;
   z-index: 100;
   transition: background 0.3s, border-color 0.3s;
   border-bottom: 1px solid transparent;
@@ -155,7 +156,7 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
 // 전체 메뉴 패널
 .cl-menu {
   position: fixed;
-  inset: 60px 0 0;
+  inset: calc(var(--voy-header-height, 44px) + 60px) 0 0;
   z-index: 99;
   color: $cl-text;
   background: rgba(5, 6, 10, 0.6);
@@ -1065,7 +1066,7 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html.cl-snap-root { scroll-behavior: auto; }
+  html.cl-snap-root .q-layout-container > .scroll { scroll-behavior: auto; }
 
   .cl-page *,
   .cl-page *::before,
@@ -1576,4 +1577,11 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
 @media (max-width: 560px) {
   .page-sub__plans,
   .page-sub__features { grid-template-columns: 1fr; }
+}
+
+@media (min-width: 1024px) {
+  .with-sidebar .cl-nav,
+  .with-sidebar .cl-menu {
+    left: var(--voy-sidebar-width, 260px);
+  }
 }
