@@ -3,6 +3,7 @@ import workschdRoutes from '@/modules/workschd/router/routes';
 import aviationRoutes from '@/modules/aviation/router/routes';
 import aiprRoutes from '@/modules/aipr/router/routes';
 import visionRoutes from '@/modules/vision/router/routes';
+import shopRoutes from '@/modules/shop/router/routes';
 
 // ─── Common Routes ───────────────────────────────────────────────
 const commonRoutes: RouteRecordRaw[] = [
@@ -55,6 +56,7 @@ const errorRoutes: RouteRecordRaw[] = [
 // ─── Assemble All Routes ─────────────────────────────────────────
 export const routes: RouteRecordRaw[] = [
     ...commonRoutes,
+    ...shopRoutes,
     ...authRoutes,
     ...aviationRoutes,
     ...workschdRoutes,

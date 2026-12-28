@@ -1,0 +1,56 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../node_modules/@prisma/client-shop"
+}
+
+datasource db {
+  provider     = "mysql"
+  url          = env("DATABASE_URL")
+  relationMode = "prisma"
+}
+
+/// 3D 설계 파일 + 조립 키트 상품 (db/migration/V12). 텍스트는 locale 별 JSON ({ ko, en, ja })
+model ShopProduct {
+  id          Int           @id @default(autoincrement())
+  slug        String        @unique(map: "uk_shop_product_slug") @db.VarChar(100)
+  /// DRAFT / PUBLISHED / ARCHIVED
+  status      String        @default("DRAFT") @db.VarChar(12)
+  name        Json
+  summary     Json?
+  description Json?
+  /// string[] — 이미지 URL
+  images      Json?
+  /// [{ key, value }]
+  specs       Json?
+  /// 안내용 부품 목록 [{ name, qty, spec }]. 재고는 variant 단위로만 관리한다.
+  bom         Json?
+  /// 표시용 파일 정보 [{ name, format, version, license }] — 실제 파일/다운로드는 결제 단계에서 추가
+  files       Json?
+  sortOrder   Int           @default(0) @map("sort_order")
+  createdAt   DateTime      @default(now()) @map("created_at")
+  updatedAt   DateTime      @default(now()) @updatedAt @map("updated_at")
+  variants    ShopVariant[]
+
+  @@index([status, sortOrder], map: "idx_shop_product_status")
+  @@map("shop_product")
+}
+
+model ShopVariant {
+  id        Int         @id @default(autoincrement())
+  productId Int         @map("product_id")
+  sku       String      @unique(map: "uk_shop_variant_sku") @db.VarChar(64)
+  /// FILE=설계 파일만 / KIT=파일 + 부품 키트
+  kind      String      @db.VarChar(10)
+  name      Json
+  /// { USD: 4900, KRW: 65000 } — 최소 통화 단위 정수
+  prices    Json
+  /// KIT 만 사용. null = 재고 관리 안 함(FILE)
+  stock     Int?
+  weightG   Int?        @map("weight_g")
+  active    Boolean     @default(true)
+  sortOrder Int         @default(0) @map("sort_order")
+  product   ShopProduct @relation(fields: [productId], references: [id])
+
+  @@index([productId], map: "idx_shop_variant_product")
+  @@map("shop_variant")
+}

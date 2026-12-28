@@ -1,0 +1,45 @@
+// 3D 상점 (공개 상품 페이지). BEM, scoped 사용 금지
+.shop {
+  &__container { max-width: 1100px; margin: 0 auto; padding: 32px 16px 64px; position: relative; }
+  &__back { display: inline-block; margin-bottom: 16px; color: inherit; opacity: 0.7; }
+  &__title { font-size: 2rem; font-weight: 700; margin: 0 0 8px; }
+  &__lead { margin: 0 0 24px; opacity: 0.75; }
+  &__empty { padding: 48px 0; text-align: center; opacity: 0.7; }
+  &__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+}
+
+.shop-card {
+  display: block; color: inherit; text-decoration: none; border: 1px solid rgba(128, 128, 128, 0.3); border-radius: 12px; overflow: hidden;
+  &:hover, &:focus-visible { border-color: var(--q-primary); }
+  &__image { aspect-ratio: 4 / 3; background: rgba(128, 128, 128, 0.12); img { width: 100%; height: 100%; object-fit: cover; display: block; } }
+  &__body { padding: 16px; }
+  &__name { font-size: 1.1rem; margin: 0 0 4px; }
+  &__summary { margin: 0 0 8px; opacity: 0.75; }
+  &__price { margin: 0; font-weight: 600; }
+}
+
+.shop-product {
+  display: grid; grid-template-columns: 1fr; gap: 32px;
+  @media (min-width: 900px) { grid-template-columns: 1.2fr 1fr; }
+  &__hero { aspect-ratio: 4 / 3; background: rgba(128, 128, 128, 0.12); border-radius: 12px; overflow: hidden; img { width: 100%; height: 100%; object-fit: contain; display: block; } }
+  &__thumbs { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  &__thumb { width: 72px; height: 56px; padding: 0; border: 2px solid transparent; border-radius: 8px; overflow: hidden; background: none; cursor: pointer;
+    img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    &--active { border-color: var(--q-primary); } }
+  &__price { font-size: 1.75rem; font-weight: 700; margin: 0 0 16px; }
+  &__variants { margin-bottom: 8px; }
+  &__variant-label { margin-right: 8px; }
+  &__variant-price { opacity: 0.7; }
+  &__stock { margin: 8px 0 16px; &--out { color: var(--q-negative); } }
+  &__buy { width: 100%; }
+}
+
+.shop-section {
+  margin-top: 40px;
+  &__title { font-size: 1.25rem; margin: 0 0 12px; }
+  &__text { white-space: pre-line; line-height: 1.7; }
+}
+
+.shop-specs { display: grid; grid-template-columns: max-content 1fr; gap: 6px 24px; margin: 0; dt { font-weight: 600; } dd { margin: 0; } }
+.shop-table { width: 100%; border-collapse: collapse; th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid rgba(128, 128, 128, 0.25); } }
+.shop-admin__variant { border-top: 1px solid rgba(128, 128, 128, 0.25); }

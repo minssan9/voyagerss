@@ -119,5 +119,33 @@
       "invalidJson": "Content must be a JSON object",
       "tooLarge": "Content is too large"
     }
+  },
+  "shop": {
+    "notFound": "Product not found",
+    "invalid": {
+      "body": "Invalid request",
+      "slug": "Slug must be lowercase letters, digits and hyphens",
+      "status": "Invalid status",
+      "name": "English name is required",
+      "summary": "Invalid summary",
+      "description": "Invalid description",
+      "images": "Images must be https:// or / URLs",
+      "specs": "Invalid specs",
+      "bom": "Invalid parts list",
+      "files": "Invalid files",
+      "sortOrder": "Invalid sort order",
+      "variants": "Variants are required",
+      "variant": "Invalid variant",
+      "sku": "SKU is invalid or duplicated",
+      "kind": "Variant kind must be FILE or KIT",
+      "prices": "Prices must be positive integers in minor units, keyed by currency code",
+      "stock": "Stock must be 0 or more",
+      "weight": "Invalid weight",
+      "variantId": "Invalid variant id",
+      "variantName": "English variant name is required",
+      "noVariant": "A published product needs an active variant",
+      "slugTaken": "Slug already in use",
+      "skuTaken": "SKU already in use"
+    }
   }
 }

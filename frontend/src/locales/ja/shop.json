@@ -1,0 +1,64 @@
+{
+  "shop": {
+    "meta": {
+      "title": "3Dモデル＆組立キット",
+      "description": "3D設計ファイルと組立に必要な部品キット"
+    },
+    "error": "処理できませんでした。しばらくしてからもう一度お試しください。",
+    "list": {
+      "title": "3Dモデル＆組立キット",
+      "lead": "設計ファイルと部品キットをまとめて入手し、自分で組み立てましょう。",
+      "empty": "準備中の商品はありません。",
+      "from": "{price}から"
+    },
+    "product": {
+      "back": "すべての商品",
+      "notFound": "商品が見つかりません。",
+      "image": "画像 {n}",
+      "soldOut": "在庫切れ",
+      "inStock": "在庫 {n} 点",
+      "buySoon": "決済は準備中です",
+      "description": "詳細",
+      "specs": "仕様",
+      "bom": "部品リスト",
+      "part": "部品",
+      "qty": "数量",
+      "spec": "規格",
+      "files": "同梱ファイル",
+      "file": "ファイル",
+      "format": "形式",
+      "version": "バージョン",
+      "license": "ライセンス"
+    },
+    "admin": {
+      "title": "3Dショップ商品",
+      "new": "商品を追加",
+      "edit": "商品を編集",
+      "back": "一覧",
+      "save": "保存",
+      "saved": "保存しました",
+      "slugHint": "英小文字・数字・ハイフン",
+      "sortOrder": "並び順",
+      "name": "商品名",
+      "summary": "概要",
+      "description": "説明",
+      "images": "画像URL",
+      "imagesHint": "1行に1つ。https:// または / で始める",
+      "specs": "仕様",
+      "bom": "部品リスト",
+      "files": "同梱ファイル",
+      "variants": "構成",
+      "addVariant": "構成を追加",
+      "kind": "種類",
+      "active": "販売中",
+      "stock": "在庫",
+      "weight": "重量(g)",
+      "noVariants": "構成がありません。販売するには1つ以上追加してください。",
+      "col": {
+        "name": "商品名",
+        "status": "状態",
+        "variants": "構成 (SKU 価格・在庫)"
+      }
+    }
+  }
+}
