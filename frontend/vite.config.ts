@@ -80,7 +80,6 @@ export default defineConfig(({ mode }) => {
         resolvers: []
       }),
       visualizer({
-        open: true, // Automatically open the browser with the report
         filename: 'dist/bundle-analyzer-report.html', // Output file name
         gzipSize: true, // Show gzip size
         brotliSize: true, // Show brotli size
