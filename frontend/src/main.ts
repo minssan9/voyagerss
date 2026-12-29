@@ -13,10 +13,12 @@ import { i18n, loadLanaguageAsync } from "@/locales/i18n";
 // import { app as firebaseApp } from './firebase/config'  // Import Firebase
 
 import { STORAGE_KEY_DARK } from '@/composables/useDarkMode'
+import { initTextSize } from '@/composables/useTextSize'
 const savedDark = localStorage.getItem(STORAGE_KEY_DARK);
 // Resolve initial dark mode: saved pref > system preference
 const prefersDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
 const initialDark = savedDark !== null ? savedDark === 'true' : prefersDark;
+initTextSize()
 
 import { useAppConfigStore } from '@/stores/common/store_app_config'
 import { registerSW } from 'virtual:pwa-register'

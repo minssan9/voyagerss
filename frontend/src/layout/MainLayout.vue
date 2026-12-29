@@ -24,8 +24,7 @@
       </q-page-container>
       <WorkerBottomNav v-if="userStore.isWorker" />
       <AdminBottomNav v-if="showMobileAdminTabbar" />
-      <FeedbackFloatingButton v-if="$q.screen.gt.sm && userStore.user.accountId" />
-      <Footer v-if="!hideMobileAdminFooter" />
+      <Footer v-if="!hideMobileAdminFooter && !userStore.isWorker" />
     </q-layout>
   </div>
 </template>
@@ -39,7 +38,6 @@ import RightDrawer from './components/RightDrawer.vue'
 import Footer from './components/Footer.vue'
 import WorkerBottomNav from './components/WorkerBottomNav.vue'
 import AdminBottomNav from './components/AdminBottomNav.vue'
-import FeedbackFloatingButton from '@/components/feedback/FeedbackFloatingButton.vue'
 import { useLayoutStore } from '@/stores/common/store_layout'
 import { useUserStore } from '@/stores/common/store_user'
 import { useTeamStore } from '@/modules/workschd/store/store_team'

@@ -1,8 +1,29 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue';
-import api from '../api/api-aipr';
+import axios from 'axios';
+import Cookies from 'js-cookie';
+import { useUserStore } from '@/stores/common/store_user';
+import aiprApi from '../api/api-aipr';
 import { useQuasar } from 'quasar';
 import { useI18n } from 'vue-i18n';
+
+const props = defineProps<{ platform?: boolean }>();
+const userStore = useUserStore();
+const platformApi = axios.create({
+  baseURL: '/api/aipr',
+  timeout: 30000,
+  headers: { 'Content-Type': 'application/json' },
+});
+platformApi.interceptors.request.use((config) => {
+  const token = userStore.accessToken ?? Cookies.get('accessToken');
+  if (token) config.headers.Authorization = `Bearer ${String(token).replace(/^Bearer\s+/, '')}`;
+  return config;
+});
+platformApi.interceptors.response.use(
+  (response) => response.data,
+  (error) => Promise.reject(new Error(error.response?.data?.message || 'Error occurred')),
+);
+const api = props.platform ? platformApi : aiprApi;
 
 const $q = useQuasar();
 const { t } = useI18n();
@@ -52,17 +73,26 @@ async function addProvider() {
   }
 }
 
+const testResults = ref<Record<number, { ok: boolean; message: string }>>({});
+
 async function testProvider(id: number) {
+  if (isTesting.value[id]) return;
   isTesting.value[id] = true;
   try {
     const result = await api.post<{ ok: boolean; login: string; name: string }>(`/admin/providers/${id}/test`, {});
-    $q.notify({ type: 'positive', message: t('aipr.providers.notify.testSuccess', { login: result.login, name: result.name }), position: 'top-right' });
+    testResults.value[id] = { ok: true, message: t('aipr.providers.notify.testSuccess', { login: result.login, name: result.name }) };
   } catch (err: any) {
-    $q.notify({ type: 'negative', message: err.message || t('aipr.providers.notify.testFailed'), position: 'top-right' });
+    testResults.value[id] = { ok: false, message: err.message || t('aipr.providers.notify.testFailed') };
   } finally {
     isTesting.value[id] = false;
   }
 }
+
+async function testAll() {
+  await Promise.all(providers.value.map((provider) => testProvider(provider.id)));
+}
+
+defineExpose({ testAll });
 
 async function deleteProvider(id: number) {
   $q.dialog({
@@ -86,8 +116,8 @@ onMounted(fetchProviders);
 
 <template>
   <div class="q-pa-md">
-    <div class="row items-center justify-between q-mb-md">
-      <div>
+    <div class="row items-center q-mb-md" :class="platform ? 'justify-end' : 'justify-between'">
+      <div v-if="!platform">
         <h1 class="text-h5 text-weight-bold q-my-none">{{ t('aipr.providers.title') }}</h1>
         <p class="text-caption text-grey-7 q-my-none">{{ t('aipr.providers.subtitle') }}</p>
       </div>
@@ -109,6 +139,9 @@ onMounted(fetchProviders);
           <q-item-label class="text-weight-bold">{{ p.displayName }}</q-item-label>
           <q-item-label caption>{{ p.baseUrl }}</q-item-label>
           <q-item-label caption class="text-grey-6 font-mono">{{ t('aipr.providers.tokenPrefix') }} {{ p.token }}</q-item-label>
+          <q-item-label v-if="testResults[p.id]" caption :class="testResults[p.id].ok ? 'text-positive' : 'text-negative'" role="status">
+            {{ testResults[p.id].message }}
+          </q-item-label>
         </q-item-section>
         <q-item-section side>
           <div class="row q-gutter-xs items-center">
@@ -117,12 +150,11 @@ onMounted(fetchProviders);
           </div>
           <div class="row q-gutter-xs q-mt-sm justify-end">
             <q-btn
-              flat dense size="sm" icon="wifi_tethering" color="positive"
+              flat dense no-caps size="sm" icon="wifi_tethering" color="positive"
+              :label="t('aipr.providers.testConnection')"
               :loading="isTesting[p.id]"
               @click="testProvider(p.id)"
-            >
-              <q-tooltip>{{ t('aipr.providers.testConnection') }}</q-tooltip>
-            </q-btn>
+            />
             <q-btn flat dense size="sm" icon="delete" color="negative" @click="deleteProvider(p.id)">
               <q-tooltip>{{ t('aipr.common.delete') }}</q-tooltip>
             </q-btn>

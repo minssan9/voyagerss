@@ -40,6 +40,44 @@ export class ModuleSubscriptionService {
     return this.listForUser(userId);
   }
 
+  async listAllUsers(search?: string) {
+    const q = search?.trim();
+    const users = await this.identity.user.findMany({
+      where: q
+        ? {
+            OR: [
+              { email: { contains: q } },
+              { displayName: { contains: q } },
+            ],
+          }
+        : undefined,
+      select: {
+        id: true,
+        email: true,
+        displayName: true,
+        status: true,
+      },
+      orderBy: [{ displayName: 'asc' }, { email: 'asc' }, { id: 'asc' }],
+    });
+    const links = await this.identity.moduleLink.findMany({
+      where: { userId: { in: users.map((user) => user.id) } },
+      select: { userId: true, module: true },
+    });
+    const modulesByUser = new Map<string, string[]>();
+    for (const link of links) {
+      const list = modulesByUser.get(link.userId) ?? [];
+      list.push(link.module);
+      modulesByUser.set(link.userId, list);
+    }
+    return users.map((user) => ({
+      userId: user.id,
+      email: user.email,
+      displayName: user.displayName,
+      status: user.status,
+      modules: [...new Set(modulesByUser.get(user.id) ?? [])].sort(),
+    }));
+  }
+
   async findUserIdByEmail(email: string): Promise<string | null> {
     const user = await this.identity.user.findFirst({
       where: { email: email.trim().toLowerCase() },

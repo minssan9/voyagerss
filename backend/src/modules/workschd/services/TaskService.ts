@@ -2,8 +2,28 @@ import { HttpStatus, Injectable } from '@nestjs/common';
 import { I18nHttpException } from '../../common/i18n-http.exception';
 import { Task, TaskEmployee } from '@prisma/client-workschd';
 import { workschdPrisma as prisma } from '../../../config/prisma';
+import { AuthUser } from '../decorators/user.decorator';
+import { kstAgendaWindow, taskOverlapsRange } from '../utils/kst-agenda-window';
+import { assertValidTaskPeriod } from '../utils/task-period';
 import { NotificationService } from './NotificationService';
 import { logWorkschdAudit } from '../utils/audit-logger';
+import { canManageTask } from '../utils/task-access';
+import { redactTaskEmployeeContacts, viewerCanManageTask } from '../utils/task-contact-privacy';
+
+export type AgendaTask = Task & {
+    shop: { id: number; name: string; address: string | null; district: string | null };
+    team: { id: number; name: string };
+    canManage: boolean;
+    taskEmployees: Array<{
+        id: number;
+        accountId: number;
+        status: string;
+        appliedAt: Date | null;
+        joinedAt: Date | null;
+        leftAt: Date | null;
+        account: { username: string; phone: string | null };
+    }>;
+};
 
 @Injectable()
 export class TaskService {
@@ -17,6 +37,10 @@ export class TaskService {
      * 장례식 생성 (알림 발송 포함)
      */
     async createTask(data: any, createdByAccountId: number): Promise<Task> {
+        const startDateTime = new Date(data.startDateTime);
+        const endDateTime = new Date(data.endDateTime);
+        assertValidTaskPeriod(startDateTime, endDateTime);
+
         const task = await prisma.$transaction(async (tx) => {
             const newTask = await tx.task.create({
                 data: {
@@ -24,8 +48,8 @@ export class TaskService {
                     description: data.description,
                     workerCount: data.workerCount,
                     currentWorkerCount: 0,
-                    startDateTime: new Date(data.startDateTime),
-                    endDateTime: new Date(data.endDateTime),
+                    startDateTime,
+                    endDateTime,
                     status: data.status || 'OPEN',
                     teamId: data.teamId,
                     shopId: data.shopId,
@@ -63,14 +87,17 @@ export class TaskService {
         const tasks: Task[] = [];
         await prisma.$transaction(async (tx: any) => {
             for (const data of dataList) {
+                const startDateTime = new Date(data.startDateTime);
+                const endDateTime = new Date(data.endDateTime);
+                assertValidTaskPeriod(startDateTime, endDateTime);
                 const task = await tx.task.create({
                     data: {
                         title: data.title,
                         description: data.description,
                         workerCount: data.workerCount,
                         currentWorkerCount: 0,
-                        startDateTime: new Date(data.startDateTime),
-                        endDateTime: new Date(data.endDateTime),
+                        startDateTime,
+                        endDateTime,
                         status: data.status || 'OPEN',
                         teamId: data.teamId,
                         shopId: data.shopId,
@@ -98,12 +125,12 @@ export class TaskService {
     /**
      * 장례식 상세 조회 (관계 포함)
      */
-    async getTaskById(id: number): Promise<Task | null> {
-        return await prisma.task.findUnique({
+    async getTaskById(id: number, user?: AuthUser) {
+        const task = await prisma.task.findUnique({
             where: { id },
             include: {
                 shop: true,
-                team: true,
+                team: { include: { teamMembers: true } },
                 taskEmployees: {
                     include: {
                         account: {
@@ -118,6 +145,19 @@ export class TaskService {
                 }
             }
         });
+        if (!task || !user) {
+            return task;
+        }
+        const { teamMembers: _members, ...team } = task.team;
+        return {
+            ...task,
+            team,
+            taskEmployees: redactTaskEmployeeContacts(
+                task.taskEmployees,
+                user.accountId,
+                viewerCanManageTask(user, task),
+            ),
+        };
     }
 
     /**
@@ -156,12 +196,15 @@ export class TaskService {
         }
 
         if (params?.startDate || params?.endDate) {
-            where.startDateTime = {};
-            if (params?.startDate) {
-                where.startDateTime.gte = params.startDate;
+            const overlap: Record<string, unknown>[] = [];
+            if (params.endDate) {
+                overlap.push({ startDateTime: { lte: params.endDate } });
             }
-            if (params?.endDate) {
-                where.startDateTime.lte = params.endDate;
+            if (params.startDate) {
+                overlap.push({ endDateTime: { gte: params.startDate } });
+            }
+            if (overlap.length) {
+                where.AND = [...(where.AND ?? []), ...overlap];
             }
         }
 
@@ -207,22 +250,179 @@ export class TaskService {
      * 장례식 수정
      */
     async updateTask(id: number, data: any): Promise<Task> {
-        return await prisma.task.update({
+        const before = await prisma.task.findUnique({
+            where: { id },
+            include: { shop: true, team: true },
+        });
+        if (!before) {
+            throw new I18nHttpException('workschd.task.funeralNotFound', HttpStatus.NOT_FOUND);
+        }
+
+        const mergedStart =
+            data.startDateTime != null ? new Date(data.startDateTime) : before.startDateTime;
+        const mergedEnd = data.endDateTime != null ? new Date(data.endDateTime) : before.endDateTime;
+        if (data.startDateTime != null || data.endDateTime != null) {
+            assertValidTaskPeriod(mergedStart, mergedEnd);
+        }
+
+        const updated = await prisma.task.update({
             where: { id },
             data: {
                 title: data.title,
                 description: data.description,
                 workerCount: data.workerCount,
-                startDateTime: data.startDateTime ? new Date(data.startDateTime) : undefined,
-                endDateTime: data.endDateTime ? new Date(data.endDateTime) : undefined,
+                startDateTime: data.startDateTime != null ? mergedStart : undefined,
+                endDateTime: data.endDateTime != null ? mergedEnd : undefined,
                 status: data.status,
-                shopId: data.shopId
+                shopId: data.shopId,
             },
             include: {
                 shop: true,
-                team: true
-            }
+                team: true,
+            },
         });
+
+        const cancelled = data.status === 'CANCELLED' && before.status !== 'CANCELLED';
+        const startChanged =
+            data.startDateTime != null && mergedStart.getTime() !== before.startDateTime.getTime();
+        const endChanged =
+            data.endDateTime != null && mergedEnd.getTime() !== before.endDateTime.getTime();
+        const shopChanged = data.shopId != null && data.shopId !== before.shopId;
+
+        if (cancelled) {
+            setImmediate(async () => {
+                try {
+                    await this.notificationService.sendTaskCancelledNotification(id);
+                } catch (error) {
+                    console.error('[TaskService] Failed to send task cancelled notification:', error);
+                }
+            });
+        } else if (startChanged || endChanged || shopChanged) {
+            setImmediate(async () => {
+                try {
+                    await this.notificationService.sendTaskUpdatedNotification(id);
+                } catch (error) {
+                    console.error('[TaskService] Failed to send task updated notification:', error);
+                }
+            });
+        }
+
+        return updated;
+    }
+
+    async getAgenda(user: AuthUser): Promise<{ tasks: AgendaTask[] }> {
+        const isAdmin = user.roles.includes('ADMIN') || user.roles.includes('SUPER_ADMIN');
+        const accountId = user.accountId;
+        if (!accountId && !isAdmin) {
+            return { tasks: [] };
+        }
+
+        const { windowStart, windowEnd, todayStart } = kstAgendaWindow();
+
+        let leaderTeamIds: number[] = [];
+        if (accountId) {
+            const leaders = await prisma.teamMember.findMany({
+                where: { accountId, role: 'LEADER' },
+                select: { teamId: true },
+            });
+            leaderTeamIds = leaders.map((row) => row.teamId);
+        }
+
+        const candidateWhere: Record<string, unknown> = {
+            status: { not: 'CANCELLED' },
+            endDateTime: { gte: todayStart },
+        };
+        if (!isAdmin) {
+            const or: Record<string, unknown>[] = [];
+            if (leaderTeamIds.length) {
+                or.push({ teamId: { in: leaderTeamIds } });
+            }
+            if (accountId) {
+                or.push({ createdBy: accountId });
+                or.push({
+                    taskEmployees: {
+                        some: { accountId, status: { in: ['PENDING', 'APPROVED'] } },
+                    },
+                });
+            }
+            if (!or.length) {
+                return { tasks: [] };
+            }
+            candidateWhere.OR = or;
+        }
+
+        const rows = await prisma.task.findMany({
+            where: candidateWhere,
+            include: {
+                shop: true,
+                team: true,
+                taskEmployees: {
+                    include: {
+                        account: { select: { username: true, phone: true } },
+                    },
+                },
+            },
+            orderBy: { startDateTime: 'asc' },
+        });
+
+        const tasks: AgendaTask[] = [];
+        for (const task of rows) {
+            const canManage =
+                isAdmin ||
+                (accountId != null && task.createdBy === accountId) ||
+                (accountId != null && leaderTeamIds.includes(task.teamId));
+
+            const overlapsWindow = taskOverlapsRange(
+                task.startDateTime,
+                task.endDateTime,
+                windowStart,
+                windowEnd,
+            );
+            const hasPending = task.taskEmployees.some((te) => te.status === 'PENDING');
+            const endsTodayOrLater = task.endDateTime.getTime() >= todayStart.getTime();
+            if (!overlapsWindow && !(canManage && endsTodayOrLater && hasPending)) {
+                continue;
+            }
+
+            if (!isAdmin && accountId != null && !canManage) {
+                const participant = task.taskEmployees.some(
+                    (te) =>
+                        te.accountId === accountId &&
+                        (te.status === 'PENDING' || te.status === 'APPROVED'),
+                );
+                if (!participant) {
+                    continue;
+                }
+            }
+
+            let employees = task.taskEmployees;
+            if (!canManage && accountId != null) {
+                employees = task.taskEmployees.filter((te) => te.accountId === accountId);
+            }
+
+            tasks.push({
+                ...task,
+                shop: {
+                    id: task.shop.id,
+                    name: task.shop.name,
+                    address: task.shop.address,
+                    district: task.shop.district,
+                },
+                team: { id: task.team.id, name: task.team.name },
+                canManage,
+                taskEmployees: employees.map((te) => ({
+                    id: te.id,
+                    accountId: te.accountId,
+                    status: te.status,
+                    appliedAt: te.appliedAt,
+                    joinedAt: te.joinedAt,
+                    leftAt: te.leftAt,
+                    account: { username: te.account.username, phone: te.account.phone },
+                })),
+            });
+        }
+
+        return { tasks };
     }
 
     /**
@@ -312,7 +512,22 @@ export class TaskService {
     /**
      * 참여 신청 승인 (인원 마감 체크 포함)
      */
-    async approveJoinRequest(requestId: number): Promise<TaskEmployee> {
+    async approveJoinRequest(requestId: number, user: AuthUser): Promise<TaskEmployee> {
+        const pendingPreview = await prisma.taskEmployee.findUnique({ where: { id: requestId } });
+        if (!pendingPreview) {
+            throw new I18nHttpException('workschd.task.joinNotFound', HttpStatus.NOT_FOUND);
+        }
+        const taskForAccess = await prisma.task.findUnique({
+            where: { id: pendingPreview.taskId },
+            include: { team: { include: { teamMembers: true } } },
+        });
+        if (!taskForAccess) {
+            throw new I18nHttpException('workschd.task.funeralNotFound', HttpStatus.NOT_FOUND);
+        }
+        if (!canManageTask(user, taskForAccess, taskForAccess.team.teamMembers)) {
+            throw new I18nHttpException('workschd.task.forbidden', HttpStatus.FORBIDDEN);
+        }
+
         return await prisma.$transaction(async (tx) => {
             const pending = await tx.taskEmployee.findUnique({
                 where: { id: requestId },
@@ -389,7 +604,22 @@ export class TaskService {
     /**
      * 참여 신청 거절
      */
-    async rejectJoinRequest(requestId: number): Promise<TaskEmployee> {
+    async rejectJoinRequest(requestId: number, user: AuthUser): Promise<TaskEmployee> {
+        const pending = await prisma.taskEmployee.findUnique({ where: { id: requestId } });
+        if (!pending) {
+            throw new I18nHttpException('workschd.task.joinNotFound', HttpStatus.NOT_FOUND);
+        }
+        const taskForAccess = await prisma.task.findUnique({
+            where: { id: pending.taskId },
+            include: { team: { include: { teamMembers: true } } },
+        });
+        if (!taskForAccess) {
+            throw new I18nHttpException('workschd.task.funeralNotFound', HttpStatus.NOT_FOUND);
+        }
+        if (!canManageTask(user, taskForAccess, taskForAccess.team.teamMembers)) {
+            throw new I18nHttpException('workschd.task.forbidden', HttpStatus.FORBIDDEN);
+        }
+
         const taskEmployee = await prisma.taskEmployee.update({
             where: { id: requestId },
             data: { status: 'REJECTED' }
@@ -438,8 +668,15 @@ export class TaskService {
     /**
      * 참여자 목록 조회
      */
-    async getTaskEmployees(taskId: number): Promise<TaskEmployee[]> {
-        return await prisma.taskEmployee.findMany({
+    async getTaskEmployees(taskId: number, user?: AuthUser): Promise<TaskEmployee[]> {
+        const task = await prisma.task.findUnique({
+            where: { id: taskId },
+            include: { team: { include: { teamMembers: true } } },
+        });
+        if (!task) {
+            throw new I18nHttpException('workschd.task.funeralNotFound', HttpStatus.NOT_FOUND);
+        }
+        const rows = await prisma.taskEmployee.findMany({
             where: { taskId },
             include: {
                 account: {
@@ -453,6 +690,11 @@ export class TaskService {
             },
             orderBy: { appliedAt: 'asc' }
         });
+        if (!user) {
+            return rows;
+        }
+        const canManage = viewerCanManageTask(user, task);
+        return redactTaskEmployeeContacts(rows, user.accountId, canManage);
     }
 
     /**
@@ -568,12 +810,7 @@ export class TaskService {
             throw new I18nHttpException('workschd.task.funeralNotFound', HttpStatus.NOT_FOUND);
         }
 
-        const isAdmin = userRoles.includes('ADMIN') || userRoles.includes('SUPER_ADMIN') || userRoles.includes('MANAGER') || userRoles.includes('TEAM_LEADER');
-        const isTeamLeader = task.team.teamMembers.some(
-            (member) => member.accountId === accountId && member.role === 'LEADER',
-        );
-
-        if (!isAdmin && !isTeamLeader) {
+        if (!canManageTask({ accountId, email: '', roles: userRoles }, task, task.team.teamMembers)) {
             throw new I18nHttpException('workschd.task.completeLeadersOnly', HttpStatus.FORBIDDEN);
         }
 
@@ -588,8 +825,14 @@ export class TaskService {
     }
 
     async assignEmployee(taskId: number, accountId: number, actorAccountId: number, userRoles: string[]): Promise<TaskEmployee> {
-        const canManage = userRoles.some((role) => ['ADMIN', 'SUPER_ADMIN', 'TEAM_LEADER', 'MANAGER'].includes(role));
-        if (!canManage) {
+        const taskAccess = await prisma.task.findUnique({
+            where: { id: taskId },
+            include: { team: { include: { teamMembers: true } } },
+        });
+        if (!taskAccess) {
+            throw new I18nHttpException('workschd.task.funeralNotFound', HttpStatus.NOT_FOUND);
+        }
+        if (!canManageTask({ accountId: actorAccountId, email: '', roles: userRoles }, taskAccess, taskAccess.team.teamMembers)) {
             throw new I18nHttpException('workschd.task.forbidden', HttpStatus.FORBIDDEN);
         }
 

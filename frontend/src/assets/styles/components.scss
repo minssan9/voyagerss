@@ -550,6 +550,21 @@
 }
 
 // 3. Floating Chat Button
+.feedback-floating-btn-host--floating {
+  position: fixed;
+  z-index: 2000;
+  touch-action: none;
+  cursor: grab;
+}
+
+.feedback-floating-btn-host--floating:active {
+  cursor: grabbing;
+}
+
+.feedback-floating-btn {
+  z-index: 2000;
+}
+
 .btn-floating {
     position: fixed;
     bottom: $spacing-xl;

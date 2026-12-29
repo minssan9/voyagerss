@@ -101,7 +101,15 @@
       v-model="isDialogOpen"
       :member="selectedMember"
       @update:modelValue="val => { isDialogOpen = val; if (!val) selectedMember = null }"
-    />
+    >
+      <q-toggle
+        v-if="canSetManager"
+        :model-value="Boolean(selectedMember.isManager)"
+        :label="t('team.member.manager')"
+        :disable="saving"
+        @update:model-value="setManager"
+      />
+    </MemberDialog>
   </div>
 </template>
 
@@ -109,23 +117,31 @@
 import { computed, ref } from 'vue'
 import { useQuasar, date } from 'quasar'
 import { useI18n } from 'vue-i18n'
+import apiTeam from '@/modules/workschd/api/api-team'
+import { useUserStore } from '@/stores/common/store_user'
 import Pagination from '@/components/common/Pagination.vue'
 import MemberDialog from '@/components/dialog/MemberDialog.vue'
 
 interface NormalizedMember {
   id: number
+  accountId: number
   name: string
   email: string
   role: string
   team: string
   joinedAt: string
   status: string
+  isManager: boolean
   avatarUrl?: string
 }
 
 const $q = useQuasar()
 const { t } = useI18n()
-
+const userStore = useUserStore()
+const saving = ref(false)
+const canSetManager = computed(() =>
+  Boolean(userStore.rbacProfile?.isSuperAdmin || userStore.user.accountRoles?.some((r) => r.roleType === 'ADMIN')),
+)
 const props = defineProps<{
   teamId: number
   teamName?: string
@@ -135,9 +151,10 @@ const props = defineProps<{
   loading?: boolean
 }>()
 
-defineEmits<{
+const emit = defineEmits<{
   (e: 'grid-ready'): void
   (e: 'page-change', pageRequest: { page: number; size: number }): void
+  (e: 'changed'): void
 }>()
 
 const searchQuery = ref('')
@@ -147,12 +164,14 @@ const selectedMember = ref<NormalizedMember | null>(null)
 const normalizedMembers = computed<NormalizedMember[]>(() =>
   (props.members || []).map((m) => ({
     id: m.id ?? m.accountId,
+    accountId: m.accountId ?? m.id,
     name: m.username || m.name || `#${m.accountId ?? m.id}`,
     email: m.email || '',
     role: m.role || 'MEMBER',
     team: props.teamName || `#${props.teamId}`,
     joinedAt: m.joinedAt || m.joinDate ? date.formatDate(m.joinedAt || m.joinDate, 'YYYY-MM-DD') : '-',
     status: (m.status || 'active').toLowerCase(),
+    isManager: Boolean(m.isManager),
     avatarUrl: m.profileImageUrl || m.avatarUrl
   }))
 )
@@ -177,5 +196,20 @@ const memberColumns = computed(() => [
 function openMemberDialog(member: NormalizedMember) {
   selectedMember.value = member
   isDialogOpen.value = true
+}
+
+async function setManager(enabled: boolean) {
+  if (!selectedMember.value) return
+  saving.value = true
+  try {
+    await apiTeam.setManager(props.teamId, selectedMember.value.accountId, enabled)
+    selectedMember.value = { ...selectedMember.value, isManager: enabled }
+    emit('changed')
+    $q.notify({ type: 'positive', message: t('team.member.managerSaved') })
+  } catch (err: any) {
+    $q.notify({ type: 'negative', message: err?.response?.data?.message || t('team.member.managerFailed') })
+  } finally {
+    saving.value = false
+  }
 }
 </script>

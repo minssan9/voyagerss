@@ -6,6 +6,7 @@
     "adminRecords": "モジュールデータ",
     "userPermissions": "ユーザー別モジュール権限",
     "systemConfig": "システム設定",
+    "integrations": "外部連携",
     "workschdSettings": "勤務設定",
     "shopManage": "勤務地管理",
     "aviationSettings": "航空設定",
@@ -15,6 +16,7 @@
     "billing": "お支払い管理",
     "paymentsAdmin": "コンサルティング決済",
     "contentAdmin": "コンサルティングサイト文言",
-    "help": "ヘルプ"
+    "help": "ヘルプ",
+    "settlement": "週次精算"
   }
 }

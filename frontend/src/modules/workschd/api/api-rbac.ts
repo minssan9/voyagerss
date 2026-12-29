@@ -24,6 +24,15 @@ export interface RbacPermission {
   updatedAt: string;
 }
 
+export interface RbacSubjectDisplay {
+  subjectId: string;
+  identityUserId: string | null;
+  displayName: string | null;
+  email: string | null;
+  label: string;
+  missing: boolean;
+}
+
 export interface RbacSubjectRole {
   id: number;
   module: string;
@@ -31,6 +40,15 @@ export interface RbacSubjectRole {
   roleId: number;
   role: RbacRole;
   createdAt: string;
+  subjectDisplay?: RbacSubjectDisplay | null;
+}
+
+export interface AdminIdentityUserRow {
+  userId: string;
+  email: string | null;
+  displayName: string | null;
+  status: string;
+  modules: string[];
 }
 
 export interface DeclaredPermission extends RbacPermission {
@@ -117,8 +135,11 @@ const apiRbac = {
   },
 
   // Subject-Role assignments
-  listSubjectRoles(params?: { module?: string; subjectId?: string }): Promise<AxiosResponse<{ data: RbacSubjectRole[] }>> {
+  listSubjectRoles(params?: { module?: string; subjectId?: string; search?: string }): Promise<AxiosResponse<{ data: RbacSubjectRole[] }>> {
     return service.get('/rbac/subjects', { params });
+  },
+  listAdminUsers(q?: string): Promise<AxiosResponse<{ result: string; data: AdminIdentityUserRow[] }>> {
+    return service.get('/rbac/user-permissions/users', { params: q ? { q } : undefined });
   },
   getSubjectRoles(module: string, subjectId: string): Promise<AxiosResponse<{ data: RbacSubjectRole[] }>> {
     return service.get(`/rbac/subjects/${module}/${subjectId}/roles`);

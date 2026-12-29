@@ -86,6 +86,10 @@ const apiTeam = {
     return service.get(`/workschd/team/${teamId}/members`, { params });
   },
 
+  setManager: (teamId: number, accountId: number, enabled: boolean): Promise<AxiosResponse> => {
+    return service.put(`/workschd/team/${teamId}/members/${accountId}/manager`, { enabled });
+  },
+
   // TeamManage APIs
   getTeams: (params: TeamDTO = { page: DEFAULT_PAGE_DTO.page, size: DEFAULT_PAGE_DTO.size }): Promise<AxiosResponse<PageResponseDTO<TeamDTO>>> => {
     // Create query parameters in the format expected by Spring

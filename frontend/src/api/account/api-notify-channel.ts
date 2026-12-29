@@ -1,6 +1,6 @@
 import service from '@/api/common/axios-voyagerss.js'
 
-export type NotifyChannelName = 'EMAIL' | 'SLACK' | 'TELEGRAM'
+export type NotifyChannelName = 'EMAIL' | 'SLACK' | 'TELEGRAM' | 'WORKSCHD'
 
 export interface NotifyChannelView {
   channel: NotifyChannelName
@@ -33,7 +33,20 @@ export async function testNotifyChannel(channel: NotifyChannelName): Promise<{ o
   return res.data
 }
 
-export async function startTelegramLink(): Promise<{ url: string; expiresAt: string }> {
-  const res = await service.post('/notify/telegram/link')
+export async function getPushPublicKey(): Promise<{ publicKey: string | null }> {
+  const res = await service.get('/notify/push/public-key')
+  return res.data
+}
+
+export async function subscribePush(subscription: PushSubscriptionJSON): Promise<void> {
+  await service.post('/notify/push/subscribe', { subscription })
+}
+
+export async function unsubscribePush(endpoint: string): Promise<void> {
+  await service.delete('/notify/push/subscribe', { data: { endpoint } })
+}
+
+export async function startTelegramLink(channel?: NotifyChannelName): Promise<{ url: string; expiresAt: string }> {
+  const res = await service.post('/notify/telegram/link', channel ? { channel } : {})
   return res.data
 }

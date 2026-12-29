@@ -130,7 +130,7 @@
   border-radius: 16px;
   width: 100%;
   max-width: 540px;
-  max-height: 90vh;
+  max-height: calc(90vh / var(--voy-text-zoom, 1));
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -149,7 +149,7 @@
   width: 100%;
   max-width: 1000px;
   height: 100%;
-  max-height: 90vh;
+  max-height: calc(90vh / var(--voy-text-zoom, 1));
 }
 
 .approval-dialog {
@@ -159,7 +159,7 @@
 
 @media (min-width: 768px) {
   .task-details-dialog {
-    max-height: 80vh;
+    max-height: calc(80vh / var(--voy-text-zoom, 1));
     height: auto;
   }
 }

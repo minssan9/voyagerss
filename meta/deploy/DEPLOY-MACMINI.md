@@ -129,6 +129,25 @@ mkdir -p /Users/Shared/voyagerss-charts && touch /Users/Shared/voyagerss-charts/
 docker compose -f meta/deploy/macmini/docker-compose.yml --env-file meta/deploy/macmini/.env up -d --build
 ```
 
+### 프로덕션 DB 직접 연결 (읽기·쓰기 UI만)
+
+Mac mini 스택이 DigitalOcean MySQL 프로덕션을 **직접** 쓸 때는 루트 `.env`의 `DATABASE_URL`을 프로덕션 호스트로 맞추고, **로컬 DB 데이터는 프로덕션으로 복사하지 않습니다.** `docker-compose.yml`은 기본으로 아래를 꺼 둡니다.
+
+| 변수 | Mac mini 기본 | 의미 |
+|---|---|---|
+| `DB_BOOTSTRAP_ENABLED` | `false` | 시작 시 SQL 마이그레이션·config/AIPR 시드·로컬 시드 안 함 |
+| `BACKGROUND_JOBS_ENABLED` | `false` | 스크래퍼, 1차 데이터 수집, DART 알림, Telegram 폴러, AIPR Bull worker, RBAC sync 미실행 |
+| `CONFIG_CATALOG_ENSURE_ENABLED` | `false` | 관리 화면의 `ensure-catalog`가 빈 `system_config` 행을 만들지 않음 |
+| `CONFIG_RELOAD_INTERVAL_MS` | `60000` | 다른 백엔드가 저장한 `system_config`를 주기적으로 캐시에 반영 |
+
+추가로 부모가 적용할 **루트 `.env` 변경** (실제 파일은 사용자가 백업 후 수정):
+
+- `DATABASE_URL` → 프로덕션 Managed MySQL (호스트·포트·DB명은 `/Users/min/repository/voyagerss/.env.local` 참고)
+- **`CONFIG_ENCRYPTION_KEY` 제거** — 프로덕션은 기본 키로 암호화된 값을 씁니다. 로컬 전용 키가 있으면 DB 비밀값 복호화가 깨집니다.
+- CORS·OAuth: compose가 `ALLOWED_ORIGINS`·`FRONTEND_URL`을 `https://local.voyagerss.com`으로 덮어씁니다 (`process.env` 우선). Google/Kakao 콜백 URL이 DB의 프로덕션 도메인만 허용이면 로그인이 실패할 수 있으므로, 필요 시 루트 `.env`에 `GOOGLE_REDIRECT_URI`·`KAKAO_REDIRECT_URI`를 로컬 콜백 URL로 명시합니다.
+
+프로덕션에 **아직 적용되지 않은** 브랜치 마이그레이션(`V13__updated_at_default_now`, `V14__notify_channel_dart_officer` 등)은 이 스택에서 **실행하지 마세요.** 스키마 충돌(`V13` 번호)은 main/프로덕션 이력과 브랜치 파일을 맞출 때 별도로 정리합니다.
+
 launchd 등록 (부팅/로그인 시 스택 기동 + DDNS 5분 주기):
 
 ```bash

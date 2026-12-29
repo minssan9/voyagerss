@@ -28,9 +28,11 @@
       "checkOutApprovedOnly": "승인된 참여만 체크아웃할 수 있습니다",
       "checkInFirst": "체크인을 먼저 해야 합니다",
       "alreadyCheckedOut": "이미 체크아웃 되었습니다",
-      "completeLeadersOnly": "팀장 또는 관리자만 완료 처리할 수 있습니다"
+      "completeLeadersOnly": "팀장 또는 관리자만 완료 처리할 수 있습니다",
+      "invalidPeriod": "종료 시간은 시작 시간보다 늦어야 합니다"
     },
     "team": {
+      "memberNotFound": "팀원을 찾을 수 없습니다",
       "leadersOnly": "팀장 또는 관리자만 이 작업을 할 수 있습니다",
       "invalidInvite": "유효하지 않은 초대 링크입니다",
       "inviteExpired": "초대 링크가 만료되었습니다",
@@ -50,6 +52,15 @@
     "account": {
       "notFound": "계정을 찾을 수 없습니다",
       "wrongPassword": "현재 비밀번호가 올바르지 않습니다"
+    },
+    "settlement": {
+      "invalidWeek": "주간 정산 주(week) 형식이 올바르지 않습니다",
+      "invalidTime": "출퇴근 시간이 올바르지 않습니다",
+      "futureTime": "미래 시각은 입력할 수 없습니다",
+      "leftBeforeJoin": "퇴근 시간은 출근 시간보다 늦어야 합니다",
+      "rowNotFound": "정산 대상 참여 기록을 찾을 수 없습니다",
+      "notEditable": "정산할 수 없는 참여 상태입니다",
+      "invalidPay": "시급 또는 대상 목록이 올바르지 않습니다"
     },
     "feedback": {
       "pageUrl": "pageUrl은 http:// 또는 https://로 시작해야 합니다",

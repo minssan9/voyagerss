@@ -5,6 +5,7 @@ import { adminController } from './controllers/AdminController';
 import { webhookController, githubHmacMiddleware, gitlabTokenMiddleware } from './controllers/WebhookController';
 import { runsController } from './controllers/RunsController';
 import { aiprAuthMiddleware } from './middleware/auth';
+import { gitProviderAuthMiddleware } from './middleware/provider-auth';
 import { aiprSystemConfigController } from './controllers/AiprSystemConfigController';
 import { gitProviderController } from './controllers/GitProviderController';
 import { repositoriesController } from './controllers/RepositoriesController';
@@ -45,11 +46,11 @@ router.put('/admin/config/:key', aiprAuthMiddleware, aiprSystemConfigController.
 router.delete('/admin/config/:key', aiprAuthMiddleware, aiprSystemConfigController.deleteConfig.bind(aiprSystemConfigController));
 
 // ===== Git Providers =====
-router.get('/admin/providers', aiprAuthMiddleware, gitProviderController.list.bind(gitProviderController));
-router.post('/admin/providers', aiprAuthMiddleware, gitProviderController.create.bind(gitProviderController));
-router.patch('/admin/providers/:id', aiprAuthMiddleware, gitProviderController.update.bind(gitProviderController));
-router.delete('/admin/providers/:id', aiprAuthMiddleware, gitProviderController.remove.bind(gitProviderController));
-router.post('/admin/providers/:id/test', aiprAuthMiddleware, gitProviderController.testConnection.bind(gitProviderController));
+router.get('/admin/providers', gitProviderAuthMiddleware, gitProviderController.list.bind(gitProviderController));
+router.post('/admin/providers', gitProviderAuthMiddleware, gitProviderController.create.bind(gitProviderController));
+router.patch('/admin/providers/:id', gitProviderAuthMiddleware, gitProviderController.update.bind(gitProviderController));
+router.delete('/admin/providers/:id', gitProviderAuthMiddleware, gitProviderController.remove.bind(gitProviderController));
+router.post('/admin/providers/:id/test', gitProviderAuthMiddleware, gitProviderController.testConnection.bind(gitProviderController));
 
 // ===== Repositories =====
 router.get('/admin/providers/:providerId/repos', aiprAuthMiddleware, repositoriesController.list.bind(repositoriesController));

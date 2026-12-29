@@ -144,8 +144,12 @@ export class RbacAdminController {
   // ── Subject-Role assignments ───────────────────────────────────────────
 
   @Get('subjects')
-  async listSubjectRoles(@Query('module') module?: string, @Query('subjectId') subjectId?: string) {
-    return { data: await this.rbacService.listSubjectRoles(module, subjectId) };
+  async listSubjectRoles(
+    @Query('module') module?: string,
+    @Query('subjectId') subjectId?: string,
+    @Query('search') search?: string,
+  ) {
+    return { data: await this.rbacService.listSubjectRoles(module, subjectId, search) };
   }
 
   @Get('subjects/:module/:subjectId/roles')

@@ -1,5 +1,6 @@
 import cron from 'node-cron';
 import { runAllScrapers } from './index';
+import { isBackgroundJobsEnabled } from '../../../config/background-jobs';
 import { configService } from '../../../config/config-service';
 
 let running = false;
@@ -7,6 +8,10 @@ let started = false;
 
 export function startWorkschdScraperScheduler(): void {
   if (started) {
+    return;
+  }
+  if (!isBackgroundJobsEnabled()) {
+    console.log('[WorkschdScraperScheduler] Disabled (BACKGROUND_JOBS_ENABLED=false)');
     return;
   }
 

@@ -1,4 +1,5 @@
 import cron from 'node-cron';
+import { isBackgroundJobsEnabled } from '../../config/background-jobs';
 import { configService } from '../../config/config-service';
 import { runPrimaryDataIngestion } from './ingestion/runner';
 
@@ -7,6 +8,10 @@ let started = false;
 
 export function startPrimaryDataScheduler(): void {
   if (started) return;
+  if (!isBackgroundJobsEnabled()) {
+    console.log('[PrimaryDataScheduler] Disabled (BACKGROUND_JOBS_ENABLED=false)');
+    return;
+  }
 
   const enabled = configService.get('PD_INGESTION_ENABLED', 'false') === 'true';
   if (!enabled) {

@@ -1,0 +1,53 @@
+import { AxiosResponse } from 'axios'
+import service from '@/api/common/axios-voyagerss'
+
+export interface SettlementRow {
+  taskEmployeeId: number
+  accountId: number
+  name: string
+  isLeader: boolean
+  teamId: number
+  teamName: string
+  taskId: number
+  taskTitle: string
+  shopName: string
+  startDateTime: string
+  endDateTime: string
+  joinedAt: string | null
+  leftAt: string | null
+  minutes: number | null
+  hourlyRate: number | null
+  amount: number | null
+  canEditTime: boolean
+}
+
+export interface SettlementResponse {
+  weekStart: string
+  weekEnd: string
+  canEditPay: boolean
+  rows: SettlementRow[]
+}
+
+const fetchSettlement = (week: string): Promise<AxiosResponse<SettlementResponse>> => {
+  return service.get('/workschd/settlement', { params: { week } })
+}
+
+const updateSettlementTime = (
+  taskEmployeeId: number,
+  body: { joinedAt: string; leftAt: string | null },
+): Promise<AxiosResponse<unknown>> => {
+  return service.put(`/workschd/settlement/${taskEmployeeId}/time`, body)
+}
+
+const updateSettlementPay = (body: {
+  taskEmployeeIds: number[]
+  hourlyRate: number
+}): Promise<AxiosResponse<unknown>> => {
+  return service.put('/workschd/settlement/pay', body)
+}
+
+export default {
+  fetchSettlement,
+  updateSettlementTime,
+  updateSettlementPay,
+}

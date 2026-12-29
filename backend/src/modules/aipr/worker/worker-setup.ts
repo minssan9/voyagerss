@@ -1,4 +1,5 @@
 import { Queue, Worker } from 'bullmq';
+import { isBackgroundJobsEnabled } from '../../../config/background-jobs';
 import { planProcessor } from './plan.processor';
 import { buildProcessor } from './build.processor';
 
@@ -14,6 +15,7 @@ let planWorker: Worker | null = null;
 let buildWorker: Worker | null = null;
 
 export function initWorkers() {
+  if (!isBackgroundJobsEnabled()) return;
   if (planWorker || buildWorker) return; // avoid double init
 
   planWorker = new Worker('plan', async (job) => {

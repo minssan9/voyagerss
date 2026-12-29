@@ -24,25 +24,33 @@ export abstract class BaseDbConfigService {
   async initialize(): Promise<void> {
     try {
       const rows = await this.loadRows();
-      this.cache.clear();
+      const next = new Map<string, string>();
       for (const row of rows) {
         try {
           const value = row.isEncrypted ? this.decrypt(row.value) : row.value;
-          this.cache.set(row.key, value);
+          next.set(row.key, value);
         } catch (err) {
           console.warn(`[${this.serviceName}] Failed to decrypt key "${row.key}":`, err);
         }
       }
+      this.cache = next;
       this._initialized = true;
       console.log(`[${this.serviceName}] Initialized with ${this.cache.size} entries from DB`);
     } catch (err) {
-      console.warn(`[${this.serviceName}] DB load failed, falling back to process.env:`, err);
+      console.warn(`[${this.serviceName}] DB load failed, keeping previous cache:`, err);
       this._initialized = true;
     }
   }
 
   async reload(): Promise<void> {
     await this.initialize();
+  }
+
+  startPeriodicReload(intervalMs: number): void {
+    if (intervalMs <= 0) return;
+    setInterval(() => {
+      void this.reload();
+    }, intervalMs);
   }
 
   get(key: string, defaultValue?: string): string | undefined {
@@ -79,6 +87,10 @@ export abstract class BaseDbConfigService {
 
   removeFromCache(key: string): void {
     this.cache.delete(key);
+  }
+
+  hasStoredValue(key: string): boolean {
+    return Boolean(this.cache.get(key));
   }
 
   isInitialized(): boolean {

@@ -9,7 +9,7 @@
       <q-toggle
         v-if="isToggle(item.key)"
         :model-value="values[item.key] === 'true'"
-        :label="item.key"
+        :label="fieldLabel(item)"
         color="primary"
         :data-testid="item.key === 'WORKSCHD_KAKAO_NOTIFICATIONS_ENABLED' ? 'config-kakao-notifications' : undefined"
         @update:model-value="(on) => $emit('update', item.key, on ? 'true' : 'false')"
@@ -17,10 +17,10 @@
       <q-input
         v-else
         :model-value="item.isSecret ? secrets[item.key] ?? '' : values[item.key] ?? ''"
-        :label="item.key"
+        :label="fieldLabel(item)"
         :type="inputType(item)"
         :autogrow="isJson(item.key)"
-        :hint="item.description || undefined"
+        :hint="fieldHint(item)"
         outlined
         dense
         stack-label
@@ -33,14 +33,18 @@
 </template>
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import ApiKeyAcquisitionGuide from '@/modules/workschd/components/admin/ApiKeyAcquisitionGuide.vue'
 import { guideForConfigKey } from '@/modules/workschd/config/api-key-acquisition-guides'
 import type { ConfigCatalogItem } from '@/modules/workschd/api/api-system-config'
 
-defineProps<{
+const { t } = useI18n()
+
+const props = defineProps<{
   items: ConfigCatalogItem[]
   values: Record<string, string>
   secrets: Record<string, string>
+  secretConfigured?: Record<string, boolean>
 }>()
 
 const emit = defineEmits<{
@@ -68,6 +72,18 @@ function inputType(item: ConfigCatalogItem): 'password' | 'textarea' | 'text' {
 
 function hasGuide(key: string): boolean {
   return Boolean(guideForConfigKey(key))
+}
+
+function fieldLabel(item: ConfigCatalogItem): string {
+  return item.description?.trim() || item.key
+}
+
+function fieldHint(item: ConfigCatalogItem): string | undefined {
+  const parts = [item.key]
+  if (item.isSecret && props.secretConfigured?.[item.key] && !String(props.secrets[item.key] ?? '').trim()) {
+    parts.push(t('integrationsAdmin.secretConfigured'))
+  }
+  return parts.join(' · ')
 }
 
 function onInput(item: ConfigCatalogItem, value: string) {

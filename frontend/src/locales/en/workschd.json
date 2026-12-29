@@ -210,6 +210,9 @@
       "COMPLETED": "Completed",
       "CANCELLED": "Cancelled"
     },
+    "validation": {
+      "endAfterStart": "End time must be after start time"
+    },
     "requestStatusLabels": {
       "PENDING": "Pending approval",
       "APPROVED": "Approved",
@@ -304,11 +307,22 @@
       }
     },
     "mobileManage": {
+      "shopsLoadFailed": "Could not load workplaces",
       "pageTitle": "Task management",
       "pageSubtitle": "Register shifts on mobile",
       "addTask": "Add task",
       "empty": "No tasks registered",
-      "noShop": "No location"
+      "noShop": "No location",
+      "editTask": "Edit task",
+      "registerTask": "Register task",
+      "workers": "Workers: {count}",
+      "loadFailed": "Failed to load tasks",
+      "saveSuccess": "Saved",
+      "saveFailed": "Failed to save",
+      "deleteTitle": "Confirm delete",
+      "deleteConfirm": "Delete this task?",
+      "deleteSuccess": "Deleted",
+      "deleteFailed": "Failed to delete"
     }
   },
   "team": {
@@ -398,6 +412,9 @@
       "pageSubtitle": "Manage teams, members, and locations"
     },
     "member": {
+      "manager": "Middle manager (edits times, sends proof)",
+      "managerSaved": "Saved",
+      "managerFailed": "Could not save",
       "info": "Member Information",
       "joinedAt": "Joined",
       "role": "Role",
@@ -606,7 +623,8 @@
       "deceasedPrefix": "Late {name}",
       "missingDeceasedAndHome": "Deceased name and funeral home are required",
       "noMatchingShop": "No matching workplace named \"{name}\" was found for this team",
-      "funeralHomeFallback": "Funeral home"
+      "funeralHomeFallback": "Funeral home",
+      "createTaskFailed": "Failed to register task"
     },
     "noHomes": "No funeral homes registered.",
     "selectHomePrompt": "Select a funeral home from the left.",
@@ -649,6 +667,54 @@
       "APPROVED": "Approved",
       "REJECTED": "Rejected",
       "CANCELLED": "Cancelled"
+    }
+  },
+  "settlement": {
+    "pageTitle": "Weekly settlement",
+    "pageSubtitle": "Review hours and pay from Monday through Sunday",
+    "prevWeek": "Previous week",
+    "nextWeek": "Next week",
+    "loading": "Loading settlement…",
+    "retry": "Retry",
+    "emptyWeek": "No work records for this week",
+    "loadFailed": "Could not load settlement",
+    "hourlyRate": "Hourly rate",
+    "applyAll": "Apply to all",
+    "applyAllTitle": "Apply hourly rate",
+    "applyAllConfirm": "Set all {count} shifts this week to {rate} KRW per hour? Rates set per person are replaced too.",
+    "changeRate": "Change rate",
+    "changeRateFor": "Change {name}'s rate",
+    "teamLeader": "Team leader",
+    "missingCount": "{count} missing",
+    "missingTime": "Missing",
+    "ratePending": "Rate TBD",
+    "amountWon": "{amount} KRW",
+    "copyProof": "Copy proof",
+    "copySuccess": "Proof copied",
+    "copyFailed": "Copy failed",
+    "editTime": "Edit time",
+    "editTimeTitle": "Edit check-in/out",
+    "checkIn": "Check-in",
+    "checkOut": "Check-out",
+    "cancel": "Cancel",
+    "save": "Save",
+    "checkInRequired": "Check-in time is required",
+    "endBeforeStart": "Check-out must be after check-in",
+    "saveSuccess": "Saved",
+    "saveFailed": "Save failed",
+    "paySaveSuccess": "Rate applied",
+    "paySaveFailed": "Could not apply rate",
+    "jobDate": "{month}.{day} ({weekday})",
+    "timeRange": "{start} ~ {end}",
+    "timeRangeCrossDay": "{start} ~ {end} ({endDate})",
+    "weekday": {
+      "sun": "Sun",
+      "mon": "Mon",
+      "tue": "Tue",
+      "wed": "Wed",
+      "thu": "Thu",
+      "fri": "Fri",
+      "sat": "Sat"
     }
   },
   "taskList": {
@@ -717,11 +783,44 @@
       "developerTools": "Developer tools"
     }
   },
+  "agenda": {
+    "actionFailed": "That did not work. Please try again",
+    "title": "Today's work",
+    "loadFailed": "Could not load schedule",
+    "retry": "Retry",
+    "empty": "No work scheduled for today",
+    "pendingTitle": "Pending approval",
+    "todayTitle": "Today",
+    "upcomingTitle": "Upcoming",
+    "staffing": "{current} / {total} assigned",
+    "beforeCheckIn": "Not checked in",
+    "working": "On site",
+    "checkedOut": "Checked out",
+    "checkInCount": "Checked in {checkedIn} / {total}"
+  },
+  "workAlert": {
+    "unsupported": "This browser does not support notifications",
+    "title": "Work alerts",
+    "enablePush": "Enable browser alerts",
+    "connectTelegram": "Connect Telegram",
+    "pushBlocked": "Allow notifications for this site in your browser settings",
+    "iphoneStandalone": "Add to Home Screen first (Share > Add to Home Screen), then try again",
+    "notReady": "Not ready yet",
+    "pushOn": "Browser alerts enabled",
+    "pushFailed": "Could not enable alerts",
+    "telegramFailed": "Could not connect Telegram"
+  },
   "notification": {
     "title": "Notifications",
     "markAllRead": "Mark all as read",
     "empty": "No notifications",
     "viewAll": "View all",
+    "markReadSuccess": "Marked as read",
+    "markReadFailed": "Could not mark as read",
+    "markAllReadSuccess": "All marked as read",
+    "markAllReadFailed": "Could not mark all as read",
+    "deleteSuccess": "Deleted",
+    "deleteFailed": "Could not delete",
     "types": {
       "TASK_CREATED": "New task created",
       "JOIN_REQUEST": "Join request received",
@@ -843,7 +942,13 @@
       "data_go_kr": "data.go.kr",
       "gemini": "Gemini",
       "claude": "Claude",
-      "paddle": "Paddle"
+      "paddle": "Paddle",
+      "github": "GitHub App",
+      "gitlab": "GitLab",
+      "anthropic": "Anthropic (AIPR)",
+      "s3": "S3",
+      "vision_cam": "Vision Cam",
+      "vision_judge": "Vision Judge"
     },
     "guideOfficialLinks": "Official docs & application URLs",
     "primaryDataSection": "Primary data collection options",
@@ -860,6 +965,30 @@
     "reloadSuccess": "Config cache reloaded",
     "reloadError": "Failed to reload cache",
     "editHint": "Edit values, then save. Leave a secret blank to keep the current value."
+  },
+  "integrationsAdmin": {
+    "title": "External integrations",
+    "subtitle": "Manage SMTP, OAuth, AIPR, Vision, and data-collection API keys in one place.",
+    "openLink": "Integrations",
+    "unsaved": "Unsaved changes",
+    "discard": "Discard changes",
+    "sendTest": "Send test message",
+    "leaveConfirm": "You have unsaved changes. Discard them and continue?",
+    "testSavedHint": "Tests use saved values.",
+    "testAll": "Test all",
+    "testLive": "live check",
+    "testLocal": "local validation",
+    "sourceMixed": "DB + env",
+    "aiprGeneral": "AIPR URLs & agent",
+    "secretConfigured": "secret saved",
+    "gitProviders": "Git provider tokens",
+    "gitProvidersHint": "GitHub/GitLab PATs used by AIPR. Same as /aipr/providers.",
+    "tabs": {
+      "global": "Global",
+      "aipr": "AIPR + Consulting",
+      "vision": "Vision",
+      "collection": "Data collection"
+    }
   },
   "moduleSettings": {
     "workschdTitle": "Work schedule settings",
@@ -982,19 +1111,22 @@
     },
     "subjects": {
       "searchSubjectId": "Search subject ID",
+      "searchUser": "Search name or email",
       "assignRole": "Assign role",
       "assignDialogTitle": "Assign role",
       "subjectId": "Subject ID *",
       "subjectIdHint": "workschd: accountId (number), aipr: admin ID (string)",
+      "user": "User",
+      "userColumn": "User",
       "role": "Role *",
       "subjectIdColumn": "Subject ID",
       "viewPermissions": "View permissions",
       "revokeTooltip": "Revoke role",
-      "effectivePermissions": "Effective permissions for {module}:{subjectId}",
+      "effectivePermissions": "Effective permissions for {module} · {subject}",
       "noPermissions": "No permissions assigned",
       "assigned": "Role assigned.",
       "revokeTitle": "Revoke role",
-      "revokeMessage": "Revoke role \"{role}\" from {module}:{subjectId}?",
+      "revokeMessage": "Revoke role \"{role}\" from {module} · {subject}?",
       "revoked": "Role revoked.",
       "revokeFailed": "Revoke failed",
       "error": "An error occurred"

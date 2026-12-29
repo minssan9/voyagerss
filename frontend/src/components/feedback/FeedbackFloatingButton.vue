@@ -1,36 +1,86 @@
 <template>
-  <component :is="inline ? 'div' : QPageSticky" v-bind="inline ? {} : { position: 'bottom-right', offset: [18, 18] }">
+  <div
+    v-if="props.inline"
+    class="feedback-floating-btn-host"
+  >
     <q-btn
-      :fab="!inline"
-      :flat="inline"
-      :round="inline"
-      :dense="inline"
+      flat
+      round
+      dense
       icon="feedback"
-      :color="inline ? undefined : 'primary'"
-      :class="{ 'feedback-floating-btn': !inline }"
       :aria-label="t('feedback.title')"
       @click="dialogOpen = true"
+    />
+    <FeedbackRequestDialog v-model="dialogOpen" />
+  </div>
+  <div
+    v-else
+    ref="hostRef"
+    class="feedback-floating-btn-host feedback-floating-btn-host--floating"
+    :style="hostStyle"
+    @pointerdown="onHostPointerDown"
+    @pointermove="onHostPointerMove"
+    @pointerup="onHostPointerUp"
+    @pointercancel="onHostPointerUp"
+  >
+    <q-btn
+      fab
+      icon="feedback"
+      color="primary"
+      class="feedback-floating-btn"
+      :aria-label="t('feedback.title')"
+      @click="onFabClick"
+      @keyup.enter="dialogOpen = true"
     >
-      <q-tooltip v-if="!inline" anchor="center left" self="center right">{{ t('feedback.title') }}</q-tooltip>
+      <q-tooltip anchor="center left" self="center right">{{ t('feedback.title') }}</q-tooltip>
     </q-btn>
     <FeedbackRequestDialog v-model="dialogOpen" />
-  </component>
+  </div>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { QPageSticky } from 'quasar'
 import FeedbackRequestDialog from './FeedbackRequestDialog.vue'
+import { useViewportDraggable } from '@/composables/useViewportDraggable'
 
-defineProps<{ inline?: boolean }>()
+const props = defineProps<{ inline?: boolean }>()
 
 const { t } = useI18n()
 const dialogOpen = ref(false)
-</script>
+const hostRef = ref<HTMLElement | null>(null)
+const enabled = ref(true)
+const FAB_SIZE = 56
 
-<style scoped>
-.feedback-floating-btn {
-  z-index: 2000;
+const drag = useViewportDraggable({
+  storageKey: 'voyagerss-feedback-fab-pos',
+  getSize: () => ({ width: FAB_SIZE, height: FAB_SIZE }),
+  enabled,
+})
+
+const hostStyle = computed(() => {
+  if (!drag.position.value) return undefined
+  return {
+    left: `${drag.position.value.x}px`,
+    top: `${drag.position.value.y}px`,
+  }
+})
+
+function onHostPointerDown(event: PointerEvent) {
+  drag.resetMoved()
+  drag.onPointerDown(event)
 }
-</style>
+
+function onHostPointerMove(event: PointerEvent) {
+  drag.onPointerMove(event)
+}
+
+function onHostPointerUp(event: PointerEvent) {
+  drag.finishPointer(event)
+}
+
+function onFabClick() {
+  if (drag.moved()) return
+  dialogOpen.value = true
+}
+</script>

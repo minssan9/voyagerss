@@ -1,7 +1,10 @@
 <template>
   <q-page class="lp-page">
     <div class="lp-container">
-      <section class="lp-hero">
+      <WorkAgenda v-if="hasWorkschd" />
+      <WorkAlertSetup v-if="hasWorkschd" class="q-mb-md" />
+
+      <section v-if="!hasWorkschd" class="lp-hero">
         <span class="lp-badge lp-tone--blue">
           <q-icon name="apps" size="14px" />
           {{ t('landing.hero.title') }}
@@ -47,23 +50,6 @@
       </div>
 
       <template v-if="hasWorkschd">
-        <div class="lp-stats">
-          <div class="lp-stat">
-            <div class="lp-stat__icon lp-tone--blue"><q-icon name="schedule" size="22px" /></div>
-            <div class="lp-stat__value">{{ t('home.stats.automation.value') }}</div>
-            <div class="lp-stat__label">{{ t('home.stats.automation.label') }}</div>
-          </div>
-          <div class="lp-stat">
-            <div class="lp-stat__icon lp-tone--blue"><q-icon name="notifications_active" size="22px" /></div>
-            <div class="lp-stat__value">{{ t('home.stats.realtime.value') }}</div>
-            <div class="lp-stat__label">{{ t('home.stats.realtime.label') }}</div>
-          </div>
-          <div class="lp-stat">
-            <div class="lp-stat__icon lp-tone--blue"><q-icon name="groups" size="22px" /></div>
-            <div class="lp-stat__value">{{ t('home.stats.teamBased.value') }}</div>
-            <div class="lp-stat__label">{{ t('home.stats.teamBased.label') }}</div>
-          </div>
-        </div>
         <div class="lp-nav-grid">
           <div class="lp-nav-card" v-for="nav in workschdNav" :key="nav.key" @click="router.push(nav.to)">
             <div class="lp-nav-card__icon" :class="nav.tone">
@@ -87,6 +73,8 @@ import { useUserStore } from '@/stores/common/store_user'
 import { MODULE_LANDING_PATHS } from '@/router/route-access'
 import { canAccessModule } from '@/utils/module-access'
 import WorkschdScopeBar from '@/modules/workschd/components/WorkschdScopeBar.vue'
+import WorkAgenda from '@/modules/workschd/components/WorkAgenda.vue'
+import WorkAlertSetup from '@/modules/workschd/components/WorkAlertSetup.vue'
 
 const router = useRouter()
 const { t } = useI18n()

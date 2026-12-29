@@ -25,7 +25,7 @@ export function createDefaultTask(teamId: number | null = null): Task {
     workerCount: 1,
     startDateTime: new Date().toISOString().split('T')[0] + 'T08:00:00',
     endDateTime: new Date().toISOString().split('T')[0] + 'T17:00:00',
-    status: TaskStatus.SCHEDULED,
+    status: TaskStatus.OPEN,
     teamId: teamId || 0,
     shopId: null,
     active: true

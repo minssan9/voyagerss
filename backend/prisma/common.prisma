@@ -76,9 +76,9 @@ model ProductPrice {
 model NotifyChannel {
   id            Int       @id @default(autoincrement())
   userId        String    @map("user_id") @db.VarChar(191)
-  /// EMAIL | SLACK | TELEGRAM
+  /// EMAIL | SLACK | TELEGRAM | WORKSCHD (업무 알림 텔레그램) | WEBPUSH
   channel       String    @db.VarChar(10)
-  target        String?   @db.VarChar(500)
+  target        String?   @db.Text
   enabled       Boolean   @default(true)
   linkToken     String?   @unique(map: "uk_notify_channel_token") @map("link_token") @db.VarChar(64)
   linkExpiresAt DateTime? @map("link_expires_at")

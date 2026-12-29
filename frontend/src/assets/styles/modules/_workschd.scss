@@ -1,8 +1,10 @@
 .workschd-page {
+  --workschd-control: 40px;
   background: var(--voy-bg);
   min-height: 100%;
   font-family: var(--voy-font);
   color: var(--voy-text);
+  font-size: 16px;
 }
 
 .workschd-page__inner {
@@ -79,7 +81,7 @@
 }
 
 .workschd-page__meta {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--voy-text-secondary);
 }
 
@@ -102,19 +104,19 @@
 .workschd-page__header .q-btn:not(.q-btn--round),
 .workschd-page__header .workschd-btn,
 .workschd-page__header .q-btn.bg-primary:not(.q-btn--outline):not(.q-btn--flat) {
-  min-height: 36px !important;
-  height: 36px !important;
+  min-height: var(--workschd-control) !important;
+  height: var(--workschd-control) !important;
   padding: 0 12px !important;
-  font-size: 13px !important;
-  line-height: 36px !important;
+  font-size: 16px !important;
+  line-height: var(--workschd-control) !important;
   border-radius: 8px !important;
 }
 
 .workschd-page__header .q-btn--round {
-  width: 28px;
-  height: 28px;
-  min-width: 28px;
-  min-height: 28px !important;
+  width: var(--workschd-control);
+  height: var(--workschd-control);
+  min-width: var(--workschd-control);
+  min-height: var(--workschd-control) !important;
   padding: 0 !important;
 }
 
@@ -122,7 +124,7 @@
 .workschd-page__header .q-chip .q-icon,
 .workschd-page__header .q-field__marginal .q-icon,
 .workschd-page__header .q-tab__icon {
-  font-size: 16px;
+  font-size: 20px;
 }
 
 .workschd-page__header .q-btn .q-icon.on-left {
@@ -135,16 +137,16 @@
 
 .workschd-page__header .q-btn-group,
 .workschd-page__header .q-btn-toggle {
-  height: 36px;
+  height: var(--workschd-control);
   border-radius: 8px;
 }
 
 .workschd-page__header .q-chip {
-  height: 36px;
-  min-height: 36px;
+  height: var(--workschd-control);
+  min-height: var(--workschd-control);
   margin: 0;
   padding: 0 12px;
-  font-size: 13px;
+  font-size: 16px;
   border-radius: 8px;
 }
 
@@ -152,15 +154,15 @@
   width: 200px;
   margin: 0;
   padding: 0 !important;
-  font-size: 13px;
+  font-size: 16px;
 }
 
 .workschd-page__header .q-field__control,
 .workschd-page__header .q-field__marginal,
 .workschd-page__header .q-field__prepend,
 .workschd-page__header .q-field__append {
-  min-height: 36px !important;
-  height: 36px !important;
+  min-height: var(--workschd-control) !important;
+  height: var(--workschd-control) !important;
 }
 
 .workschd-page__header .q-field__control {
@@ -171,13 +173,23 @@
 .workschd-page__header .q-field__native,
 .workschd-page__header .q-field__input {
   min-height: 0 !important;
-  height: 36px !important;
+  height: var(--workschd-control) !important;
   padding: 0 !important;
-  line-height: 36px !important;
+  line-height: var(--workschd-control) !important;
+}
+
+.workschd-page__header .q-field--labeled .q-field__control-container {
+  padding-top: 16px;
+}
+
+.workschd-page__header .q-field--labeled .q-field__native,
+.workschd-page__header .q-field--labeled .q-field__input {
+  height: calc(var(--workschd-control) - 18px) !important;
+  line-height: calc(var(--workschd-control) - 18px) !important;
 }
 
 .workschd-page__header .q-field__label {
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .workschd-page__header .q-field__bottom {
@@ -185,12 +197,12 @@
 }
 
 .workschd-page__header .q-toggle {
-  height: 28px;
+  height: var(--workschd-control);
   margin: 0;
 }
 
 .workschd-page__header .q-toggle__label {
-  font-size: 12px;
+  font-size: 14px;
   padding-left: 6px;
 }
 
@@ -198,8 +210,8 @@
 .workschd-page__header .q-tab,
 .workschd-page__header .q-tab__content,
 .workschd-page__header .q-tabs__content {
-  min-height: 28px !important;
-  height: 28px !important;
+  min-height: var(--workschd-control) !important;
+  height: var(--workschd-control) !important;
 }
 
 .workschd-page__header .q-tabs {
@@ -208,7 +220,7 @@
 
 .workschd-page__header .q-tab {
   padding: 0 8px !important;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .workschd-page__header .q-tab__content {
@@ -1028,8 +1040,18 @@ body.body--dark {
   color: var(--voy-text-muted);
 }
 
+.workschd-page .text-caption,
+.workschd-page .q-item__label--caption {
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.workschd-page .ag-header-cell-text {
+  font-size: 14px;
+}
+
 .region-badge {
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
   border-radius: 6px;
   padding: 3px 8px;
@@ -1172,7 +1194,7 @@ body.body--dark {
   bottom: 0;
   z-index: 2000;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(4, 1fr);
   width: min(480px, 100%);
   height: calc(64px + env(safe-area-inset-bottom));
   padding-bottom: env(safe-area-inset-bottom);
@@ -1190,7 +1212,7 @@ body.body--dark {
   gap: 2px;
   color: var(--voy-text-secondary);
   text-decoration: none;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
 }
 
@@ -1250,7 +1272,7 @@ body.body--dark {
 .worker-task-list__meta {
   margin-top: 8px;
   color: var(--voy-text-secondary);
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .task-calendar-row {
@@ -1290,7 +1312,7 @@ body.body--dark {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  max-height: 70vh;
+  max-height: calc(70vh / var(--voy-text-zoom, 1));
   overflow: auto;
 }
 
@@ -1596,4 +1618,383 @@ body.body--dark {
   .workschd-inline-pending__title {
     color: #fbbf24;
   }
+}
+
+.workschd-task-calendar__list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.workschd-task-calendar__grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.workschd-task-calendar__chip {
+  max-width: 100%;
+}
+
+.workschd-task-calendar__day {
+  padding: 10px 12px;
+}
+
+.workschd-task-calendar__day--today {
+  outline: 2px solid var(--voy-primary);
+}
+
+.workschd-task-calendar__day-label {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.work-agenda {
+  padding: 16px;
+}
+
+.work-agenda__state {
+  padding: 12px 0;
+  font-size: 16px;
+}
+
+.work-agenda__card {
+  padding: 12px;
+  margin-bottom: 10px;
+  border: 1px solid var(--voy-border-strong);
+  border-radius: 12px;
+}
+
+.work-agenda__helper {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.work-agenda__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.work-agenda__helper-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  font-size: 16px;
+}
+
+.work-agenda__phone {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  margin-left: auto;
+  color: var(--voy-primary);
+}
+
+.work-agenda__upcoming {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-direction: column;
+    padding: 10px 0;
+    border-top: 1px solid var(--voy-border);
+  }
+}
+
+.work-agenda__section-title {
+  font-size: 17px;
+  font-weight: 700;
+  margin: 12px 0 8px;
+}
+
+.work-agenda__job {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.work-agenda__time,
+.work-agenda__meta {
+  font-size: 16px;
+  color: var(--voy-text-secondary);
+}
+
+.q-btn.work-agenda__btn {
+  min-height: 48px;
+  font-size: 16px;
+}
+
+.q-btn.work-agenda__btn--full {
+  width: 100%;
+  margin-top: 10px;
+}
+
+.work-alert-setup__title {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.work-alert-setup__hint {
+  font-size: 14px;
+  color: var(--voy-text-secondary);
+  margin: 8px 0 0;
+}
+
+.work-alert-setup__buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.q-btn.work-alert-setup__btn {
+  min-height: 48px;
+  font-size: 16px;
+}
+
+.form-error {
+  color: var(--q-negative);
+  font-size: 14px;
+  margin: 6px 0 0;
+}
+
+@media (max-width: 700px) {
+  .workschd-page {
+    --workschd-control: 48px;
+  }
+
+  .workschd-page .q-btn,
+  .workschd-page .q-field__control,
+  .workschd-page .q-chip--clickable,
+  .workschd-page .q-pagination .q-btn {
+    min-height: 48px;
+  }
+}
+
+.layout-mobile {
+  .workschd-page {
+    --workschd-control: 48px;
+  }
+
+  .workschd-page .q-btn,
+  .workschd-page .q-field__control,
+  .workschd-page .q-chip--clickable,
+  .workschd-page .q-pagination .q-btn {
+    min-height: 48px;
+  }
+}
+
+@media (min-width: 701px) {
+  .workschd-page .q-btn,
+  .workschd-page .q-field__control {
+    min-height: 40px;
+  }
+}
+
+.settlement-week-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+.settlement-week-nav__label {
+  flex: 1;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--voy-text);
+  line-height: 1.3;
+  word-break: keep-all;
+}
+
+.settlement-week-nav__btn.q-btn--round {
+  flex-shrink: 0;
+  width: 48px;
+  min-width: 48px;
+  height: 48px;
+}
+
+.settlement-pay-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  width: 100%;
+}
+
+.settlement-pay-toolbar__rate {
+  flex: 1;
+  min-width: 120px;
+  max-width: 200px;
+  font-size: 16px;
+}
+
+.settlement-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 32px 16px;
+  text-align: center;
+  font-size: 16px;
+  color: var(--voy-text-secondary);
+}
+
+.settlement-state--error {
+  color: var(--voy-text);
+}
+
+.settlement-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.settlement-team__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.settlement-team__name {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--voy-text);
+}
+
+.settlement-person {
+  margin-bottom: 12px;
+  padding: 14px 16px;
+}
+
+.settlement-person__head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--voy-border);
+}
+
+.settlement-person__title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.settlement-person__name {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--voy-text);
+}
+
+.settlement-person__summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  font-size: 16px;
+  color: var(--voy-text);
+}
+
+.settlement-person__missing,
+.settlement-person__rate-pending {
+  font-size: 14px;
+  color: var(--voy-text-secondary);
+}
+
+.settlement-person__amount {
+  font-weight: 600;
+}
+
+.settlement-jobs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.settlement-job {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.settlement-job__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.settlement-job__date {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--voy-text-secondary);
+}
+
+.settlement-job__place {
+  font-size: 16px;
+  color: var(--voy-text);
+  word-break: keep-all;
+}
+
+.settlement-job__detail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+}
+
+.settlement-job__chip-missing {
+  background: var(--voy-surface-raised) !important;
+  color: var(--voy-text) !important;
+  border: 1px solid var(--voy-border-strong);
+  font-size: 14px;
+}
+
+.settlement-job__rate-pending {
+  font-size: 14px;
+  color: var(--voy-text-secondary);
+}
+
+.settlement-dialog {
+  width: min(100%, 360px);
+  background: var(--voy-surface);
+  color: var(--voy-text);
+}
+
+.settlement-dialog__title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.settlement-dialog__field {
+  width: 100%;
+  margin-bottom: 10px;
+  font-size: 16px;
+}
+
+.settlement-dialog__error {
+  margin: 0;
+  font-size: 14px;
+  color: var(--voy-negative, #c62828);
+}
+
+.q-btn.workschd-settlement-btn:not(.q-btn--round) {
+  min-height: 48px !important;
 }

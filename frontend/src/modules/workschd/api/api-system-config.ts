@@ -11,11 +11,18 @@ export interface ConfigDetail {
   key: string;
   value: string;
   isEncrypted: boolean;
+  secretConfigured?: boolean;
   description?: string | null;
   category: string;
   updatedBy?: string | null;
   updatedAt: string;
   createdAt: string;
+}
+
+export interface ConfigBatchValue {
+  key: string;
+  value: string;
+  secretConfigured: boolean;
 }
 
 export async function fetchConfigCatalog(categories: string[]): Promise<ConfigCatalogItem[]> {
@@ -34,6 +41,14 @@ export async function ensureConfigCatalog(categories: string[]): Promise<number>
 export async function fetchConfigValue(key: string): Promise<ConfigDetail | null> {
   const res = await service.get<ConfigDetail>(`/workschd/admin/config/${encodeURIComponent(key)}`);
   return res.data;
+}
+
+export async function fetchConfigBatchValues(keys: string[]): Promise<ConfigBatchValue[]> {
+  if (!keys.length) return [];
+  const res = await service.get<{ data: ConfigBatchValue[] }>(
+    `/workschd/admin/config/batch-values?keys=${encodeURIComponent(keys.join(','))}`,
+  );
+  return res.data.data;
 }
 
 export async function saveConfigValue(
@@ -57,6 +72,8 @@ export interface IntegrationTestResult {
   id: string;
   ok: boolean;
   message: string;
+  mode?: 'live' | 'local';
+  testedAt?: string;
 }
 
 export async function fetchIntegrations(): Promise<IntegrationStatus[]> {
@@ -64,7 +81,11 @@ export async function fetchIntegrations(): Promise<IntegrationStatus[]> {
   return res.data.data;
 }
 
-export async function testIntegration(id: string): Promise<IntegrationTestResult> {
-  const res = await service.post<{ data: IntegrationTestResult }>(`/workschd/admin/config/integrations/${encodeURIComponent(id)}/test`);
-  return res.data.data;
+export async function testIntegration(id: string, notify = false): Promise<IntegrationTestResult> {
+  const res = await service.post<{ data: IntegrationTestResult }>(
+    `/workschd/admin/config/integrations/${encodeURIComponent(id)}/test`,
+    { notify },
+    { timeout: 60000 },
+  );
+  return { ...res.data.data, testedAt: new Date().toLocaleString() };
 }

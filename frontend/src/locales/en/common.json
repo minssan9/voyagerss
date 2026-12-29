@@ -31,6 +31,12 @@
     "loginAction": "Sign in",
     "lightMode": "Light mode",
     "darkMode": "Dark mode",
+    "textSize": {
+      "label": "Text size",
+      "normal": "Normal",
+      "large": "Large",
+      "extraLarge": "Extra large"
+    },
     "guest": "Guest",
     "drawer": {
       "guest": "Guest",

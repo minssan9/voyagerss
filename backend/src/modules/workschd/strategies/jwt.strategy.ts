@@ -25,7 +25,9 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       ignoreExpiration: false,
-      secretOrKey: configService.get('JWT_SECRET', 'default_secret')!,
+      secretOrKeyProvider: (_req: unknown, _token: unknown, done: (err: Error | null, secret?: string) => void) => {
+        done(null, configService.get('JWT_SECRET', 'default_secret')!);
+      },
     });
   }
 

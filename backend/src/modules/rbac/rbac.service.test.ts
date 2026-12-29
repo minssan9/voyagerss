@@ -17,8 +17,13 @@ const rbac = {
 describe('RbacService', () => {
   let service: RbacService;
 
+  const identity = {
+    user: { findMany: jest.fn().mockResolvedValue([]) },
+    moduleLink: { findMany: jest.fn().mockResolvedValue([]) },
+  } as any;
+
   beforeEach(() => {
-    service = new RbacService(rbac);
+    service = new RbacService(rbac, identity);
     jest.clearAllMocks();
   });
 

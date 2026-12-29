@@ -182,7 +182,7 @@ export class TaskController {
                 return;
             }
 
-            const approvedEmployee = await taskService.approveJoinRequest(requestId);
+            const approvedEmployee = await taskService.approveJoinRequest(requestId, req.user!);
             res.status(200).json(approvedEmployee);
         } catch (error: any) {
             console.error('Approve join request error:', error);
@@ -202,7 +202,7 @@ export class TaskController {
                 return;
             }
 
-            const rejectedEmployee = await taskService.rejectJoinRequest(requestId);
+            const rejectedEmployee = await taskService.rejectJoinRequest(requestId, req.user!);
             res.status(200).json(rejectedEmployee);
         } catch (error: any) {
             console.error('Reject join request error:', error);

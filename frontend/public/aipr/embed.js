@@ -6,9 +6,13 @@
   const FAB_SIZE = 56;
   const IFRAME_W = 380;
   const IFRAME_H = 560;
+  const FAB_POS_KEY = 'aipr-fb-fab-pos';
+  const DRAG_THRESHOLD = 6;
 
   let cfg = {};
   let fab = null;
+  let fabWrap = null;
+  let dragState = null;
   let iframe = null;
   let overlay = null;
   let isOpen = false;
@@ -46,7 +50,96 @@
     return window.innerWidth <= 768;
   }
 
+  function clampFabPosition(x, y) {
+    const maxX = Math.max(0, window.innerWidth - FAB_SIZE);
+    const maxY = Math.max(0, window.innerHeight - FAB_SIZE);
+    return {
+      x: Math.min(maxX, Math.max(0, x)),
+      y: Math.min(maxY, Math.max(0, y)),
+    };
+  }
+
+  function defaultFabPosition() {
+    if (cfg.position === 'bottom-left') {
+      return clampFabPosition(cfg.offsetX, window.innerHeight - FAB_SIZE - cfg.offsetY);
+    }
+    return clampFabPosition(window.innerWidth - FAB_SIZE - cfg.offsetX, window.innerHeight - FAB_SIZE - cfg.offsetY);
+  }
+
+  function loadFabPosition() {
+    try {
+      const raw = localStorage.getItem(FAB_POS_KEY);
+      if (!raw) return defaultFabPosition();
+      const data = JSON.parse(raw);
+      if (typeof data.x === 'number' && typeof data.y === 'number') {
+        return clampFabPosition(data.x, data.y);
+      }
+    } catch {}
+    return defaultFabPosition();
+  }
+
+  function persistFabPosition(pos) {
+    try {
+      localStorage.setItem(FAB_POS_KEY, JSON.stringify(pos));
+    } catch {}
+  }
+
+  function applyFabPosition(pos) {
+    if (!fabWrap) return;
+    fabWrap.style.left = `${pos.x}px`;
+    fabWrap.style.top = `${pos.y}px`;
+    fabWrap.style.right = 'auto';
+    fabWrap.style.bottom = 'auto';
+  }
+
+  function onFabPointerDown(event) {
+    if (!fabWrap || event.button !== 0) return;
+    fabWrap.setPointerCapture(event.pointerId);
+    const rect = fabWrap.getBoundingClientRect();
+    dragState = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      originX: rect.left,
+      originY: rect.top,
+      moved: false,
+    };
+  }
+
+  function onFabPointerMove(event) {
+    if (!dragState || dragState.pointerId !== event.pointerId) return;
+    const dx = event.clientX - dragState.startX;
+    const dy = event.clientY - dragState.startY;
+    if (!dragState.moved && Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
+    dragState.moved = true;
+    applyFabPosition(clampFabPosition(dragState.originX + dx, dragState.originY + dy));
+  }
+
+  function finishFabPointer(event) {
+    if (!dragState || dragState.pointerId !== event.pointerId) return;
+    if (fabWrap) fabWrap.releasePointerCapture(event.pointerId);
+    if (dragState.moved && fabWrap) {
+      const rect = fabWrap.getBoundingClientRect();
+      persistFabPosition(clampFabPosition(rect.left, rect.top));
+    }
+    const moved = dragState.moved;
+    dragState = null;
+    return moved;
+  }
+
   function createFab() {
+    fabWrap = document.createElement('div');
+    fabWrap.id = 'fb-fab-wrap';
+    Object.assign(fabWrap.style, {
+      position: 'fixed',
+      zIndex: String(cfg.zIndex),
+      width: `${FAB_SIZE}px`,
+      height: `${FAB_SIZE}px`,
+      touchAction: 'none',
+      cursor: 'grab',
+    });
+    applyFabPosition(loadFabPosition());
+
     fab = document.createElement('button');
     fab.id = 'fb-fab';
     fab.setAttribute('aria-label', 'Open feedback');
@@ -54,25 +147,19 @@
     fab.setAttribute('aria-haspopup', 'dialog');
 
     Object.assign(fab.style, {
-      position:     'fixed',
       width:        `${FAB_SIZE}px`,
       height:       `${FAB_SIZE}px`,
       borderRadius: '50%',
       border:       'none',
       background:   cfg.accent,
       color:        '#fff',
-      cursor:       'pointer',
+      cursor:       'inherit',
       boxShadow:    '0 4px 24px rgba(0,0,0,0.18)',
-      zIndex:       String(cfg.zIndex),
       display:      'flex',
       alignItems:   'center',
       justifyContent: 'center',
       transition:   'transform 0.2s, box-shadow 0.2s',
       outline:      'none',
-      ...(cfg.position === 'bottom-left'
-        ? { left: `${cfg.offsetX}px` }
-        : { right: `${cfg.offsetX}px` }),
-      bottom: `${cfg.offsetY}px`,
     });
 
     fab.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -80,11 +167,30 @@
         stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>`;
 
-    fab.addEventListener('click', toggle);
-    fab.addEventListener('mouseenter', () => { if (fab) fab.style.transform = 'scale(1.08)'; });
+    fabWrap.addEventListener('pointerdown', onFabPointerDown);
+    fabWrap.addEventListener('pointermove', onFabPointerMove);
+    fabWrap.addEventListener('pointerup', (event) => {
+      if (!dragState || dragState.pointerId !== event.pointerId) return;
+      const moved = finishFabPointer(event);
+      if (!moved) toggle();
+    });
+    fabWrap.addEventListener('pointercancel', finishFabPointer);
+    fab.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        toggle();
+      }
+    });
+    fab.addEventListener('mouseenter', () => { if (fab && !dragState?.moved) fab.style.transform = 'scale(1.08)'; });
     fab.addEventListener('mouseleave', () => { if (fab) fab.style.transform = 'scale(1)'; });
+    window.addEventListener('resize', () => {
+      if (!fabWrap) return;
+      const rect = fabWrap.getBoundingClientRect();
+      applyFabPosition(clampFabPosition(rect.left, rect.top));
+    });
 
-    document.body.appendChild(fab);
+    fabWrap.appendChild(fab);
+    document.body.appendChild(fabWrap);
   }
 
   function createIframe() {
@@ -228,10 +334,10 @@
     },
     destroy() {
       window.removeEventListener('message', onMessage);
-      fab?.remove();
+      fabWrap?.remove();
       iframe?.remove();
       overlay?.remove();
-      fab = iframe = overlay = null;
+      fab = fabWrap = iframe = overlay = null;
       isOpen = isReady = false;
       listeners.clear();
     },

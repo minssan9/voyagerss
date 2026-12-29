@@ -8,7 +8,10 @@
         outlined dense emit-value map-options
         @update:model-value="load"
       />
-      <q-input v-model="filterSubjectId" :label="t('rbac.subjects.searchSubjectId')" dense outlined clearable
+      <q-input
+        v-model="filterSearch"
+        :label="t('rbac.subjects.searchUser')"
+        dense outlined clearable
         @keyup.enter="load"
       >
         <template #prepend><q-icon name="search" size="16px" /></template>
@@ -24,7 +27,7 @@
       <div v-for="sr in subjectRoles" :key="sr.id" class="workschd-mobile-card">
         <div class="workschd-mobile-card__header">
           <div>
-            <h4 class="workschd-mobile-card__title">{{ sr.subjectId }}</h4>
+            <h4 class="workschd-mobile-card__title">{{ subjectRowLabel(sr.subjectDisplay, sr.subjectId) }}</h4>
             <p class="workschd-mobile-card__subtitle">{{ sr.role.name }} ({{ sr.role.code }})</p>
           </div>
           <q-chip dense size="sm" color="grey-3" text-color="grey-9">{{ sr.module }}</q-chip>
@@ -51,6 +54,12 @@
         <template v-slot:body-cell-module="props">
           <q-td :props="props">
             <q-chip dense color="grey-3" text-color="grey-9">{{ props.row.module }}</q-chip>
+          </q-td>
+        </template>
+        <template v-slot:body-cell-subject="props">
+          <q-td :props="props">
+            <div>{{ subjectRowLabel(props.row.subjectDisplay, props.row.subjectId) }}</div>
+            <div v-if="props.row.subjectDisplay?.missing" class="text-caption text-grey-6">{{ props.row.subjectId }}</div>
           </q-td>
         </template>
         <template v-slot:body-cell-role="props">
@@ -89,22 +98,27 @@
             <div class="dialog-section">
               <div class="dialog-section__header">
                 <q-icon name="person" size="18px" color="primary" />
-                <span class="dialog-section__title">{{ t('rbac.common.module') }} &amp; {{ t('rbac.subjects.subjectId') }}</span>
+                <span class="dialog-section__title">{{ t('rbac.common.module') }} &amp; {{ t('rbac.subjects.user') }}</span>
               </div>
               <div class="dialog-section__body">
                 <q-select
                   v-model="assignForm.module"
                   :options="moduleOptions"
                   :label="t('rbac.common.module') + ' *'"
-                  outlined emit-value map-options
+                  outlined dense emit-value map-options
                   :disable="Boolean(editing)"
                 />
-                <q-input
-                  v-model="assignForm.subjectId"
+                <q-select
+                  v-model="assignForm.subjectUserId"
+                  :options="userOptions"
+                  :label="t('rbac.subjects.user') + ' *'"
+                  outlined dense emit-value map-options
                   :disable="Boolean(editing)"
-                  :label="t('rbac.subjects.subjectId')"
-                  outlined
-                  :hint="t('rbac.subjects.subjectIdHint')"
+                  use-input
+                  input-debounce="200"
+                  fill-input
+                  hide-selected
+                  @filter="filterUserOptions"
                 />
               </div>
             </div>
@@ -119,7 +133,7 @@
                   v-model="assignForm.roleId"
                   :options="roleOptions"
                   :label="t('rbac.subjects.role')"
-                  outlined emit-value map-options
+                  outlined dense emit-value map-options
                 />
               </div>
             </div>
@@ -132,13 +146,12 @@
       </q-card>
     </q-dialog>
 
-    <!-- Subject permission viewer -->
     <q-card v-if="viewingSubject" flat bordered class="q-mt-md">
       <q-card-section>
         <div class="row items-center justify-between">
           <div class="text-subtitle1">
             <q-icon name="lock" class="q-mr-xs" />
-            {{ t('rbac.subjects.effectivePermissions', { module: viewingSubject.module, subjectId: viewingSubject.subjectId }) }}
+            {{ t('rbac.subjects.effectivePermissions', { module: viewingSubject.module, subject: viewingSubject.label }) }}
           </div>
           <q-btn flat round dense icon="close" @click="viewingSubject = null" />
         </div>
@@ -166,23 +179,25 @@
 import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useQuasar } from 'quasar'
-import apiRbac, { RbacRole, RbacSubjectRole, RbacPermission } from '@/modules/workschd/api/api-rbac'
+import apiRbac, { AdminIdentityUserRow, RbacRole, RbacSubjectRole, RbacPermission } from '@/modules/workschd/api/api-rbac'
 import { useWorkschdHeaderDock } from '@/modules/workschd/composables/useWorkschdHeaderDock'
+import { subjectRevokeLabel, subjectRowLabel } from '@/utils/subject-display'
 
 const { t } = useI18n()
 const docked = useWorkschdHeaderDock()
 const $q = useQuasar()
 const subjectRoles = ref<RbacSubjectRole[]>([])
 const roles = ref<RbacRole[]>([])
+const adminUsers = ref<AdminIdentityUserRow[]>([])
 const loading = ref(false)
 const saving = ref(false)
 const assignDialog = ref(false)
 const filterModule = ref<string>('workschd')
-const filterSubjectId = ref('')
-const viewingSubject = ref<{ module: string; subjectId: string } | null>(null)
+const filterSearch = ref('')
+const viewingSubject = ref<{ module: string; subjectId: string; label: string } | null>(null)
 const subjectPermissions = ref<RbacPermission[]>([])
 
-const assignForm = ref({ module: 'workschd', subjectId: '', roleId: null as number | null })
+const assignForm = ref({ module: 'workschd', subjectUserId: null as string | null, roleId: null as number | null })
 
 const moduleOptions = ['workschd', 'aipr', 'aviation', 'vision', 'platform', 'ALL'].map((value) => ({ label: value, value }))
 
@@ -190,20 +205,47 @@ const roleOptions = computed(() =>
   roles.value.map((r) => ({ label: `${r.name} (${r.code})`, value: r.id }))
 )
 
+const userOptions = ref<{ label: string; value: string }[]>([])
+
+function userOptionLabel(user: AdminIdentityUserRow): string {
+  const name = user.displayName?.trim()
+  const email = user.email?.trim()
+  if (name && email) return `${name} (${email})`
+  return name || email || user.userId
+}
+
+function rebuildUserOptions(filter = '') {
+  const q = filter.trim().toLowerCase()
+  const rows = q
+    ? adminUsers.value.filter((user) => userOptionLabel(user).toLowerCase().includes(q))
+    : adminUsers.value
+  userOptions.value = rows.map((user) => ({ label: userOptionLabel(user), value: user.userId }))
+}
+
+function filterUserOptions(val: string, update: (fn: () => void) => void) {
+  update(() => rebuildUserOptions(val))
+}
+
 const columns = computed(() => [
   { name: 'module', label: t('rbac.common.module'), field: 'module', align: 'center' as const, sortable: true },
-  { name: 'subjectId', label: t('rbac.subjects.subjectIdColumn'), field: 'subjectId', align: 'left' as const, sortable: true },
+  { name: 'subject', label: t('rbac.subjects.userColumn'), field: 'subject', align: 'left' as const, sortable: true },
   { name: 'role', label: t('rbac.subjects.role').replace(' *', ''), field: 'role', align: 'left' as const },
   { name: 'viewPerms', label: t('rbac.subjects.viewPermissions'), field: 'viewPerms', align: 'center' as const },
   { name: 'actions', label: '', field: 'actions', align: 'right' as const },
 ])
+
+async function loadAdminUsers() {
+  const res = await apiRbac.listAdminUsers()
+  adminUsers.value = res.data.data ?? []
+  rebuildUserOptions()
+}
 
 async function load() {
   loading.value = true
   try {
     const res = await apiRbac.listSubjectRoles({
       module: filterModule.value,
-      subjectId: filterSubjectId.value || undefined,
+      search: filterSearch.value || undefined,
     })
     subjectRoles.value = res.data.data
   } finally {
@@ -220,27 +262,36 @@ const editing = ref<RbacSubjectRole | null>(null)
 
 function openEditDialog(sr: RbacSubjectRole) {
   editing.value = sr
-  assignForm.value = { module: sr.module, subjectId: sr.subjectId, roleId: sr.roleId }
+  rebuildUserOptions()
+  if (!userOptions.value.some((o) => o.value === sr.subjectId)) {
+    userOptions.value = [
+      { label: subjectRowLabel(sr.subjectDisplay, sr.subjectId), value: sr.subjectId },
+      ...userOptions.value,
+    ]
+  }
+  assignForm.value = { module: sr.module, subjectUserId: sr.subjectId, roleId: sr.roleId }
   assignDialog.value = true
 }
 
 function openAssignDialog() {
   editing.value = null
-  assignForm.value = { module: filterModule.value, subjectId: '', roleId: null }
+  assignForm.value = { module: filterModule.value, subjectUserId: null, roleId: null }
+  rebuildUserOptions()
   assignDialog.value = true
 }
 
 async function assignRole() {
-  if (!assignForm.value.subjectId.trim() || !assignForm.value.roleId) return
+  const subjectId = assignForm.value.subjectUserId
+  if (!subjectId || !assignForm.value.roleId) return
   saving.value = true
   try {
-    const currentRoles = await apiRbac.getSubjectRoles(assignForm.value.module, assignForm.value.subjectId)
+    const currentRoles = await apiRbac.getSubjectRoles(assignForm.value.module, subjectId)
     const currentIds = currentRoles.data.data.map((sr: RbacSubjectRole) => sr.roleId)
     if (editing.value) {
       const replaced = currentIds.filter((id: number) => id !== editing.value?.roleId)
-      await apiRbac.setSubjectRoles(assignForm.value.module, assignForm.value.subjectId, [...new Set([...replaced, assignForm.value.roleId])])
+      await apiRbac.setSubjectRoles(assignForm.value.module, subjectId, [...new Set([...replaced, assignForm.value.roleId])])
     } else if (!currentIds.includes(assignForm.value.roleId)) {
-      await apiRbac.setSubjectRoles(assignForm.value.module, assignForm.value.subjectId, [
+      await apiRbac.setSubjectRoles(assignForm.value.module, subjectId, [
         ...currentIds,
         assignForm.value.roleId,
       ])
@@ -256,9 +307,10 @@ async function assignRole() {
 }
 
 function confirmRevoke(sr: RbacSubjectRole) {
+  const subject = subjectRevokeLabel(sr.subjectDisplay, sr.subjectId)
   $q.dialog({
     title: t('rbac.subjects.revokeTitle'),
-    message: t('rbac.subjects.revokeMessage', { role: sr.role.name, module: sr.module, subjectId: sr.subjectId }),
+    message: t('rbac.subjects.revokeMessage', { role: sr.role.name, module: sr.module, subject }),
     cancel: true,
     ok: { color: 'negative', label: t('rbac.common.revoke') },
   }).onOk(async () => {
@@ -280,12 +332,16 @@ function confirmRevoke(sr: RbacSubjectRole) {
 }
 
 async function viewPerms(sr: RbacSubjectRole) {
-  viewingSubject.value = { module: sr.module, subjectId: sr.subjectId }
+  viewingSubject.value = {
+    module: sr.module,
+    subjectId: sr.subjectId,
+    label: subjectRowLabel(sr.subjectDisplay, sr.subjectId),
+  }
   const res = await apiRbac.getSubjectPermissions(sr.module, sr.subjectId)
   subjectPermissions.value = res.data.data
 }
 
 onMounted(async () => {
-  await Promise.all([load(), loadRoles()])
+  await Promise.all([load(), loadRoles(), loadAdminUsers()])
 })
 </script>

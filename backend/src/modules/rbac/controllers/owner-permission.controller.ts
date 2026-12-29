@@ -27,6 +27,11 @@ export class OwnerPermissionController {
     private readonly subscriptions: ModuleSubscriptionService,
   ) {}
 
+  @Get('users')
+  async listUsers(@Query('q') q?: string) {
+    return { result: 'SUCCESS' as const, data: await this.subscriptions.listAllUsers(q) };
+  }
+
   @Get()
   async lookup(@Query('userId') userId?: string, @Query('email') email?: string) {
     const id = userId || (email ? await this.subscriptions.findUserIdByEmail(email) : null);

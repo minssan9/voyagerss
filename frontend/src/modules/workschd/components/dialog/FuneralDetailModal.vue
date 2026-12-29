@@ -104,6 +104,17 @@
                 />
               </div>
 
+              <div class="form-group">
+                <label class="form-label">{{ t('task.startDateTime') }}</label>
+                <input v-model="taskStartDateTime" type="datetime-local" class="form-input" />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">{{ t('task.endDateTime') }}</label>
+                <input v-model="taskEndDateTime" type="datetime-local" class="form-input" />
+                <p v-if="taskTimeError" class="form-error">{{ taskTimeError }}</p>
+              </div>
+
               <button
                 class="btn-primary"
                 :disabled="creatingTask"
@@ -175,6 +186,7 @@ import scraperApi from '@/modules/workschd/api/api-scraper';
 import taskApi from '@/modules/workschd/api/api-task';
 import apiTeamShop from '@/modules/workschd/api/api-team-shop';
 import AdminFuneralModal from './AdminFuneralModal.vue';
+import { defaultLocalDateTime, endAfterStartRule } from '@/modules/workschd/utils/task-datetime';
 
 interface Props {
   funeral: ScrapedFuneral;
@@ -197,6 +209,9 @@ const defaultTaskTitle = computed(() =>
   t('funeral.detail.taskTitlePlaceholder', { name: deceasedName.value || props.funeral.deceasedName })
 );
 const taskTitle = ref('');
+const taskStartDateTime = ref(defaultLocalDateTime(8, 0));
+const taskEndDateTime = ref(defaultLocalDateTime(17, 0));
+const taskTimeError = ref('');
 const creatingTask = ref(false);
 const applying = ref(false);
 const myApplication = ref<any | null>(null);
@@ -221,6 +236,12 @@ onMounted(async () => {
 
 async function createTask() {
   if (creatingTask.value) return;
+  taskTimeError.value = '';
+  const rangeCheck = endAfterStartRule(taskStartDateTime.value, taskEndDateTime.value);
+  if (rangeCheck !== true) {
+    taskTimeError.value = t('task.validation.endAfterStart');
+    return;
+  }
   if (!props.funeral.id && (!deceasedName.value.trim() || !props.funeral.funeralHomeId)) {
     $q.notify({ type: 'negative', message: t('funeral.detail.missingDeceasedAndHome') });
     return;
@@ -247,9 +268,6 @@ async function createTask() {
       return;
     }
 
-    const now = new Date();
-    const end = new Date(now.getTime() + 24 * 60 * 60 * 1000);
-
     const taskData = {
       title: taskTitle.value || defaultTaskTitle.value,
       description: t('funeral.detail.taskDescription', {
@@ -258,8 +276,8 @@ async function createTask() {
         date: props.funeral.funeralDate || '-',
       }),
       workerCount: workerCount.value,
-      startDateTime: now.toISOString(),
-      endDateTime: end.toISOString(),
+      startDateTime: taskStartDateTime.value,
+      endDateTime: taskEndDateTime.value,
       status: 'OPEN',
       teamId,
       shopId: shop.id,
@@ -285,6 +303,7 @@ async function createTask() {
     emit('task-created', taskId);
   } catch (e) {
     console.error('Create task failed:', e);
+    $q.notify({ type: 'negative', message: t('funeral.detail.createTaskFailed') });
   } finally {
     creatingTask.value = false;
   }

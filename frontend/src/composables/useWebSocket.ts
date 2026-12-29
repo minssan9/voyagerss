@@ -1,5 +1,6 @@
 import { ref, onMounted, onUnmounted } from 'vue';
 import { io, Socket } from 'socket.io-client';
+import Cookies from 'js-cookie';
 import { i18n } from '@/locales/i18n';
 import { useUserStore } from '@/stores/common/store_user';
 
@@ -13,6 +14,36 @@ interface Notification {
   metadata: any;
 }
 
+const LEADER_TYPES = ['JOIN_REQUEST', 'CHECKED_IN', 'CHECKED_OUT']
+
+async function showLocalNotification(
+  title: string,
+  body: string,
+  tag: string,
+  url?: string,
+) {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return
+  try {
+    const reg = await navigator.serviceWorker?.ready
+    if (reg?.showNotification) {
+      await reg.showNotification(title, {
+        body,
+        tag,
+        icon: '/icon-192x192.png',
+        data: { url },
+      })
+      return
+    }
+  } catch {
+    /* fall through to the constructor */
+  }
+  try {
+    new Notification(title, { body, icon: '/icon-192x192.png', tag })
+  } catch {
+    /* Android Chrome may throw on new Notification() */
+  }
+}
+
 export function useWebSocket() {
   const socket = ref<Socket | null>(null);
   const connected = ref(false);
@@ -20,6 +51,7 @@ export function useWebSocket() {
 
   const notifications = ref<Notification[]>([]);
   const unreadCount = ref(0);
+  let authFailureWarned = false;
 
   /**
    * Connect to WebSocket server
@@ -44,14 +76,17 @@ export function useWebSocket() {
       console.log('[WebSocket] Connected:', socket.value?.id);
       connected.value = true;
 
-      // Authenticate with user ID
-      if (userStore.accountId) {
-        socket.value?.emit('authenticate', userStore.accountId);
+      const token = userStore.accessToken || Cookies.get('accessToken');
+      if (token) {
+        socket.value?.emit('authenticate', token);
       }
     });
 
-    socket.value.on('authenticated', (data: any) => {
-      console.log('[WebSocket] Authenticated:', data);
+    socket.value.on('authenticated', (data: { success?: boolean }) => {
+      if (data?.success === false && !authFailureWarned) {
+        authFailureWarned = true;
+        console.warn('[WebSocket] Authentication failed');
+      }
     });
 
     socket.value.on('disconnect', () => {
@@ -70,13 +105,14 @@ export function useWebSocket() {
         unreadCount.value++;
       }
 
-      // Trigger browser notification if permitted
-      if (Notification.permission === 'granted') {
-        new Notification(i18n.global.t('notification.newTitle'), {
-          body: notification.message,
-          icon: '/favicon.ico'
-        });
-      }
+      void showLocalNotification(
+        i18n.global.t('notification.newTitle'),
+        notification.message,
+        `workschd-${notification.id}`,
+        notification.taskId
+          ? `/workschd/${LEADER_TYPES.includes(notification.type) ? 'admin/tasks/mobile' : 'm/tasks'}?taskId=${notification.taskId}`
+          : undefined,
+      )
     });
 
     socket.value.on('connect_error', (error: Error) => {
@@ -115,20 +151,9 @@ export function useWebSocket() {
     unreadCount.value = 0;
   };
 
-  /**
-   * Request browser notification permission
-   */
-  const requestNotificationPermission = async () => {
-    if ('Notification' in window && Notification.permission === 'default') {
-      const permission = await Notification.requestPermission();
-      console.log('[WebSocket] Notification permission:', permission);
-    }
-  };
-
   // Auto-connect when composable is used
   onMounted(() => {
     connect();
-    requestNotificationPermission();
   });
 
   // Auto-disconnect on unmount

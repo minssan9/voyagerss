@@ -1,4 +1,5 @@
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { isBackgroundJobsEnabled } from '../../config/background-jobs';
 import { RbacPrismaService } from '../../prisma/rbac-prisma.service';
 import { ALL_PERMISSIONS, PermissionDef } from './permissions';
 
@@ -16,6 +17,10 @@ export class RbacSyncService implements OnModuleInit {
   constructor(private readonly rbac: RbacPrismaService) {}
 
   onModuleInit() {
+    if (!isBackgroundJobsEnabled()) {
+      this.logger.log('RBAC sync skipped (background jobs disabled)');
+      return;
+    }
     // Not awaited: hundreds of sequential queries must not block app.listen on a slow DB
     this.sync().catch((err) => {
       // Non-fatal: RBAC DB might not be migrated yet in the environment

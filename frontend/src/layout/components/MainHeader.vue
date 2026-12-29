@@ -46,8 +46,31 @@
 
       <NotificationCenter v-if="showWorkschdNotifications" />
 
-      <!-- 모바일에서는 플로팅 버튼이 화면 버튼을 가려 헤더에 둔다 -->
-      <FeedbackFloatingButton v-if="$q.screen.lt.md && userStore.user.accountId" inline />
+      <FeedbackFloatingButton v-if="userStore.user.accountId" inline />
+
+      <q-btn
+        flat round dense
+        class="app-header__text-size-btn"
+        icon="format_size"
+        :aria-label="t('common.textSize.label')"
+      >
+        <q-menu anchor="bottom right" self="top right">
+          <q-list dense class="app-header__text-size-menu">
+            <q-item
+              v-for="opt in textSizeMenuOptions"
+              :key="opt.key"
+              clickable
+              v-close-popup
+              @click="setTextSize(opt.key)"
+            >
+              <q-item-section>{{ t(opt.labelKey) }}</q-item-section>
+              <q-item-section side v-if="textSizeLevel === opt.key">
+                <q-icon name="check" size="16px" />
+              </q-item-section>
+            </q-item>
+          </q-list>
+        </q-menu>
+      </q-btn>
 
       <q-btn
         flat round dense
@@ -79,6 +102,7 @@ import { useLayoutStore } from '@/stores/common/store_layout'
 import { useUserStore } from '@/stores/common/store_user'
 import { useRoute, useRouter } from 'vue-router'
 import { useDarkMode } from '@/composables/useDarkMode'
+import { useTextSize } from '@/composables/useTextSize'
 import * as moduleAccess from '@/utils/module-access'
 import NotificationCenter from '@/components/workschd/notification/NotificationCenter.vue'
 import FeedbackFloatingButton from '@/components/feedback/FeedbackFloatingButton.vue'
@@ -90,6 +114,7 @@ const userStore   = useUserStore()
 const route       = useRoute()
 const router      = useRouter()
 const { isDark, toggleDark } = useDarkMode()
+const { level: textSizeLevel, setLevel: setTextSize, menuOptions: textSizeMenuOptions } = useTextSize()
 
 const showWorkschdNotifications = computed(() =>
   moduleAccess.canAccessModule(

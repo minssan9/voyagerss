@@ -5,6 +5,7 @@ import { useQuasar } from 'quasar';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import ConfigFieldGrid from '@/components/admin/ConfigFieldGrid.vue';
+import ConfigSaveActions from '@/components/admin/ConfigSaveActions.vue';
 import { useConfigEditor } from '@/composables/useConfigEditor';
 
 const $q = useQuasar();
@@ -79,7 +80,7 @@ const CONSULTING_KEYS = [
   'COMPANY_ADDRESS_EN',
   'COMPANY_PHONE',
 ];
-const { catalog, values, secrets, loadError, saving, load, save } = useConfigEditor();
+const { catalog, values, secrets, secretConfigured, loadError, saving, isDirty, load, save, discard } = useConfigEditor();
 
 function setValue(key: string, value: string) {
   values[key] = value;
@@ -224,12 +225,12 @@ onMounted(() => {
           <div class="text-subtitle1 text-weight-bold">{{ t('aipr.settings.consultingSection') }}</div>
           <p class="text-caption text-grey-7 q-mb-none">{{ t('aipr.settings.consultingDesc') }}</p>
         </div>
-        <q-btn unelevated no-caps dense color="primary" :label="t('aipr.common.save')" :loading="saving" data-testid="aipr-consulting-save" @click="saveConsulting" />
+        <ConfigSaveActions :dirty="isDirty" :saving="saving" test-id="aipr-consulting-save" :label="t('aipr.common.save')" @save="saveConsulting" @discard="discard()" />
       </q-card-section>
       <q-separator />
       <q-card-section>
         <q-banner v-if="loadError" class="bg-negative text-white q-mb-sm" rounded>{{ loadError }}</q-banner>
-        <ConfigFieldGrid :items="catalog" :values="values" :secrets="secrets" @update="setValue" @secret="setSecret" />
+        <ConfigFieldGrid :secret-configured="secretConfigured" :items="catalog" :values="values" :secrets="secrets" @update="setValue" @secret="setSecret" />
       </q-card-section>
     </q-card>
   </div>

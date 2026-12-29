@@ -46,6 +46,13 @@ vi.mock('@/modules/workschd/components/WorkschdPage.vue', () => ({
   }
 }))
 
+vi.mock('@/modules/workschd/components/WorkAlertSetup.vue', () => ({
+  default: {
+    name: 'WorkAlertSetup',
+    template: '<div class="work-alert-setup-stub" />'
+  }
+}))
+
 vi.mock('@/modules/workschd/components/dialog/TaskDialog.vue', () => ({
   default: {
     name: 'TaskDialog',

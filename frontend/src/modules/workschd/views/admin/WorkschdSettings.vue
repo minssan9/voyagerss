@@ -17,17 +17,7 @@
         data-testid="workschd-run-scraper"
         @click="runScraperNow"
       />
-      <q-btn
-        class="workschd-btn"
-        unelevated
-        no-caps
-        dense
-        icon="save"
-        :label="t('systemConfig.saveAll')"
-        :loading="saving"
-        data-testid="workschd-settings-save"
-        @click="savePage"
-      />
+      <ConfigSaveActions :dirty="isDirty" :saving="saving" test-id="workschd-settings-save" @save="savePage" @discard="discard()" />
     </template>
 
     <q-banner v-if="loadError" class="bg-negative text-white q-mb-md" rounded>{{ loadError }}</q-banner>
@@ -52,7 +42,7 @@
       </q-card-section>
       <q-separator />
       <q-card-section>
-        <ConfigFieldGrid :items="basicCatalog" :values="values" :secrets="secrets" @update="setValue" @secret="setSecret" />
+        <ConfigFieldGrid :secret-configured="secretConfigured" :items="basicCatalog" :values="values" :secrets="secrets" @update="setValue" @secret="setSecret" />
       </q-card-section>
     </q-card>
 
@@ -195,6 +185,7 @@ import { useQuasar, date } from 'quasar'
 import service from '@/api/common/axios-voyagerss'
 import WorkschdPage from '@/modules/workschd/components/WorkschdPage.vue'
 import ConfigFieldGrid from '@/components/admin/ConfigFieldGrid.vue'
+import ConfigSaveActions from '@/components/admin/ConfigSaveActions.vue'
 import { useConfigEditor } from '@/composables/useConfigEditor'
 import { SCRAPER_CRON_PRESETS, getNextCronRun } from '@/modules/workschd/utils/cron-preview'
 
@@ -214,7 +205,7 @@ interface OverrideRow {
 
 const { t } = useI18n()
 const $q = useQuasar()
-const { catalog, values, secrets, loadError, saving, load, save } = useConfigEditor()
+const { catalog, values, secrets, secretConfigured, loadError, saving, isDirty, load, save, discard } = useConfigEditor()
 
 const showRawJson = ref(false)
 const overrideRows = ref<OverrideRow[]>([])
