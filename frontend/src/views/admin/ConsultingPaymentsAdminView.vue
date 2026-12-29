@@ -106,19 +106,41 @@
       </q-card-section>
     </q-card>
 
-    <q-dialog v-model="refundOpen">
-      <q-card class="dialog-card">
-        <q-card-section class="text-h6">{{ t('paymentAdmin.refundTitle') }}</q-card-section>
-        <q-card-section>
-          <p v-if="refundTarget">
-            {{ refundTarget.email ?? '-' }} · {{ formatMoney(refundTarget.amount, refundTarget.currency, locale) }}
-          </p>
-          <q-input v-model="refundReason" type="textarea" outlined autogrow maxlength="500" :label="t('paymentAdmin.refundReason')" />
-          <p class="text-caption text-grey-7 q-mt-sm">{{ t('paymentAdmin.refundHelp') }}</p>
+    <q-dialog v-model="refundOpen" :maximized="$q.screen.lt.sm" persistent>
+      <q-card class="dialog-card small">
+        <q-card-section class="dialog-title">
+          <div class="text-h6">{{ t('paymentAdmin.refundTitle') }}</div>
+          <q-btn icon="close" flat round dense :aria-label="t('common.close')" v-close-popup />
         </q-card-section>
-        <q-card-actions align="right">
-          <q-btn flat :label="t('paymentAdmin.close')" v-close-popup />
-          <q-btn color="negative" :label="t('paymentAdmin.refund')" :disable="!refundReason.trim()" :loading="refunding" @click="submitRefund" />
+        <q-card-section class="dialog-content">
+          <div class="dialog-form">
+            <div v-if="refundTarget" class="dialog-section">
+              <div class="dialog-section__header">
+                <q-icon name="receipt_long" size="18px" color="primary" />
+                <span class="dialog-section__title">{{ t('events.basicInfo') }}</span>
+              </div>
+              <div class="dialog-section__body">
+                <p class="q-ma-none">
+                  {{ refundTarget.email ?? '-' }} · {{ formatMoney(refundTarget.amount, refundTarget.currency, locale) }}
+                </p>
+              </div>
+            </div>
+
+            <div class="dialog-section">
+              <div class="dialog-section__header">
+                <q-icon name="notes" size="18px" color="primary" />
+                <span class="dialog-section__title">{{ t('paymentAdmin.refundReason') }}</span>
+              </div>
+              <div class="dialog-section__body">
+                <q-input v-model="refundReason" type="textarea" outlined autogrow maxlength="500" :label="t('paymentAdmin.refundReason')" />
+                <p class="dialog-section__desc">{{ t('paymentAdmin.refundHelp') }}</p>
+              </div>
+            </div>
+          </div>
+        </q-card-section>
+        <q-card-actions class="dialog-actions">
+          <q-btn flat no-caps :label="t('paymentAdmin.close')" v-close-popup />
+          <q-btn unelevated no-caps color="negative" :label="t('paymentAdmin.refund')" :disable="!refundReason.trim()" :loading="refunding" @click="submitRefund" />
         </q-card-actions>
       </q-card>
     </q-dialog>

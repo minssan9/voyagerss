@@ -1,9 +1,9 @@
 ﻿<template>
   <div id="gridDiv">
     <div class="button">
-      <button @click="gridApi?.undoCellEditing()">undo</button>
-      <button @click="gridApi?.redoCellEditing()">redo</button>
-      <button @click="update">update</button>
+      <button @click="gridApi?.undoCellEditing()">{{ t('grid.undo') }}</button>
+      <button @click="gridApi?.redoCellEditing()">{{ t('grid.redo') }}</button>
+      <button @click="update">{{ t('grid.update') }}</button>
     </div>
     <div style="height: 700px; overflow: auto">
 
@@ -117,7 +117,7 @@ function update() {
 }
 function onCellClicked(params) {
   // 셀 클릭 이벤트
-  console.log('cell click : ', params)D
+  console.log('cell click : ', params)
   emits('onCellClicked', params)
 }
 function clearSelectedNode() {

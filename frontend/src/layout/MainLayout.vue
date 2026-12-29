@@ -57,7 +57,7 @@ const isMobileLayout = computed(() => {
     if (route.matched[i].meta?.mobile) return true
   }
   const path = route.path.replace(/\/$/, '')
-  if (path.startsWith('/workschd/m/') || path === '/workschd/admin/tasks/mobile') return true
+  if (path.startsWith('/workschd/m/')) return true
   return viewportMobile.value && (path === '/workschd' || path === '/dashboard' || path.startsWith('/workschd/') || path.startsWith('/platform') || path.startsWith('/admin'))
 })
 

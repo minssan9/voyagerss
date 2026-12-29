@@ -16,133 +16,143 @@
       </div>
 
       <div class="dialog-content">
-
         <!-- Deceased Info Section -->
-        <section class="info-section">
-          <div class="deceased-block">
-            <div class="deceased-label">{{ t('funeral.detail.deceasedLabel') }}</div>
-            <input
-              v-if="!funeral.id"
-              v-model="deceasedName"
-              type="text"
-              class="form-input"
-              :placeholder="t('funeral.detail.deceasedLabel')"
-            />
-            <div v-else class="deceased-name">故 {{ funeral.deceasedName }}</div>
+        <section class="dialog-section info-section">
+          <div class="dialog-section__header">
+            <q-icon name="info" size="18px" color="primary" />
+            <span class="dialog-section__title">{{ t('events.basicInfo') }}</span>
           </div>
+          <div class="dialog-section__body">
+            <div class="deceased-block">
+              <div class="deceased-label">{{ t('funeral.detail.deceasedLabel') }}</div>
+              <input
+                v-if="!funeral.id"
+                v-model="deceasedName"
+                type="text"
+                class="form-input"
+                :placeholder="t('funeral.detail.deceasedLabel')"
+              />
+              <div v-else class="deceased-name">{{ t('funeral.detail.deceasedPrefix', { name: funeral.deceasedName }) }}</div>
+            </div>
 
-          <div class="info-grid">
-            <div v-if="funeral.roomNumber" class="info-item">
-              <span class="info-label">{{ t('funeral.labels.room') }}</span>
-              <span class="info-value">{{ funeral.roomNumber }}</span>
-            </div>
-            <div v-if="funeral.chiefMourner" class="info-item">
-              <span class="info-label">{{ t('funeral.labels.chiefMourner') }}</span>
-              <span class="info-value">{{ funeral.chiefMourner }}</span>
-            </div>
-            <div v-if="funeral.funeralDate" class="info-item">
-              <span class="info-label">{{ t('funeral.detail.funeralDate') }}</span>
-              <span class="info-value">{{ funeral.funeralDate }}</span>
-            </div>
-            <div v-if="funeral.burialDate" class="info-item">
-              <span class="info-label">{{ t('funeral.detail.burialDate') }}</span>
-              <span class="info-value">{{ funeral.burialDate }}</span>
-            </div>
-            <div v-if="funeral.burialPlace" class="info-item">
-              <span class="info-label">{{ t('funeral.detail.burialPlace') }}</span>
-              <span class="info-value">{{ funeral.burialPlace }}</span>
-            </div>
-            <div v-if="funeral.religion" class="info-item">
-              <span class="info-label">{{ t('funeral.detail.religion') }}</span>
-              <span class="info-value">{{ funeral.religion }}</span>
+            <div class="info-grid">
+              <div v-if="funeral.roomNumber" class="info-item">
+                <span class="info-label">{{ t('funeral.labels.room') }}</span>
+                <span class="info-value">{{ funeral.roomNumber }}</span>
+              </div>
+              <div v-if="funeral.chiefMourner" class="info-item">
+                <span class="info-label">{{ t('funeral.labels.chiefMourner') }}</span>
+                <span class="info-value">{{ funeral.chiefMourner }}</span>
+              </div>
+              <div v-if="funeral.funeralDate" class="info-item">
+                <span class="info-label">{{ t('funeral.detail.funeralDate') }}</span>
+                <span class="info-value">{{ funeral.funeralDate }}</span>
+              </div>
+              <div v-if="funeral.burialDate" class="info-item">
+                <span class="info-label">{{ t('funeral.detail.burialDate') }}</span>
+                <span class="info-value">{{ funeral.burialDate }}</span>
+              </div>
+              <div v-if="funeral.burialPlace" class="info-item">
+                <span class="info-label">{{ t('funeral.detail.burialPlace') }}</span>
+                <span class="info-value">{{ funeral.burialPlace }}</span>
+              </div>
+              <div v-if="funeral.religion" class="info-item">
+                <span class="info-label">{{ t('funeral.detail.religion') }}</span>
+                <span class="info-value">{{ funeral.religion }}</span>
+              </div>
             </div>
           </div>
         </section>
 
-        <div class="divider"></div>
-
         <!-- TEAM LEADER: Task Management Section -->
-        <section v-if="isTeamLeader" class="management-section">
-          <h3 class="section-title">{{ t('funeral.detail.workManagement') }}</h3>
-
-          <div v-if="funeral.taskId" class="linked-task">
-            <div class="linked-icon">✓</div>
-            <div class="linked-text">
-              <div class="linked-title">{{ t('funeral.detail.linkedTask', { id: funeral.taskId }) }}</div>
-              <div class="linked-sub">{{ t('funeral.detail.linkedTaskSub') }}</div>
-            </div>
-            <button class="btn-secondary" @click="openAdminModal">{{ t('funeral.detail.manage') }}</button>
+        <section v-if="isTeamLeader" class="dialog-section management-section">
+          <div class="dialog-section__header">
+            <q-icon name="assignment" size="18px" color="primary" />
+            <span class="dialog-section__title">{{ t('funeral.detail.workManagement') }}</span>
           </div>
-
-          <div v-else class="create-task-block">
-            <p class="create-description">
-              {{ t('funeral.detail.createDescription') }}
-            </p>
-
-            <div class="form-group">
-              <label class="form-label">{{ t('funeral.detail.workerCount') }}</label>
-              <div class="number-input">
-                <button class="num-btn" @click="workerCount = Math.max(1, workerCount - 1)">−</button>
-                <span class="num-value">{{ workerCount }}</span>
-                <button class="num-btn" @click="workerCount++">+</button>
+          <div class="dialog-section__body">
+            <div v-if="funeral.taskId" class="linked-task">
+              <div class="linked-icon">✓</div>
+              <div class="linked-text">
+                <div class="linked-title">{{ t('funeral.detail.linkedTask', { id: funeral.taskId }) }}</div>
+                <div class="linked-sub">{{ t('funeral.detail.linkedTaskSub') }}</div>
               </div>
+              <button class="btn-secondary" @click="openAdminModal">{{ t('funeral.detail.manage') }}</button>
             </div>
 
-            <div class="form-group">
-              <label class="form-label">{{ t('funeral.detail.taskTitle') }}</label>
-              <input
-                v-model="taskTitle"
-                type="text"
-                class="form-input"
-                :placeholder="defaultTaskTitle"
-              />
-            </div>
+            <div v-else class="create-task-block">
+              <p class="create-description">
+                {{ t('funeral.detail.createDescription') }}
+              </p>
 
-            <button
-              class="btn-primary"
-              :disabled="creatingTask"
-              @click="createTask"
-            >
-              {{ creatingTask ? t('funeral.detail.registering') : t('funeral.detail.registerTask') }}
-            </button>
+              <div class="form-group">
+                <label class="form-label">{{ t('funeral.detail.workerCount') }}</label>
+                <div class="number-input">
+                  <button class="num-btn" @click="workerCount = Math.max(1, workerCount - 1)">−</button>
+                  <span class="num-value">{{ workerCount }}</span>
+                  <button class="num-btn" @click="workerCount++">+</button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">{{ t('funeral.detail.taskTitle') }}</label>
+                <input
+                  v-model="taskTitle"
+                  type="text"
+                  class="form-input"
+                  :placeholder="defaultTaskTitle"
+                />
+              </div>
+
+              <button
+                class="btn-primary"
+                :disabled="creatingTask"
+                @click="createTask"
+              >
+                {{ creatingTask ? t('funeral.detail.registering') : t('funeral.detail.registerTask') }}
+              </button>
+            </div>
           </div>
         </section>
 
         <!-- WORKER: Apply Section -->
-        <section v-else class="apply-section">
-          <h3 class="section-title">{{ t('funeral.detail.workApply') }}</h3>
-
-          <div v-if="!funeral.taskId" class="no-task-notice">
-            {{ t('funeral.detail.noTaskYet') }}
+        <section v-else class="dialog-section apply-section">
+          <div class="dialog-section__header">
+            <q-icon name="work" size="18px" color="primary" />
+            <span class="dialog-section__title">{{ t('funeral.detail.workApply') }}</span>
           </div>
-
-          <div v-else>
-            <div v-if="myApplication" class="application-status">
-              <div class="status-indicator" :class="myApplication.status.toLowerCase()"></div>
-              <div class="status-text">
-                <div class="status-title">{{ statusLabel(myApplication.status) }}</div>
-                <div class="status-sub">{{ t('funeral.detail.appliedAt', { date: formatDate(myApplication.appliedAt) }) }}</div>
-              </div>
-              <button
-                v-if="myApplication.status === 'PENDING'"
-                class="btn-cancel"
-                @click="cancelApplication"
-              >
-                {{ t('common.cancel') }}
-              </button>
+          <div class="dialog-section__body">
+            <div v-if="!funeral.taskId" class="no-task-notice">
+              {{ t('funeral.detail.noTaskYet') }}
             </div>
 
-            <button
-              v-else
-              class="btn-primary full-width"
-              :disabled="applying"
-              @click="applyForWork"
-            >
-              {{ applying ? t('funeral.detail.applying') : t('funeral.detail.applyWork') }}
-            </button>
+            <div v-else>
+              <div v-if="myApplication" class="application-status">
+                <div class="status-indicator" :class="myApplication.status.toLowerCase()"></div>
+                <div class="status-text">
+                  <div class="status-title">{{ statusLabel(myApplication.status) }}</div>
+                  <div class="status-sub">{{ t('funeral.detail.appliedAt', { date: formatDate(myApplication.appliedAt) }) }}</div>
+                </div>
+                <button
+                  v-if="myApplication.status === 'PENDING'"
+                  class="btn-cancel"
+                  @click="cancelApplication"
+                >
+                  {{ t('common.cancel') }}
+                </button>
+              </div>
+
+              <button
+                v-else
+                class="btn-primary full-width"
+                :disabled="applying"
+                @click="applyForWork"
+              >
+                {{ applying ? t('funeral.detail.applying') : t('funeral.detail.applyWork') }}
+              </button>
+            </div>
           </div>
         </section>
-
       </div>
     </div>
 
@@ -181,7 +191,7 @@ const { t } = useI18n();
 const $q = useQuasar();
 const userStore = useUserStore();
 const showAdminModal = ref(false);
-const workerCount = ref(3);
+const workerCount = ref(1);
 const deceasedName = ref(props.funeral.deceasedName || '');
 const defaultTaskTitle = computed(() =>
   t('funeral.detail.taskTitlePlaceholder', { name: deceasedName.value || props.funeral.deceasedName })
@@ -212,7 +222,7 @@ onMounted(async () => {
 async function createTask() {
   if (creatingTask.value) return;
   if (!props.funeral.id && (!deceasedName.value.trim() || !props.funeral.funeralHomeId)) {
-    $q.notify({ type: 'negative', message: '고인 이름과 장례식장이 필요합니다' });
+    $q.notify({ type: 'negative', message: t('funeral.detail.missingDeceasedAndHome') });
     return;
   }
   creatingTask.value = true;
@@ -232,7 +242,7 @@ async function createTask() {
     if (!shop?.id) {
       $q.notify({
         type: 'negative',
-        message: `팀 매장에 "${home || '장례식장'}"과 이름이 맞는 매장이 없습니다`,
+        message: t('funeral.detail.noMatchingShop', { name: home || t('funeral.detail.funeralHomeFallback') }),
       });
       return;
     }

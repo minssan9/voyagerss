@@ -193,12 +193,12 @@
             <div class="row q-col-gutter-md">
               <!-- Basic Info -->
               <div class="col-12 col-md-4">
-                <div class="workschd-form-section">
-                  <div class="workschd-section-title">
-                    <q-icon name="info" size="17px" color="primary" />
-                    {{ t('events.basicInfo') }}
+                <div class="dialog-section">
+                  <div class="dialog-section__header">
+                    <q-icon name="info" size="18px" color="primary" />
+                    <span class="dialog-section__title">{{ t('events.basicInfo') }}</span>
                   </div>
-                  <div class="q-gutter-y-sm">
+                  <div class="dialog-section__body">
                     <q-input
                       v-model="currentForm.title"
                       :label="`${t('task.title')} *`"
@@ -240,7 +240,7 @@
                           no-caps
                           color="primary"
                           :label="t('task.dialog.goToTeamShops')"
-                          :to="{ name: 'TeamManage' }"
+                          :to="{ name: 'ShopManage' }"
                           v-close-popup
                         />
                       </template>
@@ -264,12 +264,12 @@
 
               <!-- Time & Assignment -->
               <div class="col-12 col-md-4">
-                <div class="workschd-form-section">
-                  <div class="workschd-section-title">
-                    <q-icon name="schedule" size="17px" color="primary" />
-                    {{ t('events.timeAndAssignment') }}
+                <div class="dialog-section">
+                  <div class="dialog-section__header">
+                    <q-icon name="schedule" size="18px" color="primary" />
+                    <span class="dialog-section__title">{{ t('events.timeAndAssignment') }}</span>
                   </div>
-                  <div class="q-gutter-y-sm">
+                  <div class="dialog-section__body">
                     <q-input
                       v-model="currentForm.startDateTime"
                       type="datetime-local"
@@ -307,19 +307,21 @@
 
               <!-- Description -->
               <div class="col-12 col-md-4">
-                <div class="workschd-form-section">
-                  <div class="workschd-section-title">
-                    <q-icon name="notes" size="17px" color="primary" />
-                    {{ t('events.description') }}
+                <div class="dialog-section">
+                  <div class="dialog-section__header">
+                    <q-icon name="notes" size="18px" color="primary" />
+                    <span class="dialog-section__title">{{ t('events.description') }}</span>
                   </div>
-                  <q-input
-                    v-model="currentForm.description"
-                    type="textarea"
-                    outlined
-                    :label="t('task.description')"
-                    rows="4"
-                    autogrow
-                  />
+                  <div class="dialog-section__body">
+                    <q-input
+                      v-model="currentForm.description"
+                      type="textarea"
+                      outlined
+                      :label="t('task.description')"
+                      rows="4"
+                      autogrow
+                    />
+                  </div>
                 </div>
               </div>
             </div>
@@ -408,14 +410,22 @@
         <q-btn icon="close" flat round dense :aria-label="t('common.close')" v-close-popup />
       </q-card-section>
       <q-card-section class="dialog-content">
-        <q-select
-          v-model="selectedMemberId"
-          :options="memberOptions"
-          :label="t('task.dialog.selectMember')"
-          emit-value
-          map-options
-          outlined
-        />
+        <div class="dialog-section">
+          <div class="dialog-section__header">
+            <q-icon name="person_add" size="18px" color="primary" />
+            <span class="dialog-section__title">{{ t('task.dialog.selectMember') }}</span>
+          </div>
+          <div class="dialog-section__body">
+            <q-select
+              v-model="selectedMemberId"
+              :options="memberOptions"
+              :label="t('task.dialog.selectMember')"
+              emit-value
+              map-options
+              outlined
+            />
+          </div>
+        </div>
       </q-card-section>
       <q-card-actions class="dialog-actions">
         <q-btn flat no-caps :label="t('common.cancel')" v-close-popup />

@@ -24,11 +24,8 @@ describe('TeamManageScheduleConfig.vue', () => {
     vi.clearAllMocks()
     ;(apiTeamSchedule.getTeamScheduleConfig as any).mockResolvedValue({
       data: {
-        minStaffPerDay: { MONDAY: 3, TUESDAY: 2, WEDNESDAY: 2, THURSDAY: 2, FRIDAY: 4, SATURDAY: 5, SUNDAY: 5 },
         maxOffDaysPerMonth: { 1: 5, 2: 4, 3: 4, 4: 4, 5: 4, 6: 4, 7: 4, 8: 4, 9: 4, 10: 4, 11: 4, 12: 6 },
         additionalOptions: {
-          allowWeekendWork: false,
-          enforceMinimumRest: true,
           maxConsecutiveWorkDays: 6,
           scheduleGenerationFrequency: 'WEEKLY',
         },
@@ -37,7 +34,7 @@ describe('TeamManageScheduleConfig.vue', () => {
     ;(apiTeamSchedule.saveTeamScheduleConfig as any).mockResolvedValue({ data: { saved: true } })
   })
 
-  it('renders 7 days and 12 months, hydrates fetched options, and saves updated config', async () => {
+  it('renders 12 months and additional options without daily min staff, weekend, or rest toggles, and saves config', async () => {
     const wrapper = mount(TeamManageScheduleConfig, {
       props: { teamId: 7 },
     })
@@ -45,11 +42,14 @@ describe('TeamManageScheduleConfig.vue', () => {
     await flushPromises()
     expect(apiTeamSchedule.getTeamScheduleConfig).toHaveBeenCalledWith(7)
 
-    // Verify all 7 days + 12 months + maxConsecutiveWorkDays numeric inputs exist (20 total)
+    // Verify 12 months + maxConsecutiveWorkDays numeric inputs exist (13 total)
     const numberInputs = wrapper.findAll('input[type="number"]')
-    expect(numberInputs.length).toBe(20)
-    expect((numberInputs[0].element as HTMLInputElement).value).toBe('3')
-    expect((numberInputs[19].element as HTMLInputElement).value).toBe('6')
+    expect(numberInputs.length).toBe(13)
+    expect((numberInputs[0].element as HTMLInputElement).value).toBe('5')
+    expect((numberInputs[12].element as HTMLInputElement).value).toBe('6')
+    expect(wrapper.text()).not.toContain('team.accountWorkHour.minStaffTitle')
+    expect(wrapper.text()).not.toContain('team.accountWorkHour.allowWeekendWork')
+    expect(wrapper.text()).not.toContain('team.accountWorkHour.enforceMinimumRest')
 
     const saveBtn = wrapper.findAll('button').find((b) => b.text().includes('team.accountWorkHour.saveConfig'))
     expect(saveBtn).toBeTruthy()
@@ -60,7 +60,6 @@ describe('TeamManageScheduleConfig.vue', () => {
       7,
       expect.objectContaining({
         additionalOptions: expect.objectContaining({
-          allowWeekendWork: false,
           maxConsecutiveWorkDays: 6,
           scheduleGenerationFrequency: 'WEEKLY',
         }),

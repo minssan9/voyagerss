@@ -4,28 +4,14 @@ import { DayConfig, MonthConfig } from '@/modules/workschd/api/api-account-sched
 export type { DayConfig, MonthConfig };
 
 export interface AdditionalOptions {
-  allowWeekendWork: boolean;
-  enforceMinimumRest: boolean;
   maxConsecutiveWorkDays: number;
   scheduleGenerationFrequency: string; // e.g., 'MONTHLY'
 }
 
 export interface ScheduleConfig {
-  minStaffPerDay: DayConfig;
   maxOffDaysPerMonth: MonthConfig;
   additionalOptions?: AdditionalOptions;
 }
-
-// Default values for schedule configuration
-export const defaultMinStaffPerDay: DayConfig = {
-  MONDAY: 1,
-  TUESDAY: 1,
-  WEDNESDAY: 1,
-  THURSDAY: 1,
-  FRIDAY: 1,
-  SATURDAY: 1,
-  SUNDAY: 1
-};
 
 export const defaultMaxOffDaysPerMonth: MonthConfig = {
   1: 4, 2: 4, 3: 4, 4: 4, 5: 4, 6: 4,
@@ -33,8 +19,6 @@ export const defaultMaxOffDaysPerMonth: MonthConfig = {
 };
 
 export const defaultAdditionalOptions: AdditionalOptions = {
-  allowWeekendWork: true,
-  enforceMinimumRest: true,
   maxConsecutiveWorkDays: 5,
   scheduleGenerationFrequency: 'MONTHLY'
 };

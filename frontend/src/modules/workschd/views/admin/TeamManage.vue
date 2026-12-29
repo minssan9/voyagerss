@@ -95,10 +95,6 @@
               <q-icon name="people" size="16px" />
               {{ t('team.manage.grid.members') }}: {{ team.memberCount ?? 0 }}
             </span>
-            <span v-if="team.location" class="workschd-mobile-card__meta-item">
-              <q-icon name="place" size="16px" />
-              {{ team.location }}
-            </span>
           </div>
 
           <div class="workschd-mobile-card__actions" @click.stop>
@@ -374,7 +370,6 @@ const filteredTeams = computed(() => {
   return teams.value.filter((team) =>
     (team.name || '').toLowerCase().includes(q)
     || (team.region || '').toLowerCase().includes(q)
-    || (team.location || '').toLowerCase().includes(q)
   )
 })
 

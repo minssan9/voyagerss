@@ -54,6 +54,18 @@ const routes: RouteRecordRaw[] = [
                 }
             },
             {
+                path: 'admin/shops',
+                name: 'ShopManage',
+                component: () => import('@/modules/workschd/views/admin/ShopManage.vue'),
+                meta: {
+                    icon: 'store',
+                    titleKey: 'routes.shopManage',
+                    surface: 'admin',
+                    ...workschdAccess,
+                    roles: ['ADMIN', 'TEAM_LEADER', 'SUPER_ADMIN']
+                }
+            },
+            {
                 path: 'admin/tasks',
                 name: 'TaskManage',
                 component: () => import('@/modules/workschd/views/admin/TaskManage.vue'),
@@ -68,14 +80,8 @@ const routes: RouteRecordRaw[] = [
             },
             {
                 path: 'admin/tasks/mobile',
-                name: 'TaskManageMobile',
                 redirect: { name: 'TaskManage' },
-                meta: {
-                    hidden: true,
-                    ...workschdAccess,
-                    roles: ['ADMIN', 'TEAM_LEADER', 'SUPER_ADMIN'],
-                    ownerPermission: 'workschd_tasks_admin'
-                }
+                meta: { hidden: true }
             },
             {
                 path: 'm/tasks',
@@ -167,7 +173,7 @@ const routes: RouteRecordRaw[] = [
             },
             {
                 path: 'task/manage-mobile',
-                redirect: { name: 'TaskManageMobile' },
+                redirect: { name: 'TaskManage' },
                 meta: { hidden: true }
             },
             {

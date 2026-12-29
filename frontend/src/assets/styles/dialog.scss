@@ -166,8 +166,12 @@
 
 // Form fields styling
 .dialog-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
   .q-field {
-    margin-bottom: 8px;
+    margin-bottom: 4px;
   }
 
   .q-field--filled .q-field__control {
@@ -181,6 +185,63 @@
 
   .q-field--filled.q-field--focused .q-field__control {
     background-color: #e0e0e0;
+  }
+}
+
+// Structured input section blocks inside dialogs for clearer visual hierarchy
+.dialog-section {
+  background: var(--voy-bg, #f8f9fb);
+  border: 1px solid var(--voy-border, rgba(0, 0, 0, 0.08));
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  & + & {
+    margin-top: 12px;
+  }
+
+  .dialog-form > & + & {
+    margin-top: 0;
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--voy-border, rgba(0, 0, 0, 0.06));
+  }
+
+  &__title {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--voy-text);
+    letter-spacing: -0.01em;
+  }
+
+  &__desc {
+    font-size: 0.75rem;
+    color: var(--voy-text-secondary);
+    margin: 0;
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+}
+
+body.body--dark {
+  .dialog-section {
+    background: rgba(255, 255, 255, 0.03);
+    border-color: var(--voy-border-strong, rgba(255, 255, 255, 0.12));
+
+    &__header {
+      border-bottom-color: rgba(255, 255, 255, 0.08);
+    }
   }
 }
 

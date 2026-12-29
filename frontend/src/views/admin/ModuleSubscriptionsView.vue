@@ -1,5 +1,5 @@
 <template>
-  <AdminPage title="사용자별 모듈 권한" subtitle="슈퍼관리자만 사용자별 모듈 구독과 모듈_권한을 바꿀 수 있습니다." test-id="admin-subscriptions">
+  <AdminPage :title="t('routes.userPermissions')" :subtitle="t('adminSubscriptions.subtitle')" test-id="admin-subscriptions">
     <div class="admin-config-grid q-mb-md">
       <q-select
         v-model="selectedId"
@@ -11,7 +11,7 @@
         outlined
         dense
         stack-label
-        label="사용자"
+        :label="t('adminSubscriptions.userLabel')"
         data-testid="admin-subscriptions-user"
         @filter="filterUsers"
         @update:model-value="lookup"
@@ -19,7 +19,7 @@
     </div>
     <div v-if="userId" class="column q-gutter-lg q-mb-lg">
       <section>
-        <h2 class="text-subtitle1">모듈 구독</h2>
+        <h2 class="text-subtitle1">{{ t('adminSubscriptions.moduleSubscriptions') }}</h2>
         <div v-for="module in available" :key="module" class="row items-center q-gutter-md">
           <div class="col">{{ module }}</div>
           <q-toggle
@@ -30,7 +30,7 @@
         </div>
       </section>
       <section>
-        <h2 class="text-subtitle1">모듈_권한</h2>
+        <h2 class="text-subtitle1">{{ t('adminSubscriptions.modulePermissions') }}</h2>
         <div v-for="permission in availablePermissions" :key="permission" class="row items-center q-gutter-md">
           <div class="col">{{ permission }}</div>
           <q-toggle
@@ -69,7 +69,7 @@
 
     <q-card v-else flat bordered>
       <q-table
-        title="구독 현황"
+        :title="t('adminSubscriptions.tableTitle')"
         :rows="users"
         :columns="columns"
         row-key="id"
@@ -88,14 +88,16 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useQuasar } from 'quasar'
+import { useI18n } from 'vue-i18n'
 import service from '@/api/common/axios-voyagerss'
 import { adminUsers, type AdminUser } from '@/api/system/api-admin'
 import AdminPage from '@/views/admin/AdminPage.vue'
 
 const $q = useQuasar()
+const { t } = useI18n()
 const route = useRoute()
 const users = ref<AdminUser[]>([])
 const userOptions = ref<{ label: string; value: string }[]>([])
@@ -107,11 +109,11 @@ const available = ref<string[]>([])
 const permissions = ref<string[]>([])
 const availablePermissions = ref<string[]>([])
 
-const columns = [
-  { name: 'email', label: '이메일', field: 'email', align: 'left' as const, sortable: true },
-  { name: 'displayName', label: '이름', field: 'displayName', align: 'left' as const },
-  { name: 'modules', label: '구독 모듈', field: 'modules', align: 'left' as const },
-]
+const columns = computed(() => [
+  { name: 'email', label: t('adminUsers.columns.email'), field: 'email', align: 'left' as const, sortable: true },
+  { name: 'displayName', label: t('adminUsers.columns.displayName'), field: 'displayName', align: 'left' as const },
+  { name: 'modules', label: t('adminUsers.columns.modules'), field: 'modules', align: 'left' as const },
+])
 
 function optionsFor(query = '') {
   const q = query.toLowerCase()
@@ -146,9 +148,9 @@ async function lookup() {
   try {
     const res = await service.get('/rbac/user-permissions', { params: { userId: selectedId.value } })
     applyProfile(res.data.data)
-    if (!userId.value) $q.notify({ type: 'warning', message: '계정을 찾을 수 없습니다.' })
+    if (!userId.value) $q.notify({ type: 'warning', message: t('adminSubscriptions.accountNotFound') })
   } catch {
-    $q.notify({ type: 'negative', message: '조회에 실패했습니다.' })
+    $q.notify({ type: 'negative', message: t('adminSubscriptions.lookupFailed') })
   } finally {
     loading.value = false
   }
@@ -156,10 +158,10 @@ async function lookup() {
 
 function confirmRemoval(label: string, action: () => Promise<void>) {
   $q.dialog({
-    title: '해제',
-    message: `${label}을(를) 해제할까요?`,
-    cancel: { flat: true, label: '취소' },
-    ok: { color: 'negative', label: '해제' },
+    title: t('adminSubscriptions.revokeTitle'),
+    message: t('adminSubscriptions.revokeConfirm', { label }),
+    cancel: { flat: true, label: t('common.cancel') },
+    ok: { color: 'negative', label: t('adminSubscriptions.revokeTitle') },
   }).onOk(action)
 }
 
@@ -170,7 +172,7 @@ function setModule(module: string, enabled: boolean) {
       await service.put(`/rbac/subscriptions/${module}`, { userId: userId.value, enabled })
       await lookup()
     } catch {
-      $q.notify({ type: 'negative', message: '구독 변경에 실패했습니다.' })
+      $q.notify({ type: 'negative', message: t('adminSubscriptions.subscriptionUpdateFailed') })
     }
   }
   if (enabled) void run()
@@ -187,7 +189,7 @@ function setPermission(permission: string, enabled: boolean) {
       const res = await service.put('/rbac/user-permissions', { userId: userId.value, permissions: next })
       applyProfile(res.data.data)
     } catch {
-      $q.notify({ type: 'negative', message: '권한 변경에 실패했습니다.' })
+      $q.notify({ type: 'negative', message: t('adminSubscriptions.permissionUpdateFailed') })
     }
   }
   if (enabled) void run()
@@ -200,7 +202,7 @@ onMounted(async () => {
     users.value = await adminUsers.list()
     userOptions.value = optionsFor()
   } catch {
-    $q.notify({ type: 'negative', message: '사용자 목록을 불러오지 못했습니다.' })
+    $q.notify({ type: 'negative', message: t('adminSubscriptions.usersLoadFailed') })
   } finally {
     loading.value = false
   }

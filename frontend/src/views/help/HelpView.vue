@@ -23,7 +23,7 @@ const SECTION_ROUTES: Record<SectionId, string> = {
   'aviation-charts': '/aviation/charts',
   consulting: '/',
   billing: '/account/billing',
-  'consulting-admin': '/consulting-admin/payments',
+  'consulting-admin': '/admin/consulting/payments',
   appearance: '/workschd',
 }
 

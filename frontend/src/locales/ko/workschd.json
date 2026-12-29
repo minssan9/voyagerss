@@ -314,8 +314,7 @@
   "team": {
     "accountWorkHour": {
       "additionalOptions": "추가 옵션",
-      "allowWeekendWork": "주말 근무 허용",
-      "enforceMinimumRest": "근무 사이 최소 휴식 적용",
+      "perRoomStaffNotice": "일 최소·최대 인원, 주말 근무, 근무 사이 최소 휴식 설정은 제거되었습니다. 빈소별 필요 인원은 업무 등록 시 개별 설정하며 최소 기본 인원은 1명입니다.",
       "fetchError": "설정을 불러오지 못했습니다",
       "frequency": {
         "biweekly": "격주",
@@ -325,7 +324,6 @@
       "generationFrequency": "스케줄 생성 주기",
       "maxConsecutiveWorkDays": "최대 연속 근무일",
       "maxOffDaysTitle": "월 최대 휴무일",
-      "minStaffTitle": "일 최소 인원",
       "resetConfirmMessage": "모든 설정값을 기본값으로 되돌리시겠습니까?",
       "resetConfirmTitle": "설정 초기화",
       "resetSuccess": "설정을 기본값으로 되돌렸습니다",
@@ -362,7 +360,13 @@
       "editTeam": "팀 수정",
       "deleteTeam": "팀 삭제",
       "deleteConfirmTitle": "팀 삭제 확인",
-      "deleteConfirmMessage": "\"{name}\" 팀을 삭제하시겠습니까? 구성원과 근무지 정보가 함께 삭제됩니다.",
+      "deleteConfirmMessage": "\"{name}\" 팀을 삭제하시겠습니까? 팀 구성원 및 근무지 연결이 해제됩니다.",
+      "scheduleTypes": {
+        "weekly": "매주",
+        "biweekly": "격주",
+        "monthly": "매월",
+        "custom": "사용자 지정"
+      },
       "teamRegistered": "팀이 등록되었습니다",
       "registerFailed": "팀 등록에 실패했습니다",
       "teamUpdated": "팀 정보가 수정되었습니다",
@@ -444,6 +448,25 @@
       "shopUpdated": "근무지를 수정했습니다",
       "startTime": "시작 시간",
       "title": "근무지 관리",
+      "managePageTitle": "근무지 관리",
+      "managePageSubtitle": "근무지를 독립적으로 등록하고 여러 팀과 N:N으로 연결합니다",
+      "locationAndContact": "위치 및 연락처",
+      "linkedTeams": "연결된 팀",
+      "selectTeams": "연결할 팀 선택",
+      "linkedTeamsHint": "하나의 근무지를 여러 팀에 연결할 수 있습니다",
+      "noLinkedTeams": "연결된 팀 없음",
+      "filterByTeam": "팀 필터",
+      "linkExisting": "기존 근무지 연결",
+      "selectShopToLink": "연결할 근무지 선택",
+      "noAvailableShopsToLink": "새로 연결할 수 있는 근무지가 없습니다",
+      "linkConfirm": "연결",
+      "linkedSuccess": "근무지를 팀에 연결했습니다",
+      "linkError": "근무지 연결에 실패했습니다",
+      "unlink": "연결 해제",
+      "confirmUnlink": "연결 해제 확인",
+      "unlinkMessage": "\"{name}\" 근무지의 팀 연결을 해제하시겠습니까? (근무지 자체는 삭제되지 않습니다)",
+      "unlinkedSuccess": "근무지 연결을 해제했습니다",
+      "unlinkError": "근무지 연결 해제에 실패했습니다",
       "updateError": "근무지를 수정하지 못했습니다"
     },
     "joinPage": {
@@ -579,8 +602,18 @@
       "appliedAt": "{date} 신청",
       "applying": "신청 중...",
       "applyWork": "근무 신청하기",
-      "taskDescription": "장례식장: {funeralHome}\n빈소: {room}\n발인일: {date}"
+      "taskDescription": "장례식장: {funeralHome}\n빈소: {room}\n발인일: {date}",
+      "deceasedPrefix": "故 {name}",
+      "missingDeceasedAndHome": "고인 이름과 장례식장이 필요합니다",
+      "noMatchingShop": "팀 근무지에 \"{name}\"과 일치하는 근무지가 없습니다",
+      "funeralHomeFallback": "장례식장"
     },
+    "noHomes": "등록된 장례식장이 없습니다.",
+    "selectHomePrompt": "왼쪽에서 장례식장을 선택하세요.",
+    "roomsTitle": "{name} 빈소",
+    "roomEmpty": "비어 있음",
+    "registerEvent": "행사 등록",
+    "roomNumberLabel": "{num}호",
     "admin": {
       "title": "근무자 관리",
       "taskSubtitle": "태스크 #{id}",
@@ -700,7 +733,15 @@
       "default": "알림"
     },
     "markRead": "읽음",
-    "delete": "삭제"
+    "delete": "삭제",
+    "notify": {
+      "markedRead": "알림을 읽음 처리했습니다",
+      "markReadFailed": "알림 읽음 처리에 실패했습니다",
+      "markedAllRead": "모든 알림을 읽음 처리했습니다",
+      "markAllReadFailed": "모두 읽음 처리에 실패했습니다",
+      "deleted": "알림을 삭제했습니다",
+      "deleteFailed": "알림 삭제에 실패했습니다"
+    }
   },
   "admin": {
     "title": "관리자 대시보드",
@@ -759,7 +800,22 @@
       "collection": "수집",
       "site": "사이트",
       "payment": "결제",
-      "security": "보안"
+      "security": "보안",
+      "all": "전체 키"
+    },
+    "ensureDefaults": "기본 키 채우기",
+    "defaultsAdded": "{count}개 키를 추가했습니다.",
+    "columns": {
+      "key": "키",
+      "category": "분류",
+      "value": "값",
+      "description": "설명",
+      "updatedBy": "수정자",
+      "isSecret": "비밀 값으로 저장"
+    },
+    "hints": {
+      "keyFormat": "대문자, 숫자, 밑줄",
+      "secretOptional": "바꿀 때만 입력하세요"
     },
     "smtpSection": "SMTP",
     "smtpHint": "메일 서버는 DB 값이 1차입니다. 저장 후 테스트할 수 있습니다.",

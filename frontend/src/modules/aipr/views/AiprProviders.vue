@@ -132,36 +132,54 @@ onMounted(fetchProviders);
     </q-list>
 
     <!-- Add Provider Dialog -->
-    <q-dialog v-model="showAddDialog" persistent>
-      <q-card style="min-width: 420px;">
-        <q-card-section>
+    <q-dialog v-model="showAddDialog" :maximized="$q.screen.lt.sm" persistent>
+      <q-card class="dialog-card small">
+        <q-card-section class="dialog-title">
           <div class="text-h6">{{ t('aipr.providers.addDialogTitle') }}</div>
+          <q-btn icon="close" flat round dense :aria-label="t('common.close')" v-close-popup />
         </q-card-section>
-        <q-card-section class="q-pt-none">
-          <q-form @submit.prevent="addProvider" class="q-gutter-md">
-            <q-select
-              v-model="form.type"
-              :options="['GITLAB', 'GITHUB']"
-              :label="t('aipr.common.type')"
-              outlined dense
-            />
-            <q-input v-model="form.displayName" :label="t('aipr.common.name')" outlined dense required />
-            <q-input v-model="form.baseUrl" :label="t('aipr.common.baseUrl')" outlined dense required
-              :hint="t('aipr.providers.baseUrlHint')"
-            />
-            <q-input
-              v-model="form.token"
-              :label="t('aipr.common.patToken')"
-              type="password"
-              outlined dense required
-              :hint="t('aipr.providers.patHint')"
-            />
-            <div class="row justify-end q-gutter-sm q-mt-sm">
-              <q-btn flat :label="t('aipr.common.cancel')" color="grey-7" @click="showAddDialog = false" />
-              <q-btn unelevated :label="t('aipr.common.add')" color="primary" type="submit" />
+        <q-card-section class="dialog-content">
+          <q-form id="aipr-provider-form" class="dialog-form" @submit.prevent="addProvider">
+            <div class="dialog-section">
+              <div class="dialog-section__header">
+                <q-icon name="info" size="18px" color="primary" />
+                <span class="dialog-section__title">{{ t('events.basicInfo') }}</span>
+              </div>
+              <div class="dialog-section__body">
+                <q-select
+                  v-model="form.type"
+                  :options="['GITLAB', 'GITHUB']"
+                  :label="t('aipr.common.type')"
+                  outlined dense
+                />
+                <q-input v-model="form.displayName" :label="t('aipr.common.name')" outlined dense required />
+              </div>
+            </div>
+
+            <div class="dialog-section">
+              <div class="dialog-section__header">
+                <q-icon name="vpn_key" size="18px" color="primary" />
+                <span class="dialog-section__title">{{ t('aipr.common.baseUrl') }} &amp; {{ t('aipr.common.patToken') }}</span>
+              </div>
+              <div class="dialog-section__body">
+                <q-input v-model="form.baseUrl" :label="t('aipr.common.baseUrl')" outlined dense required
+                  :hint="t('aipr.providers.baseUrlHint')"
+                />
+                <q-input
+                  v-model="form.token"
+                  :label="t('aipr.common.patToken')"
+                  type="password"
+                  outlined dense required
+                  :hint="t('aipr.providers.patHint')"
+                />
+              </div>
             </div>
           </q-form>
         </q-card-section>
+        <q-card-actions class="dialog-actions">
+          <q-btn flat no-caps :label="t('aipr.common.cancel')" color="grey-7" @click="showAddDialog = false" />
+          <q-btn unelevated no-caps :label="t('aipr.common.add')" color="primary" type="submit" form="aipr-provider-form" />
+        </q-card-actions>
       </q-card>
     </q-dialog>
   </div>

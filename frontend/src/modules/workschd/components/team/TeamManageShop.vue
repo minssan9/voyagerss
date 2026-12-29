@@ -15,6 +15,14 @@
       </q-input>
       <div class="row items-center q-gutter-xs">
         <q-btn
+          :label="t('team.shop.linkExisting')"
+          color="secondary"
+          outline
+          no-caps
+          icon="link"
+          @click="openLinkDialog"
+        />
+        <q-btn
           :label="t('team.shop.addShop')"
           color="primary"
           unelevated
@@ -101,9 +109,9 @@
               flat
               no-caps
               color="negative"
-              icon="delete"
-              :label="t('team.shop.delete')"
-              @click="handleDelete(shop)"
+              icon="link_off"
+              :label="t('team.shop.unlink')"
+              @click="handleUnlink(shop)"
             />
           </div>
         </div>
@@ -161,85 +169,70 @@
               flat
               dense
               round
-              icon="delete"
+              icon="link_off"
               color="negative"
-              :aria-label="t('team.shop.delete')"
-              @click="handleDelete(props.row)"
+              :aria-label="t('team.shop.unlink')"
+              @click="handleUnlink(props.row)"
             />
           </q-td>
         </template>
       </q-table>
     </q-card>
 
-    <!-- Shop Create/Edit Dialog -->
-    <q-dialog v-model="showShopDialog" :maximized="$q.screen.lt.sm" persistent>
+    <!-- Create / Edit Shop Dialog -->
+    <ShopFormDialog
+      v-model="showShopDialog"
+      :mode="dialogMode"
+      :shop="editingShop"
+      :teams="allTeams"
+      :default-team-ids="[props.teamId]"
+      :is-submitting="isSubmitting"
+      @submit="handleSubmit"
+    />
+
+    <!-- Link Existing Shop Dialog (N:N) -->
+    <q-dialog v-model="showLinkDialog" :maximized="$q.screen.lt.sm" persistent>
       <q-card class="dialog-card small">
         <q-card-section class="dialog-title">
-          <div class="text-h6">
-            {{ dialogMode === 'add' ? t('team.shop.addShop') : t('team.shop.editShop') }}
-          </div>
+          <div class="text-h6">{{ t('team.shop.linkExisting') }}</div>
           <q-btn icon="close" flat round dense :aria-label="t('common.close')" v-close-popup />
         </q-card-section>
 
         <q-card-section class="dialog-content">
-          <q-form id="shop-crud-form" @submit.prevent="handleSubmit" class="q-gutter-y-md">
-            <q-input
-              v-model="shopForm.name"
-              :label="`${t('team.shop.shopName')} *`"
-              outlined
-              :rules="[val => !!val?.trim() || t('validation.required')]"
-            />
-            <q-input
-              v-model="shopForm.district"
-              :label="t('team.shop.district')"
-              outlined
-            />
-            <q-input
-              v-model="shopForm.address"
-              :label="t('team.shop.address')"
-              outlined
-            />
-            <q-input
-              v-model="shopForm.phone"
-              :label="t('team.shop.phone')"
-              type="tel"
-              outlined
-            />
-            <div class="row q-col-gutter-sm">
-              <div class="col-6">
-                <q-input
-                  v-model.number="shopForm.capacity"
-                  :label="t('team.shop.capacity')"
-                  type="number"
-                  inputmode="numeric"
-                  min="0"
-                  outlined
-                />
-              </div>
-              <div class="col-6">
-                <q-select
-                  v-model="shopForm.status"
-                  :options="statusOptions"
-                  :label="t('team.shop.status')"
-                  outlined
-                  emit-value
-                  map-options
-                />
-              </div>
+          <div class="dialog-section">
+            <div class="dialog-section__header">
+              <q-icon name="store" size="18px" color="primary" />
+              <span class="dialog-section__title">{{ t('team.shop.selectShopToLink') }}</span>
             </div>
-          </q-form>
+            <div class="dialog-section__body">
+              <div v-if="unlinkedShopOptions.length === 0" class="text-caption text-grey-6">
+                {{ t('team.shop.noAvailableShopsToLink') }}
+              </div>
+              <q-select
+                v-else
+                v-model="selectedShopIdsToLink"
+                :options="unlinkedShopOptions"
+                :label="t('team.shop.selectShopToLink')"
+                outlined
+                multiple
+                use-chips
+                emit-value
+                map-options
+              />
+            </div>
+          </div>
         </q-card-section>
 
         <q-card-actions class="dialog-actions">
           <q-btn flat no-caps :label="t('common.cancel')" color="grey-7" v-close-popup />
           <q-btn
-            type="submit"
-            form="shop-crud-form"
             unelevated
             no-caps
             color="primary"
-            :label="dialogMode === 'add' ? t('common.submit') : t('common.save')"
-            :loading="isSubmitting"
+            :label="t('team.shop.linkConfirm')"
+            :disable="selectedShopIdsToLink.length === 0"
+            :loading="isLinking"
+            @click="handleLinkShops"
           />
         </q-card-actions>
       </q-card>
@@ -252,6 +245,8 @@ import { ref, onMounted, watch, computed } from 'vue'
 import { useQuasar } from 'quasar'
 import { useI18n } from 'vue-i18n'
 import apiTeamShop, { Shop as ApiShop } from '@/modules/workschd/api/api-team-shop'
+import apiTeam, { TeamDTO } from '@/modules/workschd/api/api-team'
+import ShopFormDialog from '@/modules/workschd/components/dialog/ShopFormDialog.vue'
 import { buildKakaoMapUrl } from '@/modules/workschd/utils/map-links'
 
 const props = defineProps<{
@@ -262,27 +257,17 @@ const { t } = useI18n()
 const $q = useQuasar()
 
 const shops = ref<ApiShop[]>([])
+const allShops = ref<ApiShop[]>([])
+const allTeams = ref<TeamDTO[]>([])
 const searchQuery = ref('')
 const isLoading = ref(false)
 const showShopDialog = ref(false)
+const showLinkDialog = ref(false)
 const isSubmitting = ref(false)
+const isLinking = ref(false)
 const dialogMode = ref<'add' | 'edit'>('add')
-const editingShopId = ref<number | null>(null)
-
-const shopForm = ref<ApiShop>({
-  name: '',
-  district: '',
-  address: '',
-  phone: '',
-  capacity: null,
-  status: 'ACTIVE',
-  teamId: props.teamId,
-})
-
-const statusOptions = computed(() => [
-  { label: t('team.shop.statusActive'), value: 'ACTIVE' },
-  { label: t('team.shop.statusInactive'), value: 'INACTIVE' },
-])
+const editingShop = ref<ApiShop | null>(null)
+const selectedShopIdsToLink = ref<number[]>([])
 
 const filteredShops = computed(() => {
   const q = searchQuery.value.trim().toLowerCase()
@@ -293,6 +278,16 @@ const filteredShops = computed(() => {
     || (shop.address || '').toLowerCase().includes(q)
     || (shop.phone || '').toLowerCase().includes(q)
   )
+})
+
+const unlinkedShopOptions = computed(() => {
+  const linkedIds = new Set(shops.value.map((s) => s.id))
+  return allShops.value
+    .filter((s): s is ApiShop & { id: number } => Boolean(s.id) && !linkedIds.has(s.id))
+    .map((s) => ({
+      label: s.district ? `${s.name} (${s.district})` : s.name,
+      value: s.id,
+    }))
 })
 
 const shopColumns = computed(() => [
@@ -318,57 +313,78 @@ async function fetchShops() {
   }
 }
 
+async function fetchAuxiliaryData() {
+  try {
+    const [allShopsRes, teamsRes] = await Promise.all([
+      typeof apiTeamShop.fetchShops === 'function' ? apiTeamShop.fetchShops() : Promise.resolve({ data: [] }),
+      typeof apiTeam.getTeams === 'function' ? apiTeam.getTeams({ page: 0, size: 200 }) : Promise.resolve({ data: [] }),
+    ])
+    allShops.value = Array.isArray(allShopsRes.data) ? allShopsRes.data : []
+    const tp = teamsRes.data as any
+    allTeams.value = Array.isArray(tp) ? tp : (tp?.content ?? [])
+  } catch {
+    // Non-blocking auxiliary fetch
+  }
+}
+
 function openAddShopDialog() {
   dialogMode.value = 'add'
-  editingShopId.value = null
-  shopForm.value = {
-    name: '',
-    district: '',
-    address: '',
-    phone: '',
-    capacity: null,
-    status: 'ACTIVE',
-    teamId: props.teamId,
-  }
+  editingShop.value = null
+  void fetchAuxiliaryData()
   showShopDialog.value = true
 }
 
 function openEditShopDialog(shop: ApiShop) {
   dialogMode.value = 'edit'
-  editingShopId.value = shop.id ?? null
-  shopForm.value = {
-    name: shop.name || '',
-    district: shop.district || shop.region || '',
-    address: shop.address || '',
-    phone: shop.phone || '',
-    capacity: shop.capacity ?? null,
-    status: shop.status || 'ACTIVE',
-    teamId: props.teamId,
-  }
+  editingShop.value = shop
+  void fetchAuxiliaryData()
   showShopDialog.value = true
 }
 
-async function handleSubmit() {
-  if (!shopForm.value.name?.trim()) return
+async function openLinkDialog() {
+  selectedShopIdsToLink.value = []
+  await fetchAuxiliaryData()
+  showLinkDialog.value = true
+}
+
+async function handleLinkShops() {
+  if (selectedShopIdsToLink.value.length === 0) return
+  isLinking.value = true
+  try {
+    await Promise.all(
+      selectedShopIdsToLink.value.map((shopId) => apiTeamShop.linkShopToTeam(props.teamId, shopId))
+    )
+    await fetchShops()
+    showLinkDialog.value = false
+    $q.notify({ type: 'positive', message: t('team.shop.linkedSuccess') })
+  } catch (error: any) {
+    $q.notify({
+      type: 'negative',
+      message: error?.response?.data?.message || t('team.shop.linkError'),
+    })
+  } finally {
+    isLinking.value = false
+  }
+}
+
+async function handleSubmit(payload: ApiShop) {
   try {
     isSubmitting.value = true
-    const payload: ApiShop = {
-      ...shopForm.value,
-      name: shopForm.value.name.trim(),
-      teamId: props.teamId,
-    }
-
     if (dialogMode.value === 'add') {
-      const response = await apiTeamShop.createShop(props.teamId, payload)
+      const teamIds = Array.from(new Set([...(payload.teamIds || []), props.teamId]))
+      const response = await apiTeamShop.createShop(props.teamId, { ...payload, teamId: props.teamId, teamIds })
       shops.value.push(response.data)
       $q.notify({ type: 'positive', message: t('team.shop.shopAdded') })
-    } else if (editingShopId.value !== null) {
-      const response = await apiTeamShop.updateShop(props.teamId, editingShopId.value, payload)
-      const index = shops.value.findIndex((s) => s.id === editingShopId.value)
+    } else if (editingShop.value?.id) {
+      const response = await apiTeamShop.updateShop(props.teamId, editingShop.value.id, payload)
+      const index = shops.value.findIndex((s) => s.id === editingShop.value?.id)
       if (index !== -1) {
-        shops.value[index] = response.data && typeof response.data === 'object'
+        const updated = response.data && typeof response.data === 'object'
           ? response.data
-          : { ...shops.value[index], ...payload, id: editingShopId.value }
+          : { ...shops.value[index], ...payload, id: editingShop.value.id }
+        const stillLinked = !Array.isArray(updated.teamIds) || updated.teamIds.includes(props.teamId)
+        if (stillLinked) shops.value[index] = updated
+        else shops.value.splice(index, 1)
       }
       $q.notify({ type: 'positive', message: t('team.shop.shopUpdated') })
     }
@@ -384,46 +400,29 @@ async function handleSubmit() {
   }
 }
 
-function handleDelete(shopOrId: ApiShop | number) {
-  const id = typeof shopOrId === 'number' ? shopOrId : shopOrId.id!
+function handleUnlink(shop: ApiShop) {
+  if (!shop.id) return
   $q.dialog({
-    title: t('team.shop.confirmDelete'),
-    message: t('team.shop.deleteMessage'),
+    title: t('team.shop.confirmUnlink'),
+    message: t('team.shop.unlinkMessage', { name: shop.name }),
     cancel: true,
     persistent: true,
-    ok: { color: 'negative', label: t('team.shop.delete') }
+    ok: { color: 'negative', label: t('team.shop.unlink') }
   }).onOk(async () => {
     try {
-      await apiTeamShop.deleteShop(props.teamId, id)
-      shops.value = shops.value.filter((shop) => shop.id !== id)
-      $q.notify({ type: 'positive', message: t('team.shop.shopDeleted') })
+      await apiTeamShop.unlinkShopFromTeam(props.teamId, shop.id!)
+      shops.value = shops.value.filter((s) => s.id !== shop.id)
+      $q.notify({ type: 'positive', message: t('team.shop.unlinkedSuccess') })
     } catch (error: any) {
-      const msg = error?.response?.data?.message || t('team.shop.deleteError')
-      if (error?.response?.status === 400) {
-        $q.dialog({
-          title: t('team.shop.archiveInsteadTitle'),
-          message: `${msg}\n${t('team.shop.archiveInsteadMessage')}`,
-          cancel: true,
-          ok: { color: 'warning', label: t('team.shop.archiveAction') }
-        }).onOk(async () => {
-          try {
-            await apiTeamShop.deleteShop(props.teamId, id, { soft: true })
-            const target = shops.value.find((s) => s.id === id)
-            if (target) target.status = 'INACTIVE'
-            $q.notify({ type: 'positive', message: t('team.shop.shopArchived') })
-          } catch {
-            $q.notify({ type: 'negative', message: t('team.shop.deleteError') })
-          }
-        })
-      } else {
-        $q.notify({ type: 'negative', message: msg })
-      }
+      $q.notify({
+        type: 'negative',
+        message: error?.response?.data?.message || t('team.shop.unlinkError')
+      })
     }
   })
 }
 
-watch(() => props.teamId, (newVal) => {
-  shopForm.value.teamId = newVal
+watch(() => props.teamId, () => {
   void fetchShops()
 })
 

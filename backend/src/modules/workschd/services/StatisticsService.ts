@@ -314,7 +314,12 @@ export class StatisticsService {
                 }),
 
                 prisma.shop.count({
-                    where: { teamId }
+                    where: {
+                        OR: [
+                            { teamShops: { some: { teamId } } },
+                            { teamId },
+                        ]
+                    }
                 }),
 
                 // Calculate check-in rate
