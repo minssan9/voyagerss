@@ -87,7 +87,7 @@ model Team {
   
   teamMembers         TeamMember[]
   teamJoinRequests    TeamJoinRequest[]
-  shops               Shop[]
+  teamShops           TeamShop[]
   tasks               Task[]
 
   createdAt           DateTime  @default(now()) @map("created_at")
@@ -127,7 +127,7 @@ model TeamJoinRequest {
 
 model Shop {
   id        Int      @id @default(autoincrement())
-  teamId    Int      @map("team_id")
+  teamId    Int?     @map("team_id")
   name      String
   district  String?
   status    String   @default("ACTIVE")
@@ -135,13 +135,28 @@ model Shop {
   phone     String?  @db.VarChar(20)
   capacity  Int?
 
-  team      Team     @relation(fields: [teamId], references: [id])
+  teamShops TeamShop[]
   tasks     Task[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
 
   @@map("shop")
+}
+
+model TeamShop {
+  id        Int      @id @default(autoincrement())
+  teamId    Int      @map("team_id")
+  shopId    Int      @map("shop_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  team      Team     @relation(fields: [teamId], references: [id])
+  shop      Shop     @relation(fields: [shopId], references: [id])
+
+  @@unique([teamId, shopId], map: "uq_team_shop_team_id_shop_id")
+  @@index([teamId], map: "idx_team_shop_team_id")
+  @@index([shopId], map: "idx_team_shop_shop_id")
+  @@map("team_shop")
 }
 
 model Task {

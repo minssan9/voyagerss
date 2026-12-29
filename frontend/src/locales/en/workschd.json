@@ -293,8 +293,7 @@
   "team": {
     "accountWorkHour": {
       "additionalOptions": "Additional Options",
-      "allowWeekendWork": "Allow Weekend Work",
-      "enforceMinimumRest": "Enforce Minimum Rest Between Shifts",
+      "perRoomStaffNotice": "Daily min/max staff, weekend work, and minimum rest settings have been removed. Staffing per room is set per task with a minimum default of 1 worker.",
       "fetchError": "Failed to load configuration",
       "frequency": {
         "biweekly": "Bi-weekly",
@@ -304,7 +303,6 @@
       "generationFrequency": "Schedule Generation Frequency",
       "maxConsecutiveWorkDays": "Maximum Consecutive Work Days",
       "maxOffDaysTitle": "Maximum Off Days Per Month",
-      "minStaffTitle": "Minimum Staff Per Day",
       "resetConfirmMessage": "Are you sure you want to reset all configuration values to defaults?",
       "resetConfirmTitle": "Reset Configuration",
       "resetSuccess": "Configuration reset to defaults",
@@ -341,7 +339,13 @@
       "editTeam": "Edit Team",
       "deleteTeam": "Delete Team",
       "deleteConfirmTitle": "Delete Team",
-      "deleteConfirmMessage": "Delete team \"{name}\"? Members and shops in this team will also be removed.",
+      "deleteConfirmMessage": "Delete team \"{name}\"? Members and linked workplace associations will be removed.",
+      "scheduleTypes": {
+        "weekly": "Weekly",
+        "biweekly": "Bi-weekly",
+        "monthly": "Monthly",
+        "custom": "Custom"
+      },
       "teamRegistered": "Team registered successfully",
       "registerFailed": "Failed to register team",
       "teamUpdated": "Team updated successfully",
@@ -419,6 +423,25 @@
       "shopUpdated": "Shop updated successfully",
       "startTime": "Start Time",
       "title": "Shop Management",
+      "managePageTitle": "Workplace Management",
+      "managePageSubtitle": "Manage workplaces independently and link them to multiple teams (N:N)",
+      "locationAndContact": "Location & Contact",
+      "linkedTeams": "Linked Teams",
+      "selectTeams": "Select teams to link",
+      "linkedTeamsHint": "A workplace can be shared across multiple teams",
+      "noLinkedTeams": "No linked teams",
+      "filterByTeam": "Filter by team",
+      "linkExisting": "Link existing workplace",
+      "selectShopToLink": "Select workplaces to link",
+      "noAvailableShopsToLink": "No unlinked workplaces available",
+      "linkConfirm": "Link",
+      "linkedSuccess": "Workplace linked to team",
+      "linkError": "Failed to link workplace",
+      "unlink": "Unlink",
+      "confirmUnlink": "Confirm Unlink",
+      "unlinkMessage": "Unlink \"{name}\" from this team? (The workplace itself will not be deleted.)",
+      "unlinkedSuccess": "Workplace unlinked from team",
+      "unlinkError": "Failed to unlink workplace",
       "updateError": "Failed to update shop"
     },
     "joinPage": {
@@ -554,8 +577,18 @@
       "appliedAt": "Applied {date}",
       "applying": "Applying...",
       "applyWork": "Apply for shift",
-      "taskDescription": "Funeral hall: {funeralHome}\nRoom: {room}\nFuneral date: {date}"
+      "taskDescription": "Funeral hall: {funeralHome}\nRoom: {room}\nFuneral date: {date}",
+      "deceasedPrefix": "Late {name}",
+      "missingDeceasedAndHome": "Deceased name and funeral home are required",
+      "noMatchingShop": "No matching workplace named \"{name}\" was found for this team",
+      "funeralHomeFallback": "Funeral home"
     },
+    "noHomes": "No funeral homes registered.",
+    "selectHomePrompt": "Select a funeral home from the left.",
+    "roomsTitle": "{name} Rooms",
+    "roomEmpty": "Available",
+    "registerEvent": "Register event",
+    "roomNumberLabel": "Room {num}",
     "admin": {
       "title": "Staff management",
       "taskSubtitle": "Task #{id}",
@@ -675,7 +708,15 @@
       "default": "Notification"
     },
     "markRead": "Mark read",
-    "delete": "Delete"
+    "delete": "Delete",
+    "notify": {
+      "markedRead": "Notification marked as read",
+      "markReadFailed": "Failed to mark as read",
+      "markedAllRead": "All notifications marked as read",
+      "markAllReadFailed": "Failed to mark all as read",
+      "deleted": "Notification deleted",
+      "deleteFailed": "Failed to delete notification"
+    }
   },
   "admin": {
     "title": "Admin dashboard",
@@ -723,7 +764,22 @@
       "collection": "Collection",
       "site": "Site",
       "payment": "Payment",
-      "security": "Security"
+      "security": "Security",
+      "all": "All keys"
+    },
+    "ensureDefaults": "Populate default keys",
+    "defaultsAdded": "Added {count} keys.",
+    "columns": {
+      "key": "Key",
+      "category": "Category",
+      "value": "Value",
+      "description": "Description",
+      "updatedBy": "Updated by",
+      "isSecret": "Store as secret"
+    },
+    "hints": {
+      "keyFormat": "Uppercase, digits, underscore",
+      "secretOptional": "Enter only to change"
     },
     "smtpSection": "SMTP",
     "smtpHint": "Mail server settings are read from the DB first. Save, then test.",

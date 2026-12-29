@@ -57,12 +57,13 @@ describe('TeamService CRUD (update/delete)', () => {
     expect(prisma.$transaction).not.toHaveBeenCalled();
   });
 
-  it('deleteTeam cleans dependent records and deletes team in transaction', async () => {
+  it('deleteTeam cleans dependent records and unlinks shops in transaction', async () => {
     prisma.team.findUnique.mockResolvedValue({ id: 5, _count: { tasks: 0 } });
     const tx = {
       teamJoinRequest: { deleteMany: jest.fn() },
       teamMember: { deleteMany: jest.fn() },
-      shop: { deleteMany: jest.fn() },
+      teamShop: { deleteMany: jest.fn() },
+      shop: { updateMany: jest.fn() },
       team: { delete: jest.fn() },
     };
     prisma.$transaction.mockImplementation(async (fn: any) => fn(tx));
@@ -72,7 +73,8 @@ describe('TeamService CRUD (update/delete)', () => {
     expect(res.result).toBe('SUCCESS');
     expect(tx.teamJoinRequest.deleteMany).toHaveBeenCalledWith({ where: { teamId: 5 } });
     expect(tx.teamMember.deleteMany).toHaveBeenCalledWith({ where: { teamId: 5 } });
-    expect(tx.shop.deleteMany).toHaveBeenCalledWith({ where: { teamId: 5 } });
+    expect(tx.teamShop.deleteMany).toHaveBeenCalledWith({ where: { teamId: 5 } });
+    expect(tx.shop.updateMany).toHaveBeenCalledWith({ where: { teamId: 5 }, data: { teamId: null } });
     expect(tx.team.delete).toHaveBeenCalledWith({ where: { id: 5 } });
   });
 });

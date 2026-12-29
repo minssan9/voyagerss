@@ -1,66 +1,93 @@
 <template>
-  <q-dialog v-model="isOpen" persistent>
-    <q-card class="feedback-dialog-card">
-      <q-card-section class="row items-center q-pb-none">
+  <q-dialog v-model="isOpen" :maximized="$q.screen.lt.sm" persistent>
+    <q-card class="dialog-card small">
+      <q-card-section class="dialog-title">
         <div class="text-h6">{{ t('feedback.title') }}</div>
-        <q-space />
-        <q-btn icon="close" flat round dense v-close-popup />
+        <q-btn icon="close" flat round dense :aria-label="t('common.close')" v-close-popup />
       </q-card-section>
 
-      <q-form @submit.prevent="submit">
-        <q-card-section class="q-gutter-md">
-          <q-btn-toggle
-            v-model="form.type"
-            spread
-            unelevated
-            no-caps
-            toggle-color="primary"
-            color="grey-2"
-            text-color="grey-8"
-            :options="typeOptions"
-          />
-          <q-input
-            v-model="form.title"
-            :label="t('feedback.columns.title')"
-            outlined
-            dense
-            :rules="[val => !!val || t('feedback.form.titleRequired')]"
-          />
-          <q-input
-            v-model="form.content"
-            :label="t('feedback.columns.content')"
-            type="textarea"
-            outlined
-            autogrow
-            :rules="[val => (val && val.length >= 10) || t('feedback.form.contentMinLength')]"
-          />
-          <q-file
-            v-model="form.file"
-            :label="t('feedback.form.attachmentOptional')"
-            outlined
-            dense
-            clearable
-            accept="image/*,.pdf,.zip"
-            :rules="[val => !val || val.size <= 5242880 || t('feedback.form.fileSizeLimit')]"
-          >
-            <template v-slot:prepend>
-              <q-icon name="attach_file" />
-            </template>
-          </q-file>
-          <q-input v-model="form.pageUrl" :label="t('feedback.columns.pageUrl')" outlined dense readonly />
-        </q-card-section>
+      <q-card-section class="dialog-content">
+        <q-form id="feedback-request-form" class="dialog-form" @submit.prevent="submit">
+          <div class="dialog-section">
+            <div class="dialog-section__header">
+              <q-icon name="category" size="18px" color="primary" />
+              <span class="dialog-section__title">{{ t('feedback.form.sectionType') }}</span>
+            </div>
+            <div class="dialog-section__body">
+              <q-btn-toggle
+                v-model="form.type"
+                spread
+                unelevated
+                no-caps
+                toggle-color="primary"
+                color="grey-2"
+                text-color="grey-8"
+                :options="typeOptions"
+              />
+            </div>
+          </div>
 
-        <q-card-actions align="right">
-          <q-btn flat :label="t('common.cancel')" color="grey-7" v-close-popup />
-          <q-btn
-            unelevated
-            :label="t('common.submit')"
-            color="primary"
-            type="submit"
-            :loading="loading"
-          />
-        </q-card-actions>
-      </q-form>
+          <div class="dialog-section">
+            <div class="dialog-section__header">
+              <q-icon name="edit_note" size="18px" color="primary" />
+              <span class="dialog-section__title">{{ t('feedback.form.sectionDetails') }}</span>
+            </div>
+            <div class="dialog-section__body">
+              <q-input
+                v-model="form.title"
+                :label="t('feedback.columns.title')"
+                outlined
+                dense
+                :rules="[val => !!val || t('feedback.form.titleRequired')]"
+              />
+              <q-input
+                v-model="form.content"
+                :label="t('feedback.columns.content')"
+                type="textarea"
+                outlined
+                autogrow
+                :rules="[val => (val && val.length >= 10) || t('feedback.form.contentMinLength')]"
+              />
+            </div>
+          </div>
+
+          <div class="dialog-section">
+            <div class="dialog-section__header">
+              <q-icon name="attach_file" size="18px" color="primary" />
+              <span class="dialog-section__title">{{ t('feedback.form.sectionAttachment') }}</span>
+            </div>
+            <div class="dialog-section__body">
+              <q-file
+                v-model="form.file"
+                :label="t('feedback.form.attachmentOptional')"
+                outlined
+                dense
+                clearable
+                accept="image/*,.pdf,.zip"
+                :rules="[val => !val || val.size <= 5242880 || t('feedback.form.fileSizeLimit')]"
+              >
+                <template v-slot:prepend>
+                  <q-icon name="attach_file" />
+                </template>
+              </q-file>
+              <q-input v-model="form.pageUrl" :label="t('feedback.columns.pageUrl')" outlined dense readonly />
+            </div>
+          </div>
+        </q-form>
+      </q-card-section>
+
+      <q-card-actions class="dialog-actions">
+        <q-btn flat no-caps :label="t('common.cancel')" color="grey-7" v-close-popup />
+        <q-btn
+          unelevated
+          no-caps
+          :label="t('common.submit')"
+          color="primary"
+          type="submit"
+          form="feedback-request-form"
+          :loading="loading"
+        />
+      </q-card-actions>
     </q-card>
   </q-dialog>
 </template>

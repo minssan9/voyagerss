@@ -66,26 +66,36 @@
     </q-card>
 
     <!-- Restore Dialog -->
-    <q-dialog v-model="showRestoreDialog" persistent>
+    <q-dialog v-model="showRestoreDialog" :maximized="$q.screen.lt.sm" persistent>
       <q-card class="dialog-card small">
-        <q-card-section>
+        <q-card-section class="dialog-title">
           <div class="text-h6">{{ t('aviation.backups.restoreTitle') }}</div>
+          <q-btn icon="close" flat round dense :aria-label="t('common.close')" v-close-popup />
         </q-card-section>
 
-        <q-card-section class="q-pt-none">
-          <q-file
-            v-model="backupFile"
-            :label="t('aviation.backups.selectFile')"
-            accept=".json"
-            outlined
-            :rules="[val => !!val || t('aviation.backups.fileRequired')]"
-          />
+        <q-card-section class="dialog-content">
+          <div class="dialog-section">
+            <div class="dialog-section__header">
+              <q-icon name="upload_file" size="18px" color="primary" />
+              <span class="dialog-section__title">{{ t('aviation.backups.selectFile') }}</span>
+            </div>
+            <div class="dialog-section__body">
+              <q-file
+                v-model="backupFile"
+                :label="t('aviation.backups.selectFile')"
+                accept=".json"
+                outlined
+                :rules="[val => !!val || t('aviation.backups.fileRequired')]"
+              />
+            </div>
+          </div>
         </q-card-section>
 
-        <q-card-actions align="right">
-          <q-btn flat :label="t('aviation.common.cancel')" color="primary" v-close-popup />
+        <q-card-actions class="dialog-actions">
+          <q-btn flat no-caps :label="t('aviation.common.cancel')" color="grey-7" v-close-popup />
           <q-btn
-            flat
+            unelevated
+            no-caps
             :label="t('aviation.backups.restore')"
             color="warning"
             @click="restoreBackup"

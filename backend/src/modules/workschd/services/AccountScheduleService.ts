@@ -37,8 +37,7 @@ export class AccountScheduleService {
             accountId,
             preferredDays: [],
             preferredShifts: [],
-            maxWorkDaysPerWeek: 5,
-            minRestHoursBetweenShifts: 8
+            maxWorkDaysPerWeek: 5
         };
     }
 

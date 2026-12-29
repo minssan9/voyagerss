@@ -52,6 +52,12 @@
 
           <div class="nav-project-children" @click.stop>
             <template v-if="hasSurfaceGroups(proj.children)">
+              <sidebar-item
+                v-for="child in unsurfacedChildren(proj.children)"
+                :key="child.path"
+                :item="child"
+                :base-path="resolveSectionPath(proj.basePath, child.path)"
+              />
               <div v-if="surfaceChildren(proj.children, 'worker').length" class="nav-surface-group">
                 <div class="nav-surface-label">{{ t('routes.prefixWorker') }}</div>
                 <sidebar-item
@@ -70,12 +76,6 @@
                   :base-path="resolveSectionPath(proj.basePath, child.path)"
                 />
               </div>
-              <sidebar-item
-                v-for="child in unsurfacedChildren(proj.children)"
-                :key="child.path"
-                :item="child"
-                :base-path="resolveSectionPath(proj.basePath, child.path)"
-              />
             </template>
             <template v-else>
               <sidebar-item
@@ -168,9 +168,13 @@ const projectSections = computed<ProjectSection[]>(() => {
 
   const sections: ProjectSection[] = []
 
+  const isAdmin = Boolean(userStore.user?.accountRoles?.some((ar: any) => ar.roleType === 'ADMIN'))
+
   for (const r of allRoutes) {
     const project = (r.meta as any)?.project as string | undefined
-    const allowed = project === 'admin' ? userStore.rbacProfile?.isSuperAdmin : project && canAccessModule(project)
+    const allowed = project === 'admin'
+      ? Boolean(userStore.rbacProfile?.isSuperAdmin || isAdmin)
+      : project && canAccessModule(project)
     if (project && projectMeta[project] && allowed) {
       const info = projectMeta[project]
       const visibleChildren = (r.children || []).filter((child: any) => {
@@ -192,6 +196,7 @@ const projectSections = computed<ProjectSection[]>(() => {
         if (child.meta?.superAdminOnly && !userStore.rbacProfile?.isSuperAdmin) return false
         return true
       })
+      if (visibleChildren.length === 0) continue
       sections.push({
         key: project,
         label: t(info.labelKey),

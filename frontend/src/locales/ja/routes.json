@@ -7,6 +7,7 @@
     "userPermissions": "ユーザー別モジュール権限",
     "systemConfig": "システム設定",
     "workschdSettings": "勤務設定",
+    "shopManage": "勤務地管理",
     "aviationSettings": "航空設定",
     "visionSettings": "ビジョン設定",
     "rbacManage": "権限管理",

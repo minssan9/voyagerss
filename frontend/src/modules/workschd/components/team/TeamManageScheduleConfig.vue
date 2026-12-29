@@ -1,31 +1,15 @@
 ﻿<template>
   <div class="team-schedule" data-testid="team-schedule-config">
-    <div class="row q-col-gutter-md">
-      <!-- Minimum Staff Per Day Section -->
-      <div class="col-12 col-md-6">
-        <div class="workschd-section-block">
-          <div class="workschd-section-title">
-            <q-icon name="event" size="18px" color="primary" />
-            {{ t('team.accountWorkHour.minStaffTitle') }}
-          </div>
-          <div class="row q-col-gutter-sm">
-            <div v-for="day in daysOfWeek" :key="day.value" class="col-6">
-              <q-input
-                v-model.number="minStaffPerDay[day.value]"
-                :label="dayLabel(day)"
-                type="number"
-                inputmode="numeric"
-                outlined
-                dense
-                min="0"
-              />
-            </div>
-          </div>
-        </div>
-      </div>
+    <q-banner dense rounded class="q-mb-md workschd-info-banner">
+      <template #avatar>
+        <q-icon name="info" color="primary" />
+      </template>
+      {{ t('team.accountWorkHour.perRoomStaffNotice') }}
+    </q-banner>
 
+    <div class="row q-col-gutter-md">
       <!-- Maximum Off Days Per Month Section -->
-      <div class="col-12 col-md-6">
+      <div class="col-12 col-md-7">
         <div class="workschd-section-block">
           <div class="workschd-section-title">
             <q-icon name="calendar_month" size="18px" color="primary" />
@@ -48,26 +32,14 @@
       </div>
 
       <!-- Additional Configuration Options -->
-      <div class="col-12">
+      <div class="col-12 col-md-5">
         <div class="workschd-section-block">
           <div class="workschd-section-title">
             <q-icon name="tune" size="18px" color="primary" />
             {{ t('team.accountWorkHour.additionalOptions') }}
           </div>
           <div class="row q-col-gutter-md">
-            <div class="col-12 col-sm-6">
-              <q-toggle
-                v-model="allowWeekendWork"
-                :label="t('team.accountWorkHour.allowWeekendWork')"
-              />
-            </div>
-            <div class="col-12 col-sm-6">
-              <q-toggle
-                v-model="enforceMinimumRest"
-                :label="t('team.accountWorkHour.enforceMinimumRest')"
-              />
-            </div>
-            <div class="col-12 col-sm-6">
+            <div class="col-12">
               <q-input
                 v-model.number="maxConsecutiveWorkDays"
                 :label="t('team.accountWorkHour.maxConsecutiveWorkDays')"
@@ -79,7 +51,7 @@
                 max="14"
               />
             </div>
-            <div class="col-12 col-sm-6">
+            <div class="col-12">
               <q-select
                 v-model="scheduleGenerationFrequency"
                 :options="scheduleFrequencyOptions"
@@ -121,12 +93,10 @@
 import { computed, ref, onMounted, watch } from 'vue'
 import { useQuasar } from 'quasar'
 import { useI18n } from 'vue-i18n'
-import { daysOfWeek, months } from '@/modules/workschd/api/api-account-schedule'
+import { months } from '@/modules/workschd/api/api-account-schedule'
 import {
   apiTeamSchedule,
-  DayConfig,
   MonthConfig,
-  defaultMinStaffPerDay,
   defaultMaxOffDaysPerMonth,
   defaultAdditionalOptions
 } from '@/modules/workschd/api/api-team-schedule'
@@ -135,24 +105,17 @@ const props = defineProps<{
   teamId: number
 }>()
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
 const $q = useQuasar()
 const isSaving = ref(false)
 
-function dayLabel(day: { value: string; label: string }): string {
-  const key = `days.${day.value.toLowerCase()}`
-  const translated = t(key)
-  return translated === key ? day.label : translated
-}
-
 function monthLabel(month: { value: number; label: string }): string {
-  return locale.value === 'ko' ? `${month.value}월` : month.label
+  const key = `months.m${month.value}`
+  const translated = t(key)
+  return translated === key ? month.label : translated
 }
 
-const minStaffPerDay = ref<DayConfig>({ ...defaultMinStaffPerDay })
 const maxOffDaysPerMonth = ref<MonthConfig>({ ...defaultMaxOffDaysPerMonth })
-const allowWeekendWork = ref(defaultAdditionalOptions.allowWeekendWork)
-const enforceMinimumRest = ref(defaultAdditionalOptions.enforceMinimumRest)
 const maxConsecutiveWorkDays = ref(defaultAdditionalOptions.maxConsecutiveWorkDays)
 const scheduleGenerationFrequency = ref(defaultAdditionalOptions.scheduleGenerationFrequency)
 
@@ -166,11 +129,8 @@ async function fetchScheduleConfig() {
   try {
     const { data } = await apiTeamSchedule.getTeamScheduleConfig(props.teamId)
     if (data) {
-      minStaffPerDay.value = { ...defaultMinStaffPerDay, ...(data.minStaffPerDay || {}) }
       maxOffDaysPerMonth.value = { ...defaultMaxOffDaysPerMonth, ...(data.maxOffDaysPerMonth || {}) }
       const opts = data.additionalOptions || defaultAdditionalOptions
-      allowWeekendWork.value = opts.allowWeekendWork ?? defaultAdditionalOptions.allowWeekendWork
-      enforceMinimumRest.value = opts.enforceMinimumRest ?? defaultAdditionalOptions.enforceMinimumRest
       maxConsecutiveWorkDays.value = opts.maxConsecutiveWorkDays ?? defaultAdditionalOptions.maxConsecutiveWorkDays
       scheduleGenerationFrequency.value = opts.scheduleGenerationFrequency ?? defaultAdditionalOptions.scheduleGenerationFrequency
     }
@@ -183,11 +143,8 @@ async function saveConfiguration() {
   isSaving.value = true
   try {
     await apiTeamSchedule.saveTeamScheduleConfig(props.teamId, {
-      minStaffPerDay: minStaffPerDay.value,
       maxOffDaysPerMonth: maxOffDaysPerMonth.value,
       additionalOptions: {
-        allowWeekendWork: allowWeekendWork.value,
-        enforceMinimumRest: enforceMinimumRest.value,
         maxConsecutiveWorkDays: Number(maxConsecutiveWorkDays.value) || 5,
         scheduleGenerationFrequency: scheduleGenerationFrequency.value
       }
@@ -207,10 +164,7 @@ function resetConfiguration() {
     cancel: true,
     persistent: true
   }).onOk(() => {
-    minStaffPerDay.value = { ...defaultMinStaffPerDay }
     maxOffDaysPerMonth.value = { ...defaultMaxOffDaysPerMonth }
-    allowWeekendWork.value = defaultAdditionalOptions.allowWeekendWork
-    enforceMinimumRest.value = defaultAdditionalOptions.enforceMinimumRest
     maxConsecutiveWorkDays.value = defaultAdditionalOptions.maxConsecutiveWorkDays
     scheduleGenerationFrequency.value = defaultAdditionalOptions.scheduleGenerationFrequency
     $q.notify({ type: 'info', message: t('team.accountWorkHour.resetSuccess') })

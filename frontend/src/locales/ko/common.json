@@ -1,6 +1,7 @@
 {
   "common": {
     "active": "활성",
+    "add": "추가",
     "backToHome": "홈으로",
     "cancel": "취소",
     "close": "닫기",
@@ -8,8 +9,10 @@
     "edit": "수정",
     "inactive": "비활성",
     "itemsPerPage": "표시 수",
+    "refresh": "새로고침",
     "reset": "초기화",
     "save": "저장",
+    "search": "검색",
     "submit": "등록",
     "errors": {
       "unauthenticated": "인증되지 않았습니다",
@@ -51,6 +54,20 @@
     "tuesday": "화요일",
     "wednesday": "수요일"
   },
+  "months": {
+    "m1": "1월",
+    "m2": "2월",
+    "m3": "3월",
+    "m4": "4월",
+    "m5": "5월",
+    "m6": "6월",
+    "m7": "7월",
+    "m8": "8월",
+    "m9": "9월",
+    "m10": "10월",
+    "m11": "11월",
+    "m12": "12월"
+  },
   "validation": {
     "min": "0보다 커야 합니다",
     "required": "필수 입력 항목입니다"
@@ -62,7 +79,10 @@
   },
   "grid": {
     "add": "추가",
-    "delete": "삭제"
+    "delete": "삭제",
+    "undo": "실행 취소",
+    "redo": "다시 실행",
+    "update": "업데이트"
   },
   "notification": {
     "newTitle": "새 알림"
@@ -110,6 +130,9 @@
       "type": "유형"
     },
     "form": {
+      "sectionType": "유형 선택",
+      "sectionDetails": "상세 내용",
+      "sectionAttachment": "첨부 및 페이지 정보",
       "titleRequired": "제목을 입력해주세요",
       "contentMinLength": "내용을 10자 이상 입력해주세요",
       "attachmentOptional": "첨부 파일 (선택)",
@@ -208,5 +231,107 @@
     "reset": "기본 문구로 복귀",
     "resetConfirm": "DB 문구를 삭제하고 기본 문구로 되돌립니다.",
     "resetDone": "기본 문구로 되돌렸습니다"
+  },
+  "adminCrud": {
+    "noData": "데이터가 없습니다.",
+    "detailOptions": "상세 및 옵션",
+    "loadFailed": "목록을 불러오지 못했습니다.",
+    "requiredField": "{field} 값을 입력하세요.",
+    "saved": "저장했습니다.",
+    "saveFailed": "저장하지 못했습니다.",
+    "deleteConfirm": "{item} 항목을 삭제할까요?",
+    "deleted": "삭제했습니다.",
+    "deleteFailed": "삭제하지 못했습니다."
+  },
+  "adminRecords": {
+    "subtitle": "모듈별 주요 데이터를 조회하고 관리합니다.",
+    "dataSelectLabel": "데이터",
+    "resources": {
+      "teams": "근무 팀",
+      "shops": "근무지",
+      "funeralHomes": "장례식장",
+      "terminals": "공항 터미널",
+      "flightGates": "항공편 게이트",
+      "issues": "Auto-PR 이슈",
+      "allowedOrigins": "Auto-PR 허용 출처",
+      "productPrices": "상품 가격",
+      "feedback": "피드백",
+      "tasks": "근무 작업",
+      "teamMembers": "팀 구성원",
+      "funeralEvents": "장례 일정",
+      "floors": "공항 층",
+      "waypoints": "공항 경유지",
+      "chartPlates": "항공 차트",
+      "runs": "Auto-PR 실행",
+      "gitProviders": "Auto-PR Git 제공자",
+      "repositories": "Auto-PR 저장소",
+      "consultingPayments": "컨설팅 결제 (읽기 전용)",
+      "consultingContent": "컨설팅 사이트 문구",
+      "airspaceEvents": "공역 이벤트"
+    }
+  },
+  "adminUsers": {
+    "subtitle": "사용자 계정을 만들고 정보와 상태를 바꿉니다.",
+    "modulePermissions": "모듈 권한",
+    "columns": {
+      "email": "이메일",
+      "displayName": "이름",
+      "status": "상태",
+      "modules": "구독 모듈",
+      "roles": "역할",
+      "password": "비밀번호"
+    },
+    "passwordHintEdit": "바꿀 때만 입력하세요 (8자 이상)",
+    "passwordHintCreate": "8자 이상"
+  },
+  "adminSubscriptions": {
+    "subtitle": "슈퍼관리자만 사용자별 모듈 구독과 모듈 권한을 바꿀 수 있습니다.",
+    "userLabel": "사용자",
+    "moduleSubscriptions": "모듈 구독",
+    "modulePermissions": "모듈 권한",
+    "tableTitle": "구독 현황",
+    "accountNotFound": "계정을 찾을 수 없습니다.",
+    "lookupFailed": "조회에 실패했습니다.",
+    "revokeTitle": "해제",
+    "revokeConfirm": "{label}을(를) 해제할까요?",
+    "subscriptionUpdateFailed": "구독 변경에 실패했습니다.",
+    "permissionUpdateFailed": "권한 변경에 실패했습니다.",
+    "usersLoadFailed": "사용자 목록을 불러오지 못했습니다."
+  },
+  "profilePage": {
+    "title": "내 프로필",
+    "subtitle": "개인 정보를 관리합니다",
+    "profileInfo": "프로필 정보",
+    "fullName": "이름",
+    "phone": "전화번호",
+    "phoneHint": "형식: 010-1234-5678",
+    "email": "이메일",
+    "emailImmutable": "이메일은 변경할 수 없습니다",
+    "role": "역할",
+    "saveChanges": "변경 사항 저장",
+    "changePassword": "비밀번호 변경",
+    "currentPassword": "현재 비밀번호",
+    "newPassword": "새 비밀번호",
+    "confirmPassword": "새 비밀번호 확인",
+    "accountStats": "계정 통계",
+    "totalTasks": "전체 작업",
+    "completed": "완료됨",
+    "memberSince": "가입일: {date}",
+    "validation": {
+      "nameRequired": "이름을 입력해 주세요",
+      "currentPasswordRequired": "현재 비밀번호를 입력해 주세요",
+      "newPasswordRequired": "새 비밀번호를 입력해 주세요",
+      "passwordMinLength": "비밀번호는 6자 이상이어야 합니다",
+      "confirmPasswordRequired": "새 비밀번호를 다시 입력해 주세요",
+      "passwordMismatch": "비밀번호가 일치하지 않습니다"
+    },
+    "notify": {
+      "notLoggedIn": "로그인이 필요합니다",
+      "loadFailed": "프로필을 불러오지 못했습니다",
+      "updateSuccess": "프로필이 수정되었습니다",
+      "updateFailed": "프로필 수정에 실패했습니다",
+      "passwordSuccess": "비밀번호가 변경되었습니다",
+      "passwordFailed": "비밀번호 변경에 실패했습니다"
+    }
   }
 }

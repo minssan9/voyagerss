@@ -40,37 +40,60 @@
     </q-card>
 
     <!-- Create/Edit Dialog -->
-    <q-dialog v-model="showCreateDialog" persistent>
+    <q-dialog v-model="showCreateDialog" :maximized="$q.screen.lt.sm" persistent>
       <q-card class="dialog-card small">
-        <q-card-section>
+        <q-card-section class="dialog-title">
           <div class="text-h6">{{ editingTopic ? t('aviation.topics.editTopic') : t('aviation.topics.addTopic') }}</div>
+          <q-btn icon="close" flat round dense :aria-label="t('common.close')" v-close-popup />
         </q-card-section>
 
-        <q-card-section class="q-pt-none">
-          <q-input
-            v-model="topicForm.name"
-            :label="t('aviation.topics.name')"
-            :rules="[val => !!val || t('aviation.topics.validation.nameRequired')]"
-          />
-          <q-input
-            v-model="topicForm.description"
-            :label="t('aviation.common.description')"
-            type="textarea"
-            class="q-mt-md"
-          />
-          <q-select
-            v-model="topicForm.dayOfWeek"
-            :options="dayOptions"
-            :label="t('aviation.common.dayOfWeek')"
-            class="q-mt-md"
-            :rules="[val => val !== null || t('aviation.topics.validation.dayRequired')]"
-          />
+        <q-card-section class="dialog-content">
+          <div class="dialog-form">
+            <div class="dialog-section">
+              <div class="dialog-section__header">
+                <q-icon name="topic" size="18px" color="primary" />
+                <span class="dialog-section__title">{{ t('events.basicInfo') }}</span>
+              </div>
+              <div class="dialog-section__body">
+                <q-input
+                  v-model="topicForm.name"
+                  :label="t('aviation.topics.name')"
+                  outlined
+                  :rules="[val => !!val || t('aviation.topics.validation.nameRequired')]"
+                />
+                <q-input
+                  v-model="topicForm.description"
+                  :label="t('aviation.common.description')"
+                  type="textarea"
+                  outlined
+                  rows="3"
+                />
+              </div>
+            </div>
+
+            <div class="dialog-section">
+              <div class="dialog-section__header">
+                <q-icon name="event" size="18px" color="primary" />
+                <span class="dialog-section__title">{{ t('aviation.common.dayOfWeek') }}</span>
+              </div>
+              <div class="dialog-section__body">
+                <q-select
+                  v-model="topicForm.dayOfWeek"
+                  :options="dayOptions"
+                  :label="t('aviation.common.dayOfWeek')"
+                  outlined
+                  :rules="[val => val !== null || t('aviation.topics.validation.dayRequired')]"
+                />
+              </div>
+            </div>
+          </div>
         </q-card-section>
 
-        <q-card-actions align="right">
-          <q-btn flat :label="t('aviation.common.cancel')" color="primary" v-close-popup />
+        <q-card-actions class="dialog-actions">
+          <q-btn flat no-caps :label="t('aviation.common.cancel')" color="grey-7" v-close-popup />
           <q-btn
-            flat
+            unelevated
+            no-caps
             :label="t('aviation.common.save')"
             color="primary"
             @click="saveTopic"

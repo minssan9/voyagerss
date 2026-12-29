@@ -84,27 +84,46 @@
           <div class="text-h6">{{ t('rbac.subjects.assignDialogTitle') }}</div>
           <q-btn icon="close" flat round dense :aria-label="t('common.close')" v-close-popup />
         </q-card-section>
-        <q-card-section class="dialog-content q-gutter-y-md">
-          <q-select
-            v-model="assignForm.module"
-            :options="moduleOptions"
-            :label="t('rbac.common.module') + ' *'"
-            outlined emit-value map-options
-            :disable="Boolean(editing)"
-          />
-          <q-input
-            v-model="assignForm.subjectId"
-            :disable="Boolean(editing)"
-            :label="t('rbac.subjects.subjectId')"
-            outlined
-            :hint="t('rbac.subjects.subjectIdHint')"
-          />
-          <q-select
-            v-model="assignForm.roleId"
-            :options="roleOptions"
-            :label="t('rbac.subjects.role')"
-            outlined emit-value map-options
-          />
+        <q-card-section class="dialog-content">
+          <div class="dialog-form">
+            <div class="dialog-section">
+              <div class="dialog-section__header">
+                <q-icon name="person" size="18px" color="primary" />
+                <span class="dialog-section__title">{{ t('rbac.common.module') }} &amp; {{ t('rbac.subjects.subjectId') }}</span>
+              </div>
+              <div class="dialog-section__body">
+                <q-select
+                  v-model="assignForm.module"
+                  :options="moduleOptions"
+                  :label="t('rbac.common.module') + ' *'"
+                  outlined emit-value map-options
+                  :disable="Boolean(editing)"
+                />
+                <q-input
+                  v-model="assignForm.subjectId"
+                  :disable="Boolean(editing)"
+                  :label="t('rbac.subjects.subjectId')"
+                  outlined
+                  :hint="t('rbac.subjects.subjectIdHint')"
+                />
+              </div>
+            </div>
+
+            <div class="dialog-section">
+              <div class="dialog-section__header">
+                <q-icon name="security" size="18px" color="primary" />
+                <span class="dialog-section__title">{{ t('rbac.subjects.role') }}</span>
+              </div>
+              <div class="dialog-section__body">
+                <q-select
+                  v-model="assignForm.roleId"
+                  :options="roleOptions"
+                  :label="t('rbac.subjects.role')"
+                  outlined emit-value map-options
+                />
+              </div>
+            </div>
+          </div>
         </q-card-section>
         <q-card-actions class="dialog-actions">
           <q-btn flat no-caps :label="t('rbac.common.cancel')" @click="assignDialog = false" />

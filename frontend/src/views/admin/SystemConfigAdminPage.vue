@@ -5,7 +5,7 @@
     test-id="admin-system-config"
   >
     <template #actions>
-      <q-btn outline no-caps dense icon="playlist_add" label="기본 키 채우기" :loading="ensuring" @click="ensureDefaults" />
+      <q-btn outline no-caps dense icon="playlist_add" :label="t('systemConfig.ensureDefaults')" :loading="ensuring" @click="ensureDefaults" />
       <q-btn
         unelevated
         no-caps
@@ -32,7 +32,7 @@
         <q-tab name="site" :label="t('systemConfig.tabs.site')" data-testid="admin-config-tab-site" />
         <q-tab name="payment" :label="t('systemConfig.tabs.payment')" data-testid="admin-config-tab-payment" />
         <q-tab name="security" :label="t('systemConfig.tabs.security')" data-testid="admin-config-tab-security" />
-        <q-tab name="all" label="전체 키" data-testid="admin-config-tab-all" />
+        <q-tab name="all" :label="t('systemConfig.tabs.all')" data-testid="admin-config-tab-all" />
       </q-tabs>
     </template>
 
@@ -210,22 +210,22 @@ async function runTest(id: string) {
   }
 }
 
-const configColumns = [
-  { name: 'key', label: '키' },
-  { name: 'category', label: '분류' },
-  { name: 'value', label: '값' },
-  { name: 'description', label: '설명' },
-  { name: 'updatedBy', label: '수정자' },
-]
+const configColumns = computed(() => [
+  { name: 'key', label: t('systemConfig.columns.key') },
+  { name: 'category', label: t('systemConfig.columns.category') },
+  { name: 'value', label: t('systemConfig.columns.value') },
+  { name: 'description', label: t('systemConfig.columns.description') },
+  { name: 'updatedBy', label: t('systemConfig.columns.updatedBy') },
+])
 
 function configFields(row?: AdminConfigEntry): AdminField[] {
   return [
-    { name: 'key', label: '키', required: true, createOnly: true, hint: '대문자, 숫자, 밑줄' },
+    { name: 'key', label: t('systemConfig.columns.key'), required: true, createOnly: true, hint: t('systemConfig.hints.keyFormat') },
     row?.isSecret
-      ? { name: 'value', label: '값', type: 'password', hint: '바꿀 때만 입력하세요' }
-      : { name: 'value', label: '값' },
-    { name: 'description', label: '설명' },
-    { name: 'isSecret', label: '비밀 값으로 저장', type: 'bool', createOnly: true },
+      ? { name: 'value', label: t('systemConfig.columns.value'), type: 'password', hint: t('systemConfig.hints.secretOptional') }
+      : { name: 'value', label: t('systemConfig.columns.value') },
+    { name: 'description', label: t('systemConfig.columns.description') },
+    { name: 'isSecret', label: t('systemConfig.columns.isSecret'), type: 'bool', createOnly: true },
   ]
 }
 
@@ -239,7 +239,7 @@ async function ensureDefaults() {
   ensuring.value = true
   try {
     const created = await ensureConfigCatalog([])
-    $q.notify({ type: 'positive', message: `${created}개 키를 추가했습니다.` })
+    $q.notify({ type: 'positive', message: t('systemConfig.defaultsAdded', { count: created }) })
     await loadPage()
   } catch (e: unknown) {
     $q.notify({ type: 'negative', message: e instanceof Error ? e.message : t('systemConfig.saveError') })

@@ -24,15 +24,6 @@ export const useTeamStore = defineStore('team', {
     selectedTeam: null,
     teamMembers: [],
     scheduleConfig: {
-      minStaffPerDay: {
-        MONDAY: 1,
-        TUESDAY: 1,
-        WEDNESDAY: 1,
-        THURSDAY: 1,
-        FRIDAY: 1,
-        SATURDAY: 1,
-        SUNDAY: 1
-      },
       maxOffDaysPerMonth: {
         1: 4, 2: 4, 3: 4, 4: 4, 5: 4, 6: 4,
         7: 4, 8: 4, 9: 4, 10: 4, 11: 4, 12: 4
