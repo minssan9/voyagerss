@@ -198,6 +198,10 @@
     "delete": "업무 삭제",
     "deleteConfirmTitle": "업무 삭제 확인",
     "deleteConfirmMessage": "\"{title}\" 업무를 삭제하시겠습니까?",
+    "map": {
+      "kakao": "카카오맵 길찾기",
+      "naver": "네이버지도 길찾기"
+    },
     "statusLabels": {
       "OPEN": "모집중",
       "CLOSED": "마감",
@@ -254,11 +258,28 @@
         "deleteSuccess": "업무가 삭제되었습니다",
         "deleteFailed": "업무 삭제에 실패했습니다",
         "autoScheduleStub": "자동 스케줄 (준비 중)",
-        "templateApplied": "템플릿 적용: {name}"
+        "templateApplied": "템플릿 적용: {name}",
+        "duplicateReady": "업무 정보를 복사했습니다. 일정을 확인한 뒤 등록하세요."
       },
       "pageTitle": "업무 관리",
       "pageSubtitle": "근무 일정을 등록하고 인력을 배치합니다",
       "registerTask": "업무 등록",
+      "duplicate": "복제",
+      "sortLabel": "정렬 기준",
+      "dateFilterLabel": "날짜 필터",
+      "pendingBadge": "대기 {count}",
+      "inlineApprovalTitle": "승인 대기 지원자",
+      "sort": {
+        "newest": "최신 등록순",
+        "startSoon": "시작 임박순",
+        "understaffed": "정원 미달 우선"
+      },
+      "dateRange": {
+        "all": "전체 기간",
+        "today": "오늘",
+        "tomorrow": "내일",
+        "week": "이번 주"
+      },
       "searchPlaceholder": "업무명, 근무지, 설명 검색",
       "allStatuses": "전체 상태",
       "empty": "조건에 맞는 업무가 없습니다",
@@ -394,6 +415,10 @@
       "delete": "삭제",
       "deleteError": "근무지를 삭제하지 못했습니다",
       "deleteMessage": "이 근무지를 삭제하시겠습니까?",
+      "archiveInsteadTitle": "비활성 보관으로 전환",
+      "archiveInsteadMessage": "연결된 업무가 있어 완전 삭제 대신 비활성(INACTIVE) 상태로 보관할 수 있습니다. 보관할까요?",
+      "archiveAction": "비활성 보관",
+      "shopArchived": "근무지를 비활성 보관했습니다",
       "district": "구역 / 지역",
       "phone": "전화번호",
       "capacity": "수용 인원",
@@ -740,6 +765,17 @@
     "teamsOverview": "팀 개요",
     "noTeams": "등록된 팀이 없습니다",
     "quickNav": "관리자 메뉴",
+    "needsAttention": "긴급 조치 필요",
+    "attention": {
+      "teamPending": "팀 가입 승인 대기 {count}건",
+      "understaffedTask": "24시간 내 시작 · 인원 미달 ({current} / {total}명)"
+    },
+    "navShort": {
+      "dashboard": "대시보드",
+      "team": "팀",
+      "tasks": "업무",
+      "settings": "설정"
+    },
     "viewTeam": "상세 보기",
     "editTeam": "팀 수정",
     "adminMenu": "관리 메뉴",
@@ -830,6 +866,32 @@
     "workschdSubtitle": "카카오 알림과 스크래퍼만 관리합니다.",
     "workschdHint": "근무 모듈 관리자가 이 화면을 사용합니다.",
     "invalidJson": "JSON 형식이 올바르지 않습니다. 입력 내용을 확인해 주세요.",
+    "basicSettingsTitle": "기본 알림 및 스크래퍼 옵션",
+    "runScraperNow": "지금 테스트 실행",
+    "scraperRunning": "수집 실행 중",
+    "scraperIdle": "대기 중",
+    "scraperRunSuccess": "스크래퍼 수동 실행을 완료했습니다.",
+    "scraperRunFailed": "스크래퍼 실행에 실패했습니다.",
+    "cronScheduleTitle": "자동 수집 주기 (Cron)",
+    "cronScheduleHint": "프리셋을 선택하거나 표준 5필드 Cron 표현식을 입력하세요.",
+    "cronExpressionLabel": "Cron 표현식",
+    "cronNextRun": "다음 예정 실행: {time}",
+    "cronInvalid": "올바른 5필드 Cron 표현식이 아닙니다 (예: */30 * * * *).",
+    "cronPresets": {
+      "every10m": "10분마다",
+      "every30m": "30분마다",
+      "hourly": "매시간",
+      "every6h": "6시간마다",
+      "daily8am": "매일 08:00"
+    },
+    "urlOverridesTitle": "장례식장 URL 오버라이드",
+    "urlOverridesHint": "특정 장례식장의 수집 대상 URL을 키-값으로 지정합니다.",
+    "visualEditor": "항목 편집기",
+    "rawJsonMode": "JSON 직접 편집",
+    "addOverrideRow": "항목 추가",
+    "noOverrideRows": "등록된 URL 오버라이드가 없습니다.",
+    "overrideKeyLabel": "장례식장 키 / 이름",
+    "overrideUrlLabel": "수집 URL",
     "aviationTitle": "항공 설정",
     "aviationSubtitle": "항공 파일 저장 경로만 관리합니다.",
     "aviationHint": "항공 모듈 관리자가 이 화면을 사용합니다."

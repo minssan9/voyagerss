@@ -1,10 +1,20 @@
 import { RouteRecordRaw } from 'vue-router';
+import { useUserStore } from '@/stores/common/store_user';
 
 const workschdAccess = {
     requiresAuth: true,
     loginPath: '/login?service=workschd',
     requiresModule: 'workschd',
 } as const;
+
+function resolveWorkschdAdminLanding() {
+    const userStore = useUserStore();
+    const isAdmin = Boolean(
+        userStore.rbacProfile?.isSuperAdmin
+        || userStore.user?.accountRoles?.some((r: any) => r.roleType === 'ADMIN' || r.roleType === 'SUPER_ADMIN'),
+    );
+    return { name: isAdmin ? 'AdminDashboard' : 'TeamManage' };
+}
 
 const routes: RouteRecordRaw[] = [
     {
@@ -28,7 +38,7 @@ const routes: RouteRecordRaw[] = [
             },
             {
                 path: 'admin',
-                redirect: { name: 'AdminDashboard' },
+                redirect: resolveWorkschdAdminLanding,
                 meta: { hidden: true }
             },
             {

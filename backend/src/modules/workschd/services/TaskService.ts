@@ -3,6 +3,7 @@ import { I18nHttpException } from '../../common/i18n-http.exception';
 import { Task, TaskEmployee } from '@prisma/client-workschd';
 import { workschdPrisma as prisma } from '../../../config/prisma';
 import { NotificationService } from './NotificationService';
+import { logWorkschdAudit } from '../utils/audit-logger';
 
 @Injectable()
 export class TaskService {
@@ -33,6 +34,14 @@ export class TaskService {
             });
 
             return newTask;
+        });
+
+        logWorkschdAudit({
+            action: 'TASK_CREATED',
+            entity: 'TASK',
+            entityId: task.id,
+            actorId: createdByAccountId,
+            metadata: { teamId: task.teamId, shopId: task.shopId, workerCount: task.workerCount },
         });
 
         // 비동기로 알림 발송
@@ -119,6 +128,8 @@ export class TaskService {
         size?: number;
         region?: string;
         status?: string;
+        search?: string;
+        sort?: string;
         startDate?: Date;
         endDate?: Date;
     }): Promise<{ content: Task[]; totalElements: number; totalPages: number }> {
@@ -135,6 +146,15 @@ export class TaskService {
             where.status = params.status;
         }
 
+        if (params?.search?.trim()) {
+            const q = params.search.trim();
+            where.OR = [
+                { title: { contains: q } },
+                { description: { contains: q } },
+                { shop: { name: { contains: q } } },
+            ];
+        }
+
         if (params?.startDate || params?.endDate) {
             where.startDateTime = {};
             if (params?.startDate) {
@@ -145,16 +165,33 @@ export class TaskService {
             }
         }
 
+        const orderBy: any = params?.sort === 'start_asc'
+            ? { startDateTime: 'asc' }
+            : { createdAt: 'desc' };
+
         const [tasks, total] = await Promise.all([
             prisma.task.findMany({
                 where,
                 include: {
                     shop: true,
-                    team: true
+                    team: true,
+                    taskEmployees: {
+                        where: { status: 'PENDING' },
+                        include: {
+                            account: {
+                                select: {
+                                    accountId: true,
+                                    username: true,
+                                    email: true,
+                                },
+                            },
+                        },
+                        orderBy: { appliedAt: 'asc' },
+                    },
                 },
                 skip: page * size,
                 take: size,
-                orderBy: { createdAt: 'desc' }
+                orderBy
             }),
             prisma.task.count({ where })
         ]);
@@ -191,7 +228,7 @@ export class TaskService {
     /**
      * 장례식 삭제 (관련 참여자·알림·빈소 링크 정리)
      */
-    async deleteTask(id: number): Promise<void> {
+    async deleteTask(id: number, actorId?: number): Promise<void> {
         const existing = await prisma.task.findUnique({ where: { id } });
         if (!existing) {
             throw new I18nHttpException('workschd.task.funeralNotFound', HttpStatus.NOT_FOUND);
@@ -212,6 +249,14 @@ export class TaskService {
             await tx.task.delete({
                 where: { id },
             });
+        });
+
+        logWorkschdAudit({
+            action: 'TASK_DELETED',
+            entity: 'TASK',
+            entityId: id,
+            actorId,
+            metadata: { title: existing.title, teamId: existing.teamId },
         });
     }
 

@@ -23,6 +23,7 @@
         </q-page>
       </q-page-container>
       <WorkerBottomNav v-if="userStore.isWorker" />
+      <AdminBottomNav v-if="showMobileAdminTabbar" />
       <FeedbackFloatingButton v-if="$q.screen.gt.sm && userStore.user.accountId" />
       <Footer v-if="!hideMobileAdminFooter" />
     </q-layout>
@@ -37,6 +38,7 @@ import LeftDrawer from './components/LeftDrawer.vue'
 import RightDrawer from './components/RightDrawer.vue'
 import Footer from './components/Footer.vue'
 import WorkerBottomNav from './components/WorkerBottomNav.vue'
+import AdminBottomNav from './components/AdminBottomNav.vue'
 import FeedbackFloatingButton from '@/components/feedback/FeedbackFloatingButton.vue'
 import { useLayoutStore } from '@/stores/common/store_layout'
 import { useUserStore } from '@/stores/common/store_user'
@@ -65,12 +67,19 @@ const hideMobileAdminFooter = computed(() => {
   return path.startsWith('/workschd/admin') || path.startsWith('/admin')
 })
 
+const showMobileAdminTabbar = computed(() => {
+  if (!viewportMobile.value || userStore.isWorker) return false
+  const path = route.path.replace(/\/$/, '')
+  return path.startsWith('/workschd/admin')
+})
+
 const layoutClasses = computed(() => [
   'shadow-2 rounded-borders',
   {
     'with-sidebar': layoutStore.drawerLeft,
     'layout-worker': userStore.isWorker,
     'layout-mobile': isMobileLayout.value,
+    'layout-admin-tabbar': showMobileAdminTabbar.value,
   },
 ])
 

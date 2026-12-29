@@ -1,4 +1,5 @@
-import { BadRequestException } from '@nestjs/common';
+import { HttpStatus } from '@nestjs/common';
+import { I18nHttpException } from '../../common/i18n-http.exception';
 import { TaskService } from './TaskService';
 
 jest.mock('../../../config/prisma', () => ({
@@ -40,7 +41,10 @@ describe('TaskService', () => {
       return cb(tx);
     });
 
-    await expect(service.approveJoinRequest(9)).rejects.toBeInstanceOf(BadRequestException);
+    await expect(service.approveJoinRequest(9)).rejects.toBeInstanceOf(I18nHttpException);
+    await expect(service.approveJoinRequest(9)).rejects.toMatchObject({
+      status: HttpStatus.BAD_REQUEST,
+    });
   });
 
   it('approveJoinRequest succeeds when capacity remains', async () => {

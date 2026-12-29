@@ -36,8 +36,8 @@ const apiTeamShop = {
     return service.put(`/workschd/shop/${shopId}`, shop);
   },
 
-  deleteGlobalShop: (shopId: number): Promise<AxiosResponse<void>> => {
-    return service.delete(`/workschd/shop/${shopId}`);
+  deleteGlobalShop: (shopId: number, options?: { soft?: boolean }): Promise<AxiosResponse<void>> => {
+    return service.delete(`/workschd/shop/${shopId}`, options?.soft ? { params: { soft: 'true' } } : undefined);
   },
 
   // Team-scoped shop endpoints (backed by team_shop N:N table)
@@ -65,8 +65,8 @@ const apiTeamShop = {
     return service.delete(`/workschd/team/${teamId}/shop/${shopId}/link`);
   },
 
-  deleteShop: (teamId: number, shopId: number): Promise<AxiosResponse<void>> => {
-    return service.delete(`/workschd/team/${teamId}/shop/${shopId}`);
+  deleteShop: (teamId: number, shopId: number, options?: { soft?: boolean }): Promise<AxiosResponse<void>> => {
+    return service.delete(`/workschd/team/${teamId}/shop/${shopId}`, options?.soft ? { params: { soft: 'true' } } : undefined);
   },
 };
 

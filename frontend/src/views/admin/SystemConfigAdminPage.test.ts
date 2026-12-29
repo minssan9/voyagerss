@@ -24,10 +24,21 @@ vi.mock('@/modules/workschd/config/api-key-acquisition-guides', () => ({
   guideForConfigKey: () => undefined,
 }));
 
+vi.mock('@/api/common/axios-voyagerss', () => ({
+  default: {
+    get: vi.fn().mockResolvedValue({ data: { isRunning: false } }),
+    post: vi.fn().mockResolvedValue({ data: { success: true } }),
+  },
+}));
+
 vi.mock('vue-i18n', () => ({
   useI18n: () => ({
     t: (key: string) => key,
     locale: { value: 'ko' },
+  }),
+  createI18n: () => ({
+    global: { t: (key: string) => key, locale: { value: 'ko' } },
+    install: () => {},
   }),
 }));
 

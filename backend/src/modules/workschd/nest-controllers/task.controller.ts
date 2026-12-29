@@ -32,12 +32,14 @@ export class TaskNestController {
 
   @Get('task')
   getAllTasks(@Query() query: any) {
-    const { page = '0', size = '10', region, status, startDate, endDate } = query;
+    const { page = '0', size = '10', region, status, search, sort, startDate, endDate } = query;
     return this.taskService.getAllTasks({
       page: parseInt(page),
       size: parseInt(size),
       region,
       status,
+      search,
+      sort,
       startDate: startDate ? new Date(startDate) : undefined,
       endDate: endDate ? new Date(endDate) : undefined,
     });
@@ -58,8 +60,8 @@ export class TaskNestController {
   @Delete('task/:id')
   @UseGuards(RolesGuard, TaskOwnerGuard)
   @Roles('ADMIN', 'SUPER_ADMIN', 'TEAM_LEADER')
-  deleteTask(@Param('id') id: string) {
-    return this.taskService.deleteTask(parseInt(id));
+  deleteTask(@Param('id') id: string, @CurrentWorkschdUser() user: WorkschdAuthUser) {
+    return this.taskService.deleteTask(parseInt(id), user?.accountId);
   }
 
   @Get('task/:id/employees')

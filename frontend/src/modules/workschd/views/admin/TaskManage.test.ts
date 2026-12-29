@@ -5,6 +5,11 @@ import { Quasar, Screen } from 'quasar'
 import TaskManage from './TaskManage.vue'
 import apiTask from '@/modules/workschd/api/api-task'
 
+vi.mock('vue-router', () => ({
+  useRoute: () => ({ query: {} }),
+  useRouter: () => ({ replace: vi.fn().mockResolvedValue(undefined), push: vi.fn() }),
+}))
+
 vi.mock('@/modules/workschd/api/api-task', () => ({
   default: {
     fetchTasks: vi.fn(),

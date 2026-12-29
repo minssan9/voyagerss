@@ -26,30 +26,38 @@
       />
     </template>
 
-    <!-- Search Bar -->
-    <div class="workschd-crud-bar">
-      <q-input
-        v-model="searchQuery"
-        :placeholder="t('team.manage.searchPlaceholder')"
-        outlined
-        dense
-        clearable
-        class="workschd-crud-bar__search"
-        @keyup.enter="onSearch"
-        @clear="onSearch"
-      >
-        <template #prepend>
-          <q-icon name="search" />
-        </template>
-      </q-input>
-    </div>
-
-    <!-- Teams List (Mobile Cards / Desktop Table) -->
-    <div class="q-mb-md">
-      <div v-if="!isLoadingTeams && filteredTeams.length === 0" class="workschd-empty">
-        <q-icon name="groups" size="40px" />
-        <div>{{ t('team.manage.empty') }}</div>
+    <q-pull-to-refresh :disable="!$q.screen.lt.md" @refresh="handlePullRefresh">
+      <!-- Search Bar -->
+      <div class="workschd-crud-bar">
+        <q-input
+          v-model="searchQuery"
+          :placeholder="t('team.manage.searchPlaceholder')"
+          outlined
+          dense
+          clearable
+          class="workschd-crud-bar__search"
+          @keyup.enter="onSearch"
+          @clear="onSearch"
+        >
+          <template #prepend>
+            <q-icon name="search" />
+          </template>
+        </q-input>
       </div>
+
+      <!-- Teams List (Mobile Cards / Desktop Table) -->
+      <div class="q-mb-md">
+        <div v-if="isLoadingTeams && teams.length === 0 && $q.screen.lt.md" class="workschd-mobile-list">
+          <div v-for="idx in 3" :key="idx" class="workschd-mobile-card">
+            <q-skeleton type="text" width="55%" height="22px" />
+            <q-skeleton type="text" width="40%" />
+            <q-skeleton type="rect" height="38px" class="q-mt-sm" />
+          </div>
+        </div>
+        <div v-else-if="!isLoadingTeams && filteredTeams.length === 0" class="workschd-empty">
+          <q-icon name="groups" size="40px" />
+          <div>{{ t('team.manage.empty') }}</div>
+        </div>
 
       <!-- Mobile Card Layout -->
       <div v-else-if="$q.screen.lt.md" class="workschd-mobile-list">
@@ -276,6 +284,18 @@
         </q-tab-panel>
       </q-tab-panels>
     </div>
+    </q-pull-to-refresh>
+
+    <!-- Mobile Quick Create FAB -->
+    <div v-if="$q.screen.lt.md" class="workschd-mobile-fab">
+      <q-btn
+        fab
+        color="primary"
+        icon="add"
+        :aria-label="t('team.manage.registerNewTeam')"
+        @click="openCreateTeamDialog"
+      />
+    </div>
 
     <!-- Registration / Edit Dialog -->
     <TeamRegistrationDialog
@@ -297,7 +317,7 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useQuasar, date } from 'quasar'
 import { useI18n } from 'vue-i18n'
 import { useUserStore } from '@/stores/common/store_user'
@@ -314,6 +334,7 @@ import WorkschdPage from '@/modules/workschd/components/WorkschdPage.vue'
 const $q = useQuasar()
 const { t } = useI18n()
 const route = useRoute()
+const router = useRouter()
 const userStore = useUserStore()
 let searchDebounceTimer: ReturnType<typeof setTimeout> | null = null
 
@@ -434,19 +455,43 @@ function onTeamPageChange(pageRequest: PageDTO) {
   void fetchTeams()
 }
 
-function selectTeamForDetails(team: TeamDTO) {
+function syncTeamQueryToUrl() {
+  if (!router?.replace || !route) return
+  const nextQuery: Record<string, string> = {}
+  if (selectedTeamForDetails.value?.id) nextQuery.teamId = String(selectedTeamForDetails.value.id)
+  if (selectedTeamForDetails.value?.id && activeTab.value && activeTab.value !== 'members') {
+    nextQuery.tab = activeTab.value
+  }
+  if (searchQuery.value.trim()) nextQuery.q = searchQuery.value.trim()
+  void router.replace({ query: nextQuery }).catch(() => undefined)
+}
+
+async function handlePullRefresh(done: () => void) {
+  try {
+    await fetchTeams()
+  } finally {
+    done()
+  }
+}
+
+function selectTeamForDetails(team: TeamDTO, initialTab = 'members') {
   selectedTeamForDetails.value = team
-  activeTab.value = 'members'
+  activeTab.value = initialTab
   membersPageRequest.value = {
     page: 0,
     size: 10,
     sort: 'id,desc'
   }
+  syncTeamQueryToUrl()
   void fetchTeamMembers()
   void nextTick(() => {
     detailsSectionRef.value?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
   })
 }
+
+watch(activeTab, () => {
+  if (selectedTeamForDetails.value?.id) syncTeamQueryToUrl()
+})
 
 function openCreateTeamDialog() {
   editingTeam.value = null
@@ -593,14 +638,22 @@ async function generateAndCopyInviteLink(team: TeamDTO) {
 }
 
 onMounted(async () => {
+  if (typeof route?.query?.q === 'string') {
+    searchQuery.value = route.query.q
+  }
   await fetchTeams()
   const queryTeamId = Number(route?.query?.teamId)
   if (queryTeamId) {
     const target = teams.value.find((item) => item.id === queryTeamId)
     if (target) {
-      selectTeamForDetails(target)
+      const tabParam = typeof route?.query?.tab === 'string' && ['members', 'shop', 'accountWorkHour'].includes(route.query.tab)
+        ? route.query.tab
+        : 'members'
+      selectTeamForDetails(target, tabParam)
       if (route?.query?.edit === 'true') {
         openEditTeamDialog(target)
+      } else if (route?.query?.approve === 'true') {
+        openApprovalDialog(target)
       }
     }
   }

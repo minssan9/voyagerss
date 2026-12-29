@@ -94,6 +94,18 @@
           />
           <div class="workschd-mobile-card__actions-end">
             <q-btn
+              v-if="shop.address || shop.name"
+              flat
+              round
+              color="primary"
+              icon="directions"
+              :aria-label="t('task.map.kakao')"
+              type="a"
+              :href="buildKakaoMapUrl(shop.address || shop.name)"
+              target="_blank"
+              rel="noopener noreferrer"
+            />
+            <q-btn
               flat
               no-caps
               color="negative"
@@ -139,6 +151,19 @@
               color="primary"
               :aria-label="t('team.shop.edit')"
               @click="openEditShopDialog(props.row)"
+            />
+            <q-btn
+              v-if="props.row.address || props.row.name"
+              flat
+              dense
+              round
+              icon="directions"
+              color="teal"
+              :aria-label="t('task.map.kakao')"
+              type="a"
+              :href="buildKakaoMapUrl(props.row.address || props.row.name)"
+              target="_blank"
+              rel="noopener noreferrer"
             />
             <q-btn
               flat
@@ -222,6 +247,7 @@ import { useI18n } from 'vue-i18n'
 import apiTeamShop, { Shop as ApiShop } from '@/modules/workschd/api/api-team-shop'
 import apiTeam, { TeamDTO } from '@/modules/workschd/api/api-team'
 import ShopFormDialog from '@/modules/workschd/components/dialog/ShopFormDialog.vue'
+import { buildKakaoMapUrl } from '@/modules/workschd/utils/map-links'
 
 const props = defineProps<{
   teamId: number

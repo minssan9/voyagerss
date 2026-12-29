@@ -5,6 +5,7 @@ import { Team, TeamMember } from '@prisma/client-workschd';
 import { workschdPrisma as prisma } from '../../../config/prisma';
 import crypto from 'crypto';
 import { apiSuccess } from '../utils/api-response';
+import { logWorkschdAudit } from '../utils/audit-logger';
 
 @Injectable()
 export class TeamService {
@@ -161,6 +162,14 @@ export class TeamService {
             },
         });
 
+        logWorkschdAudit({
+            action: 'TEAM_UPDATED',
+            entity: 'TEAM',
+            entityId: id,
+            actorId: accountId,
+            metadata: { name: updated.name, region: updated.region },
+        });
+
         return {
             ...updated,
             memberCount: updated.teamMembers.length,
@@ -189,6 +198,14 @@ export class TeamService {
             await tx.teamShop.deleteMany({ where: { teamId: id } });
             await tx.shop.updateMany({ where: { teamId: id }, data: { teamId: null } });
             await tx.team.delete({ where: { id } });
+        });
+
+        logWorkschdAudit({
+            action: 'TEAM_DELETED',
+            entity: 'TEAM',
+            entityId: id,
+            actorId: accountId,
+            metadata: { name: existing.name },
         });
 
         return apiSuccess('Team deleted', { id });

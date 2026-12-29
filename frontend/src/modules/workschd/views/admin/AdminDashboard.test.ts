@@ -24,6 +24,12 @@ vi.mock('@/modules/workschd/api/api-team', () => ({
   },
 }))
 
+vi.mock('@/modules/workschd/api/api-task', () => ({
+  default: {
+    fetchTasks: vi.fn().mockResolvedValue({ data: { content: [] } }),
+  },
+}))
+
 vi.mock('@/modules/workschd/components/WorkschdPage.vue', () => ({
   default: {
     name: 'WorkschdPage',
