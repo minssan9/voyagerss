@@ -415,3 +415,11 @@
 .lp-nav-card__icon {
   background: var(--lp-tone-bg, transparent);
 }
+
+body.body--dark .lp-btn-secondary {
+  border-color: var(--voy-control-border) !important;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.06) !important;
+  }
+}

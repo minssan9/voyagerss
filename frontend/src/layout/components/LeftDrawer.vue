@@ -20,15 +20,16 @@
     <q-scroll-area class="sidebar-nav-wrapper">
       <nav class="sidebar-nav">
         <!-- Common Section -->
-        <div class="nav-section-label">{{ t('layout.platform') }}</div>
-        <sidebar-item
-          v-for="route in commonFilteredRoutes"
-          :key="route.path"
-          :item="route"
-          :base-path="route.path"
-        />
-
-        <div class="nav-divider" />
+        <template v-if="commonFilteredRoutes.length">
+          <div class="nav-section-label">{{ t('layout.platform') }}</div>
+          <sidebar-item
+            v-for="route in commonFilteredRoutes"
+            :key="route.path"
+            :item="route"
+            :base-path="route.path"
+          />
+          <div class="nav-divider" />
+        </template>
 
         <!-- Project Sections — all collapsible -->
         <q-expansion-item
@@ -113,6 +114,7 @@ const isMobile = ref(window.innerWidth < 1024)
 
 const currentProject = computed(() => {
   const path = route.path
+  if (path === '/admin' || path.startsWith('/admin/')) return 'admin'
   if (path.startsWith('/aviation')) return 'aviation'
   if (path.startsWith('/workschd')) return 'workschd'
   if (path.startsWith('/aipr')) return 'aipr'
@@ -157,6 +159,7 @@ function canAccessModule(moduleCode: string): boolean {
 const projectSections = computed<ProjectSection[]>(() => {
   const allRoutes = [...router.options.routes]
   const projectMeta: Record<string, { labelKey: string; icon: string }> = {
+    admin:     { labelKey: 'modules.admin',    icon: 'admin_panel_settings' },
     aviation:  { labelKey: 'modules.aviation', icon: 'flight'           },
     workschd:  { labelKey: 'modules.workschd', icon: 'business_center'  },
     aipr:      { labelKey: 'modules.aipr',     icon: 'settings_suggest' },
@@ -167,7 +170,8 @@ const projectSections = computed<ProjectSection[]>(() => {
 
   for (const r of allRoutes) {
     const project = (r.meta as any)?.project as string | undefined
-    if (project && projectMeta[project] && canAccessModule(project)) {
+    const allowed = project === 'admin' ? userStore.rbacProfile?.isSuperAdmin : project && canAccessModule(project)
+    if (project && projectMeta[project] && allowed) {
       const info = projectMeta[project]
       const visibleChildren = (r.children || []).filter((child: any) => {
         if (child.hidden || child.meta?.hidden) return false

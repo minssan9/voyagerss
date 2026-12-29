@@ -19,4 +19,22 @@ body .ag-theme-alpine-dark {
   .ag-cell {
     padding: 8px 15px;
   }
-} 
+}
+
+body.body--dark .ag-theme-alpine {
+  --ag-alpine-active-color: var(--voy-primary);
+  --ag-odd-row-background-color: rgba(255, 255, 255, 0.03);
+  --ag-secondary-border-color: var(--voy-border);
+  --ag-tooltip-background-color: var(--voy-surface-raised);
+  --ag-control-panel-background-color: var(--voy-surface-raised);
+  --ag-subheader-background-color: var(--voy-surface-raised);
+  --ag-modal-overlay-background-color: rgba(15, 15, 15, 0.66);
+  --ag-disabled-foreground-color: var(--voy-text-muted);
+  --ag-chip-background-color: rgba(255, 255, 255, 0.08);
+  --ag-input-focus-border-color: var(--voy-primary);
+
+  .ag-input-field-input {
+    background-color: var(--voy-control-bg);
+    color: var(--voy-text);
+  }
+}

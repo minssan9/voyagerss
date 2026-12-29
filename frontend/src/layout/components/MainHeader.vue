@@ -137,6 +137,7 @@ function canAccessModule(moduleCode: string): boolean {
 const moduleRoutes = computed(() => {
   const moduleNames = ['Aviation', 'Workschd', 'Aipr', 'Vision']
   return router.options.routes.filter((r: any) => {
+    if (r.name === 'Admin') return Boolean(userStore.rbacProfile?.isSuperAdmin)
     if (!moduleNames.includes(r.name as string)) return false
     const code = MODULE_ROUTE_CODES[r.name as string]
     return code ? canAccessModule(code) : false

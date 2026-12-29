@@ -28,6 +28,8 @@ services:
       # Fallback if system_config.ALLOWED_ORIGINS missing (browser login CORS).
       ALLOWED_ORIGINS: "https://${SITE_DOMAIN},http://localhost:9003,http://127.0.0.1:9003"
       FRONTEND_URL: "https://${SITE_DOMAIN}"
+      GOOGLE_REDIRECT_URI: "https://${SITE_DOMAIN}/api/identity/auth/google/callback"
+      KAKAO_REDIRECT_URI: "https://${SITE_DOMAIN}/api/identity/auth/kakao/callback"
       SCAN_STORAGE_DIR: /scans
     extra_hosts:
       # Root .env often uses host `db`; Mac mini has no db service — map to host MySQL.
