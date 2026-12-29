@@ -76,16 +76,35 @@
           <div class="text-h6">{{ editingRole ? t('rbac.roles.editRole') : t('rbac.roles.addRole') }}</div>
           <q-btn icon="close" flat round dense :aria-label="t('common.close')" v-close-popup />
         </q-card-section>
-        <q-card-section class="dialog-content q-gutter-y-md">
-          <q-input
-            v-if="!editingRole"
-            v-model="form.code"
-            :label="t('rbac.roles.roleCode')"
-            outlined
-            :hint="t('rbac.roles.roleCodeHint')"
-          />
-          <q-input v-model="form.name" :label="t('rbac.roles.roleName')" outlined />
-          <q-input v-model="form.description" :label="t('rbac.common.description')" outlined type="textarea" rows="3" />
+        <q-card-section class="dialog-content">
+          <div class="dialog-form">
+            <div class="dialog-section">
+              <div class="dialog-section__header">
+                <q-icon name="admin_panel_settings" size="18px" color="primary" />
+                <span class="dialog-section__title">{{ t('events.basicInfo') }}</span>
+              </div>
+              <div class="dialog-section__body">
+                <q-input
+                  v-if="!editingRole"
+                  v-model="form.code"
+                  :label="t('rbac.roles.roleCode')"
+                  outlined
+                  :hint="t('rbac.roles.roleCodeHint')"
+                />
+                <q-input v-model="form.name" :label="t('rbac.roles.roleName')" outlined />
+              </div>
+            </div>
+
+            <div class="dialog-section">
+              <div class="dialog-section__header">
+                <q-icon name="notes" size="18px" color="primary" />
+                <span class="dialog-section__title">{{ t('rbac.common.description') }}</span>
+              </div>
+              <div class="dialog-section__body">
+                <q-input v-model="form.description" :label="t('rbac.common.description')" outlined type="textarea" rows="3" />
+              </div>
+            </div>
+          </div>
         </q-card-section>
         <q-card-actions class="dialog-actions">
           <q-btn flat no-caps :label="t('rbac.common.cancel')" @click="dialog = false" />

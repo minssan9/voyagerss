@@ -135,14 +135,14 @@ const handleMarkAsRead = async (notificationId: number) => {
     wsMarkAsRead(notificationId)
     $q.notify({
       type: 'positive',
-      message: 'Notification marked as read',
+      message: t('notification.notify.markedRead'),
       position: 'top'
     })
   } catch (error) {
     console.error('Failed to mark as read:', error)
     $q.notify({
       type: 'negative',
-      message: 'Failed to mark as read',
+      message: t('notification.notify.markReadFailed'),
       position: 'top'
     })
   }
@@ -155,14 +155,14 @@ const markAllAsRead = async () => {
     await fetchNotifications()
     $q.notify({
       type: 'positive',
-      message: 'All notifications marked as read',
+      message: t('notification.notify.markedAllRead'),
       position: 'top'
     })
   } catch (error) {
     console.error('Failed to mark all as read:', error)
     $q.notify({
       type: 'negative',
-      message: 'Failed to mark all as read',
+      message: t('notification.notify.markAllReadFailed'),
       position: 'top'
     })
   }
@@ -175,14 +175,14 @@ const handleDelete = async (notificationId: number) => {
     await fetchNotifications()
     $q.notify({
       type: 'positive',
-      message: 'Notification deleted',
+      message: t('notification.notify.deleted'),
       position: 'top'
     })
   } catch (error) {
     console.error('Failed to delete notification:', error)
     $q.notify({
       type: 'negative',
-      message: 'Failed to delete notification',
+      message: t('notification.notify.deleteFailed'),
       position: 'top'
     })
   }

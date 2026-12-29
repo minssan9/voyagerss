@@ -35,6 +35,7 @@ Disallow: /login
 Disallow: /signup
 Disallow: /auth/
 Disallow: /account/
+Disallow: /admin/
 Disallow: /feedback-admin
 Disallow: /workschd/admin/
 Disallow: /aipr/widget

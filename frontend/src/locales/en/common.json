@@ -1,6 +1,7 @@
 {
   "common": {
     "active": "Active",
+    "add": "Add",
     "backToHome": "Back to Home",
     "cancel": "Cancel",
     "close": "Close",
@@ -8,8 +9,10 @@
     "edit": "Edit",
     "inactive": "Inactive",
     "itemsPerPage": "Items / page",
+    "refresh": "Refresh",
     "reset": "Reset",
     "save": "Save",
+    "search": "Search",
     "submit": "Submit",
     "errors": {
       "unauthenticated": "You are not signed in",
@@ -51,6 +54,20 @@
     "tuesday": "Tuesday",
     "wednesday": "Wednesday"
   },
+  "months": {
+    "m1": "Jan",
+    "m2": "Feb",
+    "m3": "Mar",
+    "m4": "Apr",
+    "m5": "May",
+    "m6": "Jun",
+    "m7": "Jul",
+    "m8": "Aug",
+    "m9": "Sep",
+    "m10": "Oct",
+    "m11": "Nov",
+    "m12": "Dec"
+  },
   "validation": {
     "min": "Must be greater than 0",
     "required": "Field is required"
@@ -62,7 +79,10 @@
   },
   "grid": {
     "add": "Add",
-    "delete": "Delete"
+    "delete": "Delete",
+    "undo": "Undo",
+    "redo": "Redo",
+    "update": "Update"
   },
   "notification": {
     "newTitle": "New notification"
@@ -110,6 +130,9 @@
       "type": "Type"
     },
     "form": {
+      "sectionType": "Feedback Type",
+      "sectionDetails": "Details",
+      "sectionAttachment": "Attachment & Page",
       "titleRequired": "Please enter a title",
       "contentMinLength": "Please enter at least 10 characters",
       "attachmentOptional": "Attachment (optional)",
@@ -208,5 +231,107 @@
     "reset": "Restore defaults",
     "resetConfirm": "Delete the DB text and restore the default text.",
     "resetDone": "Defaults restored"
+  },
+  "adminCrud": {
+    "noData": "No data available.",
+    "detailOptions": "Details & Options",
+    "loadFailed": "Failed to load list.",
+    "requiredField": "Please enter {field}.",
+    "saved": "Saved.",
+    "saveFailed": "Failed to save.",
+    "deleteConfirm": "Delete {item}?",
+    "deleted": "Deleted.",
+    "deleteFailed": "Failed to delete."
+  },
+  "adminRecords": {
+    "subtitle": "Browse and manage core records across modules.",
+    "dataSelectLabel": "Resource",
+    "resources": {
+      "teams": "Work teams",
+      "shops": "Workplaces",
+      "funeralHomes": "Funeral homes",
+      "terminals": "Airport terminals",
+      "flightGates": "Flight gates",
+      "issues": "Auto-PR issues",
+      "allowedOrigins": "Auto-PR allowed origins",
+      "productPrices": "Product prices",
+      "feedback": "Feedback",
+      "tasks": "Work tasks",
+      "teamMembers": "Team members",
+      "funeralEvents": "Funeral events",
+      "floors": "Airport floors",
+      "waypoints": "Airport waypoints",
+      "chartPlates": "Aviation charts",
+      "runs": "Auto-PR runs",
+      "gitProviders": "Auto-PR Git providers",
+      "repositories": "Auto-PR repositories",
+      "consultingPayments": "Consulting payments (read-only)",
+      "consultingContent": "Consulting site text",
+      "airspaceEvents": "Airspace events"
+    }
+  },
+  "adminUsers": {
+    "subtitle": "Create user accounts and manage profile and status.",
+    "modulePermissions": "Module permissions",
+    "columns": {
+      "email": "Email",
+      "displayName": "Name",
+      "status": "Status",
+      "modules": "Subscribed modules",
+      "roles": "Roles",
+      "password": "Password"
+    },
+    "passwordHintEdit": "Enter only to change (min 8 chars)",
+    "passwordHintCreate": "Min 8 characters"
+  },
+  "adminSubscriptions": {
+    "subtitle": "Only super admins can modify per-user module subscriptions and permissions.",
+    "userLabel": "User",
+    "moduleSubscriptions": "Module subscriptions",
+    "modulePermissions": "Module permissions",
+    "tableTitle": "Subscriptions",
+    "accountNotFound": "Account not found.",
+    "lookupFailed": "Failed to look up user permissions.",
+    "revokeTitle": "Revoke",
+    "revokeConfirm": "Revoke {label}?",
+    "subscriptionUpdateFailed": "Failed to update subscription.",
+    "permissionUpdateFailed": "Failed to update permissions.",
+    "usersLoadFailed": "Failed to load users."
+  },
+  "profilePage": {
+    "title": "My Profile",
+    "subtitle": "Manage your personal information",
+    "profileInfo": "Profile Information",
+    "fullName": "Full Name",
+    "phone": "Phone Number",
+    "phoneHint": "Format: 010-1234-5678",
+    "email": "Email",
+    "emailImmutable": "Email cannot be changed",
+    "role": "Role",
+    "saveChanges": "Save Changes",
+    "changePassword": "Change Password",
+    "currentPassword": "Current Password",
+    "newPassword": "New Password",
+    "confirmPassword": "Confirm New Password",
+    "accountStats": "Account Statistics",
+    "totalTasks": "Total Tasks",
+    "completed": "Completed",
+    "memberSince": "Member since: {date}",
+    "validation": {
+      "nameRequired": "Name is required",
+      "currentPasswordRequired": "Current password is required",
+      "newPasswordRequired": "New password is required",
+      "passwordMinLength": "Password must be at least 6 characters",
+      "confirmPasswordRequired": "Please confirm your password",
+      "passwordMismatch": "Passwords do not match"
+    },
+    "notify": {
+      "notLoggedIn": "User not logged in",
+      "loadFailed": "Failed to load profile",
+      "updateSuccess": "Profile updated successfully",
+      "updateFailed": "Failed to update profile",
+      "passwordSuccess": "Password changed successfully",
+      "passwordFailed": "Failed to change password"
+    }
   }
 }

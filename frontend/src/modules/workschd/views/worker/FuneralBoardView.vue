@@ -54,7 +54,7 @@
 
     <div class="funeral-board__split">
       <aside class="funeral-board__homes">
-        <div v-if="filteredHomes.length === 0" class="workschd-page__meta">등록된 장례식장이 없습니다.</div>
+        <div v-if="filteredHomes.length === 0" class="workschd-page__meta">{{ t('funeral.noHomes') }}</div>
         <button
           v-for="home in filteredHomes"
           :key="home.id"
@@ -74,10 +74,10 @@
           <p>{{ t('funeral.loading') }}</p>
         </div>
         <div v-else-if="!selectedHome" class="funeral-board__empty">
-          <p>왼쪽에서 장례식장을 선택하세요.</p>
+          <p>{{ t('funeral.selectHomePrompt') }}</p>
         </div>
         <div v-else>
-          <div class="funeral-board__rooms-title">{{ selectedHome.name }} 빈소</div>
+          <div class="funeral-board__rooms-title">{{ t('funeral.roomsTitle', { name: selectedHome.name }) }}</div>
           <div class="funeral-room-grid">
             <button
               v-for="room in roomsForSelectedHome"
@@ -88,9 +88,9 @@
               @click="openRoom(room)"
             >
               <div class="funeral-room__label">{{ room.label }}</div>
-              <div v-if="room.funeral" class="funeral-room__name">故 {{ room.funeral.deceasedName }}</div>
-              <div v-else class="funeral-room__empty">비어 있음</div>
-              <div v-if="isTeamLeader && !room.funeral" class="funeral-room__action">행사 등록</div>
+              <div v-if="room.funeral" class="funeral-room__name">{{ t('funeral.detail.deceasedPrefix', { name: room.funeral.deceasedName }) }}</div>
+              <div v-else class="funeral-room__empty">{{ t('funeral.roomEmpty') }}</div>
+              <div v-if="isTeamLeader && !room.funeral" class="funeral-room__action">{{ t('funeral.registerEvent') }}</div>
             </button>
           </div>
         </div>
@@ -155,13 +155,15 @@ const roomsForSelectedHome = computed(() => {
   if (labels.size === 0) {
     return homeFunerals.map((funeral) => ({
       key: `f-${funeral.id}`,
-      label: funeral.roomNumber || '빈소',
+      rawRoom: funeral.roomNumber || '',
+      label: funeral.roomNumber || t('funeral.labels.room'),
       funeral,
     }));
   }
   return [...labels].map((label) => ({
     key: label,
-    label: `${label}호`,
+    rawRoom: label,
+    label: t('funeral.roomNumberLabel', { num: label }),
     funeral: homeFunerals.find((funeral) => String(funeral.roomNumber || '') === label || String(funeral.roomNumber || '').includes(label)) ?? null,
   }));
 });
@@ -229,7 +231,7 @@ function selectHome(home: FuneralHome) {
   fetchFunerals();
 }
 
-function openRoom(room: { label: string; funeral: ScrapedFuneral | null }) {
+function openRoom(room: { label: string; rawRoom?: string; funeral: ScrapedFuneral | null }) {
   if (room.funeral) {
     selectedFuneral.value = room.funeral;
     return;
@@ -242,7 +244,7 @@ function openRoom(room: { label: string; funeral: ScrapedFuneral | null }) {
     funeralHomeUrl: selectedHome.value.homeUrl,
     region: selectedHome.value.region,
     deceasedName: '',
-    roomNumber: room.label.replace(/호$/, ''),
+    roomNumber: room.rawRoom ?? room.label,
     scrapedAt: new Date().toISOString(),
   };
 }

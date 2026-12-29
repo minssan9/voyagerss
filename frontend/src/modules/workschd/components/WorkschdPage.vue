@@ -70,7 +70,8 @@ interface AdminNavItem {
 const ALL_ADMIN_NAV_ITEMS: AdminNavItem[] = [
   { name: 'AdminDashboard', matchNames: ['AdminDashboard'], icon: 'dashboard', labelKey: 'routes.adminDashboard', adminOnly: true },
   { name: 'TeamManage', matchNames: ['TeamManage'], icon: 'groups', labelKey: 'routes.teamManage' },
-  { name: 'TaskManage', matchNames: ['TaskManage', 'TaskManageMobile'], icon: 'assignment', labelKey: 'routes.taskManage' },
+  { name: 'ShopManage', matchNames: ['ShopManage'], icon: 'store', labelKey: 'routes.shopManage' },
+  { name: 'TaskManage', matchNames: ['TaskManage'], icon: 'assignment', labelKey: 'routes.taskManage' },
   { name: 'WorkschdSettings', matchNames: ['WorkschdSettings'], icon: 'tune', labelKey: 'routes.workschdSettings', adminOnly: true },
 ]
 

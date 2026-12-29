@@ -1,4 +1,5 @@
 import { RouteRecordRaw } from 'vue-router';
+import { useUserStore } from '@/stores/common/store_user';
 import workschdRoutes from '@/modules/workschd/router/routes';
 import aviationRoutes from '@/modules/aviation/router/routes';
 import aiprRoutes from '@/modules/aipr/router/routes';
@@ -16,12 +17,15 @@ const commonRoutes: RouteRecordRaw[] = [
     { path: '/consulting/documents', name: 'ConsultingDocuments', component: () => import('@/views/ConsultingDocuments.vue'), meta: { icon: 'upload_file', titleKey: 'consulting.documents.meta.title', descriptionKey: 'consulting.documents.meta.description', public: true, hidden: true } },
     { path: '/platform', name: 'platform', redirect: '/workschd', meta: { hidden: true } },
     { path: '/platform/subscriptions', redirect: '/admin/subscriptions', meta: { hidden: true } },
+    { path: '/feedback-admin', redirect: '/admin/feedback', meta: { hidden: true } },
+    { path: '/consulting-admin/payments', redirect: '/admin/consulting/payments', meta: { hidden: true } },
+    { path: '/consulting-admin/content', redirect: '/admin/consulting/content', meta: { hidden: true } },
     {
         path: '/admin',
         name: 'Admin',
         component: () => import('@/layout/RouteView.vue'),
-        meta: { icon: 'admin_panel_settings', project: 'admin', requiresAuth: true, loginPath: '/login', superAdminOnly: true, titleKey: 'modules.admin' },
-        redirect: '/admin/users',
+        meta: { icon: 'admin_panel_settings', project: 'admin', requiresAuth: true, loginPath: '/login', titleKey: 'modules.admin' },
+        redirect: () => (useUserStore().rbacProfile?.isSuperAdmin ? '/admin/users' : '/admin/feedback'),
         children: [
             { path: 'users', name: 'AdminUsers', component: () => import('@/views/admin/AdminUsersView.vue'), meta: { icon: 'group', requiresAuth: true, loginPath: '/login', superAdminOnly: true, titleKey: 'routes.adminUsers' } },
             { path: 'subscriptions', name: 'platform-subscriptions', component: () => import('@/views/admin/ModuleSubscriptionsView.vue'), meta: { icon: 'manage_accounts', requiresAuth: true, loginPath: '/login', superAdminOnly: true, ownerPermission: 'platform_user_permission', titleKey: 'routes.userPermissions' } },
@@ -40,6 +44,9 @@ const commonRoutes: RouteRecordRaw[] = [
                 ],
             },
             { path: 'records', name: 'AdminRecords', component: () => import('@/views/admin/AdminRecordsView.vue'), meta: { icon: 'storage', requiresAuth: true, loginPath: '/login', superAdminOnly: true, titleKey: 'routes.adminRecords' } },
+            { path: 'feedback', name: 'feedback-admin', component: () => import('@/views/admin/FeedbackAdminView.vue'), meta: { icon: 'rate_review', requiresAuth: true, roles: ['ADMIN'], loginPath: '/login', titleKey: 'routes.feedbackAdmin' } },
+            { path: 'consulting/payments', name: 'consulting-payments-admin', component: () => import('@/views/admin/ConsultingPaymentsAdminView.vue'), meta: { icon: 'payments', requiresAuth: true, roles: ['ADMIN'], loginPath: '/login', titleKey: 'routes.paymentsAdmin' } },
+            { path: 'consulting/content', name: 'consulting-content-admin', component: () => import('@/views/admin/ConsultingContentAdminView.vue'), meta: { icon: 'edit_note', requiresAuth: true, roles: ['ADMIN'], loginPath: '/login', titleKey: 'routes.contentAdmin' } },
         ],
     },
     { path: '/about', name: 'about', component: () => import('@/modules/workschd/views/main/About.vue'), meta: { icon: 'info', titleKey: 'routes.about', public: true, hidden: true } },
@@ -50,9 +57,6 @@ const commonRoutes: RouteRecordRaw[] = [
     { path: '/privacy-policy', name: 'PrivacyPolicy', component: () => import('@/modules/workschd/views/main/PrivacyPolicy.vue'), meta: { icon: 'policy', hidden: true, titleKey: 'routes.privacy' } },
     { path: '/terms', name: 'Terms', component: () => import('@/modules/workschd/views/main/Terms.vue'), meta: { icon: 'description', hidden: true, titleKey: 'routes.terms' } },
     { path: '/dashboard', name: 'Dashboard', component: () => import('@/modules/workschd/views/main/Dashboard.vue'), meta: { icon: 'dashboard', titleKey: 'routes.dashboard', requiresAuth: true, loginPath: '/login', ownerPermission: 'platform_dashboard' } },
-    { path: '/consulting-admin/payments', name: 'consulting-payments-admin', component: () => import('@/views/admin/ConsultingPaymentsAdminView.vue'), meta: { icon: 'payments', hidden: true, requiresAuth: true, roles: ['ADMIN'], loginPath: '/login', titleKey: 'routes.paymentsAdmin' } },
-    { path: '/consulting-admin/content', name: 'consulting-content-admin', component: () => import('@/views/admin/ConsultingContentAdminView.vue'), meta: { icon: 'edit_note', hidden: true, requiresAuth: true, roles: ['ADMIN'], loginPath: '/login', titleKey: 'routes.contentAdmin' } },
-    { path: '/feedback-admin', name: 'feedback-admin', component: () => import('@/views/admin/FeedbackAdminView.vue'), meta: { icon: 'feedback', hidden: true, requiresAuth: true, roles: ['ADMIN'], loginPath: '/login', titleKey: 'routes.feedbackAdmin' } },
     { path: '/help', name: 'help', component: () => import('@/views/help/HelpView.vue'), meta: { icon: 'help', titleKey: 'routes.help', public: true, hidden: true } },
     { path: '/help/:section', name: 'help-section', component: () => import('@/views/help/HelpView.vue'), meta: { icon: 'help', titleKey: 'routes.help', public: true, hidden: true } },
 ];

@@ -88,34 +88,6 @@
           </q-item-section>
           <q-item-section>{{ t('common.drawer.feedback') }}</q-item-section>
         </q-item>
-
-        <q-item v-if="isSuperAdmin" clickable v-ripple :to="{ name: 'platform-subscriptions' }">
-          <q-item-section avatar>
-            <q-icon name="manage_accounts" />
-          </q-item-section>
-          <q-item-section>{{ t('routes.userPermissions') }}</q-item-section>
-        </q-item>
-
-        <q-item v-if="isAdmin" clickable v-ripple :to="{ name: 'feedback-admin' }">
-          <q-item-section avatar>
-            <q-icon name="rate_review" />
-          </q-item-section>
-          <q-item-section>{{ t('routes.feedbackAdmin') }}</q-item-section>
-        </q-item>
-
-        <q-item v-if="isAdmin" clickable v-ripple :to="{ name: 'consulting-payments-admin' }">
-          <q-item-section avatar>
-            <q-icon name="payments" />
-          </q-item-section>
-          <q-item-section>{{ t('routes.paymentsAdmin') }}</q-item-section>
-        </q-item>
-
-        <q-item v-if="isAdmin" clickable v-ripple :to="{ name: 'consulting-content-admin' }">
-          <q-item-section avatar>
-            <q-icon name="edit_note" />
-          </q-item-section>
-          <q-item-section>{{ t('routes.contentAdmin') }}</q-item-section>
-        </q-item>
       </q-list>
     </q-scroll-area>
 
@@ -147,10 +119,6 @@ const { toggleDark } = useDarkMode()
 const isLoggedIn = computed(() =>
   Boolean(userStore.user.accountId || userStore.user.identityUserId || userStore.accessToken || Cookies.get('accessToken'))
 )
-const isAdmin = computed(() =>
-  userStore.user.accountRoles?.map(ar => ar.roleType).includes('ADMIN') ?? false
-)
-const isSuperAdmin = computed(() => Boolean(userStore.rbacProfile?.isSuperAdmin))
 
 const languageOptions = computed(() => [
   { label: t('common.language.korean'), value: 'ko' },

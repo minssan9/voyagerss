@@ -22,7 +22,7 @@ import { AccountNestController } from './nest-controllers/account.controller';
 import { TeamNestController } from './nest-controllers/team.controller';
 import { TaskNestController } from './nest-controllers/task.controller';
 import { NotificationNestController } from './nest-controllers/notification.controller';
-import { ShopNestController } from './nest-controllers/shop.controller';
+import { GlobalShopNestController, ShopNestController } from './nest-controllers/shop.controller';
 import { StatisticsNestController } from './nest-controllers/statistics.controller';
 import { ScraperNestController } from './nest-controllers/scraper.controller';
 import { SystemConfigNestController } from './nest-controllers/system-config.controller';
@@ -37,6 +37,7 @@ import { FeedbackNestController } from './nest-controllers/feedback.controller';
     TeamNestController,
     TaskNestController,
     NotificationNestController,
+    GlobalShopNestController,
     ShopNestController,
     StatisticsNestController,
     ScraperNestController,

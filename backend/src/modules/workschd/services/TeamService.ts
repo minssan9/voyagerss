@@ -186,7 +186,8 @@ export class TeamService {
         await prisma.$transaction(async (tx) => {
             await tx.teamJoinRequest.deleteMany({ where: { teamId: id } });
             await tx.teamMember.deleteMany({ where: { teamId: id } });
-            await tx.shop.deleteMany({ where: { teamId: id } });
+            await tx.teamShop.deleteMany({ where: { teamId: id } });
+            await tx.shop.updateMany({ where: { teamId: id }, data: { teamId: null } });
             await tx.team.delete({ where: { id } });
         });
 
@@ -407,11 +408,8 @@ export class TeamService {
         if (!team) throw new I18nHttpException('workschd.team.notFound', HttpStatus.NOT_FOUND);
         return {
             teamId,
-            minStaffPerDay: { MONDAY: 1, TUESDAY: 1, WEDNESDAY: 1, THURSDAY: 1, FRIDAY: 1, SATURDAY: 1, SUNDAY: 1 },
             maxOffDaysPerMonth: { 1: 4, 2: 4, 3: 4, 4: 4, 5: 4, 6: 4, 7: 4, 8: 4, 9: 4, 10: 4, 11: 4, 12: 4 },
             additionalOptions: {
-                allowWeekendWork: true,
-                enforceMinimumRest: true,
                 maxConsecutiveWorkDays: 5,
                 scheduleGenerationFrequency: 'MONTHLY'
             }

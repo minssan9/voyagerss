@@ -4,21 +4,21 @@
       <div class="col-12 col-md-8 col-lg-6">
         <!-- Page Header -->
         <div class="q-mb-lg">
-          <h4 class="q-my-none">My Profile</h4>
-          <p class="text-grey-7 q-mb-none">Manage your personal information</p>
+          <h4 class="q-my-none">{{ t('profilePage.title') }}</h4>
+          <p class="text-grey-7 q-mb-none">{{ t('profilePage.subtitle') }}</p>
         </div>
 
         <!-- Profile Information Card -->
         <q-card class="q-mb-md">
           <q-card-section>
-            <div class="text-h6 q-mb-md">Profile Information</div>
+            <div class="text-h6 q-mb-md">{{ t('profilePage.profileInfo') }}</div>
 
             <q-form @submit="updateProfile" class="q-gutter-y-md">
               <q-input
                 v-model="profileForm.name"
-                label="Full Name"
+                :label="t('profilePage.fullName')"
                 filled
-                :rules="[val => !!val || 'Name is required']"
+                :rules="[val => !!val || t('profilePage.validation.nameRequired')]"
               >
                 <template v-slot:prepend>
                   <q-icon name="person" />
@@ -27,10 +27,10 @@
 
               <q-input
                 v-model="profileForm.phone"
-                label="Phone Number"
+                :label="t('profilePage.phone')"
                 filled
                 mask="###-####-####"
-                hint="Format: 010-1234-5678"
+                :hint="t('profilePage.phoneHint')"
               >
                 <template v-slot:prepend>
                   <q-icon name="phone" />
@@ -39,11 +39,11 @@
 
               <q-input
                 v-model="user.email"
-                label="Email"
+                :label="t('profilePage.email')"
                 filled
                 readonly
                 disable
-                hint="Email cannot be changed"
+                :hint="t('profilePage.emailImmutable')"
               >
                 <template v-slot:prepend>
                   <q-icon name="email" />
@@ -52,7 +52,7 @@
 
               <q-input
                 v-model="user.role"
-                label="Role"
+                :label="t('profilePage.role')"
                 filled
                 readonly
                 disable
@@ -64,14 +64,14 @@
 
               <div class="row justify-end q-gutter-sm">
                 <q-btn
-                  label="Cancel"
+                  :label="t('common.cancel')"
                   color="grey"
                   flat
                   @click="resetProfileForm"
                 />
                 <q-btn
                   type="submit"
-                  label="Save Changes"
+                  :label="t('profilePage.saveChanges')"
                   color="primary"
                   :loading="savingProfile"
                 />
@@ -83,15 +83,15 @@
         <!-- Change Password Card -->
         <q-card>
           <q-card-section>
-            <div class="text-h6 q-mb-md">Change Password</div>
+            <div class="text-h6 q-mb-md">{{ t('profilePage.changePassword') }}</div>
 
             <q-form @submit="changePassword" class="q-gutter-y-md">
               <q-input
                 v-model="passwordForm.oldPassword"
-                label="Current Password"
+                :label="t('profilePage.currentPassword')"
                 type="password"
                 filled
-                :rules="[val => !!val || 'Current password is required']"
+                :rules="[val => !!val || t('profilePage.validation.currentPasswordRequired')]"
               >
                 <template v-slot:prepend>
                   <q-icon name="lock" />
@@ -100,12 +100,12 @@
 
               <q-input
                 v-model="passwordForm.newPassword"
-                label="New Password"
+                :label="t('profilePage.newPassword')"
                 type="password"
                 filled
                 :rules="[
-                  val => !!val || 'New password is required',
-                  val => val.length >= 6 || 'Password must be at least 6 characters'
+                  val => !!val || t('profilePage.validation.newPasswordRequired'),
+                  val => val.length >= 6 || t('profilePage.validation.passwordMinLength')
                 ]"
               >
                 <template v-slot:prepend>
@@ -115,12 +115,12 @@
 
               <q-input
                 v-model="passwordForm.confirmPassword"
-                label="Confirm New Password"
+                :label="t('profilePage.confirmPassword')"
                 type="password"
                 filled
                 :rules="[
-                  val => !!val || 'Please confirm your password',
-                  val => val === passwordForm.newPassword || 'Passwords do not match'
+                  val => !!val || t('profilePage.validation.confirmPasswordRequired'),
+                  val => val === passwordForm.newPassword || t('profilePage.validation.passwordMismatch')
                 ]"
               >
                 <template v-slot:prepend>
@@ -130,14 +130,14 @@
 
               <div class="row justify-end q-gutter-sm">
                 <q-btn
-                  label="Cancel"
+                  :label="t('common.cancel')"
                   color="grey"
                   flat
                   @click="resetPasswordForm"
                 />
                 <q-btn
                   type="submit"
-                  label="Change Password"
+                  :label="t('profilePage.changePassword')"
                   color="primary"
                   :loading="changingPassword"
                 />
@@ -146,17 +146,17 @@
           </q-card-section>
         </q-card>
 
-        <!-- Account Statistics Card (Optional) -->
+        <!-- Account Statistics Card -->
         <q-card class="q-mt-md">
           <q-card-section>
-            <div class="text-h6 q-mb-md">Account Statistics</div>
+            <div class="text-h6 q-mb-md">{{ t('profilePage.accountStats') }}</div>
 
             <div class="row q-col-gutter-md">
               <div class="col-6">
                 <q-card flat bordered>
                   <q-card-section class="text-center">
                     <div class="text-h4 text-primary">{{ statistics.totalTasks }}</div>
-                    <div class="text-grey-7">Total Tasks</div>
+                    <div class="text-grey-7">{{ t('profilePage.totalTasks') }}</div>
                   </q-card-section>
                 </q-card>
               </div>
@@ -165,14 +165,14 @@
                 <q-card flat bordered>
                   <q-card-section class="text-center">
                     <div class="text-h4 text-green">{{ statistics.completedTasks }}</div>
-                    <div class="text-grey-7">Completed</div>
+                    <div class="text-grey-7">{{ t('profilePage.completed') }}</div>
                   </q-card-section>
                 </q-card>
               </div>
             </div>
 
             <div class="q-mt-sm text-caption text-grey-7">
-              Member since: {{ formatDate(user.createdAt) }}
+              {{ t('profilePage.memberSince', { date: formatDate(user.createdAt) }) }}
             </div>
           </q-card-section>
         </q-card>
@@ -184,12 +184,14 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useQuasar } from 'quasar'
+import { useI18n } from 'vue-i18n'
 import { useUserStore } from '@/stores/common/store_user'
 import apiAccount, { ProfileUpdateData } from '@/modules/workschd/api/api-account'
 import apiStatistics from '@/modules/workschd/api/api-statistics'
 import { format } from 'date-fns'
 
 const $q = useQuasar()
+const { t } = useI18n()
 const userStore = useUserStore()
 
 const user = ref({
@@ -227,7 +229,7 @@ const loadProfile = async () => {
     if (!accountId) {
       $q.notify({
         type: 'negative',
-        message: 'User not logged in',
+        message: t('profilePage.notify.notLoggedIn'),
         position: 'top'
       })
       return
@@ -239,13 +241,11 @@ const loadProfile = async () => {
       createdAt: new Date(response.data.createdAt || Date.now())
     }
 
-    // Initialize profile form
     profileForm.value = {
       name: user.value.name || '',
       phone: user.value.phone || ''
     }
 
-    // Load user statistics if worker
     if (user.value.role === 'HELPER') {
       const statsResponse = await apiStatistics.getWorkerStatistics(accountId)
       statistics.value = {
@@ -257,7 +257,7 @@ const loadProfile = async () => {
     console.error('Failed to load profile:', error)
     $q.notify({
       type: 'negative',
-      message: 'Failed to load profile',
+      message: t('profilePage.notify.loadFailed'),
       caption: error.response?.data?.message || error.message,
       position: 'top'
     })
@@ -273,7 +273,6 @@ const updateProfile = async () => {
       ...response.data
     }
 
-    // Update user store
     userStore.updateUser({
       name: response.data.name,
       phone: response.data.phone
@@ -281,14 +280,14 @@ const updateProfile = async () => {
 
     $q.notify({
       type: 'positive',
-      message: 'Profile updated successfully',
+      message: t('profilePage.notify.updateSuccess'),
       position: 'top'
     })
   } catch (error: any) {
     console.error('Failed to update profile:', error)
     $q.notify({
       type: 'negative',
-      message: 'Failed to update profile',
+      message: t('profilePage.notify.updateFailed'),
       caption: error.response?.data?.message || error.message,
       position: 'top'
     })
@@ -307,7 +306,7 @@ const changePassword = async () => {
 
     $q.notify({
       type: 'positive',
-      message: 'Password changed successfully',
+      message: t('profilePage.notify.passwordSuccess'),
       position: 'top'
     })
 
@@ -316,7 +315,7 @@ const changePassword = async () => {
     console.error('Failed to change password:', error)
     $q.notify({
       type: 'negative',
-      message: 'Failed to change password',
+      message: t('profilePage.notify.passwordFailed'),
       caption: error.response?.data?.message || error.message,
       position: 'top'
     })
@@ -341,7 +340,7 @@ const resetPasswordForm = () => {
 }
 
 const formatDate = (date: Date): string => {
-  return format(date, 'MMM dd, yyyy')
+  return format(date, 'yyyy-MM-dd')
 }
 
 onMounted(() => {

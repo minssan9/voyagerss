@@ -49,10 +49,10 @@
       "consulting-admin": {
         "title": "Consulting admin",
         "blurb": "Payments / refunds and site copy (DB)",
-        "what": "ADMIN accounts reach these from the right drawer System section: operate payments/subscriptions and edit landing copy.",
+        "what": "ADMIN accounts reach these from the left sidebar System Admin menu: operate payments/subscriptions and edit landing copy.",
         "how": [
-          "Right drawer → Consulting payments (`/consulting-admin/payments`): refund payments, cancel subscriptions.",
-          "Right drawer → Consulting site text (`/consulting-admin/content`): edit per-locale JSON; saving applies immediately for that language."
+          "System Admin → Consulting payments (`/admin/consulting/payments`): refund payments, cancel subscriptions.",
+          "System Admin → Consulting site text (`/admin/consulting/content`): edit per-locale JSON; saving applies immediately for that language."
         ],
         "recent": "Payments admin and site-content admin were added. Unit prices are managed in the product_price table."
       },

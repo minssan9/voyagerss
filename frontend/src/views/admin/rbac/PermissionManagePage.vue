@@ -159,40 +159,68 @@
           <div class="text-h6">{{ editingPerm ? t('rbac.permissions.editPermission') : t('rbac.permissions.addPermission') }}</div>
           <q-btn icon="close" flat round dense :aria-label="t('common.close')" v-close-popup />
         </q-card-section>
-        <q-card-section class="dialog-content q-gutter-y-md">
-          <q-input
-            v-if="!editingPerm"
-            v-model="form.code"
-            :label="t('rbac.permissions.permissionCode')"
-            outlined
-            :hint="t('rbac.permissions.permissionCodeHint')"
-          />
-          <q-input v-model="form.name" :label="t('rbac.permissions.permissionName')" outlined />
-          <div class="row q-col-gutter-sm">
-            <div class="col-6">
-              <q-select
-                v-model="form.type"
-                :options="typeOptions"
-                :label="t('rbac.common.type') + ' *'"
-                outlined emit-value map-options
-              />
+        <q-card-section class="dialog-content">
+          <div class="dialog-form">
+            <div class="dialog-section">
+              <div class="dialog-section__header">
+                <q-icon name="badge" size="18px" color="primary" />
+                <span class="dialog-section__title">{{ t('events.basicInfo') }}</span>
+              </div>
+              <div class="dialog-section__body">
+                <q-input
+                  v-if="!editingPerm"
+                  v-model="form.code"
+                  :label="t('rbac.permissions.permissionCode')"
+                  outlined
+                  :hint="t('rbac.permissions.permissionCodeHint')"
+                />
+                <q-input v-model="form.name" :label="t('rbac.permissions.permissionName')" outlined />
+              </div>
             </div>
-            <div class="col-6">
-              <q-select
-                v-model="form.module"
-                :options="moduleOptions"
-                :label="t('rbac.common.module') + ' *'"
-                outlined emit-value map-options
-              />
+
+            <div class="dialog-section">
+              <div class="dialog-section__header">
+                <q-icon name="tune" size="18px" color="primary" />
+                <span class="dialog-section__title">{{ t('rbac.common.type') }} &amp; {{ t('rbac.permissions.resourcePath') }}</span>
+              </div>
+              <div class="dialog-section__body">
+                <div class="row q-col-gutter-sm">
+                  <div class="col-6">
+                    <q-select
+                      v-model="form.type"
+                      :options="typeOptions"
+                      :label="t('rbac.common.type') + ' *'"
+                      outlined emit-value map-options
+                    />
+                  </div>
+                  <div class="col-6">
+                    <q-select
+                      v-model="form.module"
+                      :options="moduleOptions"
+                      :label="t('rbac.common.module') + ' *'"
+                      outlined emit-value map-options
+                    />
+                  </div>
+                </div>
+                <q-input
+                  v-model="form.resource"
+                  :label="t('rbac.permissions.resourcePath')"
+                  outlined
+                  :hint="form.type === 'PAGE' ? t('rbac.permissions.resourceHintPage') : t('rbac.permissions.resourceHintApi')"
+                />
+              </div>
+            </div>
+
+            <div class="dialog-section">
+              <div class="dialog-section__header">
+                <q-icon name="notes" size="18px" color="primary" />
+                <span class="dialog-section__title">{{ t('rbac.common.description') }}</span>
+              </div>
+              <div class="dialog-section__body">
+                <q-input v-model="form.description" :label="t('rbac.common.description')" outlined type="textarea" rows="2" />
+              </div>
             </div>
           </div>
-          <q-input
-            v-model="form.resource"
-            :label="t('rbac.permissions.resourcePath')"
-            outlined
-            :hint="form.type === 'PAGE' ? t('rbac.permissions.resourceHintPage') : t('rbac.permissions.resourceHintApi')"
-          />
-          <q-input v-model="form.description" :label="t('rbac.common.description')" outlined type="textarea" rows="2" />
         </q-card-section>
         <q-card-actions class="dialog-actions">
           <q-btn flat no-caps :label="t('rbac.common.cancel')" @click="dialog = false" />

@@ -7,45 +7,53 @@
       </q-card-section>
 
       <q-card-section class="dialog-content">
-        <div v-if="!selectedTeam?.joinRequests?.length" class="workschd-empty" data-testid="no-pending-requests">
-          <q-icon name="how_to_reg" size="36px" />
-          <div>{{ t('team.manage.noPendingRequests') }}</div>
-        </div>
-
-        <div v-else class="workschd-mobile-list">
-          <div
-            v-for="request in selectedTeam.joinRequests"
-            :key="request.id"
-            class="workschd-mobile-card"
-            :data-testid="`join-request-${request.id}`"
-          >
-            <div class="workschd-mobile-card__header">
-              <div>
-                <h4 class="workschd-mobile-card__title">{{ request.userName || `#${request.userId}` }}</h4>
-                <p class="workschd-mobile-card__subtitle">{{ request.email || '-' }}</p>
-              </div>
+        <div class="dialog-section">
+          <div class="dialog-section__header">
+            <q-icon name="how_to_reg" size="18px" color="primary" />
+            <span class="dialog-section__title">{{ t('team.manage.grid.pendingRequests') }}</span>
+          </div>
+          <div class="dialog-section__body">
+            <div v-if="!selectedTeam?.joinRequests?.length" class="workschd-empty" data-testid="no-pending-requests">
+              <q-icon name="how_to_reg" size="36px" />
+              <div>{{ t('team.manage.noPendingRequests') }}</div>
             </div>
-            <div class="workschd-mobile-card__actions">
-              <q-btn
-                :label="t('team.manage.approve')"
-                color="positive"
-                unelevated
-                no-caps
-                icon="check"
-                :loading="processingId === request.id"
-                data-testid="approve-join-request"
-                @click="handleApprove(request)"
-              />
-              <q-btn
-                :label="t('team.manage.reject')"
-                color="negative"
-                outline
-                no-caps
-                icon="close"
-                :loading="processingId === request.id"
-                data-testid="reject-join-request"
-                @click="handleReject(request)"
-              />
+
+            <div v-else class="workschd-mobile-list">
+              <div
+                v-for="request in selectedTeam.joinRequests"
+                :key="request.id"
+                class="workschd-mobile-card"
+                :data-testid="`join-request-${request.id}`"
+              >
+                <div class="workschd-mobile-card__header">
+                  <div>
+                    <h4 class="workschd-mobile-card__title">{{ request.userName || `#${request.userId}` }}</h4>
+                    <p class="workschd-mobile-card__subtitle">{{ request.email || '-' }}</p>
+                  </div>
+                </div>
+                <div class="workschd-mobile-card__actions">
+                  <q-btn
+                    :label="t('team.manage.approve')"
+                    color="positive"
+                    unelevated
+                    no-caps
+                    icon="check"
+                    :loading="processingId === request.id"
+                    data-testid="approve-join-request"
+                    @click="handleApprove(request)"
+                  />
+                  <q-btn
+                    :label="t('team.manage.reject')"
+                    color="negative"
+                    outline
+                    no-caps
+                    icon="close"
+                    :loading="processingId === request.id"
+                    data-testid="reject-join-request"
+                    @click="handleReject(request)"
+                  />
+                </div>
+              </div>
             </div>
           </div>
         </div>

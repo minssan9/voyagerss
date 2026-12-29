@@ -14,31 +14,45 @@
       </q-card-section>
 
       <q-card-section class="dialog-content">
-        <q-form id="team-registration-form" @submit.prevent="onSubmit" class="dialog-form q-gutter-y-md">
-          <q-input
-            v-model="teamForm.name"
-            :label="`${t('team.manage.grid.teamName')} *`"
-            outlined
-            :rules="[val => !!val?.trim() || t('validation.required')]"
-          />
-          <q-input
-            v-model="teamForm.region"
-            :label="`${t('team.manage.grid.region')} *`"
-            outlined
-            :rules="[val => !!val?.trim() || t('validation.required')]"
-          />
-          <q-select
-            v-model="teamForm.scheduleType"
-            :options="scheduleTypes"
-            :label="`${t('team.manage.grid.scheduleType')} *`"
-            outlined
-            :rules="[val => !!val || t('validation.required')]"
-          />
-          <q-input
-            v-model="teamForm.location"
-            :label="t('team.manage.location')"
-            outlined
-          />
+        <q-form id="team-registration-form" @submit.prevent="onSubmit" class="dialog-form">
+          <div class="dialog-section">
+            <div class="dialog-section__header">
+              <q-icon name="groups" size="18px" color="primary" />
+              <span class="dialog-section__title">{{ t('events.basicInfo') }}</span>
+            </div>
+            <div class="dialog-section__body q-gutter-y-sm">
+              <q-input
+                v-model="teamForm.name"
+                :label="`${t('team.manage.grid.teamName')} *`"
+                outlined
+                :rules="[val => !!val?.trim() || t('validation.required')]"
+              />
+              <q-input
+                v-model="teamForm.region"
+                :label="`${t('team.manage.grid.region')} *`"
+                outlined
+                :rules="[val => !!val?.trim() || t('validation.required')]"
+              />
+            </div>
+          </div>
+
+          <div class="dialog-section">
+            <div class="dialog-section__header">
+              <q-icon name="event_repeat" size="18px" color="primary" />
+              <span class="dialog-section__title">{{ t('team.manage.grid.scheduleType') }}</span>
+            </div>
+            <div class="dialog-section__body">
+              <q-select
+                v-model="teamForm.scheduleType"
+                :options="scheduleTypeOptions"
+                :label="`${t('team.manage.grid.scheduleType')} *`"
+                outlined
+                emit-value
+                map-options
+                :rules="[val => !!val || t('validation.required')]"
+              />
+            </div>
+          </div>
         </q-form>
       </q-card-section>
 
@@ -80,13 +94,17 @@ const isSubmitting = ref(false)
 
 const isEditMode = computed(() => Boolean(props.team?.id))
 
-const scheduleTypes = ['Weekly', 'Bi-weekly', 'Monthly', 'Custom']
+const scheduleTypeOptions = computed(() => [
+  { label: t('team.manage.scheduleTypes.weekly'), value: 'Weekly' },
+  { label: t('team.manage.scheduleTypes.biweekly'), value: 'Bi-weekly' },
+  { label: t('team.manage.scheduleTypes.monthly'), value: 'Monthly' },
+  { label: t('team.manage.scheduleTypes.custom'), value: 'Custom' },
+])
 
 const teamForm = ref<Partial<TeamDTO>>({
   name: '',
   region: '',
   scheduleType: 'Weekly',
-  location: '',
   preferredPlaces: []
 })
 
@@ -96,7 +114,6 @@ function syncFormFromProps() {
       name: props.team.name || '',
       region: props.team.region || '',
       scheduleType: props.team.scheduleType || 'Weekly',
-      location: props.team.location || '',
       preferredPlaces: props.team.preferredPlaces || []
     }
   } else {
@@ -109,7 +126,6 @@ function resetForm() {
     name: '',
     region: '',
     scheduleType: 'Weekly',
-    location: '',
     preferredPlaces: []
   }
 }
@@ -131,7 +147,6 @@ async function onSubmit() {
         name: teamForm.value.name.trim(),
         region: teamForm.value.region.trim(),
         scheduleType: teamForm.value.scheduleType,
-        location: teamForm.value.location?.trim() || undefined,
       })
       emit('team-updated', response.data)
       $q.notify({ type: 'positive', message: t('team.manage.teamUpdated') })
@@ -141,7 +156,6 @@ async function onSubmit() {
         name: teamForm.value.name.trim(),
         region: teamForm.value.region.trim(),
         scheduleType: teamForm.value.scheduleType,
-        location: teamForm.value.location?.trim() || undefined,
       })
       emit('team-registered', response.data)
       $q.notify({ type: 'positive', message: t('team.manage.teamRegistered') })
