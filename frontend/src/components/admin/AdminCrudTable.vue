@@ -1,47 +1,133 @@
 <template>
-  <q-card flat bordered>
-    <q-table
-      :rows="rows"
-      :columns="tableColumns"
-      :row-key="rowKey"
-      :filter="search"
-      :loading="loading"
-      :pagination="{ rowsPerPage: 20 }"
-      flat
-      dense
-      no-data-label="데이터가 없습니다."
-    >
-      <template #top-left>
-        <q-input v-model="search" outlined dense clearable placeholder="검색" aria-label="검색">
+  <div class="admin-crud">
+    <!-- Mobile Card View -->
+    <template v-if="$q.screen.lt.md">
+      <div class="workschd-crud-bar q-mb-sm">
+        <q-input
+          v-model="search"
+          outlined
+          dense
+          clearable
+          placeholder="검색"
+          aria-label="검색"
+          class="workschd-crud-bar__search"
+        >
           <template #prepend><q-icon name="search" size="16px" /></template>
         </q-input>
-      </template>
-      <template #top-right>
-        <q-btn flat dense round icon="refresh" aria-label="새로고침" class="q-mr-sm" @click="load" />
-        <q-btn v-if="!readOnly" color="primary" unelevated no-caps dense icon="add" label="추가" data-testid="admin-crud-add" @click="open()" />
-      </template>
-      <template #body-cell="cell">
-        <q-td :props="cell">
-          <span class="admin-crud__cell">{{ display(cell.value) }}</span>
-        </q-td>
-      </template>
-      <template #body-cell-actions="cell">
-        <q-td :props="cell" class="no-wrap">
-          <slot name="row-actions" :row="cell.row" />
-          <q-btn flat dense round icon="edit" color="primary" aria-label="수정" @click="open(cell.row)" />
+        <div class="row items-center q-gutter-xs">
+          <q-btn flat round color="grey-7" icon="refresh" aria-label="새로고침" :loading="loading" @click="load" />
           <q-btn
-            flat dense round icon="delete" color="negative" aria-label="삭제"
-            :disable="canDelete ? !canDelete(cell.row) : false"
-            @click="confirmDelete(cell.row)"
+            v-if="!readOnly"
+            color="primary"
+            unelevated
+            no-caps
+            icon="add"
+            label="추가"
+            data-testid="admin-crud-add"
+            @click="open()"
           />
-        </q-td>
-      </template>
-    </q-table>
+        </div>
+      </div>
 
-    <q-dialog v-model="dialog" persistent>
+      <div v-if="loading" class="workschd-mobile-list">
+        <div v-for="idx in 3" :key="idx" class="workschd-mobile-card">
+          <q-skeleton type="text" width="60%" />
+          <q-skeleton type="text" width="90%" />
+          <q-skeleton type="rect" height="36px" class="q-mt-sm" />
+        </div>
+      </div>
+
+      <div v-else-if="filteredRows.length === 0" class="workschd-empty">
+        <q-icon name="inbox" size="36px" />
+        <div>데이터가 없습니다.</div>
+      </div>
+
+      <div v-else class="workschd-mobile-list">
+        <div v-for="row in filteredRows" :key="row[rowKey]" class="workschd-mobile-card">
+          <div class="workschd-mobile-card__header">
+            <div class="min-width-0">
+              <h4 class="workschd-mobile-card__title">{{ display(row[columns[0]?.name]) || '-' }}</h4>
+              <p v-if="columns[1]" class="workschd-mobile-card__subtitle">
+                {{ columns[1].label ?? columns[1].name }}: {{ display(row[columns[1].name]) || '-' }}
+              </p>
+            </div>
+          </div>
+          <div v-if="columns.length > 2" class="workschd-mobile-card__meta">
+            <span
+              v-for="col in columns.slice(2)"
+              :key="col.name"
+              class="workschd-mobile-card__meta-item"
+            >
+              <strong>{{ col.label ?? col.name }}:</strong> {{ display(row[col.name]) || '-' }}
+            </span>
+          </div>
+          <div v-if="!readOnly" class="workschd-mobile-card__actions">
+            <slot name="row-actions" :row="row" />
+            <div class="workschd-mobile-card__actions-end">
+              <q-btn flat no-caps color="primary" icon="edit" label="수정" @click="open(row)" />
+              <q-btn
+                flat
+                round
+                color="negative"
+                icon="delete"
+                aria-label="삭제"
+                :disable="canDelete ? !canDelete(row) : false"
+                @click="confirmDelete(row)"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </template>
+
+    <!-- Desktop Table View -->
+    <q-card v-else flat bordered>
+      <q-table
+        :rows="rows"
+        :columns="tableColumns"
+        :row-key="rowKey"
+        :filter="search"
+        :loading="loading"
+        :pagination="{ rowsPerPage: 20 }"
+        flat
+        dense
+        no-data-label="데이터가 없습니다."
+      >
+        <template #top-left>
+          <q-input v-model="search" outlined dense clearable placeholder="검색" aria-label="검색">
+            <template #prepend><q-icon name="search" size="16px" /></template>
+          </q-input>
+        </template>
+        <template #top-right>
+          <q-btn flat dense round icon="refresh" aria-label="새로고침" class="q-mr-sm" @click="load" />
+          <q-btn v-if="!readOnly" color="primary" unelevated no-caps dense icon="add" label="추가" data-testid="admin-crud-add" @click="open()" />
+        </template>
+        <template #body-cell="cell">
+          <q-td :props="cell">
+            <span class="admin-crud__cell">{{ display(cell.value) }}</span>
+          </q-td>
+        </template>
+        <template #body-cell-actions="cell">
+          <q-td :props="cell" class="no-wrap">
+            <slot name="row-actions" :row="cell.row" />
+            <q-btn flat dense round icon="edit" color="primary" aria-label="수정" @click="open(cell.row)" />
+            <q-btn
+              flat dense round icon="delete" color="negative" aria-label="삭제"
+              :disable="canDelete ? !canDelete(cell.row) : false"
+              @click="confirmDelete(cell.row)"
+            />
+          </q-td>
+        </template>
+      </q-table>
+    </q-card>
+
+    <q-dialog v-model="dialog" :maximized="$q.screen.lt.sm" persistent>
       <q-card class="dialog-card small">
-        <q-card-section class="text-h6">{{ editing ? '수정' : '추가' }}</q-card-section>
-        <q-card-section class="q-pt-none q-gutter-y-sm">
+        <q-card-section class="dialog-title">
+          <div class="text-h6">{{ editing ? '수정' : '추가' }}</div>
+          <q-btn icon="close" flat round dense aria-label="닫기" v-close-popup />
+        </q-card-section>
+        <q-card-section class="dialog-content q-gutter-y-sm">
           <template v-for="field in visibleFields" :key="field.name">
             <q-toggle
               v-if="field.type === 'bool'"
@@ -54,7 +140,7 @@
               v-model="form[field.name]"
               :options="field.options"
               :label="fieldLabel(field)"
-              outlined dense stack-label
+              outlined stack-label
             />
             <q-input
               v-else
@@ -65,17 +151,17 @@
               :autocomplete="field.type === 'password' ? 'new-password' : 'off'"
               :rows="field.type === 'text' ? 6 : undefined"
               :step="field.type === 'float' ? 'any' : undefined"
-              outlined dense stack-label
+              outlined stack-label
             />
           </template>
         </q-card-section>
-        <q-card-actions align="right">
+        <q-card-actions class="dialog-actions">
           <q-btn flat no-caps label="취소" @click="dialog = false" />
           <q-btn color="primary" unelevated no-caps label="저장" :loading="saving" data-testid="admin-crud-save" @click="save" />
         </q-card-actions>
       </q-card>
     </q-dialog>
-  </q-card>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -109,6 +195,14 @@ const tableColumns = computed(() => [
   ...props.columns.map((col) => ({ name: col.name, label: col.label ?? col.name, field: col.name, align: 'left' as const, sortable: true })),
   ...(props.readOnly ? [] : [{ name: 'actions', label: '', field: 'actions', align: 'right' as const }]),
 ])
+
+const filteredRows = computed(() => {
+  const q = (search.value || '').trim().toLowerCase()
+  if (!q) return rows.value
+  return rows.value.filter((row) =>
+    props.columns.some((col) => String(display(row[col.name])).toLowerCase().includes(q)),
+  )
+})
 
 function display(value: unknown) {
   if (Array.isArray(value)) return value.join(', ')

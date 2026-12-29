@@ -22,185 +22,330 @@
       />
     </template>
 
-    <!-- Search & Status Filter Bar -->
-    <div class="workschd-crud-bar">
-      <q-input
-        v-model="searchQuery"
-        :placeholder="t('task.manage.searchPlaceholder')"
-        outlined
-        dense
-        clearable
-        class="workschd-crud-bar__search"
-      >
-        <template #prepend>
-          <q-icon name="search" />
-        </template>
-      </q-input>
-
-      <div class="workschd-crud-bar__chips" role="group" :aria-label="t('task.status')">
-        <button
-          v-for="opt in statusFilterChips"
-          :key="opt.value || 'ALL'"
-          type="button"
-          class="workschd-crud-chip"
-          :class="{ 'workschd-crud-chip--active': statusFilter === opt.value }"
-          @click="selectStatusFilter(opt.value)"
+    <q-pull-to-refresh :disable="!$q.screen.lt.md" @refresh="handlePullRefresh">
+      <!-- Search, Sort, Date & Status Filter Bar -->
+      <div class="workschd-crud-bar">
+        <q-input
+          v-model="searchQuery"
+          :placeholder="t('task.manage.searchPlaceholder')"
+          outlined
+          dense
+          clearable
+          class="workschd-crud-bar__search"
         >
-          {{ opt.label }}
-        </button>
-      </div>
-    </div>
+          <template #prepend>
+            <q-icon name="search" />
+          </template>
+        </q-input>
 
-    <!-- Empty State -->
-    <div v-if="!isLoading && filteredTasks.length === 0" class="workschd-empty q-mb-md">
-      <q-icon name="event_busy" size="40px" />
-      <div>{{ t('task.manage.empty') }}</div>
-    </div>
+        <q-select
+          v-model="sortOrder"
+          :options="sortOptions"
+          emit-value
+          map-options
+          outlined
+          dense
+          class="workschd-crud-bar__sort"
+          :aria-label="t('task.manage.sortLabel')"
+          @update:model-value="onSortChange"
+        >
+          <template #prepend>
+            <q-icon name="sort" size="18px" />
+          </template>
+        </q-select>
 
-    <!-- Mobile Card List -->
-    <div v-else-if="$q.screen.lt.md" class="workschd-mobile-list q-mb-md">
-      <div
-        v-for="task in filteredTasks"
-        :key="task.id"
-        class="workschd-mobile-card workschd-mobile-card--interactive task-card"
-        @click="openTaskDialog(task, 'view')"
-      >
-        <div class="workschd-mobile-card__header">
-          <div>
-            <h3 class="workschd-mobile-card__title">{{ task.title }}</h3>
-            <p v-if="task.description" class="workschd-mobile-card__subtitle">{{ task.description }}</p>
-          </div>
-          <q-chip
-            :color="getTaskStatusColor(task.status)"
-            text-color="white"
-            dense
-            size="sm"
+        <!-- Date Quick Filter Chips -->
+        <div class="workschd-crud-bar__chips" role="group" :aria-label="t('task.manage.dateFilterLabel')">
+          <button
+            v-for="opt in dateFilterChips"
+            :key="opt.value"
+            type="button"
+            class="workschd-crud-chip workschd-crud-chip--subtle"
+            :class="{ 'workschd-crud-chip--active': dateRangeFilter === opt.value }"
+            @click="selectDateRange(opt.value)"
           >
-            {{ getTaskStatusLabel(task.status) }}
-          </q-chip>
+            {{ opt.label }}
+          </button>
         </div>
 
-        <div class="workschd-mobile-card__meta">
-          <span class="workschd-mobile-card__meta-item">
-            <q-icon name="store" size="16px" />
-            {{ resolveShopName(task) }}
-          </span>
-          <span v-if="resolveTeamName(task)" class="workschd-mobile-card__meta-item">
-            <q-icon name="groups" size="16px" />
-            {{ resolveTeamName(task) }}
-          </span>
-          <span class="workschd-mobile-card__meta-item">
-            <q-icon name="group" size="16px" />
-            {{ t('task.manage.staffCount', { current: task.currentWorkerCount ?? 0, total: task.workerCount ?? 0 }) }}
-          </span>
-          <span class="workschd-mobile-card__meta-item">
-            <q-icon name="event" size="16px" />
-            {{ formatDateRange(task.startDateTime, task.endDateTime) }}
-          </span>
+        <!-- Status Filter Chips -->
+        <div class="workschd-crud-bar__chips" role="group" :aria-label="t('task.status')">
+          <button
+            v-for="opt in statusFilterChips"
+            :key="opt.value || 'ALL'"
+            type="button"
+            class="workschd-crud-chip"
+            :class="{ 'workschd-crud-chip--active': statusFilter === opt.value }"
+            @click="selectStatusFilter(opt.value)"
+          >
+            {{ opt.label }}
+          </button>
         </div>
+      </div>
 
-        <div class="workschd-mobile-card__actions" @click.stop>
-          <q-btn
-            flat
-            no-caps
-            class="workschd-btn-tonal"
-            icon="people"
-            :label="t('task.manage.manageWorkers')"
-            @click="openTaskDialog(task, 'view')"
-          />
-          <div class="workschd-mobile-card__actions-end">
+      <!-- Skeleton Loading (Mobile) -->
+      <div v-if="isLoading && tasks.length === 0 && $q.screen.lt.md" class="workschd-mobile-list q-mb-md">
+        <div v-for="idx in 3" :key="idx" class="workschd-mobile-card">
+          <q-skeleton type="text" width="65%" height="22px" />
+          <q-skeleton type="text" width="45%" />
+          <q-skeleton type="text" width="80%" class="q-mt-xs" />
+          <q-skeleton type="rect" height="40px" class="q-mt-sm" />
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div v-else-if="!isLoading && sortedFilteredTasks.length === 0" class="workschd-empty q-mb-md">
+        <q-icon name="event_busy" size="40px" />
+        <div>{{ t('task.manage.empty') }}</div>
+      </div>
+
+      <!-- Mobile Card List -->
+      <div v-else-if="$q.screen.lt.md" class="workschd-mobile-list q-mb-md">
+        <div
+          v-for="task in sortedFilteredTasks"
+          :key="task.id"
+          class="workschd-mobile-card workschd-mobile-card--interactive task-card"
+          @click="openTaskDialog(task, 'view')"
+        >
+          <div class="workschd-mobile-card__header">
+            <div class="min-width-0">
+              <h3 class="workschd-mobile-card__title">{{ task.title }}</h3>
+              <p v-if="task.description" class="workschd-mobile-card__subtitle">{{ task.description }}</p>
+            </div>
+            <div class="row items-center no-wrap q-gutter-xs">
+              <q-chip
+                v-if="pendingRequestsFor(task).length > 0"
+                dense
+                clickable
+                color="orange"
+                text-color="white"
+                size="sm"
+                icon="how_to_reg"
+                @click.stop="toggleInlinePending(task.id)"
+              >
+                {{ t('task.manage.pendingBadge', { count: pendingRequestsFor(task).length }) }}
+              </q-chip>
+              <q-chip
+                :color="getTaskStatusColor(task.status)"
+                text-color="white"
+                dense
+                size="sm"
+              >
+                {{ getTaskStatusLabel(task.status) }}
+              </q-chip>
+            </div>
+          </div>
+
+          <div class="workschd-mobile-card__meta">
+            <span class="workschd-mobile-card__meta-item">
+              <q-icon name="store" size="16px" />
+              {{ resolveShopName(task) }}
+            </span>
+            <span v-if="resolveTeamName(task)" class="workschd-mobile-card__meta-item">
+              <q-icon name="groups" size="16px" />
+              {{ resolveTeamName(task) }}
+            </span>
+            <span class="workschd-mobile-card__meta-item">
+              <q-icon name="group" size="16px" />
+              {{ t('task.manage.staffCount', { current: task.currentWorkerCount ?? 0, total: task.workerCount ?? 0 }) }}
+            </span>
+            <span class="workschd-mobile-card__meta-item">
+              <q-icon name="event" size="16px" />
+              {{ formatDateRange(task.startDateTime, task.endDateTime) }}
+            </span>
+          </div>
+
+          <!-- Inline One-Tap Pending Approval Drawer -->
+          <div
+            v-if="expandedPendingTaskId === task.id && pendingRequestsFor(task).length > 0"
+            class="workschd-inline-pending"
+            @click.stop
+          >
+            <div class="workschd-inline-pending__title">
+              {{ t('task.manage.inlineApprovalTitle') }}
+            </div>
+            <div
+              v-for="req in pendingRequestsFor(task)"
+              :key="req.id"
+              class="workschd-inline-pending__row"
+            >
+              <span class="text-weight-medium ellipsis">{{ req.workerName }}</span>
+              <div class="row items-center no-wrap q-gutter-xs">
+                <q-btn
+                  unelevated
+                  dense
+                  no-caps
+                  color="positive"
+                  icon="check"
+                  :label="t('task.dialog.approve')"
+                  @click="handleApproveRequest(req)"
+                />
+                <q-btn
+                  outline
+                  dense
+                  no-caps
+                  color="negative"
+                  icon="close"
+                  :label="t('task.dialog.reject')"
+                  @click="handleRejectRequest(req)"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="workschd-mobile-card__actions" @click.stop>
             <q-btn
               flat
               no-caps
-              color="secondary"
-              icon="edit"
-              :label="t('common.edit')"
-              @click="openTaskDialog(task, 'edit')"
+              class="workschd-btn-tonal"
+              icon="people"
+              :label="t('task.manage.manageWorkers')"
+              @click="openTaskDialog(task, 'view')"
             />
-            <q-btn
-              flat
-              round
-              color="negative"
-              icon="delete"
-              :aria-label="t('common.delete')"
-              @click="confirmDeleteTask(task)"
-            />
+            <div class="workschd-mobile-card__actions-end">
+              <q-btn
+                v-if="canQuickComplete(task)"
+                flat
+                round
+                color="positive"
+                icon="check_circle"
+                :aria-label="t('task.complete')"
+                @click="handleCompleteTask(task)"
+              />
+              <q-btn
+                flat
+                round
+                color="primary"
+                icon="content_copy"
+                :aria-label="t('task.manage.duplicate')"
+                @click="duplicateTask(task)"
+              />
+              <q-btn
+                flat
+                round
+                color="secondary"
+                icon="edit"
+                :aria-label="t('common.edit')"
+                @click="openTaskDialog(task, 'edit')"
+              />
+              <q-btn
+                flat
+                round
+                color="negative"
+                icon="delete"
+                :aria-label="t('common.delete')"
+                @click="confirmDeleteTask(task)"
+              />
+            </div>
           </div>
         </div>
       </div>
+
+      <!-- Desktop Table -->
+      <q-card v-else flat bordered class="q-mb-md">
+        <q-table
+          :rows="sortedFilteredTasks"
+          :columns="tableColumns"
+          row-key="id"
+          flat
+          :loading="isLoading"
+          hide-pagination
+          :rows-per-page-options="[0]"
+          @row-click="(_, row) => openTaskDialog(row, 'view')"
+        >
+          <template #body-cell-title="props">
+            <q-td :props="props">
+              <div class="row items-center q-gutter-xs no-wrap">
+                <span class="clickable-cell text-weight-medium task-row-trigger">{{ props.row.title }}</span>
+                <q-chip
+                  v-if="pendingRequestsFor(props.row).length > 0"
+                  dense
+                  color="orange"
+                  text-color="white"
+                  size="xs"
+                >
+                  {{ t('task.manage.pendingBadge', { count: pendingRequestsFor(props.row).length }) }}
+                </q-chip>
+              </div>
+              <div v-if="props.row.description" class="text-caption text-grey-7 ellipsis" style="max-width: 240px;">
+                {{ props.row.description }}
+              </div>
+            </q-td>
+          </template>
+
+          <template #body-cell-status="props">
+            <q-td :props="props">
+              <q-chip :color="getTaskStatusColor(props.row.status)" text-color="white" dense size="sm">
+                {{ getTaskStatusLabel(props.row.status) }}
+              </q-chip>
+            </q-td>
+          </template>
+
+          <template #body-cell-actions="props">
+            <q-td :props="props" class="no-wrap">
+              <q-btn
+                flat
+                dense
+                round
+                icon="visibility"
+                color="primary"
+                :aria-label="t('task.manage.manageWorkers')"
+                @click.stop="openTaskDialog(props.row, 'view')"
+              />
+              <q-btn
+                flat
+                dense
+                round
+                icon="content_copy"
+                color="teal"
+                :aria-label="t('task.manage.duplicate')"
+                @click.stop="duplicateTask(props.row)"
+              >
+                <q-tooltip>{{ t('task.manage.duplicate') }}</q-tooltip>
+              </q-btn>
+              <q-btn
+                flat
+                dense
+                round
+                icon="edit"
+                color="secondary"
+                :aria-label="t('common.edit')"
+                @click.stop="openTaskDialog(props.row, 'edit')"
+              />
+              <q-btn
+                flat
+                dense
+                round
+                icon="delete"
+                color="negative"
+                :aria-label="t('common.delete')"
+                @click.stop="confirmDeleteTask(props.row)"
+              />
+            </q-td>
+          </template>
+        </q-table>
+      </q-card>
+
+      <Pagination
+        v-if="totalCount > 0"
+        :total-items="totalCount"
+        :initial-page="pageRequest.page + 1"
+        :initial-page-size="pageRequest.size"
+        :emit-on-mount="false"
+        @page-change="onPageChange"
+      />
+    </q-pull-to-refresh>
+
+    <!-- Mobile Quick Create FAB -->
+    <div v-if="$q.screen.lt.md" class="workschd-mobile-fab">
+      <q-btn
+        fab
+        color="primary"
+        icon="add"
+        :aria-label="t('task.manage.registerTask')"
+        @click="openAddTaskDialog"
+      />
     </div>
-
-    <!-- Desktop Table -->
-    <q-card v-else flat bordered class="q-mb-md">
-      <q-table
-        :rows="filteredTasks"
-        :columns="tableColumns"
-        row-key="id"
-        flat
-        :loading="isLoading"
-        hide-pagination
-        :rows-per-page-options="[0]"
-        @row-click="(_, row) => openTaskDialog(row, 'view')"
-      >
-        <template #body-cell-title="props">
-          <q-td :props="props">
-            <div class="clickable-cell text-weight-medium task-row-trigger">{{ props.row.title }}</div>
-            <div v-if="props.row.description" class="text-caption text-grey-7 ellipsis" style="max-width: 240px;">
-              {{ props.row.description }}
-            </div>
-          </q-td>
-        </template>
-
-        <template #body-cell-status="props">
-          <q-td :props="props">
-            <q-chip :color="getTaskStatusColor(props.row.status)" text-color="white" dense size="sm">
-              {{ getTaskStatusLabel(props.row.status) }}
-            </q-chip>
-          </q-td>
-        </template>
-
-        <template #body-cell-actions="props">
-          <q-td :props="props">
-            <q-btn
-              flat
-              dense
-              round
-              icon="visibility"
-              color="primary"
-              :aria-label="t('task.manage.manageWorkers')"
-              @click.stop="openTaskDialog(props.row, 'view')"
-            />
-            <q-btn
-              flat
-              dense
-              round
-              icon="edit"
-              color="secondary"
-              :aria-label="t('common.edit')"
-              @click.stop="openTaskDialog(props.row, 'edit')"
-            />
-            <q-btn
-              flat
-              dense
-              round
-              icon="delete"
-              color="negative"
-              :aria-label="t('common.delete')"
-              @click.stop="confirmDeleteTask(props.row)"
-            />
-          </q-td>
-        </template>
-      </q-table>
-    </q-card>
-
-    <Pagination
-      v-if="totalCount > 0"
-      :total-items="totalCount"
-      :initial-page="pageRequest.page + 1"
-      :initial-page-size="pageRequest.size"
-      :emit-on-mount="false"
-      @page-change="onPageChange"
-    />
 
     <!-- Unified Task Dialog -->
     <TaskDialog
@@ -228,6 +373,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted, computed, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useQuasar, date } from 'quasar'
 import { useI18n } from 'vue-i18n'
 import WorkschdPage from '@/modules/workschd/components/WorkschdPage.vue'
@@ -242,8 +388,13 @@ import { PageDTO } from '@/api/common/api-common'
 import { Task, TaskEmployee, JoinRequest } from '@/types/workschd/task'
 import { TaskStatus, RequestStatus, getTaskStatusLabel, getTaskStatusColor } from '@/types/workschd/status'
 
+type DateRangeKey = 'all' | 'today' | 'tomorrow' | 'week'
+type SortKey = 'created_desc' | 'start_asc' | 'understaffed'
+
 const $q = useQuasar()
 const { t } = useI18n()
+const route = useRoute()
+const router = useRouter()
 const userStore = useUserStore()
 const teamStore = useTeamStore()
 
@@ -252,7 +403,10 @@ const totalCount = ref(0)
 const isLoading = ref(false)
 const searchQuery = ref('')
 const statusFilter = ref<string>('')
+const dateRangeFilter = ref<DateRangeKey>('all')
+const sortOrder = ref<SortKey>('created_desc')
 const pageRequest = ref<PageDTO>({ page: 0, size: 20 })
+const expandedPendingTaskId = ref<number | null>(null)
 
 const shops = computed(() => teamStore.shops)
 const teams = ref<TeamDTO[]>([])
@@ -264,6 +418,19 @@ const selectedTaskRequests = ref<JoinRequest[]>([])
 const selectedTask = ref<Task | null>(null)
 const teamMembers = ref<Array<{ accountId: number; username?: string }>>([])
 const isSubmitting = ref(false)
+
+const sortOptions = computed(() => [
+  { label: t('task.manage.sort.newest'), value: 'created_desc' as SortKey },
+  { label: t('task.manage.sort.startSoon'), value: 'start_asc' as SortKey },
+  { label: t('task.manage.sort.understaffed'), value: 'understaffed' as SortKey },
+])
+
+const dateFilterChips = computed(() => [
+  { label: t('task.manage.dateRange.all'), value: 'all' as DateRangeKey },
+  { label: t('task.manage.dateRange.today'), value: 'today' as DateRangeKey },
+  { label: t('task.manage.dateRange.tomorrow'), value: 'tomorrow' as DateRangeKey },
+  { label: t('task.manage.dateRange.week'), value: 'week' as DateRangeKey },
+])
 
 const statusFilterChips = computed(() => [
   { label: t('task.manage.allStatuses'), value: '' },
@@ -283,6 +450,29 @@ function resolveTeamName(task: any): string {
   return task?.team?.name || task?.teamName || ''
 }
 
+function pendingRequestsFor(task: any): JoinRequest[] {
+  const list = Array.isArray(task?.taskEmployees) ? task.taskEmployees : []
+  return list
+    .filter((employee: any) => employee.status === RequestStatus.PENDING)
+    .map((employee: any) => ({
+      id: employee.id,
+      taskId: employee.taskId ?? task.id,
+      accountId: employee.accountId,
+      workerName: employee.account?.username || employee.accountName || `#${employee.accountId}`,
+      requestDate: employee.appliedAt || employee.requestDate || '',
+      status: employee.status,
+    }))
+}
+
+function toggleInlinePending(taskId?: number) {
+  if (!taskId) return
+  expandedPendingTaskId.value = expandedPendingTaskId.value === taskId ? null : taskId
+}
+
+function canQuickComplete(task: Task): boolean {
+  return task.status !== TaskStatus.COMPLETED && task.status !== TaskStatus.CANCELLED
+}
+
 function formatDateRange(start?: string, end?: string): string {
   if (!start || !end) return '-'
   const sDate = date.formatDate(start, 'MM.DD')
@@ -292,16 +482,53 @@ function formatDateRange(start?: string, end?: string): string {
   return sDate === eDate ? `${sDate} ${sTime}-${eTime}` : `${sDate} ${sTime} ~ ${eDate} ${eTime}`
 }
 
-const filteredTasks = computed(() => {
+function matchesDateRange(task: Task): boolean {
+  if (dateRangeFilter.value === 'all') return true
+  if (!task.startDateTime) return false
+  const start = new Date(task.startDateTime)
+  if (Number.isNaN(start.getTime())) return false
+
+  const now = new Date()
+  const dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  const tomorrowStart = new Date(dayStart.getTime() + 86400000)
+  const dayAfterTomorrow = new Date(dayStart.getTime() + 2 * 86400000)
+  const weekEnd = new Date(dayStart.getTime() + 7 * 86400000)
+
+  if (dateRangeFilter.value === 'today') {
+    return start >= dayStart && start < tomorrowStart
+  }
+  if (dateRangeFilter.value === 'tomorrow') {
+    return start >= tomorrowStart && start < dayAfterTomorrow
+  }
+  if (dateRangeFilter.value === 'week') {
+    return start >= dayStart && start < weekEnd
+  }
+  return true
+}
+
+const sortedFilteredTasks = computed(() => {
   const q = searchQuery.value.trim().toLowerCase()
-  return tasks.value.filter((task) => {
+  const list = tasks.value.filter((task) => {
     if (statusFilter.value && task.status !== statusFilter.value) return false
+    if (!matchesDateRange(task)) return false
     if (!q) return true
     return (task.title || '').toLowerCase().includes(q)
       || (task.description || '').toLowerCase().includes(q)
       || resolveShopName(task).toLowerCase().includes(q)
       || resolveTeamName(task).toLowerCase().includes(q)
   })
+
+  if (sortOrder.value === 'start_asc') {
+    return [...list].sort((a, b) => new Date(a.startDateTime || 0).getTime() - new Date(b.startDateTime || 0).getTime())
+  }
+  if (sortOrder.value === 'understaffed') {
+    return [...list].sort((a, b) => {
+      const gapA = (a.workerCount ?? 0) - (a.currentWorkerCount ?? 0)
+      const gapB = (b.workerCount ?? 0) - (b.currentWorkerCount ?? 0)
+      return gapB - gapA
+    })
+  }
+  return list
 })
 
 const tableColumns = computed(() => [
@@ -324,15 +551,48 @@ const tableColumns = computed(() => [
   { name: 'actions', label: t('team.manage.grid.actions'), field: 'actions', align: 'right' as const },
 ])
 
+function syncQueryToUrl() {
+  if (!router?.replace || !route) return
+  const nextQuery: Record<string, string> = {}
+  if (statusFilter.value) nextQuery.status = statusFilter.value
+  if (searchQuery.value.trim()) nextQuery.q = searchQuery.value.trim()
+  if (dateRangeFilter.value !== 'all') nextQuery.dateRange = dateRangeFilter.value
+  if (sortOrder.value !== 'created_desc') nextQuery.sort = sortOrder.value
+  if (pageRequest.value.page > 0) nextQuery.page = String(pageRequest.value.page + 1)
+  void router.replace({ query: nextQuery }).catch(() => undefined)
+}
+
 function selectStatusFilter(status: string) {
   statusFilter.value = status
   pageRequest.value.page = 0
+  syncQueryToUrl()
   void loadGridData()
+}
+
+function selectDateRange(range: DateRangeKey) {
+  dateRangeFilter.value = range
+  syncQueryToUrl()
+}
+
+function onSortChange() {
+  syncQueryToUrl()
+  if (sortOrder.value === 'start_asc' || sortOrder.value === 'created_desc') {
+    void loadGridData()
+  }
 }
 
 function onPageChange(next: PageDTO) {
   pageRequest.value = { ...pageRequest.value, ...next }
+  syncQueryToUrl()
   void loadGridData()
+}
+
+async function handlePullRefresh(done: () => void) {
+  try {
+    await loadGridData()
+  } finally {
+    done()
+  }
 }
 
 async function openTaskDialog(task: Task, mode: 'view' | 'edit' = 'view') {
@@ -344,6 +604,37 @@ async function openTaskDialog(task: Task, mode: 'view' | 'edit' = 'view') {
     loadTeamMembers(task.teamId),
     task.teamId ? loadShopsForTeam(task.teamId) : Promise.resolve(),
   ])
+}
+
+async function duplicateTask(task: Task) {
+  const teamId = task.teamId || userStore.user?.teamId || teams.value[0]?.id || 0
+  if (teamId) {
+    await loadShopsForTeam(teamId)
+  }
+  const shiftDate = (iso?: string, fallbackTime = '09:00') => {
+    const parsed = iso ? new Date(iso) : new Date()
+    if (Number.isNaN(parsed.getTime())) {
+      const tomorrow = new Date(Date.now() + 86400000)
+      return `${date.formatDate(tomorrow, 'YYYY-MM-DD')}T${fallbackTime}`
+    }
+    const nextDay = new Date(parsed.getTime() + 86400000)
+    return date.formatDate(nextDay, 'YYYY-MM-DDTHH:mm')
+  }
+  selectedTask.value = {
+    title: task.title,
+    description: task.description || '',
+    workerCount: task.workerCount || 1,
+    startDateTime: shiftDate(task.startDateTime, '09:00'),
+    endDateTime: shiftDate(task.endDateTime, '18:00'),
+    status: TaskStatus.OPEN,
+    teamId,
+    shopId: task.shopId ?? activeShops.value[0]?.id ?? null,
+    active: true,
+    taskEmployees: [],
+  }
+  dialogInitialMode.value = 'add'
+  showTaskDialog.value = true
+  $q.notify({ type: 'info', message: t('task.manage.notify.duplicateReady'), timeout: 1800 })
 }
 
 async function openAddTaskDialog() {
@@ -440,6 +731,7 @@ async function loadGridData() {
       page: pageRequest.value.page,
       size: pageRequest.value.size,
       status: statusFilter.value || undefined,
+      sort: sortOrder.value === 'start_asc' ? 'start_asc' : undefined,
     })
     const payload = response.data as any
     tasks.value = Array.isArray(payload) ? payload : (payload?.content ?? [])
@@ -544,6 +836,7 @@ async function handleRejectRequest(request: JoinRequest) {
     })
     $q.notify({ type: 'positive', message: t('task.manage.notify.rejectSuccess') })
     selectedTaskRequests.value = selectedTaskRequests.value.filter((r) => r.id !== request.id)
+    await loadGridData()
   } catch {
     $q.notify({ type: 'negative', message: t('task.manage.notify.rejectFailed') })
   }
@@ -620,10 +913,37 @@ watch(() => userStore.user?.teamId, (newTeamId) => {
   }
 })
 
+watch(searchQuery, () => {
+  syncQueryToUrl()
+})
+
+function restoreQueryState() {
+  const q = route?.query
+  if (!q) return
+  if (typeof q.status === 'string') statusFilter.value = q.status
+  if (typeof q.q === 'string') searchQuery.value = q.q
+  if (q.dateRange === 'today' || q.dateRange === 'tomorrow' || q.dateRange === 'week' || q.dateRange === 'all') {
+    dateRangeFilter.value = q.dateRange
+  }
+  if (q.sort === 'start_asc' || q.sort === 'understaffed' || q.sort === 'created_desc') {
+    sortOrder.value = q.sort
+  }
+  const pageNum = Number(q.page)
+  if (Number.isFinite(pageNum) && pageNum > 1) {
+    pageRequest.value.page = pageNum - 1
+  }
+}
+
 onMounted(async () => {
+  restoreQueryState()
   await Promise.all([loadGridData(), loadTeamShops(), loadTeams()])
   if (!userStore.user?.teamId && teams.value[0]?.id) {
     await loadShopsForTeam(teams.value[0].id)
+  }
+  const taskId = Number(route?.query?.taskId)
+  if (taskId) {
+    const match = tasks.value.find((item) => item.id === taskId)
+    if (match) void openTaskDialog(match, 'view')
   }
 })
 </script>

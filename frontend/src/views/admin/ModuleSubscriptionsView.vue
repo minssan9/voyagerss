@@ -42,7 +42,32 @@
         </div>
       </section>
     </div>
-    <q-card flat bordered>
+    <!-- Mobile Card List -->
+    <div v-if="$q.screen.lt.md" class="workschd-mobile-list">
+      <div
+        v-for="user in users"
+        :key="user.id"
+        class="workschd-mobile-card workschd-mobile-card--interactive"
+        :class="{ 'workschd-mobile-card--selected': selectedId === user.id }"
+        @click="select(user.id)"
+      >
+        <div class="workschd-mobile-card__header">
+          <div class="min-width-0">
+            <h4 class="workschd-mobile-card__title">{{ user.email || user.id }}</h4>
+            <p v-if="user.displayName" class="workschd-mobile-card__subtitle">{{ user.displayName }}</p>
+          </div>
+          <q-icon name="chevron_right" size="20px" color="grey-6" aria-hidden="true" />
+        </div>
+        <div class="workschd-mobile-card__meta">
+          <span class="workschd-mobile-card__meta-item">
+            <q-icon name="widgets" size="15px" />
+            {{ user.modules?.join(', ') || '-' }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <q-card v-else flat bordered>
       <q-table
         title="구독 현황"
         :rows="users"

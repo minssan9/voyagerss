@@ -89,6 +89,30 @@
             bordered
           >
             <div class="q-pa-sm">
+              <div v-if="resolvedMapQuery" class="workschd-map-links q-mb-sm">
+                <q-btn
+                  flat
+                  no-caps
+                  class="workschd-btn-tonal"
+                  icon="directions"
+                  :label="t('task.map.kakao')"
+                  type="a"
+                  :href="buildKakaoMapUrl(resolvedMapQuery)"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                />
+                <q-btn
+                  flat
+                  no-caps
+                  class="workschd-btn-tonal"
+                  icon="map"
+                  :label="t('task.map.naver')"
+                  type="a"
+                  :href="buildNaverMapUrl(resolvedMapQuery)"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                />
+              </div>
               <div ref="mapContainerRef" class="task-dialog__map"></div>
             </div>
           </q-expansion-item>
@@ -410,8 +434,7 @@ import { Task, JoinRequest } from '@/types/workschd/task'
 import { Shop } from '@/types/workschd/shop'
 import { TaskStatus, getTaskStatusLabel, getTaskStatusColor } from '@/types/workschd/status'
 import TaskEmployeeGrid from '@/modules/workschd/components/grid/TaskEmployeeGrid.vue'
-import 'leaflet/dist/leaflet.css'
-import L from 'leaflet'
+import { buildKakaoMapUrl, buildNaverMapUrl } from '@/modules/workschd/utils/map-links'
 
 type DialogMode = 'view' | 'edit' | 'add' | 'approval' | 'join' | 'cancel'
 
@@ -570,6 +593,12 @@ const resolvedViewShopName = computed(() => {
   const tAny = props.task as any
   const byProp = props.shops?.find((s) => s.id === props.task?.shopId)?.name
   return tAny?.shop?.name || tAny?.shopName || byProp || t('task.mobileManage.noShop')
+})
+
+const resolvedMapQuery = computed(() => {
+  const tAny = props.task as any
+  const shop = props.shops?.find((s) => s.id === currentForm.value?.shopId) as any
+  return tAny?.shop?.address || shop?.address || tAny?.shop?.name || shop?.name || ''
 })
 
 const resolvedViewTeamName = computed(() => {
@@ -788,7 +817,7 @@ function handleCancel() {
   }
 }
 
-// Map rendering (safe ref-based, collapsible on mobile)
+// Map rendering (safe ref-based, lazily imports Leaflet only when expanded)
 async function renderShopMap() {
   if (!mapExpanded.value || !currentForm.value.shopId) {
     cleanupMap()
@@ -802,6 +831,13 @@ async function renderShopMap() {
   const lng = shop.longitude ?? 126.9780
 
   await nextTick()
+  if (!mapContainerRef.value) return
+
+  const [{ default: L }] = await Promise.all([
+    import('leaflet'),
+    import('leaflet/dist/leaflet.css'),
+  ])
+
   if (!mapContainerRef.value) return
 
   if (!map.value) {

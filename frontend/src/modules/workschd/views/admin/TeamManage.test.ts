@@ -7,6 +7,7 @@ import apiTeam from '@/modules/workschd/api/api-team'
 
 vi.mock('vue-router', () => ({
   useRoute: () => ({ path: '/workschd/admin/team', name: 'TeamManage', query: {} }),
+  useRouter: () => ({ replace: vi.fn().mockResolvedValue(undefined), push: vi.fn() }),
 }))
 
 vi.mock('@/stores/common/store_user', () => ({

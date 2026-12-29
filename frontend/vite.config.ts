@@ -96,6 +96,18 @@ export default defineConfig(({ mode }) => {
           assetFileNames: 'assets/[name].[hash].[ext]',
           // 청크 파일의 이름 패턴을 지정
           chunkFileNames: 'assets/[name].[hash].js',
+          manualChunks(id) {
+            if (!id.includes('node_modules')) return undefined
+            if (id.includes('ag-grid')) return 'vendor-ag-grid'
+            if (id.includes('leaflet')) return 'vendor-leaflet'
+            if (id.includes('chart.js') || id.includes('vue-chartjs')) return 'vendor-chart'
+            if (id.includes('date-fns')) return 'vendor-date-fns'
+            if (id.includes('quasar') || id.includes('@quasar')) return 'vendor-quasar'
+            if (id.includes('vue-router') || id.includes('pinia') || id.includes('vue-i18n') || id.includes('/vue/')) {
+              return 'vendor-vue'
+            }
+            return undefined
+          },
         }
       }
     },

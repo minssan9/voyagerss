@@ -2,6 +2,7 @@ import { HttpStatus, Injectable } from '@nestjs/common';
 import { Shop } from '@prisma/client-workschd';
 import { workschdPrisma as prisma } from '../../../config/prisma';
 import { I18nHttpException } from '../../common/i18n-http.exception';
+import { logWorkschdAudit } from '../utils/audit-logger';
 
 @Injectable()
 export class ShopService {
@@ -43,7 +44,7 @@ export class ShopService {
         });
     }
 
-    async deleteShop(id: number): Promise<void> {
+    async deleteShop(id: number, options?: { soft?: boolean; actorId?: number }): Promise<void> {
         const existing = await prisma.shop.findUnique({
             where: { id },
             include: { _count: { select: { tasks: true } } },
@@ -51,11 +52,32 @@ export class ShopService {
         if (!existing) {
             throw new I18nHttpException('workschd.shop.notFound', HttpStatus.NOT_FOUND);
         }
+        if (options?.soft) {
+            await prisma.shop.update({
+                where: { id },
+                data: { status: 'INACTIVE' },
+            });
+            logWorkschdAudit({
+                action: 'SHOP_ARCHIVED',
+                entity: 'SHOP',
+                entityId: id,
+                actorId: options.actorId,
+                metadata: { name: existing.name, teamId: existing.teamId },
+            });
+            return;
+        }
         if (existing._count.tasks > 0) {
             throw new I18nHttpException('workschd.shop.hasTasks', HttpStatus.BAD_REQUEST);
         }
         await prisma.shop.delete({
             where: { id }
+        });
+        logWorkschdAudit({
+            action: 'SHOP_DELETED',
+            entity: 'SHOP',
+            entityId: id,
+            actorId: options?.actorId,
+            metadata: { name: existing.name, teamId: existing.teamId },
         });
     }
 

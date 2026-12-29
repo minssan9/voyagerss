@@ -10,6 +10,8 @@ export interface TaskQueryParams {
   size?: number
   region?: string
   status?: string
+  search?: string
+  sort?: string
   startDate?: string
   endDate?: string
 }

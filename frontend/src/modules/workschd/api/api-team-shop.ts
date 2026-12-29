@@ -40,8 +40,8 @@ const apiTeamShop = {
     return service.put(`/workschd/team/${teamId}/shop/${shopId}`, shop);
   },
 
-  deleteShop: (teamId: number, shopId: number): Promise<AxiosResponse<void>> => {
-    return service.delete(`/workschd/team/${teamId}/shop/${shopId}`);
+  deleteShop: (teamId: number, shopId: number, options?: { soft?: boolean }): Promise<AxiosResponse<void>> => {
+    return service.delete(`/workschd/team/${teamId}/shop/${shopId}`, options?.soft ? { params: { soft: 'true' } } : undefined);
   }
 };
 

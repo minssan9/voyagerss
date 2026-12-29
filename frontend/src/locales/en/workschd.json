@@ -198,6 +198,10 @@
     "delete": "Delete task",
     "deleteConfirmTitle": "Confirm delete",
     "deleteConfirmMessage": "Delete \"{title}\"?",
+    "map": {
+      "kakao": "Kakao Map",
+      "naver": "Naver Map"
+    },
     "statusLabels": {
       "OPEN": "Open",
       "CLOSED": "Closed",
@@ -254,11 +258,28 @@
         "deleteSuccess": "Task deleted successfully",
         "deleteFailed": "Failed to delete task",
         "autoScheduleStub": "Auto-scheduling (stub)",
-        "templateApplied": "Applied template: {name}"
+        "templateApplied": "Applied template: {name}",
+        "duplicateReady": "Task details copied. Adjust the schedule and submit."
       },
       "pageTitle": "Task management",
       "pageSubtitle": "Register and assign shift schedules",
       "registerTask": "Register task",
+      "duplicate": "Duplicate",
+      "sortLabel": "Sort by",
+      "dateFilterLabel": "Date filter",
+      "pendingBadge": "Pending {count}",
+      "inlineApprovalTitle": "Pending applicants",
+      "sort": {
+        "newest": "Newest first",
+        "startSoon": "Starting soon",
+        "understaffed": "Most understaffed"
+      },
+      "dateRange": {
+        "all": "All dates",
+        "today": "Today",
+        "tomorrow": "Tomorrow",
+        "week": "This week"
+      },
       "searchPlaceholder": "Search by title, location, or notes",
       "allStatuses": "All statuses",
       "empty": "No tasks match your filter",
@@ -390,6 +411,10 @@
       "delete": "Delete",
       "deleteError": "Failed to delete shop",
       "deleteMessage": "Are you sure you want to delete this shop?",
+      "archiveInsteadTitle": "Archive as inactive",
+      "archiveInsteadMessage": "This shop has linked tasks, so it cannot be permanently deleted. Archive it as INACTIVE instead?",
+      "archiveAction": "Archive",
+      "shopArchived": "Shop archived as inactive",
       "district": "District / Region",
       "phone": "Phone",
       "capacity": "Capacity",
@@ -699,6 +724,17 @@
     "teamsOverview": "Teams overview",
     "noTeams": "No teams found",
     "quickNav": "Admin menu",
+    "needsAttention": "Needs attention",
+    "attention": {
+      "teamPending": "{count} pending team join request(s)",
+      "understaffedTask": "Starts within 24h · Understaffed ({current} / {total})"
+    },
+    "navShort": {
+      "dashboard": "Home",
+      "team": "Teams",
+      "tasks": "Tasks",
+      "settings": "Settings"
+    },
     "viewTeam": "View details",
     "editTeam": "Edit team",
     "adminMenu": "Admin menu",
@@ -774,6 +810,32 @@
     "workschdSubtitle": "Kakao notifications and the scraper only.",
     "workschdHint": "Work-schedule module admins use this screen.",
     "invalidJson": "Invalid JSON format. Please check the value before saving.",
+    "basicSettingsTitle": "Core notification & scraper options",
+    "runScraperNow": "Run test now",
+    "scraperRunning": "Running",
+    "scraperIdle": "Idle",
+    "scraperRunSuccess": "Manual scraper run completed.",
+    "scraperRunFailed": "Failed to run scraper.",
+    "cronScheduleTitle": "Auto-scrape schedule (Cron)",
+    "cronScheduleHint": "Pick a preset or enter a standard 5-field cron expression.",
+    "cronExpressionLabel": "Cron expression",
+    "cronNextRun": "Next scheduled run: {time}",
+    "cronInvalid": "Invalid 5-field cron expression (e.g. */30 * * * *).",
+    "cronPresets": {
+      "every10m": "Every 10m",
+      "every30m": "Every 30m",
+      "hourly": "Hourly",
+      "every6h": "Every 6h",
+      "daily8am": "Daily 08:00"
+    },
+    "urlOverridesTitle": "Funeral home URL overrides",
+    "urlOverridesHint": "Map specific funeral home names to custom listing URLs.",
+    "visualEditor": "Row editor",
+    "rawJsonMode": "Raw JSON",
+    "addOverrideRow": "Add entry",
+    "noOverrideRows": "No URL overrides configured.",
+    "overrideKeyLabel": "Funeral home key / name",
+    "overrideUrlLabel": "Listing URL",
     "aviationTitle": "Aviation settings",
     "aviationSubtitle": "Aviation file storage path only.",
     "aviationHint": "Aviation module admins use this screen."

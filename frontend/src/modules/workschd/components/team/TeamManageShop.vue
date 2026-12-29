@@ -86,12 +86,24 @@
           />
           <div class="workschd-mobile-card__actions-end">
             <q-btn
+              v-if="shop.address || shop.name"
+              flat
+              round
+              color="primary"
+              icon="directions"
+              :aria-label="t('task.map.kakao')"
+              type="a"
+              :href="buildKakaoMapUrl(shop.address || shop.name)"
+              target="_blank"
+              rel="noopener noreferrer"
+            />
+            <q-btn
               flat
               no-caps
               color="negative"
               icon="delete"
               :label="t('team.shop.delete')"
-              @click="handleDelete(shop.id!)"
+              @click="handleDelete(shop)"
             />
           </div>
         </div>
@@ -133,13 +145,26 @@
               @click="openEditShopDialog(props.row)"
             />
             <q-btn
+              v-if="props.row.address || props.row.name"
+              flat
+              dense
+              round
+              icon="directions"
+              color="teal"
+              :aria-label="t('task.map.kakao')"
+              type="a"
+              :href="buildKakaoMapUrl(props.row.address || props.row.name)"
+              target="_blank"
+              rel="noopener noreferrer"
+            />
+            <q-btn
               flat
               dense
               round
               icon="delete"
               color="negative"
               :aria-label="t('team.shop.delete')"
-              @click="handleDelete(props.row.id)"
+              @click="handleDelete(props.row)"
             />
           </q-td>
         </template>
@@ -227,6 +252,7 @@ import { ref, onMounted, watch, computed } from 'vue'
 import { useQuasar } from 'quasar'
 import { useI18n } from 'vue-i18n'
 import apiTeamShop, { Shop as ApiShop } from '@/modules/workschd/api/api-team-shop'
+import { buildKakaoMapUrl } from '@/modules/workschd/utils/map-links'
 
 const props = defineProps<{
   teamId: number
@@ -358,7 +384,8 @@ async function handleSubmit() {
   }
 }
 
-function handleDelete(id: number) {
+function handleDelete(shopOrId: ApiShop | number) {
+  const id = typeof shopOrId === 'number' ? shopOrId : shopOrId.id!
   $q.dialog({
     title: t('team.shop.confirmDelete'),
     message: t('team.shop.deleteMessage'),
@@ -371,10 +398,26 @@ function handleDelete(id: number) {
       shops.value = shops.value.filter((shop) => shop.id !== id)
       $q.notify({ type: 'positive', message: t('team.shop.shopDeleted') })
     } catch (error: any) {
-      $q.notify({
-        type: 'negative',
-        message: error?.response?.data?.message || t('team.shop.deleteError')
-      })
+      const msg = error?.response?.data?.message || t('team.shop.deleteError')
+      if (error?.response?.status === 400) {
+        $q.dialog({
+          title: t('team.shop.archiveInsteadTitle'),
+          message: `${msg}\n${t('team.shop.archiveInsteadMessage')}`,
+          cancel: true,
+          ok: { color: 'warning', label: t('team.shop.archiveAction') }
+        }).onOk(async () => {
+          try {
+            await apiTeamShop.deleteShop(props.teamId, id, { soft: true })
+            const target = shops.value.find((s) => s.id === id)
+            if (target) target.status = 'INACTIVE'
+            $q.notify({ type: 'positive', message: t('team.shop.shopArchived') })
+          } catch {
+            $q.notify({ type: 'negative', message: t('team.shop.deleteError') })
+          }
+        })
+      } else {
+        $q.notify({ type: 'negative', message: msg })
+      }
     }
   })
 }

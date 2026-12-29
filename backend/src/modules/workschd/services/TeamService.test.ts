@@ -1,4 +1,5 @@
-import { BadRequestException } from '@nestjs/common';
+import { HttpStatus } from '@nestjs/common';
+import { I18nHttpException } from '../../common/i18n-http.exception';
 import { TeamService } from './TeamService';
 
 jest.mock('../../../config/prisma', () => ({
@@ -48,7 +49,10 @@ describe('TeamService', () => {
       invitationExpireAt: new Date(Date.now() - 1000),
     });
 
-    await expect(service.joinByInviteHash('abc', 2)).rejects.toBeInstanceOf(BadRequestException);
+    await expect(service.joinByInviteHash('abc', 2)).rejects.toMatchObject({
+      status: HttpStatus.BAD_REQUEST,
+    });
+    await expect(service.joinByInviteHash('abc', 2)).rejects.toBeInstanceOf(I18nHttpException);
     expect(prisma.teamJoinRequest.create).not.toHaveBeenCalled();
   });
 

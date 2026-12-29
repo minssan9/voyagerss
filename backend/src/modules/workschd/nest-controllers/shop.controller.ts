@@ -4,6 +4,7 @@ import { JwtAuthGuard } from '../guards/jwt-auth.guard';
 import { WorkschdSubscriptionGuard } from '../guards/workschd-subscription.guard';
 import { RolesGuard } from '../guards/roles.guard';
 import { Roles } from '../decorators/roles.decorator';
+import { CurrentWorkschdUser, WorkschdAuthUser } from '../decorators/user.decorator';
 
 @Controller('workschd/team/:teamId/shop')
 @UseGuards(JwtAuthGuard, WorkschdSubscriptionGuard)
@@ -12,7 +13,7 @@ export class ShopNestController {
 
   @Post()
   @UseGuards(RolesGuard)
-  @Roles('ADMIN', 'TEAM_LEADER')
+  @Roles('ADMIN', 'SUPER_ADMIN', 'TEAM_LEADER')
   createShop(@Param('teamId') teamId: string, @Body() body: any) {
     return this.shopService.createShop({ ...body, teamId: parseInt(teamId) });
   }
@@ -35,7 +36,7 @@ export class ShopNestController {
 
   @Put(':id')
   @UseGuards(RolesGuard)
-  @Roles('ADMIN', 'TEAM_LEADER')
+  @Roles('ADMIN', 'SUPER_ADMIN', 'TEAM_LEADER')
   @HttpCode(200)
   updateShop(@Param('id') id: string, @Body() body: any) {
     return this.shopService.updateShop(parseInt(id), body);
@@ -43,8 +44,15 @@ export class ShopNestController {
 
   @Delete(':id')
   @UseGuards(RolesGuard)
-  @Roles('ADMIN', 'TEAM_LEADER')
-  deleteShop(@Param('id') id: string) {
-    return this.shopService.deleteShop(parseInt(id));
+  @Roles('ADMIN', 'SUPER_ADMIN', 'TEAM_LEADER')
+  deleteShop(
+    @Param('id') id: string,
+    @Query('soft') soft?: string,
+    @CurrentWorkschdUser() user?: WorkschdAuthUser,
+  ) {
+    return this.shopService.deleteShop(parseInt(id), {
+      soft: soft === 'true',
+      actorId: user?.accountId,
+    });
   }
 }

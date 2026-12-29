@@ -59,7 +59,7 @@ describe('super admin shell access', () => {
     expect(decision).toEqual({ action: 'allow' })
   })
 
-  it('uses the shared layout for every top-level page', () => {
-    expect(routes.filter((route) => route.meta?.layout === 'blank')).toEqual([])
+  it('uses the shared layout for every authenticated top-level page', () => {
+    expect(routes.filter((route) => !route.meta?.public && route.meta?.layout === 'blank')).toEqual([])
   })
 })
