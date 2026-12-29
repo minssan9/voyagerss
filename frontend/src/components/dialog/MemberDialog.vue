@@ -7,6 +7,7 @@
       </q-card-section>
       <q-card-section class="dialog-content">
         <MemberCard :member="member" />
+        <slot />
       </q-card-section>
       <q-card-actions class="dialog-actions">
         <q-btn flat no-caps :label="t('common.close')" color="primary" v-close-popup @click="closeDialog" />

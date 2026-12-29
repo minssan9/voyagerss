@@ -44,11 +44,26 @@ export class GitProviderService {
   async testConnection(id: number) {
     const provider = await prisma.gitProvider.findUniqueOrThrow({ where: { id } });
 
-    if (provider.type === 'GITLAB') {
-      const { data: user } = await axios.get(`${provider.baseUrl}/api/v4/user`, {
-        headers: { 'PRIVATE-TOKEN': provider.token },
-      });
-      return { ok: true, login: user.username, name: user.name };
+    try {
+      if (provider.type === 'GITLAB') {
+        const { data: user } = await axios.get(`${provider.baseUrl}/api/v4/user`, {
+          headers: { 'PRIVATE-TOKEN': provider.token },
+          timeout: 8000,
+        });
+        return { ok: true, login: user.username, name: user.name };
+      }
+      if (provider.type === 'GITHUB') {
+        const { data: user } = await axios.get('https://api.github.com/user', {
+          headers: { Authorization: `Bearer ${provider.token}`, Accept: 'application/vnd.github+json' },
+          timeout: 8000,
+        });
+        return { ok: true, login: user.login, name: user.name || user.login };
+      }
+    } catch (err) {
+      if (axios.isAxiosError(err)) {
+        throw new Error(`${provider.type} connection failed: ${err.response ? `HTTP ${err.response.status}` : err.code || 'network error'}`);
+      }
+      throw err;
     }
 
     throw new Error(`Provider type ${provider.type} test not supported via PAT`);

@@ -5,6 +5,7 @@ import { JwtAuthGuard } from '../guards/jwt-auth.guard';
 import { RbacGuard } from '../../rbac/guards/rbac.guard';
 import { RbacService } from '../../rbac/rbac.service';
 import { CurrentUser, AuthUser } from '../decorators/user.decorator';
+import { isConfigCatalogEnsureEnabled } from '../../../config/background-jobs';
 import { configScope, isHiddenConfigKey } from '../services/config-scope';
 
 @Controller('workschd/admin/config')
@@ -58,6 +59,9 @@ export class SystemConfigNestController {
     @Body() body: { categories?: string[] },
     @CurrentUser() user: AuthUser,
   ) {
+    if (!isConfigCatalogEnsureEnabled()) {
+      return { message: 'Catalog ensure disabled', created: 0 };
+    }
     const categories = body?.categories?.length ? body.categories : [];
     if (!(await this.isSuperAdmin(user))) {
       const catalog = this.svc.getCatalog(categories.length ? categories : undefined);
@@ -81,9 +85,28 @@ export class SystemConfigNestController {
 
   @Post('integrations/:id/test')
   @HttpCode(200)
-  async testIntegration(@Param('id') id: string, @CurrentUser() user: AuthUser) {
+  async testIntegration(
+    @Param('id') id: string,
+    @Body() body: { notify?: boolean },
+    @CurrentUser() user: AuthUser,
+  ) {
     await this.requireSuperAdmin(user);
-    return { data: await this.integrations.test(id, user.email) };
+    return { data: await this.integrations.test(id, user.email, { notify: Boolean(body?.notify) }) };
+  }
+
+  @Get('batch-values')
+  async getBatchValues(@CurrentUser() user: AuthUser, @Query('keys') keysParam?: string) {
+    const keys = (keysParam ?? '')
+      .split(',')
+      .map((k) => k.trim())
+      .filter(Boolean);
+    const catalog = new Map(this.svc.getCatalog().map((item) => [item.key, item]));
+    const allowed: string[] = [];
+    for (const key of new Set(keys)) {
+      const item = catalog.get(key);
+      if (item && (await this.canAccess(user, key, item.category))) allowed.push(key);
+    }
+    return { data: await this.svc.getBatchValues(allowed) };
   }
 
   @Get(':key')

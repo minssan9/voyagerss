@@ -11,11 +11,11 @@
       <q-card flat bordered>
         <q-card-section class="admin-config-card">
           <div class="text-caption text-grey-7">{{ t('moduleSettings.aviationHint') }}</div>
-          <q-btn unelevated no-caps dense color="primary" :label="t('systemConfig.saveAll')" :loading="saving" @click="savePage" />
+          <ConfigSaveActions :dirty="isDirty" :saving="saving" @save="savePage" @discard="discard()" />
         </q-card-section>
         <q-separator />
         <q-card-section>
-          <ConfigFieldGrid :items="catalog" :values="values" :secrets="secrets" @update="setValue" @secret="setSecret" />
+          <ConfigFieldGrid :secret-configured="secretConfigured" :items="catalog" :values="values" :secrets="secrets" @update="setValue" @secret="setSecret" />
         </q-card-section>
       </q-card>
     </div>
@@ -27,11 +27,12 @@ import { onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useQuasar } from 'quasar'
 import ConfigFieldGrid from '@/components/admin/ConfigFieldGrid.vue'
+import ConfigSaveActions from '@/components/admin/ConfigSaveActions.vue'
 import { useConfigEditor } from '@/composables/useConfigEditor'
 
 const { t } = useI18n()
 const $q = useQuasar()
-const { catalog, values, secrets, loadError, saving, load, save } = useConfigEditor()
+const { catalog, values, secrets, secretConfigured, loadError, saving, isDirty, load, save, discard } = useConfigEditor()
 
 function setValue(key: string, value: string) {
   values[key] = value

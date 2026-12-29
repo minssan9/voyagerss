@@ -1,3 +1,15 @@
+jest.mock('../../config/config-service', () => {
+  const cache = new Map<string, string>();
+  return {
+    configService: {
+      get: (key: string) => cache.get(key),
+      set: jest.fn(async (key: string, value: string) => {
+        cache.set(key, value);
+      }),
+    },
+  };
+});
+
 import http from 'node:http';
 import { AddressInfo } from 'node:net';
 import { Writable } from 'node:stream';
@@ -29,10 +41,11 @@ describe('extractJpegFrame', () => {
 });
 
 describe('VisionConfigStore', () => {
-  it('updates one endpoint and keeps the other', () => {
+  it('updates one endpoint and keeps the other', async () => {
     const store = new VisionConfigStore();
+    store.onModuleInit();
     const before = store.get();
-    const next = store.update({ judgeBaseUrl: 'http://10.0.0.8:8000' });
+    const next = await store.update({ judgeBaseUrl: 'http://10.0.0.8:8000' });
     expect(next.judgeBaseUrl).toBe('http://10.0.0.8:8000');
     expect(next.camBaseUrl).toBe(before.camBaseUrl);
   });
@@ -46,9 +59,10 @@ describe('VisionService', () => {
     jest.restoreAllMocks();
   });
 
-  function serviceWith(cam = 'http://cam.test', judge = 'http://judge.test') {
+  async function serviceWith(cam = 'http://cam.test', judge = 'http://judge.test') {
     const store = new VisionConfigStore();
-    store.update({ camBaseUrl: cam, judgeBaseUrl: judge });
+    store.onModuleInit();
+    await store.update({ camBaseUrl: cam, judgeBaseUrl: judge });
     return new VisionService(store);
   }
 
@@ -59,7 +73,7 @@ describe('VisionService', () => {
       text: async () => JSON.stringify({ fps: 12.5, results: [] }),
     }) as unknown as typeof fetch;
 
-    const result = await serviceWith().getCamStatus();
+    const result = await (await serviceWith()).getCamStatus();
     expect(result.result).toBe('SUCCESS');
     expect(result.data).toEqual({ fps: 12.5, results: [] });
     expect(global.fetch).toHaveBeenCalledWith(
@@ -70,7 +84,7 @@ describe('VisionService', () => {
 
   it('returns a connection error when the upstream is down', async () => {
     global.fetch = jest.fn().mockRejectedValue(new Error('connect ECONNREFUSED')) as unknown as typeof fetch;
-    const result = await serviceWith().getJudgeHealth();
+    const result = await (await serviceWith()).getJudgeHealth();
     expect(result).toEqual({
       result: 'ERROR',
       message: '연결에 실패했습니다: connect ECONNREFUSED',
@@ -86,7 +100,7 @@ describe('VisionService', () => {
     }) as unknown as typeof fetch;
 
     const image = { buffer: Buffer.from('img'), mimetype: 'image/png', originalname: 'a.png' };
-    const result = await serviceWith().judgeChoice(image, 'what?', 'only-one');
+    const result = await (await serviceWith()).judgeChoice(image, 'what?', 'only-one');
     expect(result.result).toBe('ERROR');
     expect(result.message).toBe('choices must contain at least 2 items, comma-separated');
   });
@@ -99,7 +113,7 @@ describe('VisionService', () => {
     }) as unknown as typeof fetch;
 
     const image = { buffer: Buffer.from('img'), mimetype: 'image/jpeg', originalname: 'frame.jpg' };
-    const result = await serviceWith().postCamFrame(image);
+    const result = await (await serviceWith()).postCamFrame(image);
     expect(result.result).toBe('SUCCESS');
     expect(result.data).toEqual({ fps: 8, results: [] });
     expect(global.fetch).toHaveBeenCalledWith(
@@ -109,18 +123,18 @@ describe('VisionService', () => {
   });
 
   it('rejects a camera frame without an image', async () => {
-    const result = await serviceWith().postCamFrame(undefined);
+    const result = await (await serviceWith()).postCamFrame(undefined);
     expect(result.message).toBe('이미지가 필요합니다.');
   });
 
   it('rejects a judge call without an image', async () => {
-    const result = await serviceWith().judgeBool(undefined, 'is it a cat?');
+    const result = await (await serviceWith()).judgeBool(undefined, 'is it a cat?');
     expect(result.message).toBe('이미지가 필요합니다.');
   });
 
   it('rejects unsafe image filenames before calling upstream', async () => {
     global.fetch = jest.fn() as unknown as typeof fetch;
-    const result = await serviceWith().getJudgeImage('../secret.png');
+    const result = await (await serviceWith()).getJudgeImage('../secret.png');
     expect(result.ok).toBe(false);
     expect(global.fetch).not.toHaveBeenCalled();
   });
@@ -161,7 +175,8 @@ describe('VisionService', () => {
       },
     }) as unknown as Response;
 
-    serviceWith(`http://127.0.0.1:${port}`).pipeCamStream(res);
+    const svc = await serviceWith(`http://127.0.0.1:${port}`);
+    svc.pipeCamStream(res);
     await new Promise<void>((resolve, reject) => {
       sink.on('finish', () => resolve());
       sink.on('error', reject);
@@ -194,7 +209,7 @@ describe('VisionService', () => {
       res.write(jpeg.subarray(0, 3));
       setTimeout(() => res.write(jpeg.subarray(3)), 10);
     });
-    const result = await serviceWith(url).grabCamFrame(2000);
+    const result = await (await serviceWith(url)).grabCamFrame(2000);
     server.closeAllConnections();
     server.close();
     expect(result).toEqual({ ok: true, contentType: 'image/jpeg', body: jpeg });
@@ -202,7 +217,7 @@ describe('VisionService', () => {
 
   it('times out when the stream never delivers a frame', async () => {
     const { server, url } = await mjpegServer((res) => res.write('--frame\r\n'));
-    const result = await serviceWith(url).grabCamFrame(100);
+    const result = await (await serviceWith(url)).grabCamFrame(100);
     server.closeAllConnections();
     server.close();
     expect(result.ok).toBe(false);
@@ -217,7 +232,7 @@ describe('VisionService', () => {
       text: async () => JSON.stringify({ probability: 0.9 }),
     }) as unknown as typeof fetch;
 
-    const result = await serviceWith(url).judgeCamFrame({ mode: 'bool', question: 'door open?' });
+    const result = await (await serviceWith(url)).judgeCamFrame({ mode: 'bool', question: 'door open?' });
     server.closeAllConnections();
     server.close();
     expect(result).toEqual({ result: 'SUCCESS', message: 'ok', data: { probability: 0.9 } });

@@ -29,6 +29,7 @@ const commonRoutes: RouteRecordRaw[] = [
         children: [
             { path: 'users', name: 'AdminUsers', component: () => import('@/views/admin/AdminUsersView.vue'), meta: { icon: 'group', requiresAuth: true, loginPath: '/login', superAdminOnly: true, titleKey: 'routes.adminUsers' } },
             { path: 'subscriptions', name: 'platform-subscriptions', component: () => import('@/views/admin/ModuleSubscriptionsView.vue'), meta: { icon: 'manage_accounts', requiresAuth: true, loginPath: '/login', superAdminOnly: true, ownerPermission: 'platform_user_permission', titleKey: 'routes.userPermissions' } },
+            { path: 'integrations', name: 'IntegrationsAdmin', component: () => import('@/views/admin/IntegrationsAdminPage.vue'), meta: { icon: 'hub', requiresAuth: true, loginPath: '/login', superAdminOnly: true, titleKey: 'routes.integrations', rbacPermission: 'workschd:page:admin-config' } },
             { path: 'config', name: 'SystemConfigAdmin', component: () => import('@/views/admin/SystemConfigAdminPage.vue'), meta: { icon: 'settings', requiresAuth: true, loginPath: '/login', superAdminOnly: true, titleKey: 'routes.systemConfig', rbacPermission: 'workschd:page:admin-config' } },
             {
                 path: 'rbac',

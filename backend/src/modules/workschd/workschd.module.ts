@@ -16,6 +16,7 @@ import { StatisticsService } from './services/StatisticsService';
 import { SystemConfigService } from './services/SystemConfigService';
 import { IntegrationTestService } from './services/integration-test.service';
 import { FeedbackService } from './services/FeedbackService';
+import { SettlementService } from './services/SettlementService';
 
 import { AuthNestController } from './nest-controllers/auth.controller';
 import { AccountNestController } from './nest-controllers/account.controller';
@@ -28,6 +29,7 @@ import { ScraperNestController } from './nest-controllers/scraper.controller';
 import { SystemConfigNestController } from './nest-controllers/system-config.controller';
 import { PublicConfigNestController } from './nest-controllers/public-config.controller';
 import { FeedbackNestController } from './nest-controllers/feedback.controller';
+import { SettlementNestController } from './nest-controllers/settlement.controller';
 
 @Module({
   imports: [WorkschdAuthModule, RbacModule],
@@ -44,6 +46,7 @@ import { FeedbackNestController } from './nest-controllers/feedback.controller';
     SystemConfigNestController,
     PublicConfigNestController,
     FeedbackNestController,
+    SettlementNestController,
   ],
   providers: [
     AccountService,
@@ -56,6 +59,7 @@ import { FeedbackNestController } from './nest-controllers/feedback.controller';
     SystemConfigService,
     IntegrationTestService,
     FeedbackService,
+    SettlementService,
     TaskOwnerGuard,
     TeamOwnerGuard,
     WorkschdSubscriptionGuard,

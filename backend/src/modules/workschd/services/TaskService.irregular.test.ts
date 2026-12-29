@@ -54,6 +54,13 @@ describe('TaskService irregular recruitment', () => {
   });
 
   it('closes the task and notifies when the last approval fills capacity', async () => {
+    prisma.taskEmployee.findUnique.mockResolvedValue({ id: 9, taskId: 1, status: 'PENDING' });
+    prisma.task.findUnique.mockResolvedValue({
+      id: 1,
+      createdBy: 1,
+      teamId: 3,
+      team: { teamMembers: [] },
+    });
     prisma.$transaction.mockImplementation(async (cb: (tx: unknown) => Promise<unknown>) => {
       const tx = {
         taskEmployee: {
@@ -71,7 +78,9 @@ describe('TaskService irregular recruitment', () => {
       return cb(tx);
     });
 
-    await expect(service.approveJoinRequest(9)).resolves.toMatchObject({ status: 'APPROVED' });
+    await expect(
+      service.approveJoinRequest(9, { accountId: 1, email: 'a@x.com', roles: ['ADMIN'] }),
+    ).resolves.toMatchObject({ status: 'APPROVED' });
     await new Promise((resolve) => setImmediate(resolve));
     expect(notification.sendTaskClosedNotification).toHaveBeenCalledWith(1);
   });

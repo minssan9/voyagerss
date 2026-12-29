@@ -1,11 +1,15 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { mount, flushPromises } from '@vue/test-utils';
 import { Quasar } from 'quasar';
+import { fetchConfigBatchValues } from '@/modules/workschd/api/api-system-config';
 import WorkschdSettings from '@/modules/workschd/views/admin/WorkschdSettings.vue';
 
 vi.mock('@/modules/workschd/api/api-system-config', () => ({
   fetchConfigCatalog: vi.fn().mockResolvedValue([
     { key: 'WORKSCHD_KAKAO_NOTIFICATIONS_ENABLED', category: 'workschd', description: null, isSecret: false },
+  ]),
+  fetchConfigBatchValues: vi.fn().mockResolvedValue([
+    { key: 'WORKSCHD_KAKAO_NOTIFICATIONS_ENABLED', value: '', secretConfigured: false },
   ]),
   fetchConfigValue: vi.fn().mockResolvedValue({ value: '' }),
   reloadSystemConfig: vi.fn(),
@@ -69,5 +73,6 @@ describe('WorkschdSettings Kakao switch', () => {
     await flushPromises();
     const toggle = wrapper.get('[data-testid="config-kakao-notifications"]');
     expect((toggle.element as HTMLInputElement).checked).toBe(false);
+    expect(fetchConfigBatchValues).toHaveBeenCalledWith(['WORKSCHD_KAKAO_NOTIFICATIONS_ENABLED', 'WORKSCHD_SCRAPER_ENABLED', 'WORKSCHD_SCRAPER_CRON', 'WORKSCHD_SCRAPER_LISTING_URL_OVERRIDES_JSON']);
   });
 });

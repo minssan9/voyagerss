@@ -54,22 +54,33 @@
       </q-chip>
     </template>
 
-    <!-- Calendar View (stub) -->
-    <div v-if="viewMode === 'calendar'" class="q-mb-md">
-      <q-banner class="worker-task-banner q-mb-md">
-        <q-icon name="event" class="q-mr-sm" />
-        {{ t('taskList.calendarStub') }}
-      </q-banner>
-      <!-- Replace with real calendar later -->
-      <div class="row q-col-gutter-md task-calendar-row">
-        <div v-for="day in 7" :key="day" class="col">
-          <q-card flat bordered class="worker-task-calendar-card">
-            <div class="workschd-page__meta">{{ t('taskList.calendarDay', { day }) }}</div>
-            <div v-for="task in tasksForCalendar(day)" :key="task.id" class="q-mt-xs">
-              <q-chip color="primary" text-color="white" class="q-mb-xs">{{ task.title }}</q-chip>
-            </div>
-          </q-card>
-        </div>
+    <WorkAlertSetup v-if="viewMode === 'list'" class="q-mb-md" />
+
+    <div v-if="viewMode === 'calendar'" class="q-mb-md workschd-task-calendar">
+      <div class="workschd-task-calendar__list">
+        <q-card
+          v-for="day in calendarDayModels"
+          :key="day.dateKey"
+          flat
+          bordered
+          class="workschd-task-calendar__day worker-task-calendar-card"
+          :class="{ 'workschd-task-calendar__day--today': day.isToday }"
+        >
+          <div class="workschd-task-calendar__day-label">
+            {{ formatCalendarDayLabel(day.date) }}
+          </div>
+          <q-chip
+            v-for="task in tasksOnDay(calendarTasks, day.date)"
+            :key="task.id"
+            color="primary"
+            text-color="white"
+            class="workschd-task-calendar__chip q-mt-xs"
+            clickable
+            @click="showTaskDetails(task)"
+          >
+            {{ task.title }}
+          </q-chip>
+        </q-card>
       </div>
     </div>
 
@@ -92,7 +103,7 @@
                 <span>{{ formatDateRange(task.startDateTime, task.endDateTime) }}</span>
               </div>
               <div class="row items-center worker-task-list__meta">
-                <q-icon name="accountWorkHour" size="xs" class="q-mr-xs" />
+                <q-icon name="schedule" size="xs" class="q-mr-xs" />
                 <span>{{ formatTimeRange(task.startDateTime, task.endDateTime) }}</span>
               </div>
               <div class="row items-center worker-task-list__meta">
@@ -122,7 +133,6 @@
                   color="positive"
                   :label="t('taskList.checkIn')"
                   icon="login"
-                  size="sm"
                   unelevated
                   @click.stop="handleCheckIn(task)"
                 />
@@ -132,7 +142,6 @@
                   color="negative"
                   :label="t('taskList.checkOut')"
                   icon="logout"
-                  size="sm"
                   unelevated
                   @click.stop="handleCheckOut(task)"
                 />
@@ -145,7 +154,6 @@
                 v-else-if="canRequestToJoin(task)"
                 class="worker-join-btn q-mt-sm"
                 :label="t('taskList.joinRequest')"
-                size="sm"
                 unelevated
                 no-caps
                 @click.stop="confirmJoinRequest(task)"
@@ -165,7 +173,6 @@
                 flat
                 dense
                 no-caps
-                size="sm"
                 class="q-mt-sm"
                 :label="t('taskList.cancelRequest')"
                 @click.stop="cancelPendingRequest(task.id)"
@@ -202,6 +209,7 @@
 <script setup lang="ts">
 import WorkschdPage from '@/modules/workschd/components/WorkschdPage.vue'
 import { ref, computed, onMounted, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { useQuasar, date } from 'quasar'
 import { storeToRefs } from 'pinia'
 import { useUserStore } from '@/stores/common/store_user'
@@ -218,8 +226,17 @@ import {
 } from '@/types/workschd/status'
 import { useI18n } from 'vue-i18n'
 import TaskDialog from '@/modules/workschd/components/dialog/TaskDialog.vue'
+import WorkAlertSetup from '@/modules/workschd/components/WorkAlertSetup.vue'
+import { withPlaceNames } from '@/modules/workschd/utils/task-place-names'
+import {
+  daysOfCurrentWeek,
+  endOfLocalDay,
+  startOfLocalDay,
+  tasksOnDay,
+} from '@/modules/workschd/utils/task-calendar'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
+const route = useRoute()
 const $q = useQuasar()
 const userStore = useUserStore()
 const { user } = storeToRefs(userStore)
@@ -256,10 +273,10 @@ const isSubmitting = ref(false)
 
 // Status options for filtering
 const statusOptions = computed(() => [
-  { label: getTaskStatusLabel(TaskStatus.SCHEDULED), value: TaskStatus.SCHEDULED },
-  { label: getTaskStatusLabel(TaskStatus.IN_PROGRESS), value: TaskStatus.IN_PROGRESS },
+  { label: getTaskStatusLabel(TaskStatus.OPEN), value: TaskStatus.OPEN },
+  { label: getTaskStatusLabel(TaskStatus.CLOSED), value: TaskStatus.CLOSED },
   { label: getTaskStatusLabel(TaskStatus.COMPLETED), value: TaskStatus.COMPLETED },
-  { label: getTaskStatusLabel(TaskStatus.CANCELLED), value: TaskStatus.CANCELLED }
+  { label: getTaskStatusLabel(TaskStatus.CANCELLED), value: TaskStatus.CANCELLED },
 ])
 
 const viewMode = ref<'list' | 'calendar'>('list')
@@ -274,12 +291,61 @@ const requestFilterOptions = computed(() => [
 ])
 
 // Load tasks and user's task requests
+const calendarTasks = ref<Task[]>([])
+const calendarDayModels = computed(() => daysOfCurrentWeek())
+
+async function loadCalendarTasks() {
+  const days = calendarDayModels.value
+  try {
+    const response = await taskApi.fetchTasksForWorker({
+      startDate: startOfLocalDay(days[0].date).toISOString(),
+      endDate: endOfLocalDay(days[days.length - 1].date).toISOString(),
+      size: 200,
+    })
+    const data = response.data as { content?: Task[] }
+    const rows = data?.content ?? (response.data as Task[])
+    calendarTasks.value = Array.isArray(rows) ? rows.map(withPlaceNames) : []
+  } catch {
+    calendarTasks.value = []
+  }
+}
+
+function formatCalendarDayLabel(d: Date) {
+  return `${date.formatDate(d, 'MM.DD')} (${d.toLocaleDateString(locale.value, { weekday: 'short' })})`
+}
+
+async function openTaskFromQuery() {
+  const raw = route.query.taskId
+  if (!raw) return
+  const id = Number(raw)
+  if (!Number.isFinite(id)) return
+  let task = tasks.value.find((row) => row.id === id)
+  if (!task) {
+    try {
+      const res = await taskApi.fetchTaskById(id)
+      task = withPlaceNames(res.data)
+    } catch {
+      return
+    }
+  }
+  showTaskDetails(task)
+}
+
 onMounted(async () => {
   updateQueryParams()
-  await loadTasks()
+  await Promise.all([loadTasks(), loadCalendarTasks()])
   if (user.value?.accountId) {
     await loadUserTaskRequests()
   }
+  await openTaskFromQuery()
+})
+
+watch(() => route.query.taskId, () => {
+  openTaskFromQuery()
+})
+
+watch(viewMode, (mode) => {
+  if (mode === 'calendar') loadCalendarTasks()
 })
 
 // Watch for filter/search changes to update tasks
@@ -296,15 +362,6 @@ function updateQueryParams() {
     search: searchQuery.value || undefined,
     status: statusFilter.value || undefined,
     accountId: user.value?.accountId ? Number(user.value.accountId) : undefined
-  }
-}
-
-function withPlaceNames(task: Task): Task {
-  const row = task as Task & { shop?: { name?: string }; team?: { name?: string } }
-  return {
-    ...row,
-    shopName: row.shopName || row.shop?.name,
-    teamName: row.teamName || row.team?.name,
   }
 }
 
@@ -455,12 +512,6 @@ const filteredTasksForView = computed(() => {
   return tasks.value
 })
 
-// Calendar stub: return tasks for a given day
-function tasksForCalendar(day: number) {
-  // Replace with real logic later
-  return tasks.value.filter((_, idx) => idx % 7 === (day - 1))
-}
-
 // Handle task cancellation
 const submitCancel = async (task: Task) => {
   if (!task || !task.id) return
@@ -491,6 +542,7 @@ function getMyTaskEmployee(task: Task): TaskEmployee | null {
 }
 
 function canCheckIn(task: Task): boolean {
+  if (task.status === TaskStatus.CANCELLED) return false
   const myTaskEmployee = getMyTaskEmployee(task)
   return Boolean(myTaskEmployee && myTaskEmployee.status === RequestStatus.APPROVED && !myTaskEmployee.joinedAt)
 }

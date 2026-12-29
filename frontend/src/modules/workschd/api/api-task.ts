@@ -4,7 +4,6 @@ import { PageResponseDTO } from '@/api/common/api-common'
 import { Task, TaskEmployee } from '@/types/workschd/task'
 export type { Task, TaskEmployee }
 
-
 export interface TaskQueryParams {
   page?: number
   size?: number
@@ -14,39 +13,82 @@ export interface TaskQueryParams {
   sort?: string
   startDate?: string
   endDate?: string
+  accountId?: number
 }
 
-// Task APIs
-const fetchTasks = (params?: TaskQueryParams): Promise<AxiosResponse<PageResponseDTO<Task>>> => {
-  return service.get('/workschd/task', params ? { params } : undefined)
+export type FetchTasksParams = TaskQueryParams
+
+export interface AgendaTaskEmployee {
+  id: number
+  accountId: number
+  status: string
+  appliedAt?: string
+  joinedAt?: string | null
+  leftAt?: string | null
+  account?: { username?: string; phone?: string }
 }
 
-const getTaskById = (taskId: number): Promise<AxiosResponse<Task>> => {
-  return service.get(`/workschd/task/${taskId}`)
+export interface AgendaTask {
+  id: number
+  title: string
+  startDateTime: string
+  endDateTime: string
+  status: string
+  workerCount: number
+  currentWorkerCount?: number
+  canManage: boolean
+  shop?: { name?: string; address?: string }
+  team?: { name?: string }
+  taskEmployees: AgendaTaskEmployee[]
 }
-// Worker-specific API to fetch available tasks with pagination
-const fetchTasksForWorker = (params?: any): Promise<AxiosResponse<PageResponseDTO<TaskEmployee>>> => {
+
+function toApiDateTime(value?: string): string | undefined {
+  if (!value) return undefined
+  return new Date(value).toISOString()
+}
+
+function withApiDateTimes(task: Task): Task {
+  return {
+    ...task,
+    ...(task.startDateTime ? { startDateTime: toApiDateTime(task.startDateTime)! } : {}),
+    ...(task.endDateTime ? { endDateTime: toApiDateTime(task.endDateTime)! } : {}),
+  }
+}
+
+const fetchTasks = (params?: FetchTasksParams): Promise<AxiosResponse<PageResponseDTO<Task>>> => {
   return service.get('/workschd/task', { params })
 }
-// Worker-specific API to get a user's task requests
+
+const fetchTaskById = (taskId: number): Promise<AxiosResponse<Task>> => {
+  return service.get(`/workschd/task/${taskId}`)
+}
+
+const getTaskById = fetchTaskById
+
+const fetchAgenda = (): Promise<AxiosResponse<{ tasks: AgendaTask[] }>> => {
+  return service.get('/workschd/task/agenda')
+}
+
+const fetchTasksForWorker = (params?: FetchTasksParams): Promise<AxiosResponse<PageResponseDTO<TaskEmployee>>> => {
+  return service.get('/workschd/task', { params })
+}
+
 const getUserTaskRequests = (accountId: number): Promise<AxiosResponse<TaskEmployee[]>> => {
   return service.get(`/workschd/account/${accountId}/task-requests`)
 }
+
 const createTask = (task: Task): Promise<AxiosResponse<Task>> => {
-  return service.post('/workschd/task', task)
+  return service.post('/workschd/task', withApiDateTimes(task))
 }
 
 const updateTask = (task: Task): Promise<AxiosResponse<Task>> => {
-  return service.put(`/workschd/task/${task.id}`, task)
+  return service.put(`/workschd/task/${task.id}`, withApiDateTimes(task))
 }
 
 const deleteTask = (taskId: number): Promise<AxiosResponse<void>> => {
   return service.delete(`/workschd/task/${taskId}`)
 }
 
-
-
-// Task-Employee API to create a task employee request
 const createTaskEmployeeRequest = (requestData: Partial<TaskEmployee>): Promise<AxiosResponse<TaskEmployee>> => {
   const taskId = requestData.taskId
   return service.post(`/workschd/task/${taskId}/request`, requestData)
@@ -57,42 +99,40 @@ const approveJoinRequest = (requestData: Partial<TaskEmployee>): Promise<AxiosRe
   return service.post(`/workschd/task/request/${requestId}/approve`)
 }
 
-// 참여 거절
 const rejectJoinRequest = (requestData: Partial<TaskEmployee>): Promise<AxiosResponse<void>> => {
   const requestId = requestData.id
   return service.post(`/workschd/task/request/${requestId}/reject`)
 }
 
-// 참여 취소
 const cancelJoinRequest = (requestId: number): Promise<AxiosResponse<void>> => {
   return service.delete(`/workschd/task/request/${requestId}`)
 }
-// Get task employees (참여자 목록 조회)
-const getTaskEmployees = (taskId: number, params?: any): Promise<AxiosResponse<TaskEmployee[]>> => {
-  return service.get(`/workschd/task/${taskId}/employees`, { params });
-};
 
-// Check in (출근) - Sets joinedAt to current time and status to ACTIVE
+const getTaskEmployees = (taskId: number, params?: Record<string, unknown>): Promise<AxiosResponse<TaskEmployee[]>> => {
+  return service.get(`/workschd/task/${taskId}/employees`, { params })
+}
+
 const checkIn = (taskEmployeeId: number): Promise<AxiosResponse<TaskEmployee>> => {
-  return service.post(`/workschd/task-employee/${taskEmployeeId}/check-in`);
-};
+  return service.post(`/workschd/task-employee/${taskEmployeeId}/check-in`)
+}
 
-// Check out (퇴근) - Sets leftAt to current time and status to INACTIVE
 const checkOut = (taskEmployeeId: number): Promise<AxiosResponse<TaskEmployee>> => {
-  return service.post(`/workschd/task-employee/${taskEmployeeId}/check-out`);
-};
+  return service.post(`/workschd/task-employee/${taskEmployeeId}/check-out`)
+}
 
 const completeTask = (taskId: number): Promise<AxiosResponse<Task>> => {
-  return service.post(`/workschd/task/${taskId}/complete`);
-};
+  return service.post(`/workschd/task/${taskId}/complete`)
+}
 
 const assignEmployee = (taskId: number, accountId: number): Promise<AxiosResponse<TaskEmployee>> => {
-  return service.post(`/workschd/task/${taskId}/assign`, { accountId });
-};
+  return service.post(`/workschd/task/${taskId}/assign`, { accountId })
+}
 
 export default {
   fetchTasks,
   getTaskById,
+  fetchTaskById,
+  fetchAgenda,
   fetchTasksForWorker,
   getUserTaskRequests,
   createTaskEmployeeRequest,
@@ -106,6 +146,7 @@ export default {
   checkIn,
   checkOut,
   completeTask,
-  assignEmployee
-} 
+  assignEmployee,
+}
 
+export { toApiDateTime, withApiDateTimes }

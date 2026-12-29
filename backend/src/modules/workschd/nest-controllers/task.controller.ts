@@ -7,7 +7,7 @@ import { WorkschdSubscriptionGuard } from '../guards/workschd-subscription.guard
 import { RolesGuard } from '../guards/roles.guard';
 import { TaskOwnerGuard } from '../guards/task-owner.guard';
 import { Roles } from '../decorators/roles.decorator';
-import { CurrentWorkschdUser, WorkschdAuthUser } from '../decorators/user.decorator';
+import { AuthUser, CurrentUser, CurrentWorkschdUser, WorkschdAuthUser } from '../decorators/user.decorator';
 
 @Controller('workschd')
 @UseGuards(JwtAuthGuard, WorkschdSubscriptionGuard)
@@ -45,9 +45,14 @@ export class TaskNestController {
     });
   }
 
+  @Get('task/agenda')
+  getAgenda(@CurrentUser() user: AuthUser) {
+    return this.taskService.getAgenda(user);
+  }
+
   @Get('task/:id')
-  getTaskById(@Param('id') id: string) {
-    return this.taskService.getTaskById(parseInt(id));
+  getTaskById(@Param('id') id: string, @CurrentUser() user: AuthUser) {
+    return this.taskService.getTaskById(parseInt(id), user);
   }
 
   @Put('task/:id')
@@ -67,8 +72,8 @@ export class TaskNestController {
   @Get('task/:id/employees')
   @UseGuards(RolesGuard)
   @Roles('ADMIN', 'SUPER_ADMIN', 'TEAM_LEADER', 'MANAGER', 'USER', 'HELPER', 'WORKER', 'MEMBER', 'ROLE_USER')
-  getTaskEmployees(@Param('id') id: string) {
-    return this.taskService.getTaskEmployees(parseInt(id));
+  getTaskEmployees(@Param('id') id: string, @CurrentUser() user: AuthUser) {
+    return this.taskService.getTaskEmployees(parseInt(id), user);
   }
 
   @Post('task/:taskId/request')
@@ -83,16 +88,16 @@ export class TaskNestController {
   @UseGuards(RolesGuard)
   @Roles('ADMIN', 'SUPER_ADMIN', 'TEAM_LEADER', 'MANAGER')
   @HttpCode(HttpStatus.OK)
-  approveJoinRequest(@Param('requestId') requestId: string) {
-    return this.taskService.approveJoinRequest(parseInt(requestId));
+  approveJoinRequest(@Param('requestId') requestId: string, @CurrentUser() user: AuthUser) {
+    return this.taskService.approveJoinRequest(parseInt(requestId), user);
   }
 
   @Post('task/request/:requestId/reject')
   @UseGuards(RolesGuard)
   @Roles('ADMIN', 'SUPER_ADMIN', 'TEAM_LEADER', 'MANAGER')
   @HttpCode(HttpStatus.OK)
-  rejectJoinRequest(@Param('requestId') requestId: string) {
-    return this.taskService.rejectJoinRequest(parseInt(requestId));
+  rejectJoinRequest(@Param('requestId') requestId: string, @CurrentUser() user: AuthUser) {
+    return this.taskService.rejectJoinRequest(parseInt(requestId), user);
   }
 
   @Delete('task/request/:requestId')

@@ -7,9 +7,20 @@ import { sendTelegram } from './telegram-sender';
 const emailProvider = new EmailProvider();
 
 export async function dispatchDigest(text: string): Promise<{ recipients: number; sent: number }> {
-  const channels = await commonPrisma.notifyChannel.findMany({
-    where: { enabled: true, verifiedAt: { not: null }, target: { not: null } },
-  });
+  let channels: Awaited<ReturnType<typeof commonPrisma.notifyChannel.findMany>> = [];
+  try {
+    channels = await commonPrisma.notifyChannel.findMany({
+      where: {
+        channel: { in: ['EMAIL', 'SLACK', 'TELEGRAM'] },
+        enabled: true,
+        verifiedAt: { not: null },
+        target: { not: null },
+      },
+    });
+  } catch (err) {
+    console.warn('[dispatchDigest] notify_channel query failed', (err as Error).message);
+    return { recipients: 0, sent: 0 };
+  }
   let sent = 0;
   const subject = text.split('\n')[0] ?? '[DART] 임원·주요주주 소유상황';
   for (const ch of channels) {

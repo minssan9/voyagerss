@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -58,7 +59,34 @@ export class NotifyChannelController {
 
   @Post('telegram/link')
   @UseGuards(JwtAuthGuard)
-  async telegramLink(@CurrentUser() user: AuthUser) {
-    return this.channels.issueTelegramLink(requireIdentity(user));
+  async telegramLink(@CurrentUser() user: AuthUser, @Body() body?: { channel?: string }) {
+    const channel = this.channels.parseTelegramLinkChannel(body?.channel);
+    return this.channels.issueTelegramLink(requireIdentity(user), channel);
+  }
+
+  @Get('push/public-key')
+  @UseGuards(JwtAuthGuard)
+  async pushPublicKey() {
+    return { publicKey: this.channels.getVapidPublicKey() };
+  }
+
+  @Post('push/subscribe')
+  @UseGuards(JwtAuthGuard)
+  async pushSubscribe(
+    @CurrentUser() user: AuthUser,
+    @Body() body: { subscription: { endpoint: string; keys: { p256dh: string; auth: string } } },
+  ) {
+    const userId = requireIdentity(user);
+    try {
+      return await this.channels.subscribePush(userId, body.subscription);
+    } catch (err) {
+      throw new BadRequestException((err as Error).message || 'Invalid subscription');
+    }
+  }
+
+  @Delete('push/subscribe')
+  @UseGuards(JwtAuthGuard)
+  async pushUnsubscribe(@CurrentUser() user: AuthUser, @Body() body: { endpoint: string }) {
+    return this.channels.unsubscribePush(requireIdentity(user), body?.endpoint ?? '');
   }
 }

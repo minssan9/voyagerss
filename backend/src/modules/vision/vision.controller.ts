@@ -30,9 +30,9 @@ export class VisionController {
   }
 
   @Put('config')
-  updateConfig(@Body() body: Partial<VisionEndpoints>) {
+  async updateConfig(@Body() body: Partial<VisionEndpoints>) {
     try {
-      const data = this.config.update(body ?? {});
+      const data = await this.config.update(body ?? {});
       return success(data, tApi('vision.saved'));
     } catch (error) {
       const message = error instanceof Error ? error.message : tApi('vision.saveFailed');

@@ -276,7 +276,7 @@
                       :label="`${t('task.startDateTime')} *`"
                       outlined
                       stack-label
-                      :rules="[val => !!val || t('validation.required')]"
+                      :rules="[val => !!val || t('validation.required'), () => endDateTimeRule]"
                     />
                     <q-input
                       v-model="currentForm.endDateTime"
@@ -286,7 +286,7 @@
                       stack-label
                       :rules="[
                         val => !!val || t('validation.required'),
-                        val => !currentForm.startDateTime || new Date(val).getTime() > new Date(currentForm.startDateTime).getTime() || t('task.dialog.endAfterStart')
+                        () => endDateTimeRule
                       ]"
                     />
                     <q-input
@@ -445,6 +445,7 @@ import { Shop } from '@/types/workschd/shop'
 import { TaskStatus, getTaskStatusLabel, getTaskStatusColor } from '@/types/workschd/status'
 import TaskEmployeeGrid from '@/modules/workschd/components/grid/TaskEmployeeGrid.vue'
 import { buildKakaoMapUrl, buildNaverMapUrl } from '@/modules/workschd/utils/map-links'
+import { endAfterStartRule } from '@/modules/workschd/utils/task-datetime'
 
 type DialogMode = 'view' | 'edit' | 'add' | 'approval' | 'join' | 'cancel'
 
@@ -589,11 +590,8 @@ const canManageTask = computed(() => {
 })
 
 const canCancelTask = computed(() => {
-  if (!props.task) return false
-  return (
-    (props.task.status === TaskStatus.SCHEDULED || props.task.status === TaskStatus.OPEN)
-    && canManageTask.value
-  )
+  if (!props.task || !canManageTask.value) return false
+  return props.task.status !== TaskStatus.COMPLETED && props.task.status !== TaskStatus.CANCELLED
 })
 
 const requests = computed(() => props.requests || [])
@@ -797,6 +795,15 @@ watch(() => props.shops, (newShops) => {
   }
 })
 
+const endDateTimeRule = computed(() => {
+  const check = endAfterStartRule(
+    currentForm.value.startDateTime,
+    currentForm.value.endDateTime,
+  )
+  if (check === true) return true
+  return t('task.validation.endAfterStart')
+})
+
 function normalizePayload(raw: Task): Task {
   const statusVal = typeof raw.status === 'object' && raw.status !== null
     ? (raw.status as any).value
@@ -811,6 +818,7 @@ function normalizePayload(raw: Task): Task {
 }
 
 function handleFormSubmit() {
+  if (endDateTimeRule.value !== true) return
   if (dialogMode.value === 'add') {
     emit('add', normalizePayload(addForm.value))
   } else if (dialogMode.value === 'edit') {

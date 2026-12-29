@@ -27,7 +27,16 @@ describe('TaskService irregular job flow', () => {
 
   it('rejects a pending join request', async () => {
     prisma.taskEmployee.update.mockResolvedValue({ id: 4, accountId: 2, taskId: 1, status: 'REJECTED' });
-    await expect(service.rejectJoinRequest(4)).resolves.toMatchObject({ status: 'REJECTED' });
+    prisma.taskEmployee.findUnique.mockResolvedValue({ id: 4, taskId: 1, status: 'PENDING' });
+    prisma.task.findUnique.mockResolvedValue({
+      id: 1,
+      createdBy: 1,
+      teamId: 1,
+      team: { teamMembers: [] },
+    });
+    await expect(
+      service.rejectJoinRequest(4, { accountId: 1, email: 'a@x.com', roles: ['ADMIN'] }),
+    ).resolves.toMatchObject({ status: 'REJECTED' });
   });
 
   it('lets a worker cancel only their own pending request', async () => {

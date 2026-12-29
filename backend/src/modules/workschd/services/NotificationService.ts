@@ -4,6 +4,11 @@ import { SolapiProvider } from './notification/SolapiProvider';
 import { EmailProvider } from './notification/EmailProvider';
 import { webSocketService } from './WebSocketService';
 import { configService } from '../../../config/config-service';
+import { sendWorkAlert } from '../../notify/senders/work-alert-sender';
+import {
+  workschdTaskNotifyAbsoluteUrl,
+  workschdTaskNotifyPath,
+} from '../utils/workschd-task-notify-url';
 
 export enum NotificationType {
   TASK_CREATED = 'TASK_CREATED',
@@ -215,6 +220,41 @@ export class NotificationService {
     }
   }
 
+  async sendTaskUpdatedNotification(taskId: number): Promise<void> {
+    await this.notifyTaskParticipants(taskId, NotificationType.TASK_UPDATED);
+  }
+
+  async sendTaskCancelledNotification(taskId: number): Promise<void> {
+    await this.notifyTaskParticipants(taskId, NotificationType.TASK_CANCELLED);
+  }
+
+  private async notifyTaskParticipants(taskId: number, type: NotificationType): Promise<void> {
+    try {
+      const task = await prisma.task.findUnique({
+        where: { id: taskId },
+        include: { shop: true },
+      });
+      if (!task) return;
+
+      const employees = await prisma.taskEmployee.findMany({
+        where: { taskId, status: { in: ['PENDING', 'APPROVED'] } },
+        include: { account: true },
+      });
+
+      for (const row of employees) {
+        await this.createAndSendNotification({
+          accountId: row.accountId,
+          taskId,
+          type,
+          account: row.account,
+          task,
+        });
+      }
+    } catch (error) {
+      console.error(`Failed to send ${type} notifications:`, error);
+    }
+  }
+
   /**
    * 인원 마감 시 팀 전체에 알림
    */
@@ -333,6 +373,7 @@ export class NotificationService {
   ): Promise<void> {
     let kakaoSuccess = false;
     let emailSuccess = false;
+    let workAlertSuccess = false;
 
     const kakaoEnabled = configService.get('WORKSCHD_KAKAO_NOTIFICATIONS_ENABLED', 'false') === 'true';
     if (kakaoEnabled && account.phone) {
@@ -351,15 +392,32 @@ export class NotificationService {
       const emailHtml = this.generateEmailHtml(type, task, message);
       const subject = this.getEmailSubject(type);
 
-      emailSuccess = await this.emailProvider.sendEmail({
-        to: account.email,
-        subject,
-        html: emailHtml
-      });
+      try {
+        emailSuccess = await this.emailProvider.sendEmail({
+          to: account.email,
+          subject,
+          html: emailHtml,
+        });
+      } catch (error) {
+        console.error('[NotificationService] email send failed', (error as Error).message);
+      }
     }
 
-    // 알림 상태 업데이트
-    const status = kakaoSuccess || emailSuccess ? 'SENT' : 'FAILED';
+    try {
+      workAlertSuccess = await sendWorkAlert(
+        { accountId: account.accountId, email: account.email },
+        {
+          title: this.getEmailSubject(type),
+          body: message,
+          url: workschdTaskNotifyPath(type, task.id),
+          tag: `workschd-${notificationId}`,
+        },
+      );
+    } catch (error) {
+      console.error('[NotificationService] work alert failed', (error as Error).message);
+    }
+
+    const status = kakaoSuccess || emailSuccess || workAlertSuccess ? 'SENT' : 'FAILED';
 
     await prisma.notification.update({
       where: { id: notificationId },
@@ -373,36 +431,55 @@ export class NotificationService {
   /**
    * 알림 메시지 생성
    */
+  private readonly kstFmt = { timeZone: 'Asia/Seoul' as const };
+
+  private formatKstDate(value: Date | string): string {
+    return new Date(value).toLocaleDateString('ko-KR', this.kstFmt);
+  }
+
+  private formatKstTime(value: Date | string): string {
+    return new Date(value).toLocaleTimeString('ko-KR', {
+      ...this.kstFmt,
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  }
+
   private generateMessage(type: NotificationType, task: any, metadata?: any): string {
-    const startDate = new Date(task.startDateTime).toLocaleDateString('ko-KR');
+    const startDate = this.formatKstDate(task.startDateTime);
+    const startTime = this.formatKstTime(task.startDateTime);
 
     switch (type) {
       case NotificationType.TASK_CREATED:
-        return `새로운 장례식이 등록되었습니다: ${task.title} (${task.shop.name}, ${startDate})`;
+        return `새 근무가 등록되었습니다: ${task.title} (${task.shop.name}, ${startDate} ${startTime})`;
 
       case NotificationType.JOIN_REQUEST:
-        return `${metadata?.helperName}님이 "${task.title}" 장례식 참여를 신청했습니다.`;
+        return `${metadata?.helperName}님이 "${task.title}" 근무 참여를 신청했습니다.`;
 
       case NotificationType.JOIN_APPROVED:
-        return `"${task.title}" 장례식 참여 신청이 승인되었습니다.`;
+        return `"${task.title}" 근무 참여 신청이 승인되었습니다.`;
 
       case NotificationType.JOIN_REJECTED:
-        return `"${task.title}" 장례식 참여 신청이 거절되었습니다.`;
+        return `"${task.title}" 근무 참여 신청이 거절되었습니다.`;
 
       case NotificationType.TASK_CLOSED:
-        return `"${task.title}" 장례식 인원이 마감되었습니다. (${task.currentWorkerCount}/${task.workerCount}명)`;
+        return `"${task.title}" 근무 모집이 마감되었습니다.`;
 
-      case NotificationType.TASK_UPDATED:
-        return `"${task.title}" 장례식 정보가 변경되었습니다.`;
+      case NotificationType.TASK_UPDATED: {
+        const endDate = this.formatKstDate(task.endDateTime);
+        const endTime = this.formatKstTime(task.endDateTime);
+        const place = task.shop?.name ?? '';
+        return `"${task.title}" 근무 정보가 변경되었습니다. (${place}, ${startDate} ${startTime} ~ ${endDate} ${endTime})`;
+      }
 
       case NotificationType.TASK_CANCELLED:
-        return `"${task.title}" 장례식이 취소되었습니다.`;
+        return `"${task.title}" 근무가 취소되었습니다.`;
 
       case NotificationType.CHECKED_IN:
-        return `${metadata?.workerName}님이 "${task.title}" 장례식에 체크인했습니다.`;
+        return `${metadata?.workerName}님이 "${task.title}" 근무에 출근했습니다.`;
 
       case NotificationType.CHECKED_OUT:
-        return `${metadata?.workerName}님이 "${task.title}" 장례식에서 체크아웃했습니다.`;
+        return `${metadata?.workerName}님이 "${task.title}" 근무에서 퇴근했습니다.`;
 
       default:
         return '알림이 있습니다.';
@@ -434,11 +511,8 @@ export class NotificationService {
    * 카카오톡 템플릿 변수 생성
    */
   private getTemplateVariables(type: NotificationType, task: any): any {
-    const startDate = new Date(task.startDateTime).toLocaleDateString('ko-KR');
-    const startTime = new Date(task.startDateTime).toLocaleTimeString('ko-KR', {
-      hour: '2-digit',
-      minute: '2-digit'
-    });
+    const startDate = this.formatKstDate(task.startDateTime);
+    const startTime = this.formatKstTime(task.startDateTime);
 
     return {
       title: task.title,
@@ -456,7 +530,7 @@ export class NotificationService {
   private getEmailSubject(type: NotificationType): string {
     switch (type) {
       case NotificationType.TASK_CREATED:
-        return '[Workschd] 새로운 장례식이 등록되었습니다';
+        return '[Workschd] 새 근무가 등록되었습니다';
       case NotificationType.JOIN_REQUEST:
         return '[Workschd] 참여 신청이 있습니다';
       case NotificationType.JOIN_APPROVED:
@@ -466,9 +540,9 @@ export class NotificationService {
       case NotificationType.TASK_CLOSED:
         return '[Workschd] 인원이 마감되었습니다';
       case NotificationType.TASK_UPDATED:
-        return '[Workschd] 장례식 정보가 변경되었습니다';
+        return '[Workschd] 근무 정보가 변경되었습니다';
       case NotificationType.TASK_CANCELLED:
-        return '[Workschd] 장례식이 취소되었습니다';
+        return '[Workschd] 근무가 취소되었습니다';
       default:
         return '[Workschd] 알림';
     }
@@ -479,11 +553,8 @@ export class NotificationService {
    */
   private generateEmailHtml(type: NotificationType, task: any, message: string): string {
     const frontendUrl = configService.get('FRONTEND_URL', 'http://localhost:8080')!;
-    const startDate = new Date(task.startDateTime).toLocaleDateString('ko-KR');
-    const startTime = new Date(task.startDateTime).toLocaleTimeString('ko-KR', {
-      hour: '2-digit',
-      minute: '2-digit'
-    });
+    const startDate = this.formatKstDate(task.startDateTime);
+    const startTime = this.formatKstTime(task.startDateTime);
 
     let content = `
       <p>${message}</p>
@@ -506,7 +577,7 @@ export class NotificationService {
       title: this.getEmailSubject(type),
       content,
       buttonText: '자세히 보기',
-      buttonUrl: `${frontendUrl}/workschd/task/${task.id}`
+      buttonUrl: workschdTaskNotifyAbsoluteUrl(type, task.id, frontendUrl),
     });
   }
 

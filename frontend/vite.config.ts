@@ -38,6 +38,8 @@ export default defineConfig(({ mode }) => {
           navigateFallback: 'index.html',
         },
         workbox: {
+          // One worker per scope: push handlers must live in the generated worker.
+          importScripts: ['push-sw.js'],
           globPatterns: ['**/*.{ts,js,css,html,ico,png,svg}'],
           // API responses opened in a tab (e.g. FAA chart PDFs) must not be answered with the SPA shell.
           navigateFallbackDenylist: [/^\/api\//],

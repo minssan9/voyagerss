@@ -28,9 +28,11 @@
       "checkOutApprovedOnly": "Only approved participants can check out",
       "checkInFirst": "Check in before checking out",
       "alreadyCheckedOut": "Already checked out",
-      "completeLeadersOnly": "Only team leaders or admins can mark this complete"
+      "completeLeadersOnly": "Only team leaders or admins can mark this complete",
+      "invalidPeriod": "End time must be after start time"
     },
     "team": {
+      "memberNotFound": "Team member not found",
       "leadersOnly": "Only team leaders or admins can perform this action",
       "invalidInvite": "Invalid invitation link",
       "inviteExpired": "Invitation link has expired",
@@ -50,6 +52,15 @@
     "account": {
       "notFound": "Account not found",
       "wrongPassword": "Current password is incorrect"
+    },
+    "settlement": {
+      "invalidWeek": "Invalid settlement week (week) parameter",
+      "invalidTime": "Invalid check-in or check-out time",
+      "futureTime": "Times cannot be in the future",
+      "leftBeforeJoin": "Check-out must be after check-in",
+      "rowNotFound": "Settlement row not found",
+      "notEditable": "This participation cannot be settled",
+      "invalidPay": "Invalid hourly rate or task employee list"
     },
     "feedback": {
       "pageUrl": "pageUrl must start with http:// or https://",

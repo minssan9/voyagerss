@@ -202,6 +202,16 @@ model TaskEmployee {
   @@map("task_employee")
 }
 
+model TaskEmployeePay {
+  taskEmployeeId Int      @id @map("task_employee_id")
+  hourlyRate     Int      @map("hourly_rate")
+  updatedBy      Int      @map("updated_by")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@map("task_employee_pay")
+}
+
 model Notification {
   id        Int       @id @default(autoincrement())
   accountId Int       @map("account_id")

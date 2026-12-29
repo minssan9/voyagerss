@@ -210,6 +210,9 @@
       "COMPLETED": "완료됨",
       "CANCELLED": "취소됨"
     },
+    "validation": {
+      "endAfterStart": "종료 시각은 시작보다 뒤여야 합니다"
+    },
     "requestStatusLabels": {
       "PENDING": "승인 대기중",
       "APPROVED": "승인됨",
@@ -304,11 +307,22 @@
       }
     },
     "mobileManage": {
+      "shopsLoadFailed": "근무지 목록을 불러오지 못했습니다",
       "pageTitle": "업무 관리",
       "pageSubtitle": "모바일에서 근무 일정을 등록합니다",
       "addTask": "업무 추가",
       "empty": "등록된 업무가 없습니다",
-      "noShop": "근무지 없음"
+      "noShop": "근무지 없음",
+      "editTask": "업무 수정",
+      "registerTask": "업무 등록",
+      "workers": "필요 인원: {count}명",
+      "loadFailed": "목록을 불러오지 못했습니다",
+      "saveSuccess": "저장했습니다",
+      "saveFailed": "저장하지 못했습니다",
+      "deleteTitle": "삭제 확인",
+      "deleteConfirm": "이 업무를 삭제할까요?",
+      "deleteSuccess": "삭제했습니다",
+      "deleteFailed": "삭제하지 못했습니다"
     }
   },
   "team": {
@@ -398,6 +412,9 @@
       "pageSubtitle": "팀, 구성원, 근무지를 관리합니다"
     },
     "member": {
+      "manager": "중간관리자 (출퇴근 시간 수정·증빙)",
+      "managerSaved": "저장했습니다",
+      "managerFailed": "저장하지 못했습니다",
       "info": "멤버 정보",
       "joinedAt": "가입일",
       "role": "역할",
@@ -606,7 +623,8 @@
       "deceasedPrefix": "故 {name}",
       "missingDeceasedAndHome": "고인 이름과 장례식장이 필요합니다",
       "noMatchingShop": "팀 근무지에 \"{name}\"과 일치하는 근무지가 없습니다",
-      "funeralHomeFallback": "장례식장"
+      "funeralHomeFallback": "장례식장",
+      "createTaskFailed": "업무 등록에 실패했습니다"
     },
     "noHomes": "등록된 장례식장이 없습니다.",
     "selectHomePrompt": "왼쪽에서 장례식장을 선택하세요.",
@@ -649,6 +667,54 @@
       "APPROVED": "승인됨",
       "REJECTED": "거절됨",
       "CANCELLED": "취소됨"
+    }
+  },
+  "settlement": {
+    "pageTitle": "주간 정산",
+    "pageSubtitle": "월요일부터 일요일까지 근무 시간과 급여를 확인합니다",
+    "prevWeek": "이전 주",
+    "nextWeek": "다음 주",
+    "loading": "정산 내역을 불러오는 중…",
+    "retry": "다시 시도",
+    "emptyWeek": "이 주에 근무 기록이 없습니다",
+    "loadFailed": "정산 내역을 불러오지 못했습니다",
+    "hourlyRate": "시급",
+    "applyAll": "모두 적용",
+    "applyAllTitle": "시급 일괄 적용",
+    "applyAllConfirm": "이 주 근무 {count}건을 모두 시급 {rate}원으로 바꿀까요? 사람별로 정한 시급도 바뀝니다.",
+    "changeRate": "시급 변경",
+    "changeRateFor": "{name} 시급 변경",
+    "teamLeader": "팀장",
+    "missingCount": "미입력 {count}건",
+    "missingTime": "미입력",
+    "ratePending": "시급 미정",
+    "amountWon": "{amount}원",
+    "copyProof": "증빙 복사",
+    "copySuccess": "증빙 문구를 복사했습니다",
+    "copyFailed": "복사에 실패했습니다",
+    "editTime": "시간 수정",
+    "editTimeTitle": "출퇴근 시간 수정",
+    "checkIn": "출근",
+    "checkOut": "퇴근",
+    "cancel": "취소",
+    "save": "저장",
+    "checkInRequired": "출근 시간을 입력해 주세요",
+    "endBeforeStart": "퇴근 시간은 출근보다 이후여야 합니다",
+    "saveSuccess": "저장했습니다",
+    "saveFailed": "저장에 실패했습니다",
+    "paySaveSuccess": "시급을 적용했습니다",
+    "paySaveFailed": "시급 적용에 실패했습니다",
+    "jobDate": "{month}.{day} ({weekday})",
+    "timeRange": "{start} ~ {end}",
+    "timeRangeCrossDay": "{start} ~ {end} ({endDate})",
+    "weekday": {
+      "sun": "일",
+      "mon": "월",
+      "tue": "화",
+      "wed": "수",
+      "thu": "목",
+      "fri": "금",
+      "sat": "토"
     }
   },
   "taskList": {
@@ -717,11 +783,44 @@
       "developerTools": "개발자 도구"
     }
   },
+  "agenda": {
+    "actionFailed": "처리하지 못했습니다. 다시 시도해 주세요",
+    "title": "오늘 근무",
+    "loadFailed": "일정을 불러오지 못했습니다",
+    "retry": "다시 시도",
+    "empty": "오늘 예정된 근무가 없습니다",
+    "pendingTitle": "승인 대기",
+    "todayTitle": "오늘 근무",
+    "upcomingTitle": "다가오는 근무",
+    "staffing": "배정 {current} / {total}명",
+    "beforeCheckIn": "입실 전",
+    "working": "근무 중",
+    "checkedOut": "퇴실",
+    "checkInCount": "입실 {checkedIn} / {total}명"
+  },
+  "workAlert": {
+    "unsupported": "이 브라우저는 알림을 지원하지 않습니다",
+    "title": "근무 알림 받기",
+    "enablePush": "브라우저 알림 켜기",
+    "connectTelegram": "텔레그램 연결",
+    "pushBlocked": "브라우저 설정에서 이 사이트 알림을 허용해 주세요",
+    "iphoneStandalone": "먼저 공유 > 홈 화면에 추가 후 다시 시도해 주세요",
+    "notReady": "아직 준비 중입니다",
+    "pushOn": "브라우저 알림을 켰습니다",
+    "pushFailed": "알림 설정에 실패했습니다",
+    "telegramFailed": "텔레그램 연결에 실패했습니다"
+  },
   "notification": {
     "title": "알림",
     "markAllRead": "모두 읽음",
     "empty": "알림이 없습니다",
     "viewAll": "전체 보기",
+    "markReadSuccess": "읽음 처리했습니다",
+    "markReadFailed": "읽음 처리에 실패했습니다",
+    "markAllReadSuccess": "모두 읽음 처리했습니다",
+    "markAllReadFailed": "읽음 처리에 실패했습니다",
+    "deleteSuccess": "삭제했습니다",
+    "deleteFailed": "삭제에 실패했습니다",
     "types": {
       "TASK_CREATED": "새 작업 등록",
       "JOIN_REQUEST": "참여 신청 접수",
@@ -843,7 +942,13 @@
       "data_go_kr": "공공데이터포털",
       "gemini": "Gemini",
       "claude": "Claude",
-      "paddle": "Paddle"
+      "paddle": "Paddle",
+      "github": "GitHub App",
+      "gitlab": "GitLab",
+      "anthropic": "Anthropic (AIPR)",
+      "s3": "S3",
+      "vision_cam": "Vision Cam",
+      "vision_judge": "Vision Judge"
     },
     "guideOfficialLinks": "공식 문서·신청 주소",
     "primaryDataSection": "Primary data 수집 옵션",
@@ -860,6 +965,30 @@
     "reloadSuccess": "설정 캐시를 다시 읽었습니다",
     "reloadError": "캐시 리로드에 실패했습니다",
     "editHint": "값을 수정한 뒤 저장합니다. 비밀값은 비워 두면 기존 값을 유지합니다."
+  },
+  "integrationsAdmin": {
+    "title": "외부 연동 키",
+    "subtitle": "SMTP·OAuth·AIPR·Vision·데이터 수집 API 키를 한곳에서 관리합니다.",
+    "openLink": "외부 연동",
+    "unsaved": "저장 안 됨",
+    "discard": "변경 취소",
+    "sendTest": "테스트 메시지 전송",
+    "leaveConfirm": "저장하지 않은 변경 사항이 있습니다. 변경 사항을 버리고 계속할까요?",
+    "testSavedHint": "테스트는 저장된 값으로 실행됩니다.",
+    "testAll": "전체 테스트",
+    "testLive": "실연결",
+    "testLocal": "로컬 검증",
+    "sourceMixed": "DB+env",
+    "aiprGeneral": "AIPR URL·에이전트",
+    "secretConfigured": "비밀값 저장됨",
+    "gitProviders": "Git 제공자 토큰",
+    "gitProvidersHint": "AIPR이 사용하는 GitHub/GitLab PAT입니다. 모듈 화면 /aipr/providers와 동일합니다.",
+    "tabs": {
+      "global": "전역",
+      "aipr": "AIPR + 컨설팅",
+      "vision": "Vision",
+      "collection": "데이터 수집"
+    }
   },
   "moduleSettings": {
     "workschdTitle": "근무 설정",
@@ -982,19 +1111,22 @@
     },
     "subjects": {
       "searchSubjectId": "대상 ID 검색",
+      "searchUser": "이름·이메일 검색",
       "assignRole": "역할 부여",
       "assignDialogTitle": "역할 부여",
       "subjectId": "대상 ID *",
       "subjectIdHint": "workschd: accountId(숫자), aipr: admin ID(문자열)",
+      "user": "사용자",
+      "userColumn": "사용자",
       "role": "역할 *",
       "subjectIdColumn": "대상 ID",
       "viewPermissions": "권한 확인",
       "revokeTooltip": "역할 해제",
-      "effectivePermissions": "{module}:{subjectId} 의 유효 권한",
+      "effectivePermissions": "{module} · {subject} 의 유효 권한",
       "noPermissions": "부여된 권한 없음",
       "assigned": "역할이 부여되었습니다.",
       "revokeTitle": "역할 해제",
-      "revokeMessage": "\"{role}\" 역할을 {module}:{subjectId} 에서 해제하시겠습니까?",
+      "revokeMessage": "\"{role}\" 역할을 {module} · {subject} 에서 해제하시겠습니까?",
       "revoked": "역할이 해제되었습니다.",
       "revokeFailed": "해제 실패",
       "error": "오류 발생"

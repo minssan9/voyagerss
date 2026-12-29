@@ -29,7 +29,7 @@
           <div id="workschd-page-actions" />
         </div>
         <div class="workschd-page__toolbar">
-          <WorkschdScopeBar />
+          <WorkschdScopeBar v-if="!hideScope" />
           <slot name="toolbar" />
           <div id="workschd-page-toolbar" />
         </div>
@@ -53,6 +53,7 @@ defineProps<{
   subtitle?: string
   testId?: string
   bodyClass?: string
+  hideScope?: boolean
 }>()
 
 const { t } = useI18n()

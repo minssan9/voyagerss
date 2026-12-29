@@ -1,4 +1,5 @@
 import cron from 'node-cron';
+import { isBackgroundJobsEnabled } from '../../../config/background-jobs';
 import { configService } from '../../../config/config-service';
 import { runDartOfficerAlert } from './dart-officer-alert.service';
 
@@ -7,6 +8,10 @@ let started = false;
 
 export function startDartOfficerAlertScheduler(): void {
   if (started) return;
+  if (!isBackgroundJobsEnabled()) {
+    console.log('[DartOfficerAlert] Disabled (BACKGROUND_JOBS_ENABLED=false)');
+    return;
+  }
 
   const enabled = configService.get('DART_OFFICER_ALERT_ENABLED', 'true') === 'true';
   if (!enabled) {

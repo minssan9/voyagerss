@@ -195,6 +195,11 @@
 - Route: `/workschd/m/tasks`
 - Page: `frontend/src/modules/workschd/views/worker/TaskListMobile.vue`
 
+## 주간 정산
+- Route: `/workschd/settlement`
+- Page: `frontend/src/modules/workschd/views/Settlement.vue`
+- Selectors: [data-testid=settlement-page], [data-testid=settlement-week-nav], [data-testid=settlement-edit-time], [data-testid=settlement-copy-proof]
+
 ## 장례 보드
 - Route: `/workschd/m/board`
 - Page: `frontend/src/modules/workschd/views/worker/FuneralBoardView.vue`
@@ -222,10 +227,16 @@
 - Components: `frontend/src/components/admin/AdminCrudTable.vue`
 - Selectors: [data-testid=admin-records], [data-testid=admin-records-select], [data-testid=admin-records-note], [data-testid=admin-crud-add], [data-testid=admin-crud-save]
 
+## 외부 연동 키
+- Route: `/admin/integrations`
+- Page: `frontend/src/views/admin/IntegrationsAdminPage.vue`
+- Selectors: [data-testid=admin-integrations], [data-testid=admin-integrations-tab-global], [data-testid=admin-integrations-tab-aipr], [data-testid=admin-integrations-tab-vision], [data-testid=admin-integrations-tab-collection], [data-testid=admin-integrations-save-global], [data-testid=admin-integrations-test-all], [data-testid=admin-integration-test-smtp], [data-testid=admin-integration-result-smtp]
+- UX: per-service cards (fields + Test + inline result); tab switch does not reload config; batch value load via `GET .../batch-values`
+
 ## 시스템 설정
 - Route: `/admin/config`
 - Page: `frontend/src/views/admin/SystemConfigAdminPage.vue`
-- Selectors: [data-testid=admin-system-config], [data-testid=admin-config-tab-all], [data-testid=admin-config-tab-integrations], [data-testid=admin-config-tab-collection], [data-testid=admin-config-tab-site], [data-testid=admin-config-tab-payment], [data-testid=admin-config-tab-security], [data-testid=admin-smtp-save], [data-testid=admin-integration-test-smtp]
+- Selectors: [data-testid=admin-system-config], [data-testid=admin-config-tab-all], [data-testid=admin-config-tab-collection], [data-testid=admin-config-tab-site], [data-testid=admin-config-tab-security]
 
 ## 시스템 설정 별칭
 - Route: `/workschd/admin/config`
@@ -258,11 +269,17 @@
 - Route: `/admin/rbac/subjects`
 - Page: `frontend/src/views/admin/rbac/SubjectRolePage.vue`
 - Components: `frontend/src/views/admin/rbac/RbacAdminLayout.vue`
+- Behavior: subject rows show user name/email (not raw subject ID); toolbar search by name/email
+
+## 불편·개선사항 등록
+- Desktop: header inline feedback button (`MainHeader`); no layout floating FAB
+- Mobile: same header inline button
+- AIPR embed FAB (`#fb-fab`): draggable, position in `localStorage` key `aipr-fb-fab-pos`
 
 ## 사용자별 모듈 권한
 - Route: `/admin/subscriptions`
 - Page: `frontend/src/views/admin/ModuleSubscriptionsView.vue`
-- Selectors: [data-testid=admin-subscriptions]
+- Selectors: [data-testid=admin-subscriptions], [data-testid=admin-subscriptions-search], [data-testid=admin-subscriptions-user-table], [data-testid=admin-subscriptions-editor]
 
 ## 사용자별 모듈 권한 별칭
 - Route: `/platform/subscriptions`

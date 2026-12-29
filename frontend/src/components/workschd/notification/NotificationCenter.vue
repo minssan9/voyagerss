@@ -3,7 +3,6 @@
     flat
     dense
     icon="notifications"
-    :label="unreadCount > 0 ? unreadCount.toString() : ''"
     :color="unreadCount > 0 ? 'red' : 'grey'"
     content-class="notification-dropdown"
   >
@@ -11,12 +10,11 @@
       <q-badge
         v-if="unreadCount > 0"
         color="red"
-        floating
         :label="unreadCount > 99 ? '99+' : unreadCount"
       />
     </template>
 
-    <q-card style="min-width: 350px; max-width: 450px; max-height: 500px">
+    <q-card style="width: 400px; max-width: calc(92vw / var(--voy-text-zoom, 1)); max-height: 500px">
       <!-- Header -->
       <q-card-section class="row items-center q-pb-none">
         <div class="text-h6">{{ t('notification.title') }}</div>
@@ -35,7 +33,7 @@
       <q-separator />
 
       <!-- Notification List -->
-      <q-scroll-area style="max-height: 400px">
+      <div style="max-height: 340px; overflow-y: auto">
         <q-list separator>
           <q-item
             v-if="notifications.length === 0"
@@ -53,7 +51,7 @@
             @click="handleNotificationClick"
           />
         </q-list>
-      </q-scroll-area>
+      </div>
 
       <!-- Footer -->
       <q-separator />
@@ -86,7 +84,10 @@ const $q = useQuasar()
 const userStore = useUserStore()
 
 function taskListRouteName() {
-  return userStore.isTeamLeader ? 'TaskManage' : 'TaskListMobile'
+  if (userStore.isTeamLeader || userStore.rbacProfile?.permissions?.includes('workschd_tasks_admin')) {
+    return 'TaskManage'
+  }
+  return 'TaskListMobile'
 }
 
 // Use WebSocket composable for real-time notifications

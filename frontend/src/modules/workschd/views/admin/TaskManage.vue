@@ -22,6 +22,8 @@
       />
     </template>
 
+    <WorkAlertSetup class="q-mb-md" />
+
     <q-pull-to-refresh :disable="!$q.screen.lt.md" @refresh="handlePullRefresh">
       <!-- Search, Sort, Date & Status Filter Bar -->
       <div class="workschd-crud-bar">
@@ -377,6 +379,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useQuasar, date } from 'quasar'
 import { useI18n } from 'vue-i18n'
 import WorkschdPage from '@/modules/workschd/components/WorkschdPage.vue'
+import WorkAlertSetup from '@/modules/workschd/components/WorkAlertSetup.vue'
 import TaskDialog from '@/modules/workschd/components/dialog/TaskDialog.vue'
 import Pagination from '@/components/common/Pagination.vue'
 import { useUserStore } from '@/stores/common/store_user'
@@ -387,6 +390,7 @@ import apiTeamShop, { Shop } from '@/modules/workschd/api/api-team-shop'
 import { PageDTO } from '@/api/common/api-common'
 import { Task, TaskEmployee, JoinRequest } from '@/types/workschd/task'
 import { TaskStatus, RequestStatus, getTaskStatusLabel, getTaskStatusColor } from '@/types/workschd/status'
+import { withPlaceNames } from '@/modules/workschd/utils/task-place-names'
 
 type DateRangeKey = 'all' | 'today' | 'tomorrow' | 'week'
 type SortKey = 'created_desc' | 'start_asc' | 'understaffed'
@@ -734,7 +738,8 @@ async function loadGridData() {
       sort: sortOrder.value === 'start_asc' ? 'start_asc' : undefined,
     })
     const payload = response.data as any
-    tasks.value = Array.isArray(payload) ? payload : (payload?.content ?? [])
+    const rows = Array.isArray(payload) ? payload : (payload?.content ?? [])
+    tasks.value = rows.map(withPlaceNames)
     totalCount.value = Array.isArray(payload) ? payload.length : (payload?.totalElements ?? tasks.value.length)
     if (selectedTask.value?.id) {
       const updated = tasks.value.find((item) => item.id === selectedTask.value?.id)
@@ -934,16 +939,31 @@ function restoreQueryState() {
   }
 }
 
+async function openTaskFromQuery() {
+  const taskId = Number(route?.query?.taskId)
+  if (!Number.isFinite(taskId) || taskId <= 0) return
+  let match = tasks.value.find((item) => item.id === taskId)
+  if (!match && typeof apiTask.fetchTaskById === 'function') {
+    try {
+      const res = await apiTask.fetchTaskById(taskId)
+      match = withPlaceNames(res.data)
+    } catch {
+      return
+    }
+  }
+  if (match) await openTaskDialog(match, 'view')
+}
+
+watch(() => route?.query?.taskId, () => {
+  void openTaskFromQuery()
+})
+
 onMounted(async () => {
   restoreQueryState()
   await Promise.all([loadGridData(), loadTeamShops(), loadTeams()])
   if (!userStore.user?.teamId && teams.value[0]?.id) {
     await loadShopsForTeam(teams.value[0].id)
   }
-  const taskId = Number(route?.query?.taskId)
-  if (taskId) {
-    const match = tasks.value.find((item) => item.id === taskId)
-    if (match) void openTaskDialog(match, 'view')
-  }
+  await openTaskFromQuery()
 })
 </script>

@@ -99,6 +99,21 @@ const routes: RouteRecordRaw[] = [
                 }
             },
             {
+                path: 'settlement',
+                name: 'WorkschdSettlement',
+                component: () => import('@/modules/workschd/views/Settlement.vue'),
+                meta: {
+                    icon: 'payments',
+                    titleKey: 'routes.settlement',
+                    surface: 'worker',
+                    mobile: true,
+                    ...workschdAccess,
+                    workerNav: true,
+                    ownerPermission: 'workschd_tasks',
+                    roles: ['ADMIN', 'TEAM_LEADER', 'MEMBER', 'WORKER', 'HELPER', 'USER', 'ROLE_USER', 'SUPER_ADMIN', 'MANAGER']
+                }
+            },
+            {
                 path: 'm/board',
                 name: 'FuneralBoard',
                 component: () => import('@/modules/workschd/views/worker/FuneralBoardView.vue'),

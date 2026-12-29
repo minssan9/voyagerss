@@ -60,6 +60,51 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  flex-wrap: wrap;
+}
+
+.admin-config-card__meta,
+.admin-config-card__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.admin-config-card__save .q-btn__content {
+  white-space: nowrap;
+}
+
+.integration-services {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.integration-service-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.integration-service-card__title {
+  min-width: 0;
+  flex: 1 1 200px;
+}
+
+.integration-service-card__result {
+  border-left: 3px solid var(--q-negative);
+}
+
+.integration-service-card__result--ok {
+  border-left-color: var(--q-positive);
+  background: color-mix(in srgb, var(--q-positive) 8%, transparent);
+}
+
+.integration-service-card__result--fail {
+  background: color-mix(in srgb, var(--q-negative) 8%, transparent);
 }
 
 .admin-config-grid {
@@ -130,4 +175,68 @@
 
 .admin-records__select {
   width: min(320px, 100%);
+}
+
+@media (max-width: 599px) {
+  .admin-page__header {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-config-card__actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .admin-config-card .q-btn__content {
+    white-space: nowrap;
+  }
+}
+
+.aipr-provider-dialog {
+  width: 420px;
+  max-width: calc(100vw - 32px);
+}
+
+.admin-config-card__unsaved {
+  color: var(--voy-text-secondary);
+}
+
+body.body--dark .admin-page .text-grey-7,
+body.body--dark .admin-page__inner .text-grey-7 {
+  color: var(--voy-text-secondary) !important;
+}
+
+.api-key-guide {
+  padding: 10px 12px;
+  background: var(--voy-bg);
+  border: 1px solid var(--voy-border);
+  color: var(--voy-text);
+
+  summary {
+    cursor: pointer;
+  }
+
+  &__link {
+    color: var(--q-primary);
+    overflow-wrap: anywhere;
+  }
+
+  &__notes {
+    color: var(--voy-text-secondary);
+  }
+}
+
+body.body--dark .api-key-guide__link {
+  color: #90caf9;
+}
+
+.admin-page .admin-config-card__actions .q-btn {
+  padding-left: 10px;
+  padding-right: 10px;
+  min-height: 32px;
+}
+
+.integration-service-card__result--neutral {
+  border-left-color: var(--voy-border);
+  background: transparent;
 }

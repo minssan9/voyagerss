@@ -112,6 +112,74 @@ body.body--dark {
     color: var(--voy-text);
   }
 
+  .q-field .q-field__control.bg-white {
+    background: var(--voy-surface-raised) !important;
+  }
+
+  .q-field--filled.q-field--filled .q-field__control,
+  .dialog-form .q-field--filled .q-field__control {
+    background-color: var(--voy-surface-raised);
+  }
+
+  .q-field--filled.q-field--filled .q-field__control:hover,
+  .dialog-form .q-field--filled .q-field__control:hover,
+  .q-field--filled.q-field--filled.q-field--focused .q-field__control,
+  .dialog-form .q-field--filled.q-field--focused .q-field__control {
+    background-color: #303030;
+  }
+
+  .form-input {
+    background-color: var(--voy-surface-raised);
+    color: var(--voy-text);
+  }
+
+  .widget-root {
+    background: var(--voy-surface);
+    color: var(--voy-text);
+
+    .widget-title,
+    .success-msg {
+      color: var(--voy-text);
+    }
+
+    .label {
+      color: var(--voy-text-secondary);
+    }
+
+    .input,
+    .textarea {
+      background-color: var(--voy-surface-raised);
+      border-color: var(--voy-border-strong);
+      color: var(--voy-text);
+    }
+
+    .input:focus,
+    .textarea:focus {
+      border-color: var(--voy-primary);
+    }
+
+    .error-input {
+      border-color: #ff3b30;
+    }
+
+    .btn-close {
+      background: var(--voy-surface-raised);
+      color: var(--voy-text-secondary);
+
+      &:hover {
+        background: #303030;
+        color: var(--voy-text);
+      }
+    }
+  }
+
+  input:-webkit-autofill,
+  textarea:-webkit-autofill {
+    -webkit-text-fill-color: var(--voy-text);
+    -webkit-box-shadow: 0 0 0 1000px var(--voy-surface-raised) inset;
+    caret-color: var(--voy-text);
+  }
+
   /* Quasar dark fields use .q-field--dark .q-field__label, which outranks body.body--dark .q-field__label. */
   .q-field__label,
   .q-field--dark .q-field__label,
@@ -311,4 +379,24 @@ body.body--dark {
     -webkit-backdrop-filter: blur(10px);
     border: 1px solid rgba($white, 0.2);
   }
+}
+
+.q-page-container > .q-page > * {
+  zoom: var(--voy-text-zoom, 1);
+}
+
+.q-menu > * {
+  zoom: var(--voy-text-zoom, 1);
+}
+
+.q-dialog__inner > * {
+  zoom: var(--voy-text-zoom, 1);
+}
+
+.q-dialog .q-dialog__inner--minimized > div {
+  max-height: calc((100vh - 48px) / var(--voy-text-zoom, 1));
+}
+
+.worker-tabbar {
+  zoom: var(--voy-text-zoom, 1);
 }

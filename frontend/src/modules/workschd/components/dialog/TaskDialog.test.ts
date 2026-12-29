@@ -93,4 +93,43 @@ describe('TaskDialog.vue', () => {
       shopId: 11,
     })
   })
+
+  it('keeps typed start/end on submit in add mode', async () => {
+    const wrapper = mount(TaskDialog, {
+      props: {
+        modelValue: true,
+        task: null,
+        shops: [{ id: 1, name: 'Test shop' }],
+      },
+      global: {
+        stubs: {
+          QDialog: { template: '<div class="q-dialog-stub"><slot /></div>' },
+          QMenu: { template: '<div />', methods: { updatePosition() {} } },
+          teleport: true,
+        },
+      },
+    })
+    await flushPromises()
+
+    const qInputs = wrapper.findAllComponents({ name: 'QInput' })
+    const dateInputs = qInputs.filter((c) => c.props('type') === 'datetime-local')
+    expect(dateInputs.length).toBeGreaterThanOrEqual(2)
+    await dateInputs[0].setValue('2026-12-01T09:15')
+    await dateInputs[1].setValue('2026-12-01T18:45')
+
+    const titleInput = qInputs.find((c) => String(c.props('label') || '').includes('task.title'))
+    await titleInput?.setValue('Test job')
+
+    const shopSelect = wrapper.findComponent({ name: 'QSelect' })
+    await shopSelect.setValue(1)
+
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+
+    const emitted = wrapper.emitted('add')
+    expect(emitted).toBeTruthy()
+    const payload = emitted![0][0] as { startDateTime: string; endDateTime: string }
+    expect(payload.startDateTime).toBe('2026-12-01T09:15')
+    expect(payload.endDateTime).toBe('2026-12-01T18:45')
+  })
 })

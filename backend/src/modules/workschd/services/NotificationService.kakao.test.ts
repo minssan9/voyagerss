@@ -31,6 +31,12 @@ jest.mock('../../../config/config-service', () => ({
   configService: { get: (...args: unknown[]) => configGet(...args) },
 }));
 
+const sendWorkAlert = jest.fn().mockResolvedValue(false);
+
+jest.mock('../../notify/senders/work-alert-sender', () => ({
+  sendWorkAlert: (...args: unknown[]) => sendWorkAlert(...args),
+}));
+
 async function flushAsyncNotifications() {
   await new Promise((resolve) => setImmediate(resolve));
   await new Promise((resolve) => setImmediate(resolve));

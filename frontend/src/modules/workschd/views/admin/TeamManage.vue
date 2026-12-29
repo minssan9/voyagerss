@@ -274,6 +274,7 @@
             :loading="isLoadingMembers"
             @grid-ready="onMemberGridReady"
             @page-change="onMemberPageChange"
+            @changed="fetchTeamMembers()"
           />
         </q-tab-panel>
         <q-tab-panel name="shop" class="q-px-none q-pt-sm">

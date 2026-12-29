@@ -332,7 +332,9 @@ export class TeamService {
                             accountId: true,
                             username: true,
                             email: true,
-                            profileImageUrl: true
+                            profileImageUrl: true,
+                            status: true,
+                            accountRoles: { where: { roleType: 'MANAGER' }, select: { id: true } }
                         }
                     }
                 }
@@ -349,13 +351,27 @@ export class TeamService {
                 joinedAt: m.joinedAt,
                 username: m.account.username,
                 email: m.account.email,
-                profileImageUrl: m.account.profileImageUrl
+                profileImageUrl: m.account.profileImageUrl,
+                status: m.account.status,
+                isManager: m.account.accountRoles.length > 0
             })),
             totalElements: total,
             totalPages: Math.ceil(total / size),
             size,
             number: page
         };
+    }
+
+    async setManager(teamId: number, accountId: number, enabled: boolean) {
+        const member = await prisma.teamMember.findFirst({ where: { teamId, accountId } });
+        if (!member) {
+            throw new I18nHttpException('workschd.team.memberNotFound', HttpStatus.NOT_FOUND);
+        }
+        await prisma.$transaction(async (tx) => {
+            await tx.accountRole.deleteMany({ where: { accountId, roleType: 'MANAGER' } });
+            if (enabled) await tx.accountRole.create({ data: { accountId, roleType: 'MANAGER' } });
+        });
+        return { accountId, isManager: enabled };
     }
 
     async approveJoinRequest(teamId: number, requestId: number, decidedBy: number, userRoles: string[]) {

@@ -1,6 +1,8 @@
 import { Injectable, NotFoundException, ConflictException, BadRequestException } from '@nestjs/common';
 import { IsString, IsNotEmpty, IsOptional, IsEnum } from 'class-validator';
 import { RbacPrismaService } from '../../prisma/rbac-prisma.service';
+import { IdentityPrismaService } from '../identity/identity-prisma.service';
+import { resolveSubjectDisplays, subjectDisplayMatches } from './subject-display';
 
 export type PermissionType = 'PAGE' | 'API';
 export type ModuleScope = 'workschd' | 'aipr' | 'aviation' | 'vision' | 'platform' | 'ALL';
@@ -69,7 +71,10 @@ export class UpdatePermissionDto {
 
 @Injectable()
 export class RbacService {
-  constructor(private readonly rbac: RbacPrismaService) {}
+  constructor(
+    private readonly rbac: RbacPrismaService,
+    private readonly identity: IdentityPrismaService,
+  ) {}
 
   // ── Permission check ──────────────────────────────────────────────────
 
@@ -323,8 +328,8 @@ export class RbacService {
 
   // ── Subject-Role assignments ──────────────────────────────────────────
 
-  async listSubjectRoles(module?: string, subjectId?: string) {
-    return this.rbac.subjectRole.findMany({
+  async listSubjectRoles(module?: string, subjectId?: string, search?: string) {
+    const rows = await this.rbac.subjectRole.findMany({
       where: {
         ...(module ? { module } : {}),
         ...(subjectId ? { subjectId } : { NOT: { subjectId: { startsWith: 'off:' } } }),
@@ -332,6 +337,17 @@ export class RbacService {
       include: { role: true },
       orderBy: [{ module: 'asc' }, { subjectId: 'asc' }],
     });
+    const displays = await resolveSubjectDisplays(
+      this.identity,
+      rows.map((row) => row.subjectId),
+    );
+    const enriched = rows.map((row) => ({
+      ...row,
+      subjectDisplay: displays.get(row.subjectId) ?? null,
+    }));
+    const q = search?.trim();
+    if (!q) return enriched;
+    return enriched.filter((row) => subjectDisplayMatches(row.subjectDisplay ?? undefined, q));
   }
 
   async getSubjectRoles(module: string, subjectId: string) {

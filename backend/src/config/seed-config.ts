@@ -15,7 +15,7 @@ dotenv.config({ path: path.resolve(process.cwd(), '../.env') });
 
 import { configService } from './config-service';
 
-interface SeedEntry {
+export interface SeedEntry {
   key: string;
   category: string;
   description: string;

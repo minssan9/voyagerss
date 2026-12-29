@@ -176,6 +176,7 @@ export const useUserStore = defineStore('user', {
       try {
         const response = await apiAccount.getTeamsByAccountId(this.user.accountId)
         this.teams = response.data.content ?? response.data
+        if (!this.user.teamId && this.teams.length === 1) this.user.teamId = this.teams[0].id ?? null
       } catch (error) {
         console.error('Error fetching teams:', error)
         throw error

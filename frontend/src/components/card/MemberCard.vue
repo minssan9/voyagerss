@@ -12,7 +12,7 @@
         <div class="text-subtitle2 q-mb-xs">{{ member.role }}</div>
         <div class="text-caption text-grey-7">{{ member.email || '-' }}</div>
         <div class="q-mt-sm row q-gutter-xs">
-          <q-badge color="primary">{{ member.team }}</q-badge>
+          <q-badge v-if="member.team" color="primary">{{ member.team }}</q-badge>
           <q-badge :color="member.status === 'active' ? 'positive' : 'negative'">
             {{ member.status === 'active' ? t('common.active') : t('common.inactive') }}
           </q-badge>

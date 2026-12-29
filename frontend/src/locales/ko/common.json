@@ -31,6 +31,12 @@
     "loginAction": "로그인",
     "lightMode": "라이트 모드",
     "darkMode": "다크 모드",
+    "textSize": {
+      "label": "글자 크기",
+      "normal": "보통",
+      "large": "크게",
+      "extraLarge": "아주 크게"
+    },
     "guest": "게스트",
     "drawer": {
       "guest": "게스트",

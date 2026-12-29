@@ -15,6 +15,7 @@ vi.mock('@/modules/workschd/api/api-task', () => ({
         checkIn: vi.fn(),
         checkOut: vi.fn(),
         updateTask: vi.fn(),
+        fetchTaskById: vi.fn(),
     }
 }));
 
@@ -25,6 +26,18 @@ vi.mock('@/modules/workschd/components/WorkschdPage.vue', () => ({
 vi.mock('@/modules/workschd/components/dialog/TaskDialog.vue', () => ({
     default: { name: 'TaskDialog', template: '<div class="task-dialog-mock"></div>' }
 }));
+
+vi.mock('@/modules/workschd/components/WorkAlertSetup.vue', () => ({
+    default: { template: '<div />' },
+}));
+
+vi.mock('vue-router', async (importOriginal) => {
+    const actual = await importOriginal<typeof import('vue-router')>();
+    return {
+        ...actual,
+        useRoute: () => ({ query: {} }),
+    };
+});
 
 vi.mock('vue-i18n', () => ({
     useI18n: () => ({

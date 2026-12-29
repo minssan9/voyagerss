@@ -75,6 +75,17 @@ export class TeamNestController {
     });
   }
 
+  @Put('team/:teamId/members/:accountId/manager')
+  @UseGuards(RolesGuard)
+  @Roles('ADMIN', 'SUPER_ADMIN')
+  setManager(
+    @Param('teamId') teamId: string,
+    @Param('accountId') accountId: string,
+    @Body() body: { enabled: boolean },
+  ) {
+    return this.teamService.setManager(parseInt(teamId, 10), parseInt(accountId, 10), body.enabled === true);
+  }
+
   @Post('team/:teamId/approve/:requestId')
   @UseGuards(JwtAuthGuard)
   @HttpCode(200)
