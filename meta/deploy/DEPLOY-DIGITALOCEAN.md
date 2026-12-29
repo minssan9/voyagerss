@@ -54,7 +54,8 @@ Images are built and pushed by [`.github/workflows/deploy-production.yml`](../.g
 - **TLS files**: `nginx/ssl/fullchain.pem` + `privkey.pem` (unified; copy legacy with `cp -L`, not `install -L`)
 - **Voyagerss routing** ([`minssan9/en9door`](https://github.com/minssan9/en9door) `gateway/nginx/conf.d/voyagerss*.conf`):
   - `api.voyagerss.com` → `voyagerss-backend:9002` on `en9door-net`
-  - `voyagerss.com` → `voyagerss-frontend:80` on `en9door-net`
+  - `voyagerss.com` → `voyagerss-frontend:80` on `en9door-net`; its nginx (`frontend/nginx.prod.conf`) proxies `/api/` and `/socket.io/` to `voyagerss-backend:9002`
+  - The gateway's `voyagerss.com` server needs the `/api/`, `/api/vision/scans` and `/socket.io/` locations from [`nginx/voyagerss.conf`](nginx/voyagerss.conf). Without them uploads over 1 MB get 413 and websockets fail.
 - **App stack**: `/data/voyagerss/docker-compose.prod.yml` — containers join **`en9door-net`**
 
 ### Gateway one-time setup (same Droplet as en9door)
@@ -140,9 +141,9 @@ VOYAGERSS_UPSTREAM_HOST=host.docker.internal DATA_DIR=/data/voyagerss bash meta/
 
 - Backend env stays at `/data/voyagerss/.env` on the droplet. Template: [`.env.example`](../../.env.example)
 - `DATABASE_URL` host `db-host` is the droplet MySQL alias (`extra_hosts: db-host:host-gateway`). MySQL must accept port 3306 from the Docker bridge; `bind-address = 127.0.0.1` refuses the connection after DNS succeeds.
-- Frontend build args are set in CI (`VITE_API_*` → `https://api.voyagerss.com`)
+- Frontend build args are set in CI (`VITE_API_BASE_URL=/api`, `VITE_API_URL` and `VITE_API_WEB` → `https://voyagerss.com`). `api.voyagerss.com` stays available for external callers and health checks.
 
-Update Google/Kakao OAuth redirect URIs to `https://api.voyagerss.com/api/workschd/auth/.../callback`.
+Google/Kakao OAuth redirect URIs are `https://voyagerss.com/api/identity/auth/{google,kakao}/callback`, set in `docker-compose.prod.yml`.
 
 ## Verify
 

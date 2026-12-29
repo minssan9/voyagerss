@@ -24,8 +24,8 @@ VOYAGERSS_UPSTREAM_HOST=host.docker.internal bash meta/deploy/scripts/install-ng
 - Docker Compose 런타임: /data/voyagerss/docker-compose.yml
 - 이미지: GHCR (GitHub Actions에서 build/push, droplet에서는 pull만)
 - 백엔드(Express): :9002 — /api/*, /health, /socket.io/*
-- 프론트(Vue SPA, 컨테이너 nginx): :9003 — 정적 파일만 (API 프록시 없음)
-- FE 빌드 시 API URL: https://api.voyagerss.com (브라우저가 직접 API 호출)
+- 프론트(Vue SPA, 컨테이너 nginx): :9003 — 정적 파일 + /api/, /socket.io/ 를 백엔드로 프록시
+- FE 빌드 시 API URL: /api (같은 오리진). gateway의 voyagerss.com 블록도 업로드 크기·타임아웃·WebSocket upgrade를 허용해야 함
 - 설정 단일 원본: meta/deploy/nginx/voyagerss.conf (upstream host는 install 시 치환)
 
 ## 내가 제공할 것 (먼저 붙여넣기)
@@ -46,7 +46,7 @@ meta/deploy/nginx/voyagerss.conf 전체 또는 다음을 http {} / server 블록
 - upstream voyagerss_api → __VOYAGERSS_UPSTREAM_HOST__:9002 (droplet: 127.0.0.1)
 - upstream voyagerss_fe → __VOYAGERSS_UPSTREAM_HOST__:9003
 - server api.voyagerss.com (health, /api/, /socket.io/, / → 404)
-- server voyagerss.com (location / → voyagerss_fe only)
+- server voyagerss.com (/api/vision/scans, /api/, /socket.io/, / → voyagerss_fe)
 
 ## 검증
 curl -fsS -H "Host: api.voyagerss.com" http://127.0.0.1/health

@@ -22,9 +22,10 @@ env:
   DEPLOY_ROOT: /data/voyagerss
   COMPOSE_PROJECT_NAME: voyagerss
   IMAGE_TAG: ${{ github.sha }}
-  VITE_API_BASE_URL: https://api.voyagerss.com/api
-  VITE_API_URL: https://api.voyagerss.com
-  VITE_API_WEB: https://api.voyagerss.com
+  # Same-origin API: frontend/nginx.prod.conf proxies /api/ and /socket.io/ to the backend.
+  VITE_API_BASE_URL: /api
+  VITE_API_URL: https://voyagerss.com
+  VITE_API_WEB: https://voyagerss.com
 
 jobs:
   backend-build:
