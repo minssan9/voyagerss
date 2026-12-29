@@ -897,5 +897,46 @@
     "errorPasswordMismatch": "Passwords do not match.",
     "errorEmailTaken": "Email is already in use.",
     "errorFailed": "Sign-up failed."
+  },
+  "serviceLanding": {
+    "benefitsTitle": "Key benefits",
+    "funeralHub": {
+      "hook": "Few funeral service teams use AI yet. The teams that start first win the work first.",
+      "title": "21 funeral halls in Incheon and Bucheon, on one screen",
+      "subtitle": "We collect hall status every 30 minutes and alert your phone the moment a new memorial room opens.",
+      "cta": "Try it free for 30 days",
+      "crossLink": "See helper dispatch too",
+      "benefit1": {
+        "title": "No more site hopping",
+        "description": "Check all 21 halls at once."
+      },
+      "benefit2": {
+        "title": "Know first, move first",
+        "description": "New-room alerts let you prepare staffing earlier."
+      },
+      "benefit3": {
+        "title": "One board for the team",
+        "description": "Managers and helpers see the same board."
+      }
+    },
+    "sangjo": {
+      "hook": "You know the field best. Leave the calls and the headcount to voya9erss.",
+      "title": "Post one funeral, and helper recruiting is done",
+      "subtitle": "Local helpers get alerted right away, and you handle sign-ups, approval and closing on one screen. No more group chats and phone rounds.",
+      "cta": "Start your team's 30-day free trial",
+      "crossLink": "See the funeral board first",
+      "benefit1": {
+        "title": "Faster recruiting",
+        "description": "One post alerts every helper in the area."
+      },
+      "benefit2": {
+        "title": "Confirmed staff at a glance",
+        "description": "Always know who applied and who is confirmed."
+      },
+      "benefit3": {
+        "title": "Work history recorded",
+        "description": "Month-end settlement records build up automatically."
+      }
+    }
   }
 }
