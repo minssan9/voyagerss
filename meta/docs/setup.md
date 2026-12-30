@@ -325,7 +325,8 @@ Create a `.env.production` file:
 
 ```bash
 # API Endpoints
-VITE_API_URL=https://api.voyagerss.com
+VITE_API_BASE_URL=/api
+VITE_API_URL=https://voyagerss.com
 VITE_API_TIMEOUT=30000
 
 # Environment

@@ -3,9 +3,9 @@ FROM --platform=$BUILDPLATFORM node:20-alpine AS builder
 
 WORKDIR /app
 
-ARG VITE_API_BASE_URL=https://api.voyagerss.com/api
-ARG VITE_API_URL=https://api.voyagerss.com
-ARG VITE_API_WEB=https://api.voyagerss.com
+ARG VITE_API_BASE_URL=/api
+ARG VITE_API_URL=https://voyagerss.com
+ARG VITE_API_WEB=https://voyagerss.com
 
 ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
 ENV VITE_API_URL=$VITE_API_URL
