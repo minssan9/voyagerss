@@ -17,6 +17,10 @@
     "paymentsAdmin": "コンサルティング決済",
     "contentAdmin": "コンサルティングサイト文言",
     "help": "ヘルプ",
-    "settlement": "週次精算"
+    "settlement": "週次精算",
+    "investHome": "投資概要",
+    "investDashboard": "マクロダッシュボード",
+    "investIndicators": "指標管理",
+    "investIndicatorsAdmin": "マクロ指標管理"
   }
 }

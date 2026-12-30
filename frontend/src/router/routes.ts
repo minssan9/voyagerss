@@ -4,6 +4,7 @@ import workschdRoutes from '@/modules/workschd/router/routes';
 import aviationRoutes from '@/modules/aviation/router/routes';
 import aiprRoutes from '@/modules/aipr/router/routes';
 import visionRoutes from '@/modules/vision/router/routes';
+import investRoutes from '@/modules/invest/router/routes';
 
 // ─── Common Routes ───────────────────────────────────────────────
 const commonRoutes: RouteRecordRaw[] = [
@@ -45,6 +46,7 @@ const commonRoutes: RouteRecordRaw[] = [
                 ],
             },
             { path: 'records', name: 'AdminRecords', component: () => import('@/views/admin/AdminRecordsView.vue'), meta: { icon: 'storage', requiresAuth: true, loginPath: '/login', superAdminOnly: true, titleKey: 'routes.adminRecords' } },
+            { path: 'invest/indicators', name: 'AdminInvestIndicators', component: () => import('@/modules/invest/views/InvestIndicatorsView.vue'), meta: { icon: 'show_chart', requiresAuth: true, loginPath: '/login', superAdminOnly: true, titleKey: 'routes.investIndicatorsAdmin' } },
             { path: 'feedback', name: 'feedback-admin', component: () => import('@/views/admin/FeedbackAdminView.vue'), meta: { icon: 'rate_review', requiresAuth: true, roles: ['ADMIN'], loginPath: '/login', titleKey: 'routes.feedbackAdmin' } },
             { path: 'consulting/payments', name: 'consulting-payments-admin', component: () => import('@/views/admin/ConsultingPaymentsAdminView.vue'), meta: { icon: 'payments', requiresAuth: true, roles: ['ADMIN'], loginPath: '/login', titleKey: 'routes.paymentsAdmin' } },
             { path: 'consulting/content', name: 'consulting-content-admin', component: () => import('@/views/admin/ConsultingContentAdminView.vue'), meta: { icon: 'edit_note', requiresAuth: true, roles: ['ADMIN'], loginPath: '/login', titleKey: 'routes.contentAdmin' } },
@@ -94,6 +96,7 @@ export const routes: RouteRecordRaw[] = [
     ...workschdRoutes,
     ...aiprRoutes,
     ...visionRoutes,
+    ...investRoutes,
     ...errorRoutes,
     { path: '/:pathMatch(.*)*', name: 'NotFound', component: () => import('@/views/common/error/404.vue'), meta: { icon: 'search_off', hidden: true } }
 ];

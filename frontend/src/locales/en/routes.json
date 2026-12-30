@@ -62,6 +62,10 @@
     "aviationChartOverlay": "Chart overlay",
     "help": "Help",
     "funeralHubLanding": "Funeral board",
-    "sangjoLanding": "Funeral staffing"
+    "sangjoLanding": "Funeral staffing",
+    "investHome": "Invest overview",
+    "investDashboard": "Macro dashboard",
+    "investIndicators": "Indicator management",
+    "investIndicatorsAdmin": "Macro indicators"
   }
 }

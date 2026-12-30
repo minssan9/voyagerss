@@ -13,6 +13,7 @@ jest.mock('../../config/prisma', () => {
     aiprPrisma: client(),
     commonPrisma: client(),
     consultingPrisma: client(),
+    investPrisma: client(),
     rbacPrisma: { $transaction: jest.fn() },
   };
 });

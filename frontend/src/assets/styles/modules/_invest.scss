@@ -1,0 +1,364 @@
+// Invest Macro Module Global Styles (BEM — no scoped styles in .vue files)
+
+.invest-page {
+  background: var(--voy-bg);
+  min-height: 100vh;
+  padding: 24px 20px 64px;
+  font-family: var(--voy-font);
+
+  @media (max-width: 600px) {
+    padding: 16px 12px 72px;
+  }
+}
+
+.invest-page__container {
+  max-width: 1240px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.invest-page__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.invest-page__title {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--voy-text);
+  letter-spacing: -0.02em;
+}
+
+.invest-page__subtitle {
+  margin: 4px 0 0;
+  font-size: 0.92rem;
+  color: var(--voy-text-secondary);
+}
+
+.invest-page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+// Summary KPI Grid (Landing & Dashboard)
+.invest-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+
+  @media (max-width: 1024px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (max-width: 560px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.invest-kpi-card {
+  background: var(--voy-surface);
+  border: 1px solid var(--voy-border);
+  border-radius: var(--voy-radius-lg, 16px);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: var(--voy-shadow-xs);
+  transition: transform var(--voy-transition-fast, 150ms), box-shadow var(--voy-transition-fast, 150ms);
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--voy-shadow-md);
+  }
+}
+
+.invest-kpi-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.invest-kpi-card__title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.invest-kpi-card__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.invest-kpi-card__name {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--voy-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.invest-kpi-card__code {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--voy-text-muted);
+  letter-spacing: 0.04em;
+}
+
+.invest-kpi-card__value-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.invest-kpi-card__value {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--voy-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.invest-kpi-card__unit {
+  font-size: 0.75rem;
+  color: var(--voy-text-muted);
+  margin-left: 4px;
+}
+
+.invest-kpi-card__delta {
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+
+  &--up {
+    color: #10b981;
+  }
+
+  &--down {
+    color: #ef4444;
+  }
+
+  &--flat {
+    color: var(--voy-text-muted);
+  }
+}
+
+.invest-kpi-card__percentile {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.invest-kpi-card__percentile-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.76rem;
+  color: var(--voy-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.invest-kpi-card__bar-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--voy-border-strong);
+  overflow: hidden;
+}
+
+.invest-kpi-card__bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.invest-kpi-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  color: var(--voy-text-muted);
+}
+
+// Dashboard Controls & Chart Panel
+.invest-panel {
+  background: var(--voy-surface);
+  border: 1px solid var(--voy-border);
+  border-radius: var(--voy-radius-lg, 16px);
+  padding: 20px;
+  box-shadow: var(--voy-shadow-xs);
+}
+
+.invest-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.invest-controls__group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.invest-toggle-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.invest-series-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--voy-border-strong);
+  background: var(--voy-surface);
+  color: var(--voy-text);
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+
+  &--muted {
+    opacity: 0.42;
+  }
+
+  &:hover {
+    border-color: var(--voy-primary);
+  }
+}
+
+.invest-series-chip__dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.invest-series-chip__pct {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  margin-left: 2px;
+}
+
+.invest-chart-wrap {
+  position: relative;
+  height: 440px;
+  width: 100%;
+
+  @media (max-width: 600px) {
+    height: 320px;
+  }
+}
+
+.invest-chart-empty {
+  height: 320px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--voy-text-muted);
+  text-align: center;
+}
+
+.invest-methodology {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: var(--voy-radius-md, 12px);
+  background: var(--voy-bg);
+  font-size: 0.82rem;
+  color: var(--voy-text-secondary);
+  line-height: 1.5;
+}
+
+// Indicator Management Page
+.invest-toolbar-card {
+  background: var(--voy-surface);
+  border: 1px solid var(--voy-border);
+  border-radius: var(--voy-radius-lg, 16px);
+  padding: 16px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.invest-backfill-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.invest-date-input {
+  width: 152px;
+}
+
+.invest-color-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+.invest-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.82rem;
+}
+
+.invest-dialog-card {
+  width: 560px;
+  max-width: 95vw;
+}
+
+.invest-values-dialog-card {
+  width: 860px;
+  max-width: 96vw;
+}
+
+.invest-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+
+  @media (max-width: 600px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.invest-form-grid__full {
+  grid-column: 1 / -1;
+}
+
+.invest-manual-form {
+  display: grid;
+  grid-template-columns: 150px 150px 1fr auto;
+  gap: 8px;
+  align-items: start;
+  margin-bottom: 14px;
+
+  @media (max-width: 720px) {
+    grid-template-columns: 1fr;
+  }
+}

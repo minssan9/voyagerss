@@ -13,6 +13,8 @@ import { JwtStrategy } from './modules/workschd/strategies/jwt.strategy';
 import { startWorkschdScraperScheduler } from './modules/workschd/scraper/scheduler';
 import { startPrimaryDataScheduler } from './modules/primary-data/scheduler';
 import { startDartOfficerAlertScheduler } from './modules/notify/dart-officer/scheduler';
+import { startInvestMacroScheduler } from './modules/invest/invest-scheduler';
+import { InvestSyncService } from './modules/invest/services/invest-sync.service';
 import { startTelegramLinkPoller } from './modules/notify/telegram-poller';
 import { NotifyChannelService } from './modules/notify/notify-channel.service';
 import { resolveBackendHost, resolveBackendPort, TRUST_PROXY_HOPS } from './server-config';
@@ -97,6 +99,7 @@ async function bootstrap() {
     startWorkschdScraperScheduler();
     startPrimaryDataScheduler();
     startDartOfficerAlertScheduler();
+    startInvestMacroScheduler(app.get(InvestSyncService));
     startTelegramLinkPoller(app.get(NotifyChannelService));
     initWorkers();
   } else {

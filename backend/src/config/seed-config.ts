@@ -99,6 +99,13 @@ export const SEED_KEYS: SeedEntry[] = [
   { key: 'DART_OFFICER_ALERT_TIMEZONE', category: 'dart_alert', description: 'DART 알림 타임존 (기본 Asia/Seoul)' },
   { key: 'DART_OFFICER_LOOKBACK_DAYS',  category: 'dart_alert', description: 'DART 조회 일수 (기본 1, 당일 포함)' },
   { key: 'DART_OFFICER_MAX_PAGES',      category: 'dart_alert', description: 'DART list.json 최대 페이지 (기본 20)' },
+  // Invest macro indicators daily sync
+  { key: 'INVEST_SYNC_ENABLED',         category: 'invest',   description: '투자 매크로 지표 일별 자동 동기화 스케줄러 (true/false, 기본 true)' },
+  { key: 'INVEST_SYNC_CRON',            category: 'invest',   description: '투자 매크로 지표 동기화 cron (기본 매일 07:00 KST)' },
+  { key: 'INVEST_SYNC_TIMEZONE',        category: 'invest',   description: '투자 매크로 지표 동기화 타임존 (기본 Asia/Seoul)' },
+  { key: 'INVEST_SYNC_LOOKBACK_DAYS',   category: 'invest',   description: '일별 자동 동기화 조회 일수 (기본 45일)' },
+  { key: 'INVEST_INITIAL_BACKFILL_DAYS', category: 'invest',  description: '초기 자동 백필 기간 일수 (기본 365일 + 워밍업 버퍼)' },
+  { key: 'INVEST_AUTO_INITIAL_BACKFILL', category: 'invest',  description: '기동 시 미수집 지표 자동 초기 백필 여부 (true/false, 기본 true)' },
   // Asset (토스증권 Open API)
   // AI
   { key: 'GEMINI_API_KEY',         category: 'ai',       description: 'Google Gemini API 키' },

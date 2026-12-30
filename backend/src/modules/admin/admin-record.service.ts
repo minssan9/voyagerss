@@ -1,7 +1,7 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { randomUUID } from 'crypto';
 import { PrismaClient as AirspaceClient } from '@prisma/client-airspace';
-import { aiprPrisma, aviationPrisma, commonPrisma, consultingPrisma, workschdPrisma } from '../../config/prisma';
+import { aiprPrisma, aviationPrisma, commonPrisma, consultingPrisma, investPrisma, workschdPrisma } from '../../config/prisma';
 import { ConsultingContentService, CONTENT_LOCALES } from '../consulting/services/consulting-content.service';
 
 export interface RecordField {
@@ -175,6 +175,32 @@ const RESOURCES: Record<string, RecordResource> = {
     fields: [
       opt('type', { options: ['BUG', 'IMPROVEMENT'] }), req('title'), req('content', { type: 'text' }),
       opt('pageUrl'), opt('status', { options: ['OPEN', 'IN_PROGRESS', 'DONE'] }),
+    ],
+  },
+  investIndicators: {
+    module: 'invest', idType: 'int', model: investPrisma.investIndicator, orderBy: 'sortOrder',
+    fields: [
+      req('code'), req('name'), opt('nameEn'),
+      req('category', { options: ['COMMODITY', 'MONEY_SUPPLY', 'EQUITY_INDEX', 'CUSTOM'] }),
+      req('sourceType', { options: ['YAHOO', 'FRED_CSV', 'FRED_API', 'ECOS', 'MANUAL'] }),
+      req('sourceSymbol'),
+      opt('frequency', { options: ['DAILY', 'WEEKLY', 'MONTHLY'] }),
+      opt('unit'), opt('color'), opt('description', text), opt('sortOrder', int), opt('isActive', bool),
+    ],
+  },
+  investIndicatorValues: {
+    module: 'invest', idType: 'bigint', model: investPrisma.investIndicatorValue, orderBy: 'obsDate',
+    fields: [
+      req('indicatorId', int), req('obsDate', date), req('value', float),
+      opt('isManual', bool), opt('note'),
+    ],
+  },
+  investSyncLogs: {
+    module: 'invest', idType: 'bigint', model: investPrisma.investSyncLog, orderBy: 'startedAt', readOnly: true,
+    note: '동기화 실행 이력은 자동 기록되므로 읽기 전용입니다.',
+    fields: [
+      opt('indicatorId', int), opt('triggerType'), opt('status'),
+      opt('fetchedCount', int), opt('upsertedCount', int), opt('message'), opt('startedAt', date),
     ],
   },
 };

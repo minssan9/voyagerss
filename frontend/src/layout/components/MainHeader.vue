@@ -130,7 +130,7 @@ const filteredRoutes = computed(() => {
   const excludedNames = [
     'PrivacyPolicy', 'Terms', 'login', 'redirect', 'Signup',
     'AccountProfile', 'AccountSchedule', 'Unauthorized', 'Forbidden',
-    'NotFound', 'Aviation', 'Workschd', 'Aipr', 'Vision', 'Admin', 'Dashboard',
+    'NotFound', 'Aviation', 'Workschd', 'Aipr', 'Vision', 'Invest', 'Admin', 'Dashboard',
     'WorkschdLogin', 'WorkschdSignup', 'AuthCallback', 'platform'
   ]
   return router.options.routes
@@ -146,7 +146,8 @@ const MODULE_ROUTE_CODES: Record<string, string> = {
   Aviation: 'aviation',
   Workschd: 'workschd',
   Aipr: 'aipr',
-  Vision: 'vision'
+  Vision: 'vision',
+  Invest: 'invest'
 }
 
 function canAccessModule(moduleCode: string): boolean {
@@ -160,7 +161,7 @@ function canAccessModule(moduleCode: string): boolean {
 }
 
 const moduleRoutes = computed(() => {
-  const moduleNames = ['Aviation', 'Workschd', 'Aipr', 'Vision']
+  const moduleNames = ['Aviation', 'Workschd', 'Aipr', 'Vision', 'Invest']
   const isAdmin = Boolean(userStore.user?.accountRoles?.some((ar: any) => ar.roleType === 'ADMIN'))
   return router.options.routes.filter((r: any) => {
     if (r.name === 'Admin') return Boolean(userStore.rbacProfile?.isSuperAdmin || isAdmin)
@@ -179,6 +180,7 @@ const MODULE_LABEL_KEYS: Record<string, string> = {
   Workschd: 'modules.workschd',
   Aipr: 'modules.aipr',
   Vision: 'modules.vision',
+  Invest: 'modules.invest',
 }
 
 function formatRouteLabel(routeRecord: RouteRecordNormalized) {

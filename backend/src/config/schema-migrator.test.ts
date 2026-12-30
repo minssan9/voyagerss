@@ -93,11 +93,13 @@ describe('schema migrator', () => {
 
   it('loads the committed migration files in version order', () => {
     const loaded = loadMigrationScripts();
-    expect(loaded.map((item) => item.version)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]);
+    expect(loaded.map((item) => item.version)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]);
     expect(loaded[0].script).toBe('V1__baseline.sql');
     expect(loaded[1].script).toBe('V2__drop_investand_tables.sql');
     expect(loaded[2].script).toBe('V3__identity_rbac_team_join.sql');
     expect(loaded[7].script).toBe('V8__feedback_type_linear_columns.sql');
+    expect(loaded[19].script).toBe('V20__invest_macro_indicators.sql');
+    expect(splitSqlStatements(loaded[19].sql)).toHaveLength(4);
     // Must stay byte-identical to the V17 already recorded in production schema_history.
     expect(checksumSql(loaded[16].sql)).toBe('3802a40b7ed0e7224751f0888bef083b86283efff72edc2bdb151135658ab777');
 

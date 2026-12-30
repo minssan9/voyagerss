@@ -85,6 +85,7 @@ const MODULE_CONFIG = [
   { code: 'aviation', icon: 'flight', path: MODULE_LANDING_PATHS.aviation },
   { code: 'aipr', icon: 'settings_suggest', path: MODULE_LANDING_PATHS.aipr },
   { code: 'vision', icon: 'visibility', path: MODULE_LANDING_PATHS.vision },
+  { code: 'invest', icon: 'show_chart', path: MODULE_LANDING_PATHS.invest },
 ] as const
 
 const accessUser = computed(() => ({

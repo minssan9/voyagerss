@@ -26,7 +26,8 @@ export const MODULE_LANDING_PATHS: Record<string, string> = {
   workschd: '/workschd',
   aviation: '/aviation',
   aipr: '/aipr',
-  vision: '/vision'
+  vision: '/vision',
+  invest: '/invest'
 }
 
 /** Default landing /workschd is open to any logged-in account. */

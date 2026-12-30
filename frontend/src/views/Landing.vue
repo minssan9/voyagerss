@@ -209,6 +209,12 @@ const MODULE_CONFIG = [
     icon: 'visibility',
     path: MODULE_LANDING_PATHS.vision,
     cardClass: 'landing-products__card--workschd'
+  },
+  {
+    code: 'invest',
+    icon: 'show_chart',
+    path: MODULE_LANDING_PATHS.invest,
+    cardClass: 'landing-products__card--aviation'
   }
 ] as const
 
