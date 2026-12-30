@@ -145,7 +145,8 @@ export class InvestController {
       await this.sync.syncAll({
         fromDate: dto?.fromDate,
         toDate: dto?.toDate,
-        triggerType: dto?.fromDate ? 'BACKFILL' : 'MANUAL',
+        days: dto?.days,
+        triggerType: dto?.fromDate || dto?.days ? 'BACKFILL' : 'MANUAL',
       }),
       'Macro indicator sync finished',
     );
@@ -161,7 +162,8 @@ export class InvestController {
       await this.sync.syncOne(id, {
         fromDate: dto?.fromDate,
         toDate: dto?.toDate,
-        triggerType: dto?.fromDate ? 'BACKFILL' : 'MANUAL',
+        days: dto?.days,
+        triggerType: dto?.fromDate || dto?.days ? 'BACKFILL' : 'MANUAL',
       }),
       'Indicator sync finished',
     );

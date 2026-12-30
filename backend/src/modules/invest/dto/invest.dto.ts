@@ -159,4 +159,9 @@ export class TriggerSyncDto {
   @IsString()
   @Matches(DATE_YYYY_MM_DD, { message: 'toDate must be YYYY-MM-DD' })
   toDate?: string;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  days?: number;
 }

@@ -1,4 +1,4 @@
-import { InvestSyncService } from './invest-sync.service';
+import { InvestSyncService, resolveBackfillFromDate } from './invest-sync.service';
 
 describe('InvestSyncService', () => {
   const createMocks = () => {
@@ -104,5 +104,38 @@ describe('InvestSyncService', () => {
 
     expect(result.status).toBe('SKIPPED');
     expect(sources.getFetcher).not.toHaveBeenCalled();
+  });
+
+  it('adds 90-day warm-up for monthly indicators and 14-day warm-up for daily indicators on 1Y backfill', () => {
+    expect(resolveBackfillFromDate('2026-12-30', 'DAILY', 365)).toBe('2025-12-16');
+    expect(resolveBackfillFromDate('2026-12-30', 'MONTHLY', 365)).toBe('2025-10-01');
+  });
+
+  it('syncMissingInitialBackfill only backfills empty active non-MANUAL indicators with 1Y window', async () => {
+    const { prisma, fetcher, service } = createMocks();
+    prisma.investIndicator.findMany.mockResolvedValue([
+      { id: 1, code: 'GOLD', name: '금', sourceType: 'YAHOO', sourceSymbol: 'GC=F', frequency: 'DAILY', _count: { values: 100 } },
+      { id: 4, code: 'KR_M2', name: '한국 통화량', sourceType: 'ECOS', sourceSymbol: '161Y005:M:BBHS00', frequency: 'MONTHLY', _count: { values: 0 } },
+    ]);
+    prisma.investIndicator.findUnique.mockResolvedValue({
+      id: 4,
+      code: 'KR_M2',
+      name: '한국 통화량',
+      sourceType: 'ECOS',
+      sourceSymbol: '161Y005:M:BBHS00',
+      frequency: 'MONTHLY',
+    });
+    prisma.investIndicatorValue.count.mockResolvedValue(0);
+    prisma.investIndicatorValue.findMany.mockResolvedValue([]);
+    fetcher.fetch.mockResolvedValue({
+      observations: [{ obsDate: '2026-10-01', value: 4288337.8, sourceRawDate: '202610' }],
+      message: 'ECOS ok',
+    });
+
+    const summary = await service.syncMissingInitialBackfill(365);
+
+    expect(summary.total).toBe(1);
+    expect(summary.succeeded).toBe(1);
+    expect(fetcher.fetch).toHaveBeenCalledTimes(1);
   });
 });

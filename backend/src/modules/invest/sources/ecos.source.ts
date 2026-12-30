@@ -128,13 +128,35 @@ export class EcosSource implements IndicatorSourceFetcher {
         `/${startIdx}/${endIdx}/${encodeURIComponent(parsed.statCode)}/${parsed.cycle}` +
         `/${startPeriod}/${endPeriod}/${itemPath}`;
 
-      const res = await fetch(url, {
-        headers: { 'User-Agent': 'VoyagerssMacroSync/1.0', Accept: 'application/json' },
-        signal: AbortSignal.timeout(15000),
-      });
+      let res: Response | null = null;
+      let lastErr: Error | null = null;
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        try {
+          res = await fetch(url, {
+            headers: { 'User-Agent': 'VoyagerssMacroSync/1.0', Accept: 'application/json' },
+            signal: AbortSignal.timeout(15000),
+          });
+          if (res.status === 429 || res.status >= 500) {
+            lastErr = new Error(`ECOS HTTP ${res.status} for ${symbol}`);
+            if (attempt < 2) {
+              await new Promise((resolve) => setTimeout(resolve, 600 * (attempt + 1)));
+              continue;
+            }
+            throw lastErr;
+          }
+          break;
+        } catch (err) {
+          lastErr = err instanceof Error ? err : new Error(String(err));
+          if (attempt < 2) {
+            await new Promise((resolve) => setTimeout(resolve, 600 * (attempt + 1)));
+            continue;
+          }
+          throw lastErr;
+        }
+      }
 
-      if (!res.ok) {
-        throw new Error(`ECOS HTTP ${res.status} for ${symbol}`);
+      if (!res || !res.ok) {
+        throw lastErr ?? new Error(`ECOS HTTP ${res?.status ?? 'UNKNOWN'} for ${symbol}`);
       }
 
       const payload = (await res.json()) as EcosResponse;

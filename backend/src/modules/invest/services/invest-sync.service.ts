@@ -7,7 +7,27 @@ import { shiftIsoDateDays } from './percentile.service';
 export interface SyncRunOptions {
   fromDate?: string;
   toDate?: string;
+  days?: number;
   triggerType?: 'SCHEDULED' | 'MANUAL' | 'BACKFILL';
+}
+
+export const DEFAULT_INITIAL_BACKFILL_DAYS = 365;
+export const MONTHLY_WARMUP_DAYS = 90;
+export const DAILY_WARMUP_DAYS = 14;
+
+/**
+ * Resolves the backfill start date including a warm-up buffer so day 1 of a 1Y
+ * dashboard window always has a valid forward-filled observation (especially
+ * for monthly M2 indicators and holiday gaps).
+ */
+export function resolveBackfillFromDate(
+  toDate: string,
+  frequency: string,
+  baseDays: number,
+): string {
+  const safeDays = Math.min(Math.max(Math.floor(baseDays) || DEFAULT_INITIAL_BACKFILL_DAYS, 1), 3650);
+  const warmup = frequency === 'MONTHLY' ? MONTHLY_WARMUP_DAYS : DAILY_WARMUP_DAYS;
+  return shiftIsoDateDays(toDate, -(safeDays + warmup));
 }
 
 export interface SyncIndicatorResult {
@@ -69,6 +89,49 @@ export class InvestSyncService {
     };
   }
 
+  /**
+   * Automatically backfills recent 1Y (+ warm-up) history for active non-MANUAL
+   * indicators that currently have no stored observations (e.g. first boot after deploy).
+   */
+  async syncMissingInitialBackfill(days?: number) {
+    const indicators = await this.prisma.investIndicator.findMany({
+      where: { isActive: true, sourceType: { not: 'MANUAL' } },
+      orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }],
+      include: { _count: { select: { values: true } } },
+    });
+
+    const empty = indicators.filter((ind) => ind._count.values === 0);
+    if (empty.length === 0) {
+      return { total: 0, succeeded: 0, failed: 0, skipped: 0, results: [] as SyncIndicatorResult[] };
+    }
+
+    const baseDays =
+      days ??
+      (Number(configService.get('INVEST_INITIAL_BACKFILL_DAYS', String(DEFAULT_INITIAL_BACKFILL_DAYS))) ||
+        DEFAULT_INITIAL_BACKFILL_DAYS);
+
+    const results: SyncIndicatorResult[] = [];
+    for (let i = 0; i < empty.length; i += 1) {
+      const ind = empty[i];
+      const res = await this.syncOne(ind.id, {
+        days: baseDays,
+        triggerType: 'BACKFILL',
+      });
+      results.push(res);
+      if (i + 1 < empty.length) {
+        await new Promise((resolve) => setTimeout(resolve, 600));
+      }
+    }
+
+    return {
+      total: results.length,
+      succeeded: results.filter((r) => r.status === 'SUCCESS').length,
+      failed: results.filter((r) => r.status === 'FAILED').length,
+      skipped: results.filter((r) => r.status === 'SKIPPED').length,
+      results,
+    };
+  }
+
   async syncOne(indicatorId: number, options: SyncRunOptions = {}): Promise<SyncIndicatorResult> {
     const ind = await this.prisma.investIndicator.findUnique({ where: { id: indicatorId } });
     if (!ind) {
@@ -106,14 +169,20 @@ export class InvestSyncService {
     });
 
     const lookbackDays = Number(configService.get('INVEST_SYNC_LOOKBACK_DAYS', '45')) || 45;
-    // Initial sync with empty history fetches 5 years automatically so charts work immediately!
+    const initialBackfillDays =
+      Number(configService.get('INVEST_INITIAL_BACKFILL_DAYS', String(DEFAULT_INITIAL_BACKFILL_DAYS))) ||
+      DEFAULT_INITIAL_BACKFILL_DAYS;
+
     const defaultFromDate =
-      existingCount === 0
-        ? shiftIsoDateDays(toDate, -365 * 5)
-        : shiftIsoDateDays(toDate, ind.frequency === 'MONTHLY' ? -180 : -lookbackDays);
+      options.days !== undefined
+        ? resolveBackfillFromDate(toDate, ind.frequency, options.days)
+        : existingCount === 0
+          ? resolveBackfillFromDate(toDate, ind.frequency, initialBackfillDays)
+          : shiftIsoDateDays(toDate, ind.frequency === 'MONTHLY' ? -180 : -lookbackDays);
     const fromDate = options.fromDate || defaultFromDate;
     const triggerType =
-      options.triggerType ?? (options.fromDate || existingCount === 0 ? 'BACKFILL' : 'MANUAL');
+      options.triggerType ??
+      (options.fromDate || options.days !== undefined || existingCount === 0 ? 'BACKFILL' : 'MANUAL');
 
     const logRow = await this.prisma.investSyncLog.create({
       data: {

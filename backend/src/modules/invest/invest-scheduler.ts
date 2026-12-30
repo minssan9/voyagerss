@@ -49,4 +49,29 @@ export function startInvestMacroScheduler(syncService: InvestSyncService): void 
 
   started = true;
   console.log(`[InvestMacroScheduler] Started cron="${expression}" tz="${timezone}"`);
+
+  // On first boot after deploy, automatically backfill recent 1Y (+ warm-up) for any empty indicators
+  const autoInitialBackfill = configService.get('INVEST_AUTO_INITIAL_BACKFILL', 'true') !== 'false';
+  if (autoInitialBackfill) {
+    setTimeout(() => {
+      if (running) return;
+      running = true;
+      syncService
+        .syncMissingInitialBackfill()
+        .then((summary) => {
+          if (summary.total > 0) {
+            console.log(
+              `[InvestMacroScheduler] Initial backfill finished total=${summary.total} ok=${summary.succeeded} failed=${summary.failed} skipped=${summary.skipped}`,
+            );
+          }
+        })
+        .catch((err) => {
+          const msg = err instanceof Error ? err.message : String(err);
+          console.error('[InvestMacroScheduler] Initial backfill failed:', msg);
+        })
+        .finally(() => {
+          running = false;
+        });
+    }, 3000).unref();
+  }
 }
