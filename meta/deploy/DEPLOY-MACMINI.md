@@ -252,6 +252,10 @@ Tailscale 망 안에서만 쓸 경우: 관리 콘솔 → DNS에서 MagicDNS·HTT
 
 `/vision/scan`에서 올린 HEIC 사진은 backend 컨테이너가 `SCAN_STORAGE_HOST_DIR`(기본 `/Users/Shared/voyagerss-scans`)에 저장하고, 호스트에서 도는 `scan_worker`가 Object Capture로 복원합니다. Docker 안에서는 Metal을 쓸 수 없어 작업기는 컨테이너 밖에서 실행합니다. 설치·launchd 등록은 [scan_worker/README.md](../../scan_worker/README.md), 드롭릿에서 NFS로 같은 폴더를 쓰는 방법은 [CHART-STORAGE-NFS.md](CHART-STORAGE-NFS.md#3d-scan-storage-scan_storage_dir-compose-nfs-volume) 참고.
 
+## AI 토큰 사용량 (iPhone 위젯)
+
+`ai-usage` 컨테이너가 Claude Code / Grok Build / Gemini CLI 로그를 5분마다 집계해 `https://local.voyagerss.com/ai-usage.json`으로 제공합니다. 설치·업데이트는 `meta/deploy/macmini/scripts/install-ai-usage.sh` 한 번 실행. 자세한 내용은 [ai_usage/README.md](../../ai_usage/README.md) 참고.
+
 ## 차트 저장소
 
 compose가 `CHART_STORAGE_DIR=/charts`로 `CHART_STORAGE_HOST_DIR`를 마운트합니다. sentinel 파일, 장애 시 FAA 직접 스트리밍, NFS 공유(드롭릿 등 다른 호스트에서 이 Mac의 폴더 사용)는 [CHART-STORAGE-NFS.md](CHART-STORAGE-NFS.md) 참고.
