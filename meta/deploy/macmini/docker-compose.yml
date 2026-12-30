@@ -55,6 +55,32 @@ services:
         VITE_API_WEB: https://${SITE_DOMAIN}
     restart: unless-stopped
 
+  # Token totals for the iPhone widget: GET /ai-usage.json (see ai_usage/README.md).
+  # Logs are mounted read-only; ~/.grok/auth.json and other credentials are not mounted.
+  ai-usage:
+    build:
+      context: ../../../ai_usage
+    restart: unless-stopped
+    init: true
+    user: "${AI_USAGE_UID:-501}:${AI_USAGE_GID:-20}"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      TZ: ${AI_USAGE_TZ:-Asia/Seoul}
+    volumes:
+      - ${AI_USAGE_CLAUDE_DIR:-${HOME}/.claude/projects}:/logs/claude:ro
+      - ${AI_USAGE_GROK_SESSIONS_DIR:-${HOME}/.grok/sessions}:/logs/grok-sessions:ro
+      - ${AI_USAGE_GROK_AGENT_DIR:-${HOME}/.grok/agent-host/sessions}:/logs/grok-agent-host:ro
+      - ${AI_USAGE_GEMINI_DIR:-${HOME}/.gemini/tmp}:/logs/gemini:ro
+      - ${AI_USAGE_QUOTA_HOST_DIR:-/Users/Shared/voyagerss-ai-usage}:/quota:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8090/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+
   caddy:
     build: ./caddy
     restart: unless-stopped

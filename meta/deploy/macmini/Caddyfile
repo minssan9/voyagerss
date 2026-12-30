@@ -82,6 +82,9 @@
 	handle /health {
 		reverse_proxy backend:9002
 	}
+	handle /ai-usage.json {
+		reverse_proxy ai-usage:8090
+	}
 	handle {
 		reverse_proxy frontend:80
 	}
