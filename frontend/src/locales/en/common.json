@@ -104,7 +104,8 @@
     "aviation": "Aviation",
     "workschd": "WorkSchd",
     "aipr": "AI Operations",
-    "vision": "Vision"
+    "vision": "Vision",
+    "invest": "Invest"
   },
   "feedback": {
     "title": "Report an issue or idea",
@@ -273,7 +274,10 @@
       "repositories": "Auto-PR repositories",
       "consultingPayments": "Consulting payments (read-only)",
       "consultingContent": "Consulting site text",
-      "airspaceEvents": "Airspace events"
+      "airspaceEvents": "Airspace events",
+      "investIndicators": "Invest macro indicators",
+      "investIndicatorValues": "Invest indicator values",
+      "investSyncLogs": "Invest sync logs (read-only)"
     }
   },
   "adminUsers": {

@@ -1,0 +1,76 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../node_modules/@prisma/client-invest"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model InvestIndicator {
+  id             Int      @id @default(autoincrement())
+  code           String   @unique(map: "uk_invest_indicator_code") @db.VarChar(50)
+  name           String   @db.VarChar(150)
+  nameEn         String?  @map("name_en") @db.VarChar(150)
+  category       String   @db.VarChar(32)
+  sourceType     String   @map("source_type") @db.VarChar(32)
+  sourceSymbol   String   @map("source_symbol") @db.VarChar(120)
+  frequency      String   @default("DAILY") @db.VarChar(16)
+  unit           String   @default("") @db.VarChar(40)
+  color          String   @default("#2563EB") @db.VarChar(20)
+  description    String?  @db.VarChar(500)
+  sortOrder      Int      @default(0) @map("sort_order")
+  isActive       Boolean  @default(true) @map("is_active")
+  lastSyncedAt   DateTime? @map("last_synced_at")
+  lastSyncStatus String?  @map("last_sync_status") @db.VarChar(20)
+  lastSyncCount  Int      @default(0) @map("last_sync_count")
+  lastSyncError  String?  @map("last_sync_error") @db.Text
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at")
+
+  values   InvestIndicatorValue[]
+  syncLogs InvestSyncLog[]
+
+  @@index([category, isActive], map: "idx_invest_indicator_category_active")
+  @@map("invest_indicator")
+}
+
+model InvestIndicatorValue {
+  id            BigInt   @id @default(autoincrement())
+  indicatorId   Int      @map("indicator_id")
+  obsDate       DateTime @map("obs_date") @db.Date
+  value         Decimal  @db.Decimal(24, 6)
+  sourceRawDate String?  @map("source_raw_date") @db.VarChar(32)
+  isManual      Boolean  @default(false) @map("is_manual")
+  note          String?  @db.VarChar(255)
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @default(now()) @updatedAt @map("updated_at")
+
+  indicator InvestIndicator @relation(fields: [indicatorId], references: [id], onDelete: Cascade)
+
+  @@unique([indicatorId, obsDate], map: "uk_invest_indicator_value_date")
+  @@index([obsDate], map: "idx_invest_value_obs_date")
+  @@map("invest_indicator_value")
+}
+
+model InvestSyncLog {
+  id            BigInt    @id @default(autoincrement())
+  indicatorId   Int?      @map("indicator_id")
+  triggerType   String    @map("trigger_type") @db.VarChar(20)
+  status        String    @db.VarChar(20)
+  startDate     DateTime? @map("start_date") @db.Date
+  endDate       DateTime? @map("end_date") @db.Date
+  fetchedCount  Int       @default(0) @map("fetched_count")
+  upsertedCount Int       @default(0) @map("upserted_count")
+  message       String?   @db.VarChar(500)
+  errorDetail   String?   @map("error_detail") @db.Text
+  startedAt     DateTime  @default(now()) @map("started_at")
+  finishedAt    DateTime? @map("finished_at")
+
+  indicator InvestIndicator? @relation(fields: [indicatorId], references: [id], onDelete: SetNull)
+
+  @@index([indicatorId, startedAt], map: "idx_invest_sync_log_indicator_started")
+  @@index([startedAt], map: "idx_invest_sync_log_started")
+  @@map("invest_sync_log")
+}

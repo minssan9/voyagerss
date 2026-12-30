@@ -22,7 +22,7 @@ export const RBAC_CODE_TO_OWNER: Record<string, OwnerPermission> = {
   'workschd:page:admin-dashboard': OWNER_PERMISSIONS.workschd_tasks_admin,
 };
 
-export const PLATFORM_MODULES = ['workschd', 'aviation', 'aipr', 'vision'] as const;
+export const PLATFORM_MODULES = ['workschd', 'aviation', 'aipr', 'vision', 'invest'] as const;
 export type PlatformModule = (typeof PLATFORM_MODULES)[number];
 
 export const SUPER_ADMIN_EMAILS = ['minssan9@gmail.com', 'en9door@gmail.com'] as const;

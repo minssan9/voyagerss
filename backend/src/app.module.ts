@@ -11,6 +11,7 @@ import { IdentityModule } from './modules/identity/identity.module';
 import { ConsultingModule } from './modules/consulting/consulting.module';
 import { NotifyModule } from './modules/notify/notify.module';
 import { AdminModule } from './modules/admin/admin.module';
+import { InvestModule } from './modules/invest/invest.module';
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { AdminModule } from './modules/admin/admin.module';
     ConsultingModule,
     NotifyModule,
     AdminModule,
+    InvestModule,
   ],
 })
 export class AppModule {}

@@ -372,3 +372,19 @@
 - Route: `/vision/scan`
 - Page: `frontend/src/modules/vision/views/VisionScan.vue`
 - Selectors: `[data-testid="scan-photos"]`, `[data-testid="scan-submit"]`, `[data-testid="scan-item"]`
+
+## 투자 모듈 랜딩
+- Route: `/invest`
+- Page: `frontend/src/modules/invest/views/InvestLandingView.vue`
+- Selectors: `[data-testid="invest-landing"]`
+
+## 투자 매크로 대시보드
+- Route: `/invest/dashboard`
+- Page: `frontend/src/modules/invest/views/InvestDashboardView.vue`
+- Components: `frontend/src/modules/invest/components/MacroPercentileChart.vue`
+- Selectors: `[data-testid="invest-dashboard"]`, `[data-testid="invest-percentile-chart"]`
+
+## 투자 매크로 지표 관리
+- Route: `/invest/indicators` (및 `/admin/invest/indicators`)
+- Page: `frontend/src/modules/invest/views/InvestIndicatorsView.vue`
+- Selectors: `[data-testid="invest-indicators"]`, `[data-testid="invest-sync-all"]`, `[data-testid="invest-add-indicator"]`

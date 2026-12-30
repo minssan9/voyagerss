@@ -104,7 +104,8 @@
     "aviation": "Aviation",
     "workschd": "WorkSchd",
     "aipr": "AI Operations",
-    "vision": "Vision"
+    "vision": "Vision",
+    "invest": "Invest"
   },
   "feedback": {
     "title": "불편·개선사항 등록",
@@ -273,7 +274,10 @@
       "repositories": "Auto-PR 저장소",
       "consultingPayments": "컨설팅 결제 (읽기 전용)",
       "consultingContent": "컨설팅 사이트 문구",
-      "airspaceEvents": "공역 이벤트"
+      "airspaceEvents": "공역 이벤트",
+      "investIndicators": "투자 매크로 지표",
+      "investIndicatorValues": "투자 지표 관측치",
+      "investSyncLogs": "투자 동기화 이력 (읽기 전용)"
     }
   },
   "adminUsers": {

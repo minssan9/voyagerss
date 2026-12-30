@@ -1,0 +1,156 @@
+{
+  "invest": {
+    "badge": "Macro Intelligence",
+    "landing": {
+      "title": "Global Macro Indicators Dashboard",
+      "subtitle": "Compare commodities (Gold, Silver, Copper), money supply (KR/US M2), and equity indices (KOSPI, S&P 500, Nikkei 225) on a unified 0–100% daily percentile scale.",
+      "ctaDashboard": "Open Macro Dashboard",
+      "ctaIndicators": "Manage Indicators & Sync",
+      "stats": {
+        "activeIndicators": "Active Indicators",
+        "categories": "Categories",
+        "lastSynced": "Last Synced"
+      },
+      "summaryTitle": "Core Macro Indicators Snapshot",
+      "summarySubtitle": "Latest values, period-over-period change, and 1-year percentile rank",
+      "emptyData": "No time-series data collected yet. Run an initial sync from Indicator Management.",
+      "percentile1Y": "1Y Percentile",
+      "percentileAll": "All-time Percentile",
+      "noValue": "No data",
+      "nav": {
+        "dashboardTitle": "Daily Percentile Dashboard",
+        "dashboardDesc": "Overlay commodities, M2 money supply, and equity indices on a 0–100% percentile chart.",
+        "indicatorsTitle": "Indicator Management & Sync",
+        "indicatorsDesc": "Manage indicator metadata, run manual sync or backfill, and edit daily observations.",
+        "integrationsTitle": "External API Keys",
+        "integrationsDesc": "Configure BOK ECOS (BOK_API_KEY) and FRED API keys in /admin/integrations."
+      }
+    },
+    "dashboard": {
+      "title": "Macro Indicators Daily Percentile Dashboard",
+      "subtitle": "Normalize heterogeneous macro series onto a 0–100% daily percentile scale to compare relative regimes.",
+      "rangeLabel": "Range",
+      "basisLabel": "Percentile Basis",
+      "basisWindow": "Selected Window",
+      "basisAll": "Full History",
+      "categoryAll": "All",
+      "showAll": "Show All",
+      "hideAll": "Hide All",
+      "manageIndicators": "Manage Indicators",
+      "refresh": "Refresh",
+      "emptyChart": "No time-series observations available. Run sync in Indicator Management or adjust filters.",
+      "goToSync": "Go to Indicator Sync",
+      "tableTitle": "Latest Indicator Snapshot",
+      "tooltip": {
+        "percentile": "Percentile",
+        "rawValue": "Raw Value",
+        "observedDate": "Observed Date",
+        "carriedForward": "Carried forward (LOCF)"
+      },
+      "columns": {
+        "indicator": "Indicator",
+        "category": "Category",
+        "frequency": "Freq",
+        "latestDate": "Latest Date",
+        "latestValue": "Latest Value",
+        "percentile": "Percentile",
+        "minMax": "Reference Range (Min ~ Max)"
+      }
+    },
+    "indicators": {
+      "title": "Macro Indicator Management",
+      "subtitle": "Create and edit macro indicators, run daily/backfill syncs, inspect logs, and correct daily values.",
+      "addIndicator": "Add Indicator",
+      "syncAll": "Sync All",
+      "backfillFrom": "Backfill From",
+      "backfillTo": "Backfill To",
+      "openDashboard": "Open Dashboard",
+      "openAdminRecords": "Admin Records CRUD",
+      "openIntegrations": "API Keys",
+      "searchPlaceholder": "Search code, name, symbol...",
+      "tabs": {
+        "indicators": "Indicators",
+        "logs": "Sync Logs"
+      },
+      "columns": {
+        "code": "Code",
+        "name": "Name",
+        "category": "Category",
+        "source": "Data Source",
+        "frequency": "Freq",
+        "unit": "Unit",
+        "count": "Points",
+        "lastSync": "Last Synced",
+        "status": "Status",
+        "active": "Active",
+        "actions": "Actions"
+      },
+      "logColumns": {
+        "startedAt": "Started",
+        "indicator": "Indicator",
+        "trigger": "Trigger",
+        "range": "Window",
+        "counts": "Fetched / Saved",
+        "status": "Status",
+        "message": "Message"
+      },
+      "dialog": {
+        "createTitle": "Add Indicator",
+        "editTitle": "Edit Indicator",
+        "code": "Code (e.g. GOLD, KR_M2)",
+        "name": "Display Name",
+        "nameEn": "English Name",
+        "category": "Category",
+        "sourceType": "Data Source",
+        "sourceSymbol": "Symbol / Series ID",
+        "symbolHint": "YAHOO: GC=F, ^KS11 / FRED: M2SL / ECOS: 161Y005:M:BBHS00",
+        "frequency": "Frequency",
+        "unit": "Unit (e.g. USD/oz, KRW Bn, pt)",
+        "color": "Chart Color (#HEX)",
+        "sortOrder": "Sort Order",
+        "description": "Description",
+        "isActive": "Active"
+      },
+      "valuesDialog": {
+        "title": "Observations & Manual Override",
+        "obsDate": "Date (YYYY-MM-DD)",
+        "value": "Value",
+        "note": "Note (optional)",
+        "saveValue": "Save / Override",
+        "manualBadge": "Manual",
+        "autoBadge": "Synced",
+        "empty": "No observations stored yet."
+      },
+      "confirmDelete": "Delete '{name}' and all its collected observations?",
+      "confirmDeleteValue": "Delete observation on {date}?",
+      "notify": {
+        "saved": "Indicator saved.",
+        "deleted": "Indicator deleted.",
+        "valueSaved": "Observation saved.",
+        "valueDeleted": "Observation deleted.",
+        "syncAllDone": "Sync complete: {succeeded} succeeded, {failed} failed, {skipped} skipped",
+        "syncOneDone": "{code} synced ({upserted} saved)",
+        "syncFailed": "Sync failed: {message}",
+        "loadFailed": "Failed to load data."
+      }
+    },
+    "categories": {
+      "COMMODITY": "Commodity",
+      "MONEY_SUPPLY": "Money Supply",
+      "EQUITY_INDEX": "Equity Index",
+      "CUSTOM": "Custom"
+    },
+    "frequencies": {
+      "DAILY": "Daily",
+      "WEEKLY": "Weekly",
+      "MONTHLY": "Monthly"
+    },
+    "sources": {
+      "YAHOO": "Yahoo Finance (Free, no key)",
+      "FRED_CSV": "FRED Public CSV (Free, no key)",
+      "FRED_API": "FRED Official API (Optional key)",
+      "ECOS": "BOK ECOS (Optional key / sample fallback)",
+      "MANUAL": "Manual entry"
+    }
+  }
+}

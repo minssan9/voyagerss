@@ -119,6 +119,7 @@ const currentProject = computed(() => {
   if (path.startsWith('/workschd')) return 'workschd'
   if (path.startsWith('/aipr')) return 'aipr'
   if (path.startsWith('/vision')) return 'vision'
+  if (path.startsWith('/invest')) return 'invest'
   return null
 })
 
@@ -164,6 +165,7 @@ const projectSections = computed<ProjectSection[]>(() => {
     workschd:  { labelKey: 'modules.workschd', icon: 'business_center'  },
     aipr:      { labelKey: 'modules.aipr',     icon: 'settings_suggest' },
     vision:    { labelKey: 'modules.vision',   icon: 'visibility'       },
+    invest:    { labelKey: 'modules.invest',   icon: 'show_chart'       },
   }
 
   const sections: ProjectSection[] = []
@@ -216,7 +218,7 @@ const commonFilteredRoutes = computed(() => {
     'PrivacyPolicy', 'Terms', 'login', 'redirect', 'Signup',
     'AccountProfile', 'AccountSchedule', 'Unauthorized', 'Forbidden',
     'NotFound', 'Aviation', 'Workschd', 'WorkschdLogin',
-    'Aipr', 'Vision', 'AuthCallback', 'Dashboard'
+    'Aipr', 'Vision', 'Invest', 'AuthCallback', 'Dashboard'
   ]
 
   return allRoutes.filter((r: any) => {

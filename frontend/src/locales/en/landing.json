@@ -46,6 +46,10 @@
         "vision": {
           "title": "Vision",
           "description": "Computer vision analysis platform with camera integration, judgment testing, and real-time monitoring."
+        },
+        "invest": {
+          "title": "Invest",
+          "description": "Global macro investment dashboard comparing commodities, M2 money supply, and equity indices by daily percentile."
         }
       }
     },
