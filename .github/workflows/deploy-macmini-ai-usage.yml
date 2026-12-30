@@ -37,4 +37,8 @@ jobs:
       - name: Install
         run: |
           export PATH="/opt/homebrew/bin:/usr/local/bin:/Applications/Docker.app/Contents/Resources/bin:/Applications/OrbStack.app/Contents/MacOS/xbin:$PATH"
+          # Same as deploy-production.yml: the LaunchAgent runner cannot use the keychain credential store.
+          mkdir -p "$RUNNER_TEMP/docker"
+          printf '{"cliPluginsExtraDirs":["%s/.docker/cli-plugins"],"credHelpers":{"ghcr.io":""}}\n' "$HOME" > "$RUNNER_TEMP/docker/config.json"
+          export DOCKER_CONFIG="$RUNNER_TEMP/docker"
           "$REPO_DIR/meta/deploy/macmini/scripts/install-ai-usage.sh"
