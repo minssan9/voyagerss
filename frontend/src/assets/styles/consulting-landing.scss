@@ -1572,8 +1572,13 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
   }
 }
 
-// 상품 랜딩 (/funeralhub, /sangjo) — 헤드라인 위 훅 문구 + 핵심 혜택 3개
+// 상품 랜딩 (/funeralhub — 장례 보드 + 상조 근무)
 .svc-landing {
+  &__block--follows {
+    margin-top: 48px;
+    padding-top: 48px;
+    border-top: 1px solid $cl-line;
+  }
   &__hook {
     display: inline-block;
     max-width: 640px;
@@ -1653,9 +1658,3 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
   .page-sub__features { grid-template-columns: 1fr; }
 }
 
-@media (min-width: 1024px) {
-  .with-sidebar .cl-nav,
-  .with-sidebar .cl-menu {
-    left: var(--voy-sidebar-width, 260px);
-  }
-}

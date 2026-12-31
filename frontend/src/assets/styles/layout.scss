@@ -284,11 +284,76 @@ body {
   padding-bottom: $footer-height;
 }
 
-@media (min-width: 1024px) {
-  .with-sidebar .q-page-container {
-    margin-left: var(--voy-sidebar-width, 260px);
-    width: calc(100% - var(--voy-sidebar-width, 260px));
-  }
+.app-right-menu.cl-menu {
+  inset: var(--voy-header-height, 44px) 0 0;
+  z-index: 4000;
+}
+
+.app-right-menu__label {
+  padding: 4px 0 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #71717a;
+}
+
+.app-right-menu__project {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 10px 0;
+  border: 0;
+  background: transparent;
+  color: #f5f5f7;
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.app-right-menu__project--active {
+  color: #7da0ff;
+}
+
+.app-right-menu__children {
+  display: flex;
+  flex-direction: column;
+}
+
+.app-right-menu__btn {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+
+.app-right-menu__user {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0 4px;
+  font-size: 15px;
+  color: #f5f5f7;
+}
+
+.app-right-menu__field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 0;
+  color: #a1a1aa;
+  font-size: 13px;
+}
+
+.app-right-menu .q-expansion-item__container > .q-item,
+.app-right-menu .nav-expansion-header {
+  color: #a1a1aa;
+  min-height: 0;
+  padding: 7px 0 7px 12px;
 }
 
 @media (max-width: 700px) {

@@ -15,7 +15,6 @@
       :class="layoutClasses"
     >
       <MainHeader />
-      <LeftDrawer />
       <RightDrawer />
       <q-page-container>
         <q-page>
@@ -33,7 +32,6 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
 import MainHeader from './components/MainHeader.vue'
-import LeftDrawer from './components/LeftDrawer.vue'
 import RightDrawer from './components/RightDrawer.vue'
 import Footer from './components/Footer.vue'
 import WorkerBottomNav from './components/WorkerBottomNav.vue'
@@ -74,7 +72,6 @@ const showMobileAdminTabbar = computed(() => {
 const layoutClasses = computed(() => [
   'shadow-2 rounded-borders',
   {
-    'with-sidebar': layoutStore.drawerLeft,
     'layout-worker': userStore.isWorker,
     'layout-mobile': isMobileLayout.value,
     'layout-admin-tabbar': showMobileAdminTabbar.value,
@@ -95,7 +92,7 @@ function onKeydown(event: KeyboardEvent) {
   if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
   if (isEditableTarget(event.target)) return
   event.preventDefault()
-  layoutStore.toggleLeftDrawer()
+  layoutStore.toggleRightDrawer()
 }
 
 function onResize() {
@@ -103,8 +100,7 @@ function onResize() {
 }
 
 onMounted(() => {
-  if (window.innerWidth >= 1024) layoutStore.setLeftDrawer(true)
-  else layoutStore.resetDrawers()
+  layoutStore.resetDrawers()
   if (Cookies.get('accessToken')) {
     userStore.fetchUser()
   }
