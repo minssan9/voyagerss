@@ -45,15 +45,11 @@
 - Route: `/about`
 - Page: `frontend/src/modules/workschd/views/main/About.vue`
 
-## 장례 보드 소개 (FuneralHub 랜딩)
+## 장례 보드·상조 근무 소개 (FuneralHub 랜딩)
 - Route: `/funeralhub`
-- Page: `frontend/src/modules/workschd/views/main/ServiceLanding.vue` (product=funeralHub)
-- Selectors: [data-testid=service-landing-funeralHub]
-
-## 상조 근무 소개 (도우미 배치 랜딩)
-- Route: `/sangjo`
-- Page: `frontend/src/modules/workschd/views/main/ServiceLanding.vue` (product=sangjo)
-- Selectors: [data-testid=service-landing-sangjo]
+- Page: `frontend/src/modules/workschd/views/main/ServiceLanding.vue`
+- Selectors: [data-testid=service-landing-funeralHub], [data-testid=service-landing-hook], [data-testid=service-landing-sangjo], [data-testid=service-landing-sangjo-hook]
+- Route: `/sangjo` — redirect to `/funeralhub` (name: `SangjoLanding`)
 
 ## 구독
 - Route: `/subscription`
