@@ -53,6 +53,14 @@ const apis: PermissionDef[] = [
     defaultRoles: ['ADMIN', 'VIEWER', 'SUPER_ADMIN'],
   },
   {
+    code: 'vision:api:cam:write',
+    name: 'Vision 카메라 프레임 전송',
+    type: 'API',
+    module: 'vision',
+    resource: 'POST:/api/vision/cam/*',
+    defaultRoles: ['ADMIN', 'SUPER_ADMIN'],
+  },
+  {
     code: 'vision:api:judge:read',
     name: 'Vision 판정 조회',
     type: 'API',
@@ -67,6 +75,22 @@ const apis: PermissionDef[] = [
     module: 'vision',
     resource: 'POST:/api/vision/judge/*',
     defaultRoles: ['ADMIN', 'SUPER_ADMIN'],
+  },
+  {
+    code: 'vision:api:scan:read',
+    name: 'Vision 3D 스캔 조회',
+    type: 'API',
+    module: 'vision',
+    resource: 'GET:/api/vision/scans/*',
+    defaultRoles: ['ADMIN', 'VIEWER', 'SUPER_ADMIN'],
+  },
+  {
+    code: 'vision:api:scan:write',
+    name: 'Vision 3D 스캔 업로드',
+    type: 'API',
+    module: 'vision',
+    resource: 'POST:/api/vision/scans',
+    defaultRoles: ['ADMIN', 'VIEWER', 'SUPER_ADMIN'],
   },
 ];
 

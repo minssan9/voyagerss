@@ -70,6 +70,7 @@ export function useLiveJudge(analyze: AnalyzeFn, intervalMs: () => number) {
       if (result.result !== 'SUCCESS') {
         errorMessage.value = result.message
         errorCount.value += 1
+        if (result.denied) running.value = false
         return false
       }
       errorMessage.value = ''

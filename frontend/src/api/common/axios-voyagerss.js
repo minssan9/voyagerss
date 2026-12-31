@@ -63,7 +63,7 @@ service.interceptors.response.use(
     }
   },
   error => {
-    errLogic(error)
+    if (!axios.isCancel(error)) errLogic(error).catch(() => {})
     return Promise.reject(error)
   }
 )

@@ -45,7 +45,7 @@
               <img
                 v-if="source === 'cam'"
                 class="page-vision__stage-media"
-                :src="camStreamSrc"
+                :src="camStreamSrc || undefined"
                 :alt="t('vision.cam.streamAlt')"
               />
               <div v-if="placeholder" class="page-vision__stage-empty">{{ placeholder }}</div>
@@ -200,9 +200,9 @@ import {
   postJudgeBool,
   postJudgeCam,
   postJudgeChoice,
-  visionAssetUrl,
   type JudgeMode,
 } from '@/modules/vision/api/api-vision'
+import { useCamStream } from '@/modules/vision/composables/useCamStream'
 import { useLiveJudge } from '@/modules/vision/composables/useLiveJudge'
 import { captureFrame } from '@/modules/vision/utils/frame-capture'
 
@@ -230,7 +230,7 @@ const imageUrl = ref('')
 const videoUrl = ref('')
 const deviceId = ref<string | null>(null)
 const devices = ref<MediaDeviceInfo[]>([])
-const camToken = ref(Date.now())
+const { src: camStreamSrc, start: startCamStream, stop: stopCamStream } = useCamStream()
 let mediaStream: MediaStream | null = null
 
 const sourceOptions = computed(() => [
@@ -260,7 +260,6 @@ const deviceOptions = computed(() => devices.value.map((d, i) => ({
   label: d.label || `Camera ${i + 1}`,
   value: d.deviceId,
 })))
-const camStreamSrc = computed(() => `${visionAssetUrl('/vision/cam/stream')}?t=${camToken.value}`)
 const placeholder = computed(() => {
   if (source.value === 'video' && !videoUrl.value) return t('vision.live.pickVideo')
   if (source.value === 'image' && !imageUrl.value) return t('vision.live.pickImage')
@@ -366,6 +365,7 @@ function replaceUrl(target: typeof imageUrl, file: File | null) {
 
 async function applySource(next: LiveSource) {
   live.stop()
+  stopCamStream()
   sourceError.value = ''
   formError.value = ''
   await nextTick()
@@ -378,7 +378,7 @@ async function applySource(next: LiveSource) {
     videoEl.value.srcObject = null
     if (videoUrl.value) videoEl.value.src = videoUrl.value
   }
-  if (next === 'cam') camToken.value = Date.now()
+  if (next === 'cam') void startCamStream()
 }
 
 onMounted(() => { void applySource(source.value) })
