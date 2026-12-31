@@ -49,7 +49,6 @@
 - Route: `/funeralhub`
 - Page: `frontend/src/modules/workschd/views/main/ServiceLanding.vue`
 - Selectors: [data-testid=service-landing-funeralHub], [data-testid=service-landing-hook], [data-testid=service-landing-sangjo], [data-testid=service-landing-sangjo-hook]
-- Route: `/sangjo` — redirect to `/funeralhub` (name: `SangjoLanding`)
 
 ## 구독
 - Route: `/subscription`

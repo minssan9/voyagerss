@@ -6,14 +6,14 @@ function findRouteByName(name: string) {
   return routes.find((route) => route.name === name)
 }
 
+function findRouteByPath(path: string) {
+  return routes.find((route) => route.path === path)
+}
+
 describe('service landing routes', () => {
-  it('redirects SangjoLanding to /funeralhub', () => {
-    const sangjo = findRouteByName('SangjoLanding')
-    expect(sangjo).toBeDefined()
-    expect(sangjo?.path).toBe('/sangjo')
-    expect(sangjo?.redirect).toBe('/funeralhub')
-    expect(sangjo?.meta?.public).toBe(true)
-    expect(sangjo?.meta?.hidden).toBe(true)
+  it('does not register /sangjo or SangjoLanding', () => {
+    expect(findRouteByPath('/sangjo')).toBeUndefined()
+    expect(findRouteByName('SangjoLanding')).toBeUndefined()
   })
 
   it('serves FuneralHubLanding at /funeralhub without product props', () => {
