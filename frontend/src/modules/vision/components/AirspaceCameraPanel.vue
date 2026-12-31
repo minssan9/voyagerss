@@ -2,12 +2,10 @@
   <div class="airspace-camera">
     <img
       v-if="live"
-      :key="reloadKey"
-      :src="url"
+      :src="src || undefined"
       class="airspace-camera__img"
       :alt="t('airspace.camera.alt')"
       data-test="airspace-camera"
-      @error="onError"
     />
     <div v-else class="airspace-camera__empty" data-test="airspace-camera-empty">
       <q-icon name="videocam_off" size="32px" />
@@ -17,21 +15,40 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { onBeforeUnmount, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { cameraStreamUrl } from '@/modules/vision/api/api-airspace'
+import { openAirspaceCamera } from '@/modules/vision/api/api-airspace'
+import { useCamStream } from '@/modules/vision/composables/useCamStream'
 
 const props = defineProps<{ live: boolean }>()
 const { t } = useI18n()
-const url = cameraStreamUrl()
-const reloadKey = ref(0)
+let denied = false
+let run = 0
+let timer: ReturnType<typeof setTimeout> | undefined
 
-// The MJPEG connection ends when the edge drops; reopen it when frames return.
-watch(() => props.live, (live, was) => {
-  if (live && !was) reloadKey.value++
+const { src, start, stop } = useCamStream(async (signal) => {
+  const opened = await openAirspaceCamera(signal)
+  denied = opened.denied
+  return opened.stream
 })
 
-function onError() {
-  setTimeout(() => reloadKey.value++, 2000)
+async function play(id: number) {
+  await start()
+  // A newer run or unmount owns the stream now; retrying here would abort it.
+  if (id === run && !denied) timer = setTimeout(() => play(id), 2000)
 }
+
+function halt() {
+  run++
+  clearTimeout(timer)
+}
+
+// The MJPEG connection ends when the edge drops; reopen it when frames return.
+watch(() => props.live, (live) => {
+  halt()
+  if (live) void play(run)
+  else stop()
+}, { immediate: true })
+
+onBeforeUnmount(halt)
 </script>

@@ -20,6 +20,8 @@ import { AirspaceCamera, readRawBody } from './airspace-camera';
 import { AirspaceHistoryService, HistoryQuery } from './airspace-history.service';
 import { AirspaceMessage, AirspaceStore } from './airspace.store';
 import { isThreatLevel, parseCommand, parseSnapshot, success } from './airspace.types';
+import { RequirePermission } from '../rbac/decorators/require-permission.decorator';
+import { RbacGuard } from '../rbac/guards/rbac.guard';
 import { JwtAuthGuard } from '../workschd/guards/jwt-auth.guard';
 import { tApi } from '../common/i18n-locale';
 
@@ -55,7 +57,7 @@ function historyQuery(q: Record<string, string | undefined>): HistoryQuery {
 
 /**
  * 공역 감시(관측·경보) 데이터 중계. airspace_edge 가 ingest·frame 으로 밀어 넣고,
- * 화면은 stream(SSE)·camera/stream(MJPEG)으로 받는다. 짐벌 명령은 로그인한 사용자만 낸다.
+ * 화면은 stream(SSE)·camera/stream(MJPEG)으로 받는다. 조회는 vision 권한이, 짐벌 명령은 로그인이 필요하다.
  */
 @Controller('airspace')
 export class AirspaceController {
@@ -111,26 +113,36 @@ export class AirspaceController {
   }
 
   @Get('status')
+  @RequirePermission('vision:api:airspace:read')
+  @UseGuards(JwtAuthGuard, RbacGuard)
   status() {
     return success({ ...this.store.status(), cameraLive: this.camera.live(), history: this.history.enabled });
   }
 
   @Get('events')
+  @RequirePermission('vision:api:airspace:read')
+  @UseGuards(JwtAuthGuard, RbacGuard)
   events(@Query('limit') limit?: string) {
     return success(this.store.recentEvents(limit === undefined ? 100 : Number(limit)));
   }
 
   @Get('history/events')
+  @RequirePermission('vision:api:airspace:read')
+  @UseGuards(JwtAuthGuard, RbacGuard)
   async historyEvents(@Query() q: Record<string, string | undefined>) {
     return success(await this.history.events(historyQuery(q)));
   }
 
   @Get('history/tracks')
+  @RequirePermission('vision:api:airspace:read')
+  @UseGuards(JwtAuthGuard, RbacGuard)
   async historyTracks(@Query() q: Record<string, string | undefined>) {
     return success(await this.history.tracks(historyQuery(q)));
   }
 
   @Get('camera/latest.jpg')
+  @RequirePermission('vision:api:airspace:read')
+  @UseGuards(JwtAuthGuard, RbacGuard)
   latestFrame(@Res() res: Response) {
     const jpeg = this.camera.latest();
     if (!jpeg) throw new NotFoundException(tApi('airspace.noFrame'));
@@ -140,11 +152,15 @@ export class AirspaceController {
   }
 
   @Get('camera/stream')
+  @RequirePermission('vision:api:airspace:read')
+  @UseGuards(JwtAuthGuard, RbacGuard)
   cameraStream(@Req() req: Request, @Res() res: Response) {
     this.camera.stream(req, res);
   }
 
   @Get('stream')
+  @RequirePermission('vision:api:airspace:read')
+  @UseGuards(JwtAuthGuard, RbacGuard)
   stream(@Req() req: Request, @Res() res: Response) {
     res.status(200);
     res.setHeader('Content-Type', 'text/event-stream');

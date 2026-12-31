@@ -158,21 +158,28 @@ function reload() {
   void load({ ...pagination.value, page: 1 })
 }
 
+function exportFailed(message: string) {
+  exporting.value = false
+  Notify.create({ type: 'negative', message })
+}
+
 async function exportCsv() {
   exporting.value = true
   const q = query(EXPORT_LIMIT, 0)
   let csv: string
   if (tab.value === 'events') {
     const res = await getHistoryEvents(q)
+    if (!res.data) return exportFailed(res.message)
     csv = toCsv(
       ['at', 'session', 'type', 'track', 'threat', 'label', 'azimuth', 'elevation', 'range_m'],
-      (res.data?.rows ?? []).map((e) => [e.at, e.sessionId, e.type, e.trackId, e.threat, e.label, e.azimuth, e.elevation, e.range]),
+      res.data.rows.map((e) => [e.at, e.sessionId, e.type, e.trackId, e.threat, e.label, e.azimuth, e.elevation, e.range]),
     )
   } else {
     const res = await getHistoryTracks(q)
+    if (!res.data) return exportFailed(res.message)
     csv = toCsv(
       ['first_seen', 'last_seen', 'session', 'track', 'max_threat', 'max_score', 'label', 'min_range_m', 'sources', 'last_azimuth', 'last_elevation'],
-      (res.data?.rows ?? []).map((r) => [r.firstSeen, r.lastSeen, r.sessionId, r.trackId, r.maxThreat, r.maxScore, r.label, r.minRangeM, r.sources, r.lastAzimuth, r.lastElevation]),
+      res.data.rows.map((r) => [r.firstSeen, r.lastSeen, r.sessionId, r.trackId, r.maxThreat, r.maxScore, r.label, r.minRangeM, r.sources, r.lastAzimuth, r.lastElevation]),
     )
   }
   exporting.value = false

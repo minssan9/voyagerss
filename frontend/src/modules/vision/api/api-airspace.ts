@@ -1,6 +1,7 @@
 import service from '@/api/common/axios-voyagerss'
 import axios from 'axios'
 import { i18n } from '@/locales/i18n'
+import { isDenied, openStream } from '@/modules/vision/api/api-vision'
 
 // Mirrors backend/src/modules/airspace/airspace.types.ts
 export type ThreatLevel = 'LOW' | 'MEDIUM' | 'HIGH'
@@ -107,6 +108,8 @@ interface ApiEnvelope<T> {
   result: 'SUCCESS' | 'ERROR'
   message: string
   data: T | null
+  /** 401/403 응답. 반복 호출하는 화면은 멈춰야 한다 */
+  denied?: boolean
 }
 
 function readError(error: unknown): string {
@@ -122,16 +125,12 @@ async function unwrap<T>(request: Promise<{ data: ApiEnvelope<T> }>): Promise<Ap
   try {
     return (await request).data
   } catch (error) {
-    return { result: 'ERROR', message: readError(error), data: null }
+    return { result: 'ERROR', message: readError(error), data: null, denied: isDenied(error) }
   }
 }
 
-export function apiBase(): string {
-  return String(import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/$/, '')
-}
-
-export function cameraStreamUrl(): string {
-  return `${apiBase()}/airspace/camera/stream`
+export function openAirspaceCamera(signal: AbortSignal) {
+  return openStream('/airspace/camera/stream', 'multipart/', signal)
 }
 
 export function getAirspaceStatus(): Promise<ApiEnvelope<AirspaceStatus>> {
@@ -154,19 +153,57 @@ export function getHistoryTracks(q: HistoryQuery): Promise<ApiEnvelope<HistoryPa
   return unwrap(service.get('/airspace/history/tracks', { params: q }))
 }
 
+const RECONNECT_MS = 3000
+
+async function readServerEvents(
+  stream: ReadableStream<Uint8Array>,
+  onMessage: (kind: string, data: string) => void,
+): Promise<void> {
+  const reader = stream.getReader()
+  const decoder = new TextDecoder()
+  let buffer = ''
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) return
+    const blocks = (buffer + decoder.decode(value, { stream: true })).split('\n\n')
+    buffer = blocks.pop() ?? ''
+    for (const block of blocks) {
+      const message = /^event: (.*)\ndata: (.*)$/.exec(block)
+      if (message) onMessage(message[1], message[2])
+    }
+  }
+}
+
+/** 끊기면 다시 연결한다. 401/403 이거나 반환된 함수로 닫으면 멈춘다 */
 export function openAirspaceStream(handlers: {
   onSnapshot: (snapshot: AirspaceSnapshot) => void
   onEvent: (event: AirspaceEvent) => void
   onCommand?: (command: GimbalCommand) => void
   onConnection: (connected: boolean) => void
 }): () => void {
-  const source = new EventSource(`${apiBase()}/airspace/stream`)
-  source.onopen = () => handlers.onConnection(true)
-  source.onerror = () => handlers.onConnection(false)
-  source.addEventListener('snapshot', (e) => handlers.onSnapshot(JSON.parse((e as MessageEvent).data)))
-  source.addEventListener('event', (e) => handlers.onEvent(JSON.parse((e as MessageEvent).data)))
-  source.addEventListener('command', (e) => handlers.onCommand?.(JSON.parse((e as MessageEvent).data)))
-  return () => source.close()
+  const ctrl = new AbortController()
+  let timer: ReturnType<typeof setTimeout> | undefined
+
+  async function connect() {
+    const { stream, denied } = await openStream('/airspace/stream', 'text/event-stream', ctrl.signal)
+    if (stream && !ctrl.signal.aborted) {
+      handlers.onConnection(true)
+      await readServerEvents(stream, (kind, data) => {
+        if (kind === 'snapshot') handlers.onSnapshot(JSON.parse(data))
+        else if (kind === 'event') handlers.onEvent(JSON.parse(data))
+        else if (kind === 'command') handlers.onCommand?.(JSON.parse(data))
+      }).catch(() => undefined)
+    }
+    if (ctrl.signal.aborted) return
+    handlers.onConnection(false)
+    if (!denied) timer = setTimeout(connect, RECONNECT_MS)
+  }
+
+  void connect()
+  return () => {
+    ctrl.abort()
+    clearTimeout(timer)
+  }
 }
 
 /** RFC 4180 CSV; values containing commas, quotes or newlines are quoted. */

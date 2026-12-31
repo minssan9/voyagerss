@@ -5,7 +5,7 @@ import { takeLatestJpeg } from '@/modules/vision/utils/mjpeg'
 const MAX_BUFFER_BYTES = 8 * 1024 * 1024
 
 /** 로그인 토큰으로 카메라 MJPEG 을 받아 <img> 에 넣을 프레임 URL 을 갱신한다 */
-export function useCamStream() {
+export function useCamStream(open = openCamStream) {
   const src = ref('')
   let controller: AbortController | null = null
 
@@ -24,7 +24,7 @@ export function useCamStream() {
     stop()
     const ctrl = new AbortController()
     controller = ctrl
-    const reader = (await openCamStream(ctrl.signal))?.getReader()
+    const reader = (await open(ctrl.signal))?.getReader()
     if (!reader) return
     let buffer = new Uint8Array(0)
     try {
