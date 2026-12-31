@@ -287,6 +287,57 @@ body {
 .app-right-menu.cl-menu {
   inset: var(--voy-header-height, 60px) 0 0;
   z-index: 4000;
+  color: var(--voy-text);
+  background: color-mix(in srgb, var(--voy-bg) 60%, transparent);
+}
+
+.app-right-menu .cl-menu__panel {
+  background: var(--voy-surface);
+  border-left-color: var(--voy-border);
+}
+
+.app-right-menu .cl-menu__group {
+  border-bottom-color: var(--voy-border);
+}
+
+.app-right-menu a,
+.app-right-menu .cl-menu__link {
+  color: var(--voy-primary);
+  padding: 10px 0;
+}
+
+.app-right-menu a:hover,
+.app-right-menu .cl-menu__link:hover,
+.app-right-menu .cl-menu__link.router-link-exact-active {
+  color: var(--voy-primary);
+  background: transparent;
+}
+
+.app-right-menu .cl-menu__link--sub {
+  color: var(--voy-text-secondary);
+  padding: 7px 0 7px 12px;
+}
+
+.app-right-menu .cl-menu__link--sub:hover,
+.app-right-menu .cl-menu__link--sub.router-link-exact-active {
+  color: var(--voy-primary);
+}
+
+.app-right-menu .cl-lang {
+  border-color: var(--voy-border-strong);
+  color: var(--voy-text);
+  background: var(--voy-surface);
+}
+
+.app-right-menu .cl-lang option {
+  color: var(--voy-text);
+  background: var(--voy-surface);
+}
+
+.app-right-menu .cl-btn--primary {
+  background: var(--voy-primary);
+  color: var(--voy-text-inverse);
+  box-shadow: none;
 }
 
 .app-right-menu__label {
@@ -295,7 +346,7 @@ body {
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #71717a;
+  color: var(--voy-text-muted);
 }
 
 .app-right-menu__project {
@@ -306,14 +357,14 @@ body {
   padding: 10px 0;
   border: 0;
   background: transparent;
-  color: #f5f5f7;
+  color: var(--voy-text);
   font-size: 18px;
   font-weight: 600;
   cursor: pointer;
 }
 
 .app-right-menu__project--active {
-  color: #7da0ff;
+  color: var(--voy-primary);
 }
 
 .app-right-menu__children {
@@ -337,7 +388,7 @@ body {
   gap: 8px;
   padding: 8px 0 4px;
   font-size: 15px;
-  color: #f5f5f7;
+  color: var(--voy-text);
 }
 
 .app-right-menu__field {
@@ -345,13 +396,14 @@ body {
   flex-direction: column;
   gap: 8px;
   padding: 8px 0;
-  color: #a1a1aa;
+  color: var(--voy-text-secondary);
   font-size: 13px;
 }
 
 .app-right-menu .q-expansion-item__container > .q-item,
-.app-right-menu .nav-expansion-header {
-  color: #a1a1aa;
+.app-right-menu .nav-expansion-header,
+.app-right-menu .nav-item {
+  color: var(--voy-text-secondary);
   min-height: 0;
   padding: 7px 0 7px 12px;
 }
@@ -382,11 +434,11 @@ body {
 }
 
 .q-header.app-header {
-  background: var(--voy-header-bg);
-  border-bottom: 1px solid var(--voy-header-border);
+  background: var(--voy-surface);
+  border-bottom: 1px solid var(--voy-border);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  color: var(--voy-header-text);
+  color: var(--voy-text);
   transition: background var(--voy-transition), border-color var(--voy-transition);
 }
 
@@ -403,7 +455,7 @@ body {
   font-size: 18px;
   font-weight: 700;
   letter-spacing: -0.02em;
-  color: var(--voy-header-text);
+  color: var(--voy-text);
   text-decoration: none;
   white-space: nowrap;
   flex-shrink: 0;
@@ -431,7 +483,7 @@ body {
   &:hover,
   &.router-link-active,
   &.module-link--active {
-    color: var(--voy-header-text);
+    color: var(--voy-text);
   }
 }
 
@@ -447,7 +499,7 @@ body {
 }
 
 .app-header__icon-btn {
-  color: var(--voy-header-text);
+  color: var(--voy-text);
   opacity: 0.72;
 
   &:hover {
@@ -464,15 +516,15 @@ body {
   font-weight: 500;
   line-height: 1.2;
   border-radius: var(--voy-radius-full);
-  border: 1px solid var(--voy-header-line);
+  border: 1px solid var(--voy-border-strong);
   background: transparent;
-  color: var(--voy-header-text);
+  color: var(--voy-text);
   text-decoration: none;
   white-space: nowrap;
   transition: border-color var(--voy-transition-fast), color var(--voy-transition-fast);
 
   &:hover {
-    border-color: var(--voy-header-text);
+    border-color: var(--voy-text);
   }
 }
 
@@ -485,7 +537,7 @@ body {
   flex-shrink: 0;
   width: 36px;
   height: 36px;
-  border: 1px solid var(--voy-header-line);
+  border: 1px solid var(--voy-border-strong);
   border-radius: var(--voy-radius-full);
   background: transparent;
   cursor: pointer;
@@ -497,7 +549,7 @@ body {
     left: 11px;
     right: 11px;
     height: 1.5px;
-    background: var(--voy-header-text);
+    background: var(--voy-text);
     transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), top 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     pointer-events: none;
   }
@@ -521,7 +573,7 @@ body {
   }
 
   &:hover {
-    border-color: var(--voy-header-text);
+    border-color: var(--voy-text);
   }
 
   &:focus-visible {
@@ -545,7 +597,7 @@ body {
 
     &:hover {
       background: var(--voy-sidebar-hover-bg, rgba(255,255,255,0.06));
-      color: rgba(255,255,255,0.8);
+      color: var(--voy-text);
     }
 
     .q-icon { color: inherit; }

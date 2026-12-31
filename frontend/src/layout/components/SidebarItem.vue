@@ -133,7 +133,7 @@ function formatRouteName(name: string | undefined | null) {
   padding: 7px 0 7px 12px;
   min-height: 0;
   border-radius: 0;
-  color: #a1a1aa;
+  color: var(--voy-text-secondary);
   font-size: 15px;
   font-weight: 400;
 
@@ -149,7 +149,7 @@ function formatRouteName(name: string | undefined | null) {
   &:hover,
   &--active {
     background: transparent;
-    color: #7da0ff;
+    color: var(--voy-primary);
   }
 }
 
