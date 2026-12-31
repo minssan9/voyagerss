@@ -48,7 +48,7 @@
         </div>
       </div>
 
-      <!-- Summary Indicator Cards -->
+      <!-- Summary Indicator Cards Grouped by Category -->
       <section class="q-mt-lg">
         <div class="invest-page__header q-mb-md">
           <div>
@@ -78,54 +78,106 @@
           </q-card>
         </div>
 
-        <div v-else-if="indicators.length > 0" class="invest-kpi-grid">
-          <article
-            v-for="item in indicators"
-            :key="item.code"
-            class="invest-kpi-card cursor-pointer"
-            @click="openDashboardFor(item.code)"
+        <div v-else-if="groupedIndicators.length > 0" class="invest-landing-groups">
+          <div
+            v-for="group in groupedIndicators"
+            :key="group.category"
+            class="invest-landing-group"
+            :data-testid="`invest-landing-group-${group.category}`"
           >
-            <div class="invest-kpi-card__top">
-              <div class="invest-kpi-card__title-wrap">
-                <span class="invest-kpi-card__dot" :style="{ backgroundColor: item.color }" />
-                <span class="invest-kpi-card__name">{{ item.name }}</span>
-              </div>
-              <span class="invest-kpi-card__code">{{ item.code }}</span>
-            </div>
-
-            <div class="invest-kpi-card__value-row">
-              <div>
-                <span class="invest-kpi-card__value">{{ formatValue(item.latestValue) }}</span>
-                <span v-if="item.latestValue !== null && item.unit" class="invest-kpi-card__unit">
-                  {{ item.unit }}
+            <div class="invest-landing-group__header">
+              <div class="invest-landing-group__title-wrap">
+                <q-icon
+                  :name="group.meta.icon"
+                  size="18px"
+                  :style="{ color: $q.dark.isActive ? group.meta.accentDark : group.meta.accentLight }"
+                />
+                <h3 class="invest-landing-group__title">{{ categoryLabel(group.category) }}</h3>
+                <span class="invest-line-pattern-badge">
+                  <svg width="20" height="8" viewBox="0 0 20 8" aria-hidden="true">
+                    <line
+                      x1="1"
+                      y1="4"
+                      x2="19"
+                      y2="4"
+                      :stroke="$q.dark.isActive ? group.meta.accentDark : group.meta.accentLight"
+                      stroke-width="2.2"
+                      stroke-linecap="round"
+                      :stroke-dasharray="group.meta.svgDashArray || undefined"
+                    />
+                  </svg>
+                  <span>{{ patternLabel(group.meta.pattern) }}</span>
+                </span>
+                <span class="invest-category-group__count">
+                  {{ t('invest.landing.groupCount', { count: group.items.length }) }}
                 </span>
               </div>
-              <span :class="['invest-kpi-card__delta', deltaClass(item.changePct)]">
-                {{ formatDelta(item.changePct) }}
-              </span>
+
+              <q-btn
+                flat
+                dense
+                no-caps
+                size="sm"
+                color="primary"
+                icon-right="arrow_forward"
+                :label="t('invest.landing.openGroupDashboard')"
+                @click="openDashboardForCategory(group.category)"
+              />
             </div>
 
-            <div class="invest-kpi-card__percentile">
-              <div class="invest-kpi-card__percentile-row">
-                <span>{{ t('invest.landing.percentile1Y') }}</span>
-                <strong>{{ item.percentile1Y !== null ? `${item.percentile1Y.toFixed(1)}%` : '-' }}</strong>
-              </div>
-              <div class="invest-kpi-card__bar-track">
-                <div
-                  class="invest-kpi-card__bar-fill"
-                  :style="{
-                    width: `${item.percentile1Y ?? 0}%`,
-                    backgroundColor: item.color,
-                  }"
-                />
-              </div>
-            </div>
+            <div class="invest-kpi-grid invest-kpi-grid--grouped">
+              <article
+                v-for="item in group.items"
+                :key="item.code"
+                class="invest-kpi-card cursor-pointer"
+                @click="openDashboardFor(item.code)"
+              >
+                <div class="invest-kpi-card__top">
+                  <div class="invest-kpi-card__title-wrap">
+                    <span
+                      class="invest-kpi-card__dot"
+                      :style="{ backgroundColor: itemVisualStyle(item).color }"
+                    />
+                    <span class="invest-kpi-card__name">{{ item.name }}</span>
+                  </div>
+                  <span class="invest-kpi-card__code">{{ item.code }}</span>
+                </div>
 
-            <div class="invest-kpi-card__footer">
-              <span>{{ categoryLabel(item.category) }} · {{ frequencyLabel(item.frequency) }}</span>
-              <span>{{ item.latestDate ?? t('invest.landing.noValue') }}</span>
+                <div class="invest-kpi-card__value-row">
+                  <div>
+                    <span class="invest-kpi-card__value">{{ formatMacroValue(item.latestValue) }}</span>
+                    <span v-if="item.latestValue !== null && item.unit" class="invest-kpi-card__unit">
+                      {{ item.unit }}
+                    </span>
+                  </div>
+                  <span :class="['invest-kpi-card__delta', deltaClass(item.changePct)]">
+                    {{ formatDelta(item.changePct) }}
+                  </span>
+                </div>
+
+                <div class="invest-kpi-card__percentile">
+                  <div class="invest-kpi-card__percentile-row">
+                    <span>{{ t('invest.landing.percentile1Y') }}</span>
+                    <strong>{{ item.percentile1Y !== null ? `${item.percentile1Y.toFixed(1)}%` : '-' }}</strong>
+                  </div>
+                  <div class="invest-kpi-card__bar-track">
+                    <div
+                      class="invest-kpi-card__bar-fill"
+                      :style="{
+                        width: `${item.percentile1Y ?? 0}%`,
+                        backgroundColor: itemVisualStyle(item).color,
+                      }"
+                    />
+                  </div>
+                </div>
+
+                <div class="invest-kpi-card__footer">
+                  <span>{{ frequencyLabel(item.frequency) }}</span>
+                  <span>{{ item.latestDate ?? t('invest.landing.noValue') }}</span>
+                </div>
+              </article>
             </div>
-          </article>
+          </div>
         </div>
 
         <q-banner v-else rounded class="bg-blue-1 text-blue-10">
@@ -170,17 +222,27 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { useQuasar } from 'quasar'
 import { useInvestStore } from '../store/store-invest'
+import type { InvestOverviewIndicator } from '../api/api-invest'
+import {
+  formatMacroValue,
+  getSeriesVisualStyle,
+  groupIndicatorsByCategory,
+  type LinePattern,
+} from '../utils/macro-chart-helpers'
 
 const router = useRouter()
 const { t, te } = useI18n()
+const $q = useQuasar()
 const store = useInvestStore()
 const loadError = ref('')
 
 const overview = computed(() => store.overview)
 const indicators = computed(() => overview.value?.indicators ?? [])
+const groupedIndicators = computed(() => groupIndicatorsByCategory(indicators.value))
 
-const categoryCount = computed(() => new Set(indicators.value.map((i) => i.category)).size)
+const categoryCount = computed(() => groupedIndicators.value.length)
 
 const formattedLastSynced = computed(() => {
   const iso = overview.value?.lastSyncedAt
@@ -190,11 +252,8 @@ const formattedLastSynced = computed(() => {
   return d.toLocaleDateString(undefined, { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
 })
 
-function formatValue(val: number | null): string {
-  if (val === null || !Number.isFinite(val)) return '-'
-  const abs = Math.abs(val)
-  const maximumFractionDigits = abs >= 1000 ? 1 : abs >= 10 ? 2 : 3
-  return new Intl.NumberFormat(undefined, { maximumFractionDigits }).format(val)
+function itemVisualStyle(item: Pick<InvestOverviewIndicator, 'code' | 'category' | 'color'>) {
+  return getSeriesVisualStyle(item, $q.dark.isActive)
 }
 
 function formatDelta(pct: number | null): string {
@@ -218,8 +277,17 @@ function frequencyLabel(freq: string): string {
   return te(key) ? t(key) : freq
 }
 
+function patternLabel(pattern: LinePattern): string {
+  const key = `invest.dashboard.linePatterns.${pattern}`
+  return te(key) ? t(key) : pattern
+}
+
 function openDashboardFor(code: string) {
   router.push({ path: '/invest/dashboard', query: { code } })
+}
+
+function openDashboardForCategory(category: string) {
+  router.push({ path: '/invest/dashboard', query: { category } })
 }
 
 async function loadOverview() {

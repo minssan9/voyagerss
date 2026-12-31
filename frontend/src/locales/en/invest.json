@@ -17,6 +17,8 @@
       "percentile1Y": "1Y Percentile",
       "percentileAll": "All-time Percentile",
       "noValue": "No data",
+      "groupCount": "{count} indicators",
+      "openGroupDashboard": "Compare group",
       "nav": {
         "dashboardTitle": "Daily Percentile Dashboard",
         "dashboardDesc": "Overlay commodities, M2 money supply, and equity indices on a 0–100% percentile chart.",
@@ -41,6 +43,33 @@
       "emptyChart": "No time-series observations available. Run sync in Indicator Management or adjust filters.",
       "goToSync": "Go to Indicator Sync",
       "tableTitle": "Latest Indicator Snapshot",
+      "linePatterns": {
+        "solid": "Solid",
+        "dashed": "Dashed",
+        "dotted": "Dotted",
+        "dashdot": "Dash-dot"
+      },
+      "zones": {
+        "high": "High zone (80–100%)",
+        "low": "Low zone (0–20%)",
+        "median": "50% Median"
+      },
+      "extremes": {
+        "max": "MAX",
+        "min": "MIN",
+        "current": "NOW",
+        "currentMax": "Current Max",
+        "currentMin": "Current Min",
+        "currentSingle": "Active Series",
+        "others": "+{count}",
+        "showingCount": "Showing {visible}/{total}"
+      },
+      "groupActions": {
+        "selectGroup": "Select group",
+        "deselectGroup": "Clear group",
+        "soloGroup": "Solo",
+        "exitSolo": "Show all"
+      },
       "tooltip": {
         "percentile": "Percentile",
         "rawValue": "Raw Value",

@@ -17,6 +17,8 @@
       "percentile1Y": "1Y 백분위",
       "percentileAll": "전체 백분위",
       "noValue": "데이터 없음",
+      "groupCount": "{count}개 지표",
+      "openGroupDashboard": "이 그룹 차트 보기",
       "nav": {
         "dashboardTitle": "일별 백분위 대시보드",
         "dashboardDesc": "원자재·통화량·주가지수를 0~100% 스케일로 겹쳐 비교합니다.",
@@ -41,6 +43,33 @@
       "emptyChart": "표시할 시계열 데이터가 없습니다. 지표 관리에서 동기화를 실행하거나 필터를 조정해 주세요.",
       "goToSync": "지표 관리에서 동기화하기",
       "tableTitle": "지표별 최신 상태 요약",
+      "linePatterns": {
+        "solid": "실선",
+        "dashed": "긴 점선",
+        "dotted": "짧은 점선",
+        "dashdot": "일점쇄선"
+      },
+      "zones": {
+        "high": "80% 고점 구간",
+        "low": "20% 저점 구간",
+        "median": "50% 중앙"
+      },
+      "extremes": {
+        "max": "최대",
+        "min": "최소",
+        "current": "현재",
+        "currentMax": "현재 최대",
+        "currentMin": "현재 최소",
+        "currentSingle": "표시 지표",
+        "others": "외 {count}",
+        "showingCount": "표시 중 {visible}/{total}"
+      },
+      "groupActions": {
+        "selectGroup": "그룹 전체 선택",
+        "deselectGroup": "그룹 해제",
+        "soloGroup": "이 그룹만 보기",
+        "exitSolo": "전체 복귀"
+      },
       "tooltip": {
         "percentile": "백분위",
         "rawValue": "원시값",

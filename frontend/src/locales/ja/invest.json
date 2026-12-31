@@ -1,0 +1,185 @@
+{
+  "invest": {
+    "badge": "Macro Intelligence",
+    "landing": {
+      "title": "グローバル・マクロ指標投資ダッシュボード",
+      "subtitle": "金・銀・銅などのコモディティ、韓米マネーサプライ(M2)、韓米日の主要株価指数を日次パーセンタイル(0〜100%)で正規化して一目で比較します。",
+      "ctaDashboard": "マクロダッシュボードを開く",
+      "ctaIndicators": "指標管理・同期",
+      "stats": {
+        "activeIndicators": "有効な指標",
+        "categories": "カテゴリー数",
+        "lastSynced": "最終同期"
+      },
+      "summaryTitle": "主要マクロ指標スナップショット",
+      "summarySubtitle": "最新観測値、前日比騰落率、直近1年パーセンタイル水準",
+      "emptyData": "収集済みの時系列データがありません。指標管理画面から初回同期を実行してください。",
+      "percentile1Y": "1年パーセンタイル",
+      "percentileAll": "全期間パーセンタイル",
+      "noValue": "データなし",
+      "groupCount": "{count}指標",
+      "openGroupDashboard": "このグループを比較",
+      "nav": {
+        "dashboardTitle": "日次パーセンタイルダッシュボード",
+        "dashboardDesc": "コモディティ・マネーサプライ・株価指数を0〜100%スケールで重ねて比較します。",
+        "indicatorsTitle": "指標管理・手動同期",
+        "indicatorsDesc": "指標の追加・編集・削除、過去期間のバックフィル、日次データの補正を行います。",
+        "integrationsTitle": "外部APIキー設定",
+        "integrationsDesc": "韓国銀行ECOS(BOK_API_KEY)およびFRED APIキーを /admin/integrations で管理します。"
+      }
+    },
+    "dashboard": {
+      "title": "マクロ指標 日次パーセンタイルダッシュボード",
+      "subtitle": "単位の異なるコモディティ・マネーサプライ・株価指数を0〜100%の日次パーセンタイルに正規化し、相対的な過熱・割安水準を比較します。",
+      "rangeLabel": "表示期間",
+      "basisLabel": "パーセンタイル基準",
+      "basisWindow": "選択期間基準",
+      "basisAll": "全期間基準",
+      "categoryAll": "すべて",
+      "showAll": "すべて表示",
+      "hideAll": "すべて非表示",
+      "manageIndicators": "指標管理",
+      "refresh": "更新",
+      "emptyChart": "表示できる時系列データがありません。指標管理で同期を実行するかフィルターを調整してください。",
+      "goToSync": "指標管理で同期する",
+      "tableTitle": "指標別 最新スナップショット",
+      "linePatterns": {
+        "solid": "実線",
+        "dashed": "破線",
+        "dotted": "点線",
+        "dashdot": "一点鎖線"
+      },
+      "zones": {
+        "high": "80% 高値圏",
+        "low": "20% 安値圏",
+        "median": "50% 中央値"
+      },
+      "extremes": {
+        "max": "最大",
+        "min": "最小",
+        "current": "現在",
+        "currentMax": "現在の最大",
+        "currentMin": "現在の最小",
+        "currentSingle": "表示指標",
+        "others": "他{count}",
+        "showingCount": "表示中 {visible}/{total}"
+      },
+      "groupActions": {
+        "selectGroup": "グループ全選択",
+        "deselectGroup": "グループ解除",
+        "soloGroup": "このグループのみ",
+        "exitSolo": "すべて戻す"
+      },
+      "tooltip": {
+        "percentile": "パーセンタイル",
+        "rawValue": "原数値",
+        "observedDate": "観測基準日",
+        "carriedForward": "直近観測値を維持 (Forward-Fill)"
+      },
+      "columns": {
+        "indicator": "指標",
+        "category": "カテゴリー",
+        "frequency": "頻度",
+        "latestDate": "最新基準日",
+        "latestValue": "最新値",
+        "percentile": "現在パーセンタイル",
+        "minMax": "基準レンジ (最小 〜 最大)"
+      }
+    },
+    "indicators": {
+      "title": "マクロ指標管理",
+      "subtitle": "収集対象指標のCRUD、日次自動/手動同期、過去期間バックフィルおよび日次観測値の補正を行います。",
+      "addIndicator": "指標を追加",
+      "syncAll": "すべて同期",
+      "backfillFrom": "バックフィル開始日",
+      "backfillTo": "バックフィル終了日",
+      "openDashboard": "ダッシュボードを見る",
+      "openAdminRecords": "管理者データCRUD",
+      "openIntegrations": "APIキー設定",
+      "searchPlaceholder": "コード・指標名・シンボルを検索...",
+      "tabs": {
+        "indicators": "指標一覧",
+        "logs": "同期履歴"
+      },
+      "columns": {
+        "code": "コード",
+        "name": "指標名",
+        "category": "カテゴリー",
+        "source": "データソース",
+        "frequency": "頻度",
+        "unit": "単位",
+        "count": "観測数",
+        "lastSync": "最終同期",
+        "status": "状態",
+        "active": "有効",
+        "actions": "操作"
+      },
+      "logColumns": {
+        "startedAt": "実行日時",
+        "indicator": "指標",
+        "trigger": "種別",
+        "range": "期間",
+        "counts": "取得 / 保存",
+        "status": "状態",
+        "message": "メッセージ"
+      },
+      "dialog": {
+        "createTitle": "指標を追加",
+        "editTitle": "指標を編集",
+        "code": "コード (例: GOLD, KR_M2)",
+        "name": "指標名",
+        "nameEn": "英語名",
+        "category": "カテゴリー",
+        "sourceType": "データソース",
+        "sourceSymbol": "シンボル / シリーズID",
+        "symbolHint": "YAHOO: GC=F, ^KS11 / FRED: M2SL / ECOS: 161Y005:M:BBHS00",
+        "frequency": "公表頻度",
+        "unit": "単位 (例: USD/oz, 10億KRW, pt)",
+        "color": "チャート色 (#HEX)",
+        "sortOrder": "並び順",
+        "description": "説明",
+        "isActive": "有効化"
+      },
+      "valuesDialog": {
+        "title": "収集データ照会・手動補正",
+        "obsDate": "基準日 (YYYY-MM-DD)",
+        "value": "値",
+        "note": "メモ (任意)",
+        "saveValue": "保存 / 補正",
+        "manualBadge": "手動補正",
+        "autoBadge": "自動収集",
+        "empty": "保存された日次観測値がありません。"
+      },
+      "confirmDelete": "「{name}」と収集済みの全観測値を削除しますか？",
+      "confirmDeleteValue": "{date} の観測値を削除しますか？",
+      "notify": {
+        "saved": "指標を保存しました。",
+        "deleted": "指標を削除しました。",
+        "valueSaved": "観測値を保存しました。",
+        "valueDeleted": "観測値を削除しました。",
+        "syncAllDone": "全件同期完了: 成功 {succeeded} / 失敗 {failed} / スキップ {skipped}",
+        "syncOneDone": "{code} 同期完了 ({upserted}件保存)",
+        "syncFailed": "同期失敗: {message}",
+        "loadFailed": "データの読み込みに失敗しました。"
+      }
+    },
+    "categories": {
+      "COMMODITY": "コモディティ",
+      "MONEY_SUPPLY": "マネーサプライ",
+      "EQUITY_INDEX": "株価指数",
+      "CUSTOM": "カスタム"
+    },
+    "frequencies": {
+      "DAILY": "日次",
+      "WEEKLY": "週次",
+      "MONTHLY": "月次"
+    },
+    "sources": {
+      "YAHOO": "Yahoo Finance (無料・認証不要)",
+      "FRED_CSV": "FRED 公開CSV (無料・認証不要)",
+      "FRED_API": "FRED 公式API (キー任意)",
+      "ECOS": "韓国銀行ECOS (キー任意/sampleフォールバック)",
+      "MANUAL": "手動入力"
+    }
+  }
+}
