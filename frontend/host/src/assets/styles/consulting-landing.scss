@@ -19,9 +19,15 @@ $cl-ease: cubic-bezier(0.22, 1, 0.36, 1);
 // ─── 스크롤 스냅 ─────────────────────────────────────
 html.cl-snap-root .q-layout-container .scroll {
   scroll-padding-top: var(--voy-header-height, 60px);
-  scroll-snap-type: y proximity;
+  // 데스크톱에서는 useSectionWheel 이 1제스처=1섹션을 제어하므로 CSS 스냅과 충돌하지 않게 해제
+  scroll-snap-type: none;
   scroll-behavior: smooth;
   background: $cl-bg;
+
+  // 작은 화면 · 낮은 높이 · 모션 최소화: useSectionWheel 비활성 구간에서만 proximity 스냅 사용
+  @media (max-width: 900px), (max-height: 700px) {
+    scroll-snap-type: y proximity;
+  }
 }
 
 .cl-page {
