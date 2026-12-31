@@ -639,8 +639,9 @@ body {
   min-width: 40px;
 }
 .q-footer.app-footer {
-  background: var(--voy-sidebar-bg-end);
-  border-top: 1px solid var(--voy-sidebar-section-border);
+  background: var(--voy-surface);
+  color: var(--voy-text);
+  border-top: 1px solid var(--voy-border);
 }
 
 // The off-canvas right drawer must not let focus scroll the whole layout sideways.

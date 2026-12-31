@@ -203,20 +203,20 @@ const { t } = useI18n()
 .lp-section-title {
   font-size: 26px;
   font-weight: 700;
-  color: #1d1d1f;
+  color: var(--voy-text);
   margin-bottom: 8px;
 }
 
 .lp-section-desc {
   font-size: 14px;
-  color: #6e6e73;
+  color: var(--voy-text-secondary);
   line-height: 1.6;
 }
 
 .lp-scope-item {
-  background: #fff;
+  background: var(--voy-surface);
   border-radius: 14px;
-  border: 1px solid rgba(0,0,0,0.06);
+  border: 1px solid var(--voy-border);
   padding: 16px;
   height: 100%;
   text-align: center;
@@ -235,13 +235,13 @@ const { t } = useI18n()
 .lp-scope-item__title {
   font-size: 14px;
   font-weight: 600;
-  color: #1d1d1f;
+  color: var(--voy-text);
   margin-bottom: 6px;
 }
 
 .lp-scope-item__desc {
   font-size: 12px;
-  color: #6e6e73;
+  color: var(--voy-text-secondary);
   line-height: 1.5;
 }
 </style>
