@@ -408,25 +408,6 @@ body {
   padding: 7px 0 7px 12px;
 }
 
-@media (max-width: 700px) {
-  :root {
-    --voy-header-height: 60px;
-  }
-
-  .q-header.app-header .app-header__inner {
-    padding: 0 12px;
-  }
-
-  .q-header.app-header .q-btn {
-    min-width: 36px;
-    min-height: 36px;
-  }
-
-  .q-header.app-header .q-btn-dropdown__arrow {
-    display: none;
-  }
-}
-
 .q-header.app-header,
 .q-header.app-header .q-toolbar {
   min-height: var(--voy-header-height, 60px);
@@ -459,6 +440,13 @@ body {
   text-decoration: none;
   white-space: nowrap;
   flex-shrink: 0;
+  padding: 0;
+  background-color: transparent;
+
+  &:hover,
+  &:focus-visible {
+    background-color: transparent;
+  }
 }
 
 .app-header__module-nav,
@@ -479,11 +467,14 @@ body {
   text-decoration: none;
   transition: color var(--voy-transition-fast);
   white-space: nowrap;
+  padding: 0;
+  background-color: transparent;
 
   &:hover,
   &.router-link-active,
   &.module-link--active {
     color: var(--voy-text);
+    background-color: transparent;
   }
 }
 
@@ -525,6 +516,7 @@ body {
 
   &:hover {
     border-color: var(--voy-text);
+    background-color: transparent;
   }
 }
 
@@ -574,11 +566,62 @@ body {
 
   &:hover {
     border-color: var(--voy-text);
+    background-color: transparent;
   }
 
   &:focus-visible {
     outline: 2px solid var(--voy-primary);
     outline-offset: 2px;
+  }
+}
+
+@media (max-width: 700px) {
+  :root {
+    --voy-header-height: 60px;
+  }
+
+  .q-header.app-header .app-header__inner {
+    padding: 0 12px;
+    gap: 8px;
+  }
+
+  .q-header.app-header .app-header__actions {
+    gap: 4px;
+  }
+
+  .q-header.app-header .q-btn {
+    min-width: 34px;
+    min-height: 34px;
+  }
+
+  .q-header.app-header .q-btn-dropdown__arrow {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .q-header.app-header .app-header__inner {
+    gap: 4px;
+  }
+
+  .q-header.app-header .app-header__brand {
+    font-size: 16px;
+  }
+
+  // Feedback remains reachable in RightDrawer -> System -> Feedback;
+  // tuck the inline icon on narrow phones so notifications, account, and burger fit cleanly.
+  .q-header.app-header .app-header__feedback-btn {
+    display: none;
+  }
+
+  .q-header.app-header .q-btn {
+    min-width: 32px;
+    min-height: 32px;
+  }
+
+  .q-header.app-header .app-header__burger {
+    width: 34px;
+    height: 34px;
   }
 }
 

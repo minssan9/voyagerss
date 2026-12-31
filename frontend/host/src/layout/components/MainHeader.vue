@@ -32,7 +32,7 @@
       <div class="app-header__actions">
         <NotificationCenter v-if="showWorkschdNotifications" />
 
-        <FeedbackFloatingButton v-if="userStore.user.accountId" inline />
+        <FeedbackFloatingButton v-if="userStore.user.accountId" inline class="app-header__feedback-btn" />
 
         <q-btn
           flat

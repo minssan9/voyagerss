@@ -38,16 +38,22 @@ vi.mock('@/composables/useTextSize', () => ({
   }),
 }))
 
+const mockState = vi.hoisted(() => ({
+  canAccessWorkschd: false,
+  user: { accountId: null as number | null, accountRoles: null as any, profileImageUrl: '' },
+  accessToken: null as string | null,
+}))
+
 vi.mock('@/utils/module-access', () => ({
-  canAccessModule: () => false,
+  canAccessModule: () => mockState.canAccessWorkschd,
 }))
 
 vi.mock('@/stores/common/store_user', () => ({
   useUserStore: () => ({
-    user: { accountId: null, accountRoles: null, profileImageUrl: '' },
+    user: mockState.user,
     isWorker: false,
     rbacProfile: null,
-    accessToken: null,
+    accessToken: mockState.accessToken,
   }),
 }))
 
@@ -86,6 +92,9 @@ vi.mock('quasar', async (importOriginal) => {
 describe('MainHeader.vue', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
+    mockState.canAccessWorkschd = false
+    mockState.user = { accountId: null, accountRoles: null, profileImageUrl: '' }
+    mockState.accessToken = null
   })
 
   it('places the hamburger after the brand and exposes login when logged out', () => {
@@ -114,5 +123,28 @@ describe('MainHeader.vue', () => {
     const store = useLayoutStore()
     burger.trigger('click')
     expect(store.drawerRight).toBe(true)
+  })
+
+  it('marks the inline feedback button for narrow mobile hiding while keeping notifications, account, and burger', () => {
+    mockState.canAccessWorkschd = true
+    mockState.user = { accountId: 42, accountRoles: [{ roleType: 'ADMIN' }], profileImageUrl: '' }
+    mockState.accessToken = 'token'
+
+    const wrapper = mount(MainHeaderHarness, {
+      global: {
+        stubs: {
+          RouterLink: {
+            props: ['to'],
+            template: '<a class="router-link-stub" :href="typeof to === \'string\' ? to : \'#\'"><slot /></a>',
+          },
+        },
+      },
+    })
+
+    const header = wrapper.findComponent(MainHeader)
+    expect(header.find('.notification-center-stub').exists()).toBe(true)
+    expect(header.find('.feedback-stub.app-header__feedback-btn').exists()).toBe(true)
+    expect(header.find('[data-testid="app-header-account"]').classes()).toContain('app-header__user-btn')
+    expect(header.find('[data-testid="app-header-burger"]').exists()).toBe(true)
   })
 })
