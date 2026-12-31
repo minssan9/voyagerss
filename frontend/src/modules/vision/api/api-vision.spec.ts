@@ -44,4 +44,16 @@ describe('vision api auth', () => {
     expect(await openCamStream(new AbortController().signal)).toBeNull()
     expect(user.logout).toHaveBeenCalledTimes(2)
   })
+
+  it('shows no error when the stream is cancelled while connecting', async () => {
+    fetchMock.mockImplementation((req) => new Promise((_, reject) => {
+      req.signal.addEventListener('abort', () => reject(req.signal.reason))
+    }))
+    const ctrl = new AbortController()
+    const opening = openCamStream(ctrl.signal)
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled())
+    ctrl.abort()
+    expect(await opening).toBeNull()
+    expect(Notify.create).not.toHaveBeenCalled()
+  })
 })
