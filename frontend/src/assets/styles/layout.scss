@@ -221,7 +221,7 @@ body {
 }
 
 .drawer-side {
-  height: calc(100vh - var(--voy-header-height, 44px) - 88px);
+  height: calc(100vh - var(--voy-header-height, 60px) - 88px);
 }
 
 .app-drawer--right {
@@ -285,7 +285,7 @@ body {
 }
 
 .app-right-menu.cl-menu {
-  inset: var(--voy-header-height, 44px) 0 0;
+  inset: var(--voy-header-height, 60px) 0 0;
   z-index: 4000;
 }
 
@@ -358,16 +358,16 @@ body {
 
 @media (max-width: 700px) {
   :root {
-    --voy-header-height: 52px;
+    --voy-header-height: 60px;
   }
 
-  .q-header.app-header .q-toolbar {
-    padding: 0 4px;
+  .q-header.app-header .app-header__inner {
+    padding: 0 12px;
   }
 
   .q-header.app-header .q-btn {
-    min-width: 40px;
-    min-height: 44px;
+    min-width: 36px;
+    min-height: 36px;
   }
 
   .q-header.app-header .q-btn-dropdown__arrow {
@@ -377,8 +377,157 @@ body {
 
 .q-header.app-header,
 .q-header.app-header .q-toolbar {
-  min-height: var(--voy-header-height, 44px);
-  height: var(--voy-header-height, 44px);
+  min-height: var(--voy-header-height, 60px);
+  height: var(--voy-header-height, 60px);
+}
+
+.q-header.app-header {
+  background: var(--voy-header-bg);
+  border-bottom: 1px solid var(--voy-header-border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--voy-header-text);
+  transition: background var(--voy-transition), border-color var(--voy-transition);
+}
+
+.app-header__inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  width: 100%;
+  padding: 0 24px;
+  gap: 24px;
+}
+
+.app-header__brand {
+  font-family: var(--voy-font);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--voy-header-text);
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.app-header__module-nav,
+.app-header__common-nav {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+
+  @media (max-width: 1023px) {
+    display: none;
+  }
+}
+
+.app-header__nav-link {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--voy-text-secondary);
+  text-decoration: none;
+  transition: color var(--voy-transition-fast);
+  white-space: nowrap;
+
+  &:hover,
+  &.router-link-active,
+  &.module-link--active {
+    color: var(--voy-header-text);
+  }
+}
+
+.module-link--active {
+  font-weight: 500;
+}
+
+.app-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.app-header__icon-btn {
+  color: var(--voy-header-text);
+  opacity: 0.72;
+
+  &:hover {
+    opacity: 1;
+  }
+}
+
+.app-header__account-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
+  border-radius: var(--voy-radius-full);
+  border: 1px solid var(--voy-header-line);
+  background: transparent;
+  color: var(--voy-header-text);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color var(--voy-transition-fast), color var(--voy-transition-fast);
+
+  &:hover {
+    border-color: var(--voy-header-text);
+  }
+}
+
+.app-header__user-btn {
+  padding: 0;
+}
+
+.app-header__burger {
+  position: relative;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--voy-header-line);
+  border-radius: var(--voy-radius-full);
+  background: transparent;
+  cursor: pointer;
+  color: inherit;
+  padding: 0;
+
+  span {
+    position: absolute;
+    left: 11px;
+    right: 11px;
+    height: 1.5px;
+    background: var(--voy-header-text);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), top 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    pointer-events: none;
+  }
+
+  span:first-child {
+    top: 14px;
+  }
+
+  span:last-child {
+    top: 20px;
+  }
+
+  &.is-open span:first-child {
+    top: 17px;
+    transform: rotate(45deg);
+  }
+
+  &.is-open span:last-child {
+    top: 17px;
+    transform: rotate(-45deg);
+  }
+
+  &:hover {
+    border-color: var(--voy-header-text);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--voy-primary);
+    outline-offset: 2px;
+  }
 }
 
 // Sidebar q-expansion-item global overrides
