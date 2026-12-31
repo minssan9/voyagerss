@@ -1,7 +1,5 @@
 <template>
   <div ref="pageRef" class="cl-page">
-    <ConsultingHeader :active-id="SECTION_IDS[activeIndex]" :scrolled="activeIndex > 0" />
-
     <!-- 섹션 인디케이터 -->
     <nav class="cl-dots" aria-label="sections">
       <button
@@ -255,7 +253,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { Cookies, useQuasar } from 'quasar'
@@ -265,7 +263,6 @@ import { openPaddleCheckout } from '@/utils/paddle'
 import { useAppConfigStore } from '@/stores/common/store_app_config'
 import { resolveMessages } from '@/utils/i18n-resolve'
 import NeuralGlobe from '@/components/landing/NeuralGlobe.vue'
-import ConsultingHeader from '@/components/landing/ConsultingHeader.vue'
 import ConsultingFooter from '@/components/landing/ConsultingFooter.vue'
 import { useSectionWheel } from '@/composables/useSectionWheel'
 
@@ -455,6 +452,11 @@ onMounted(() => {
     .then((list) => { prices.value = list })
     .catch(() => { prices.value = [] })
     .finally(resumeCheckout)
+})
+
+watch(() => route.hash, (hash) => {
+  const hashId = hash.replace('#', '')
+  if (hashId) goTo(hashId)
 })
 
 onUnmounted(() => {

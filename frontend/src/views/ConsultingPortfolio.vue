@@ -1,6 +1,5 @@
 <template>
   <div class="cl-page pf-page">
-    <ConsultingHeader scrolled />
 
     <section class="cd-hero">
       <div class="cl-container">
@@ -91,7 +90,6 @@
  */
 import { onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import ConsultingHeader from '@/components/landing/ConsultingHeader.vue'
 import ConsultingFooter from '@/components/landing/ConsultingFooter.vue'
 import PortfolioShot from '@/components/landing/PortfolioShot.vue'
 import PortfolioArchitecture, { type ArchLayer } from '@/components/landing/PortfolioArchitecture.vue'

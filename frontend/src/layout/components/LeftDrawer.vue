@@ -19,6 +19,125 @@
 
     <q-scroll-area class="sidebar-nav-wrapper">
       <nav class="sidebar-nav">
+        <div class="nav-section-label">{{ t('consulting.nav.menu') }}</div>
+        <q-item
+          clickable
+          v-ripple
+          class="nav-item"
+          :class="{ 'nav-item--active': route.path === '/' && !route.hash }"
+          data-testid="sidebar-consulting-home"
+          @click="goConsultingHome"
+        >
+          <q-item-section>{{ t('consulting.nav.home') }}</q-item-section>
+        </q-item>
+        <q-item
+          v-for="id in consultingSectionLinks"
+          :key="id"
+          clickable
+          v-ripple
+          class="nav-item"
+          :class="{ 'nav-item--active': route.path === '/' && route.hash === `#${id}` }"
+          :data-testid="`sidebar-consulting-${id}`"
+          @click="goConsultingSection(id)"
+        >
+          <q-item-section>{{ t(`consulting.nav.${id}`) }}</q-item-section>
+        </q-item>
+        <q-item
+          clickable
+          v-ripple
+          class="nav-item"
+          :class="{ 'nav-item--active': route.path === '/consulting/documents' }"
+          to="/consulting/documents"
+          data-testid="sidebar-consulting-documents"
+          @click="closeSidebarIfMobile"
+        >
+          <q-item-section>{{ t('consulting.nav.documents') }}</q-item-section>
+        </q-item>
+        <q-item
+          clickable
+          v-ripple
+          class="nav-item"
+          :class="{ 'nav-item--active': route.path === '/portfolio' }"
+          to="/portfolio"
+          data-testid="sidebar-consulting-portfolio"
+          @click="closeSidebarIfMobile"
+        >
+          <q-item-section>{{ t('consulting.nav.portfolio') }}</q-item-section>
+        </q-item>
+        <q-item
+          clickable
+          v-ripple
+          class="nav-item"
+          :class="{ 'nav-item--active': route.path === '/about' }"
+          to="/about"
+          data-testid="sidebar-consulting-about"
+          @click="closeSidebarIfMobile"
+        >
+          <q-item-section>{{ t('consulting.nav.about') }}</q-item-section>
+        </q-item>
+        <q-item
+          clickable
+          v-ripple
+          class="nav-item"
+          :class="{ 'nav-item--active': route.path.startsWith('/workschd') }"
+          to="/workschd"
+          data-testid="sidebar-consulting-platform"
+          @click="closeSidebarIfMobile"
+        >
+          <q-item-section>{{ t('consulting.nav.platform') }}</q-item-section>
+        </q-item>
+        <q-item
+          clickable
+          v-ripple
+          class="nav-item"
+          :to="accountLink.to"
+          data-testid="sidebar-consulting-account"
+          @click="closeSidebarIfMobile"
+        >
+          <q-item-section>{{ accountLink.label }}</q-item-section>
+        </q-item>
+        <q-item
+          v-for="legal in consultingLegalLinks"
+          :key="legal.to"
+          clickable
+          v-ripple
+          class="nav-item"
+          :class="{ 'nav-item--active': route.path === legal.to }"
+          :to="legal.to"
+          :data-testid="legal.testId"
+          @click="closeSidebarIfMobile"
+        >
+          <q-item-section>{{ t(legal.labelKey) }}</q-item-section>
+        </q-item>
+        <q-item
+          v-if="mailtoHref"
+          clickable
+          v-ripple
+          class="nav-item"
+          tag="a"
+          :href="mailtoHref"
+          data-testid="sidebar-consulting-contact"
+          @click="closeSidebarIfMobile"
+        >
+          <q-item-section>{{ t('consulting.nav.contact') }}</q-item-section>
+        </q-item>
+        <q-item class="nav-item nav-item--locale">
+          <q-item-section>
+            <q-select
+              :model-value="locale"
+              :options="localeOptions"
+              dense
+              outlined
+              emit-value
+              map-options
+              :aria-label="t('consulting.language')"
+              data-testid="sidebar-consulting-language"
+              @update:model-value="onLocaleChange"
+            />
+          </q-item-section>
+        </q-item>
+        <div class="nav-divider" />
+
         <!-- Common Section -->
         <template v-if="commonFilteredRoutes.length">
           <div class="nav-section-label">{{ t('layout.platform') }}</div>
@@ -99,10 +218,14 @@ import { useLayoutStore } from '@/stores/common/store_layout'
 import { useUserStore } from '@/stores/common/store_user'
 import { storeToRefs } from 'pinia'
 import { useRouter, useRoute } from 'vue-router'
+import Cookies from 'js-cookie'
+import { loadLanaguageAsync } from '@/locales/i18n'
+import { useAppConfigStore } from '@/stores/common/store_app_config'
 import * as moduleAccess from '@/utils/module-access'
 import SidebarItem from './SidebarItem.vue'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
+const appConfig = useAppConfigStore()
 const layoutStore = useLayoutStore()
 const userStore = useUserStore()
 const { drawerLeft } = storeToRefs(layoutStore)
@@ -111,6 +234,57 @@ const route = useRoute()
 
 const sidebarOpen = ref(drawerLeft.value)
 const isMobile = ref(window.innerWidth < 1024)
+
+const consultingSectionLinks = ['services', 'process', 'engagement', 'subscribe', 'faq'] as const
+const consultingLegalLinks = [
+  { to: '/legal/terms', labelKey: 'consulting.legal.terms.title', testId: 'sidebar-consulting-legal-terms' },
+  { to: '/legal/refund', labelKey: 'consulting.legal.refund.title', testId: 'sidebar-consulting-legal-refund' },
+  { to: '/legal/privacy', labelKey: 'consulting.legal.privacy.title', testId: 'sidebar-consulting-legal-privacy' },
+] as const
+const localeOptions = [
+  { value: 'ko', label: '한국어' },
+  { value: 'en', label: 'English' },
+  { value: 'ja', label: '日本語' },
+]
+
+const isLoggedIn = computed(() => Boolean(userStore.accessToken || Cookies.get('accessToken')))
+const accountLink = computed(() =>
+  isLoggedIn.value
+    ? { to: '/workschd', label: t('consulting.nav.myPlatform') }
+    : { to: { path: '/login', query: { redirect: '/workschd' } }, label: t('consulting.nav.login') }
+)
+const mailtoHref = computed(() => {
+  const email = appConfig.get('CONSULTING_CONTACT_EMAIL').trim()
+  return email ? `mailto:${email}?subject=${encodeURIComponent(t('consulting.cta.mailSubject'))}` : ''
+})
+
+function closeSidebarIfMobile() {
+  if (isMobile.value) closeSidebar()
+}
+
+function goConsultingHome() {
+  closeSidebarIfMobile()
+  if (route.path === '/') {
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+    if (route.hash) void router.replace({ path: '/', hash: '' })
+    return
+  }
+  void router.push('/')
+}
+
+function goConsultingSection(id: string) {
+  closeSidebarIfMobile()
+  if (route.path === '/') {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    if (route.hash !== `#${id}`) void router.replace({ path: '/', hash: `#${id}` })
+    return
+  }
+  void router.push({ path: '/', hash: `#${id}` })
+}
+
+function onLocaleChange(next: string) {
+  void loadLanaguageAsync(next, true)
+}
 
 const currentProject = computed(() => {
   const path = route.path
@@ -342,5 +516,18 @@ defineExpose({
   height: 1px;
   background: var(--voy-sidebar-section-border);
   margin: 8px 12px;
+}
+
+.nav-section-label {
+  padding: 4px 12px 6px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--voy-sidebar-text-muted, rgba(255, 255, 255, 0.45));
+}
+
+.nav-item--locale {
+  padding-top: 8px;
 }
 </style>

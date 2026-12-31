@@ -1,6 +1,5 @@
 <template>
   <div class="cl-page cd-page">
-    <ConsultingHeader scrolled />
 
     <!-- 안내 -->
     <section class="cd-hero">
@@ -159,7 +158,6 @@
 import { computed, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
-import ConsultingHeader from '@/components/landing/ConsultingHeader.vue'
 import ConsultingFooter from '@/components/landing/ConsultingFooter.vue'
 import { resolveMessages } from '@/utils/i18n-resolve'
 import { SUBMISSION_LIMITS, submitConsultingDocuments, type SubmissionType } from '@/api/consulting/consulting-api'
