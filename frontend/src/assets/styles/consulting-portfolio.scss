@@ -128,11 +128,11 @@
     padding: 6px 10px;
     border-radius: 8px;
     font-size: 12.5px;
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--voy-surface-raised);
     border: 1px solid $cl-line;
     transition: all 0.25s $cl-ease;
 
-    &:hover, &.is-hl { border-color: $cl-accent; background: rgba($primary-light, 0.18); color: #fff; transform: translateY(-1px); }
+    &:hover, &.is-hl { border-color: $cl-accent; background: rgba($primary-light, 0.18); color: var(--voy-text); transform: translateY(-1px); }
   }
 
   &__arrow {
@@ -152,35 +152,35 @@
   margin: 0;
   border-radius: 16px;
   overflow: hidden;
-  background: #0e1118;
+  background: var(--voy-surface);
   border: 1px solid $cl-line;
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--voy-shadow-lg);
 
   &__bar {
     display: flex;
     align-items: center;
     gap: 6px;
     padding: 10px 14px;
-    background: rgba(255, 255, 255, 0.04);
+    background: var(--voy-surface-raised);
     border-bottom: 1px solid $cl-line;
 
-    span { width: 10px; height: 10px; border-radius: 50%; background: rgba(255, 255, 255, 0.15); }
+    span { width: 10px; height: 10px; border-radius: 50%; background: var(--voy-border-strong); }
   }
 
-  &__url { margin-left: 12px; padding: 3px 12px; border-radius: 6px; background: rgba(255, 255, 255, 0.05); font-size: 11px; font-style: normal; color: $cl-text-3; }
+  &__url { margin-left: 12px; padding: 3px 12px; border-radius: 6px; background: var(--voy-bg); font-size: 11px; font-style: normal; color: $cl-text-3; }
   &__body { display: flex; gap: 10px; height: 280px; padding: 12px; }
   &__cap { padding: 10px 14px; font-size: 12.5px; color: $cl-text-3; border-top: 1px solid $cl-line; }
 }
 
-%pf-bar { display: block; border-radius: 6px; background: rgba(255, 255, 255, 0.06); }
+%pf-bar { display: block; border-radius: 6px; background: var(--voy-border-strong); }
 
 .pf-mock {
   &__side { width: 18%; display: flex; flex-direction: column; gap: 8px; i { @extend %pf-bar; height: 14px; } i:first-child { background: rgba($primary-light, 0.5); } }
   &__main { flex: 1; display: flex; flex-direction: column; gap: 10px; }
   &__kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; b { @extend %pf-bar; height: 54px; } b:nth-child(2) { background: rgba($accent-light, 0.22); } }
-  &__table { flex: 1; display: flex; flex-direction: column; gap: 6px; i { @extend %pf-bar; height: 22px; } i:nth-child(odd) { background: rgba(255, 255, 255, 0.035); } }
+  &__table { flex: 1; display: flex; flex-direction: column; gap: 6px; i { @extend %pf-bar; height: 22px; } i:nth-child(odd) { background: var(--voy-border); } }
 
-  &__chat { width: 30%; display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.03); border: 1px solid $cl-line; }
+  &__chat { width: 30%; display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 10px; background: var(--voy-surface); border: 1px solid $cl-line; }
   &__bubble {
     margin: 0;
     padding: 8px 10px;
@@ -189,7 +189,7 @@
     align-self: flex-end;
     background: rgba($primary-light, 0.35);
 
-    &--ai { align-self: flex-start; border-radius: 10px 10px 10px 2px; background: rgba(255, 255, 255, 0.07); color: $cl-text-2; }
+    &--ai { align-self: flex-start; border-radius: 10px 10px 10px 2px; background: var(--voy-surface-raised); color: $cl-text-2; }
     &--short { width: 70%; height: 40px; }
   }
 
@@ -197,7 +197,7 @@
   &__panel {
     border-radius: 10px;
     padding: 10px;
-    background: rgba(255, 255, 255, 0.03);
+    background: var(--voy-surface);
     border: 1px solid $cl-line;
 
     svg { width: 100%; height: 100%; }
@@ -213,8 +213,8 @@
     align-content: center;
 
     span { padding: 8px 0; border-radius: 6px; text-align: center; font-size: 11px; font-family: ui-monospace, monospace; }
-    .is-up { background: rgba(74, 222, 128, 0.14); color: #86efac; }
-    .is-warn { background: rgba(250, 204, 21, 0.14); color: #fde047; }
+    .is-up { background: color-mix(in srgb, var(--voy-success) 16%, transparent); color: var(--voy-success); }
+    .is-warn { background: color-mix(in srgb, var(--voy-warning) 16%, transparent); color: var(--voy-warning); }
   }
 
   &__video { flex: 1.4; position: relative; border-radius: 10px; background: linear-gradient(135deg, #1b2440, #2a1f4a); }
@@ -244,7 +244,7 @@
     padding: 0 4px;
     color: $secondary-light;
 
-    &--warn { border-color: #fde047; color: #fde047; }
+    &--warn { border-color: var(--voy-warning); color: var(--voy-warning); }
   }
 
   &__reticle {
@@ -254,7 +254,7 @@
     width: 36px;
     height: 36px;
     margin: -18px 0 0 -18px;
-    border: 1px dashed rgba(255, 255, 255, 0.5);
+    border: 1px dashed var(--voy-text);
     border-radius: 50%;
     animation: pf-scan 4s ease-in-out infinite;
   }

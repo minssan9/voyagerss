@@ -25,13 +25,15 @@ a,
 
 /* Global styles for content sections */
 .page-container {
-  background-color: $background-color;
+  background-color: var(--voy-bg);
+  color: var(--voy-text);
   max-width: 1280px;
   margin: 0 auto;
 }
 
 .content-section {
-  background-color: $white;
+  background-color: var(--voy-surface);
+  color: var(--voy-text);
   border-radius: $border-radius-lg;
   box-shadow: $shadow-sm;
   margin-bottom: $spacing-md;

@@ -96,21 +96,21 @@
         </div>
 
         <div class="landing-features fade-up" style="background: transparent;">
-          <div class="landing-features__item" style="background: #f5f5f7;">
+          <div class="landing-features__item" style="background: var(--voy-bg);">
             <q-icon name="verified" class="landing-features__icon" color="primary" />
             <h4 class="landing-features__title">{{ t('landing.why.verified.title') }}</h4>
             <p class="landing-features__text">
               {{ t('landing.why.verified.text') }}
             </p>
           </div>
-          <div class="landing-features__item" style="background: #f5f5f7;">
+          <div class="landing-features__item" style="background: var(--voy-bg);">
             <q-icon name="update" class="landing-features__icon" color="accent" />
             <h4 class="landing-features__title">{{ t('landing.why.realtime.title') }}</h4>
             <p class="landing-features__text">
               {{ t('landing.why.realtime.text') }}
             </p>
           </div>
-          <div class="landing-features__item" style="background: #f5f5f7;">
+          <div class="landing-features__item" style="background: var(--voy-bg);">
             <q-icon name="support_agent" class="landing-features__icon" color="positive" />
             <h4 class="landing-features__title">{{ t('landing.why.support.title') }}</h4>
             <p class="landing-features__text">
