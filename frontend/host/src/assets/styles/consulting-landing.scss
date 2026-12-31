@@ -17,16 +17,11 @@ $cl-gradient: linear-gradient(120deg, var(--voy-primary) 0%, var(--voy-accent) 5
 $cl-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
 // ─── 스크롤 스냅 ─────────────────────────────────────
-html.cl-snap-root .q-layout-container > .scroll {
-  scroll-padding-top: var(--voy-header-height, 44px);
-  scroll-snap-type: y mandatory;
+html.cl-snap-root .q-layout-container .scroll {
+  scroll-padding-top: var(--voy-header-height, 60px);
+  scroll-snap-type: y proximity;
   scroll-behavior: smooth;
   background: $cl-bg;
-
-  // 작은 화면 · 낮은 높이: 섹션이 화면보다 길어지므로 proximity
-  @media (max-width: 900px), (max-height: 700px) {
-    scroll-snap-type: y proximity;
-  }
 }
 
 .cl-page {
@@ -48,8 +43,8 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
 
 .cl-snap {
   position: relative;
-  min-height: 100vh;
-  min-height: 100svh;
+  min-height: calc(100vh - var(--voy-header-height, 60px));
+  min-height: calc(100svh - var(--voy-header-height, 60px));
   scroll-snap-align: start;
   display: flex;
   flex-direction: column;
@@ -1063,7 +1058,7 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html.cl-snap-root .q-layout-container > .scroll { scroll-behavior: auto; }
+  html.cl-snap-root .q-layout-container .scroll { scroll-behavior: auto; }
 
   .cl-page *,
   .cl-page *::before,
