@@ -54,8 +54,8 @@ const commonRoutes: RouteRecordRaw[] = [
     },
     { path: '/about', name: 'about', component: () => import('@/modules/workschd/views/main/About.vue'), meta: { icon: 'info', titleKey: 'routes.about', public: true, hidden: true } },
     // 상조 팀장 대상 상품 랜딩 (공개): FuneralHub 장례 보드, 상조 근무(도우미 배치)
-    { path: '/funeralhub', name: 'FuneralHubLanding', component: () => import('@/modules/workschd/views/main/ServiceLanding.vue'), props: { product: 'funeralHub' }, meta: { icon: 'dashboard', titleKey: 'routes.funeralHubLanding', public: true, layout: 'blank', hidden: true } },
-    { path: '/sangjo', name: 'SangjoLanding', component: () => import('@/modules/workschd/views/main/ServiceLanding.vue'), props: { product: 'sangjo' }, meta: { icon: 'groups', titleKey: 'routes.sangjoLanding', public: true, layout: 'blank', hidden: true } },
+    { path: '/funeralhub', name: 'FuneralHubLanding', component: () => import('@/modules/workschd/views/main/ServiceLanding.vue'), props: { product: 'funeralHub' }, meta: { icon: 'dashboard', titleKey: 'routes.funeralHubLanding', public: true, hidden: true } },
+    { path: '/sangjo', name: 'SangjoLanding', component: () => import('@/modules/workschd/views/main/ServiceLanding.vue'), props: { product: 'sangjo' }, meta: { icon: 'groups', titleKey: 'routes.sangjoLanding', public: true, hidden: true } },
     { path: '/subscription', name: 'Subscription', component: () => import('@/modules/workschd/views/main/Subscription.vue'), meta: { icon: 'card_membership', titleKey: 'routes.subscription', public: true, hidden: true } },
     { path: '/privacy-policy', name: 'PrivacyPolicy', component: () => import('@/modules/workschd/views/main/PrivacyPolicy.vue'), meta: { icon: 'policy', hidden: true, titleKey: 'routes.privacy' } },
     { path: '/terms', name: 'Terms', component: () => import('@/modules/workschd/views/main/Terms.vue'), meta: { icon: 'description', hidden: true, titleKey: 'routes.terms' } },

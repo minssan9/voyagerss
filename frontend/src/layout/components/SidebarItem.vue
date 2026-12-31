@@ -129,47 +129,32 @@ function formatRouteName(name: string | undefined | null) {
 
 <style scoped lang="scss">
 .nav-item {
-  margin: 2px 8px;
-  border-radius: var(--voy-radius-sm, 8px);
-  color: var(--voy-sidebar-text, #d1d5db);
-  font-size: 13.5px;
+  margin: 0;
+  padding: 7px 0 7px 12px;
+  min-height: 0;
+  border-radius: 0;
+  color: #a1a1aa;
+  font-size: 15px;
   font-weight: 400;
-  min-height: 38px;
-  transition: background var(--voy-transition-fast, 150ms), color var(--voy-transition-fast, 150ms);
 
   :deep(.q-icon) {
-    color: rgba(255, 255, 255, 0.4);
-    transition: color var(--voy-transition-fast, 150ms);
+    color: inherit;
   }
 
   :deep(.q-item__section--avatar) {
-    min-width: 36px;
-    padding-right: 4px;
+    min-width: 22px;
+    padding-right: 8px;
   }
 
-  &:hover {
-    background: var(--voy-sidebar-hover-bg, rgba(255,255,255,0.06));
-    color: #f3f4f6;
-
-    :deep(.q-icon) {
-      color: rgba(255, 255, 255, 0.75);
-    }
-  }
-
+  &:hover,
   &--active {
-    background: var(--voy-sidebar-active-bg, rgba(77,110,252,0.15));
-    color: var(--voy-sidebar-active-text, #7da0ff);
-    font-weight: 500;
-
-    :deep(.q-icon) {
-      color: var(--voy-sidebar-active-text, #7da0ff);
-    }
+    background: transparent;
+    color: #7da0ff;
   }
 }
 
-// Nested items have extra left indent
 .nest-menu .nav-item {
-  margin-left: 20px;
-  font-size: 13px;
+  margin-left: 12px;
+  font-size: 15px;
 }
 </style>

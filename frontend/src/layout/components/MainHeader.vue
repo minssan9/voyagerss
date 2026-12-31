@@ -4,10 +4,10 @@
       <!-- Hamburger -->
       <q-btn
         flat round dense
-        :icon="layoutStore.drawerLeft ? 'close' : 'menu'"
+        :icon="layoutStore.drawerRight ? 'close' : 'menu'"
         class="app-header__menu-btn"
         aria-keyshortcuts="F4"
-        @click="layoutStore.toggleLeftDrawer()"
+        @click="layoutStore.toggleRightDrawer()"
       >
         <q-tooltip>{{ t('layout.sidebarShortcut') }}</q-tooltip>
       </q-btn>

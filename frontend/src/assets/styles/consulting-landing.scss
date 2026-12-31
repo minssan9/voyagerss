@@ -1653,9 +1653,3 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
   .page-sub__features { grid-template-columns: 1fr; }
 }
 
-@media (min-width: 1024px) {
-  .with-sidebar .cl-nav,
-  .with-sidebar .cl-menu {
-    left: var(--voy-sidebar-width, 260px);
-  }
-}

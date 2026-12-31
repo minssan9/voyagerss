@@ -1,7 +1,5 @@
 <template>
   <div class="cl-page cd-page svc-landing" :data-testid="`service-landing-${product}`">
-    <ConsultingHeader scrolled />
-
     <section class="cd-hero svc-landing__hero">
       <div class="cl-container">
         <p class="svc-landing__hook" data-testid="service-landing-hook">{{ t(`${prefix}.hook`) }}</p>
@@ -36,7 +34,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import ConsultingHeader from '@/components/landing/ConsultingHeader.vue'
 import ConsultingFooter from '@/components/landing/ConsultingFooter.vue'
 
 const props = defineProps<{ product: 'funeralHub' | 'sangjo' }>()

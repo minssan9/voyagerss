@@ -10,18 +10,6 @@
     </section>
 
     <section class="cl-container cl-legal">
-      <nav class="cl-legal__tabs" :aria-label="t('consulting.legal.eyebrow')">
-        <router-link
-          v-for="d in LEGAL_DOCS"
-          :key="d"
-          :to="`/legal/${d}`"
-          class="cl-legal__tab"
-          :class="{ 'cl-legal__tab--active': d === doc }"
-        >
-          {{ t(`consulting.legal.${d}.title`) }}
-        </router-link>
-      </nav>
-
       <p class="cl-legal__intro">{{ t(`${base}.intro`, params) }}</p>
       <article v-for="(section, i) in sections" :key="`${doc}-${i}`" class="cl-legal__section" :data-test="`legal-section-${i}`">
         <h2>{{ i + 1 }}. {{ t(`${base}.sections.${i}.title`, params) }}</h2>
