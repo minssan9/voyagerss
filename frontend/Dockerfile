@@ -1,5 +1,5 @@
 # Build stage (runs natively on host arch; outputs arch-independent static /app/dist)
-FROM --platform=$BUILDPLATFORM node:20-alpine AS builder
+FROM --platform=$BUILDPLATFORM node:20.19-alpine AS builder
 
 WORKDIR /app
 
@@ -12,14 +12,19 @@ ENV VITE_API_URL=$VITE_API_URL
 ENV VITE_API_WEB=$VITE_API_WEB
 
 COPY package*.json ./
-COPY tsconfig*.json ./
-COPY vite.config.ts ./
+COPY federation.shared.ts ./
+COPY scripts ./scripts
+COPY host/package.json ./host/
+COPY remotes/workschd/package.json ./remotes/workschd/
+COPY host/tsconfig*.json ./host/
+COPY host/vite.config.ts ./host/
+COPY remotes/workschd/vite.config.ts ./remotes/workschd/
+COPY remotes/workschd/tsconfig.json ./remotes/workschd/
 
 RUN npm install
 
-COPY src ./src
-COPY public ./public
-COPY index.html ./
+COPY host ./host
+COPY remotes ./remotes
 
 RUN npm run build
 
