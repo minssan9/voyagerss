@@ -1,20 +1,20 @@
 ﻿<template>
-  <q-footer class="app-footer text-white">
+  <q-footer class="app-footer">
     <div class="q-pa-md">
       <div class="row justify-center items-center">
         <div class="col-auto">
-          <q-btn flat dense color="white" :label="t('footer.privacyPolicy')" :to="{ name: 'PrivacyPolicy' }" class="text-caption" />
+          <q-btn flat dense :label="t('footer.privacyPolicy')" :to="{ name: 'PrivacyPolicy' }" class="text-caption" />
         </div>
         <div class="col-auto">
-          <q-separator vertical dark class="q-mx-sm" />
+          <q-separator vertical class="q-mx-sm" />
         </div>
         <div class="col-auto">
-          <q-btn flat dense color="white" :label="t('footer.terms')" :to="{ name: 'Terms' }" class="text-caption" />
+          <q-btn flat dense :label="t('footer.terms')" :to="{ name: 'Terms' }" class="text-caption" />
         </div>
         <div class="col-auto">
-          <q-separator vertical dark class="q-mx-sm" />
+          <q-separator vertical class="q-mx-sm" />
         </div>
-        <div class="col-auto text-caption text-grey-5">
+        <div class="col-auto text-caption">
           © {{ new Date().getFullYear() }} {{ t('footer.copyright') }}
         </div>
       </div>

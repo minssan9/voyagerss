@@ -228,9 +228,9 @@ async function handleFormSubmit() {
   flex-direction: column;
   min-height: 100vh;
   padding: 20px;
-  background: #ffffff;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  color: #1c1c1e;
+  background: var(--voy-surface);
+  font-family: var(--voy-font);
+  color: var(--voy-text);
 }
 
 .widget-header {
@@ -245,7 +245,7 @@ async function handleFormSubmit() {
   font-size: 18px;
   font-weight: 600;
   letter-spacing: -0.02em;
-  color: #1c1c1e;
+  color: var(--voy-text);
 }
 
 .btn-close {
@@ -256,15 +256,15 @@ async function handleFormSubmit() {
   height: 28px;
   border: none;
   border-radius: 50%;
-  background: #f2f2f7;
-  color: #8e8e93;
+  background: var(--voy-bg);
+  color: var(--voy-text-muted);
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
 }
 
 .btn-close:hover {
-  background: #e5e5ea;
-  color: #1c1c1e;
+  background: var(--voy-surface-raised);
+  color: var(--voy-text);
 }
 
 .widget-form {
@@ -282,38 +282,38 @@ async function handleFormSubmit() {
 .label {
   font-size: 13px;
   font-weight: 500;
-  color: #3a3a3c;
+  color: var(--voy-text-secondary);
 }
 
 .input, .textarea {
   width: 100%;
   padding: 10px 12px;
-  border: 1px solid #d1d1d6;
+  border: 1px solid var(--voy-border-strong);
   border-radius: 8px;
   font-size: 14px;
   transition: border-color 0.15s, box-shadow 0.15s;
   outline: none;
-  background-color: #ffffff;
-  color: #1c1c1e;
+  background-color: var(--voy-surface);
+  color: var(--voy-text);
 }
 
 .input:focus, .textarea:focus {
-  border-color: #007aff;
-  box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.15);
+  border-color: var(--voy-primary);
+  box-shadow: 0 0 0 3px var(--voy-primary-muted);
 }
 
 .error-input {
-  border-color: #ff3b30;
+  border-color: var(--voy-error);
 }
 
 .error-input:focus {
-  border-color: #ff3b30;
+  border-color: var(--voy-error);
   box-shadow: 0 0 0 3px rgba(255, 59, 48, 0.15);
 }
 
 .error-msg {
   font-size: 12px;
-  color: #ff3b30;
+  color: var(--voy-error);
 }
 
 .file-input {
@@ -321,12 +321,12 @@ async function handleFormSubmit() {
   cursor: pointer;
   font: inherit;
   font-size: 13px;
-  color: #8e8e93;
+  color: var(--voy-text-muted);
 }
 
 .file-name {
   font-size: 12px;
-  color: #8e8e93;
+  color: var(--voy-text-muted);
   margin-top: -4px;
 }
 
@@ -338,8 +338,8 @@ async function handleFormSubmit() {
   height: 44px;
   border: none;
   border-radius: 8px;
-  background-color: #007aff;
-  color: #ffffff;
+  background-color: var(--voy-primary);
+  color: var(--voy-text-inverse);
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
@@ -347,11 +347,11 @@ async function handleFormSubmit() {
 }
 
 .btn-submit:hover:not(:disabled) {
-  background-color: #0062cc;
+  background-color: var(--voy-primary-dark);
 }
 
 .btn-submit:disabled {
-  background-color: #aeaeb2;
+  background-color: var(--voy-text-muted);
   cursor: not-allowed;
 }
 
@@ -375,6 +375,6 @@ async function handleFormSubmit() {
   margin: 0;
   font-size: 15px;
   font-weight: 500;
-  color: #1c1c1e;
+  color: var(--voy-text);
 }
 </style>

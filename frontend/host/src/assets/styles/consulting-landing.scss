@@ -3,17 +3,17 @@
 // - 섹션 진입 시 .is-active → 내부 .cl-reveal 모션 재생
 // BEM prefix: cl-
 
-$cl-bg: #05060a;
-$cl-bg-alt: #0b0d14;
-$cl-surface: rgba(255, 255, 255, 0.04);
-$cl-surface-hover: rgba(255, 255, 255, 0.07);
-$cl-line: rgba(255, 255, 255, 0.1);
-$cl-text: #f5f5f7;
-$cl-text-2: #a1a1aa;
-$cl-text-3: #71717a;
-$cl-accent: $primary-light;
-$cl-accent-2: $accent-light;
-$cl-gradient: linear-gradient(120deg, lighten($primary-light, 12%) 0%, $accent-light 55%, $secondary-light 100%);
+$cl-bg: var(--voy-bg);
+$cl-bg-alt: var(--voy-surface);
+$cl-surface: var(--voy-surface-raised);
+$cl-surface-hover: var(--voy-primary-muted);
+$cl-line: var(--voy-border);
+$cl-text: var(--voy-text);
+$cl-text-2: var(--voy-text-secondary);
+$cl-text-3: var(--voy-text-muted);
+$cl-accent: var(--voy-primary);
+$cl-accent-2: var(--voy-accent);
+$cl-gradient: linear-gradient(120deg, var(--voy-primary) 0%, var(--voy-accent) 55%, var(--voy-secondary) 100%);
 $cl-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
 // ─── 스크롤 스냅 ─────────────────────────────────────
@@ -96,7 +96,7 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
   border-bottom: 1px solid transparent;
 
   &--scrolled {
-    background: rgba(5, 6, 10, 0.65);
+    background: color-mix(in srgb, var(--voy-bg) 78%, transparent);
     backdrop-filter: saturate(180%) blur(20px);
     -webkit-backdrop-filter: saturate(180%) blur(20px);
     border-bottom-color: $cl-line;
@@ -159,7 +159,7 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
   inset: calc(var(--voy-header-height, 44px) + 60px) 0 0;
   z-index: 99;
   color: $cl-text;
-  background: rgba(5, 6, 10, 0.6);
+  background: color-mix(in srgb, var(--voy-bg) 72%, transparent);
   backdrop-filter: blur(6px);
 
   &__panel {
@@ -253,7 +253,7 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
   font-size: 13px;
   cursor: pointer;
 
-  option { color: #111; }
+  option { color: var(--voy-text); background: var(--voy-surface); }
   &:focus-visible { outline: 2px solid $cl-accent; outline-offset: 2px; }
 }
 
@@ -274,7 +274,7 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
     padding: 0;
     border: 0;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.25);
+    background: var(--voy-border-strong);
     cursor: pointer;
     transition: height 0.4s $cl-ease, background 0.3s;
 
@@ -302,7 +302,7 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
 
   &--primary {
     background: $cl-accent;
-    color: #fff !important;
+    color: var(--voy-text-inverse) !important;
     box-shadow: 0 0 0 0 rgba($primary-light, 0.5);
     &:hover { transform: translateY(-1px); box-shadow: 0 8px 32px rgba($primary-light, 0.45); }
   }
@@ -315,14 +315,14 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
   &--outline {
     background: transparent;
     color: $cl-text !important;
-    border: 1px solid rgba(255, 255, 255, 0.28);
-    &:hover { border-color: #fff; }
+    border: 1px solid var(--voy-border-strong);
+    &:hover { border-color: var(--voy-text); }
   }
 
   &--light {
-    background: #fff;
-    color: #000 !important;
-    &:hover { transform: translateY(-1px); box-shadow: 0 8px 32px rgba(255, 255, 255, 0.25); }
+    background: var(--voy-surface);
+    color: var(--voy-text) !important;
+    &:hover { transform: translateY(-1px); box-shadow: var(--voy-shadow-md); }
   }
 }
 
@@ -368,7 +368,7 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
       position: absolute;
       inset: -8% -12%;
       z-index: -1;
-      background: radial-gradient(closest-side, rgba($cl-bg, 0.78), rgba($cl-bg, 0.35) 70%, transparent);
+      background: radial-gradient(closest-side, color-mix(in srgb, var(--voy-bg) 78%, transparent), color-mix(in srgb, var(--voy-bg) 35%, transparent) 70%, transparent);
       pointer-events: none;
     }
   }
@@ -380,10 +380,7 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
     letter-spacing: -0.035em;
     white-space: pre-line;
     margin: 0 0 24px;
-    background: linear-gradient(180deg, #fff 30%, rgba(255, 255, 255, 0.6));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    color: var(--voy-text);
   }
 
   &__subtitle {
@@ -413,7 +410,7 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
     flex-direction: column;
     gap: 2px;
     border-radius: 16px;
-    background: rgba(255, 255, 255, 0.03);
+    background: var(--voy-surface);
     border: 1px solid $cl-line;
     backdrop-filter: blur(8px);
   }
@@ -429,7 +426,7 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
   width: 26px;
   height: 42px;
   margin-left: -13px;
-  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  border: 1.5px solid var(--voy-border-strong);
   border-radius: 999px;
   background: transparent;
   cursor: pointer;
@@ -443,7 +440,7 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
     height: 8px;
     margin-left: -2px;
     border-radius: 2px;
-    background: #fff;
+    background: var(--voy-text);
     animation: cl-scroll-hint 1.8s $cl-ease infinite;
   }
 }
@@ -514,13 +511,13 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
     border-radius: 14px;
     margin-bottom: 20px;
     background: linear-gradient(135deg, rgba($primary-light, 0.25), rgba($accent-light, 0.25));
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+    box-shadow: inset 0 0 0 1px var(--voy-border);
     transform: translateZ(40px);
     animation: cl-float 5s ease-in-out infinite;
     animation-delay: calc(var(--i, 0) * -0.7s);
   }
 
-  &__icon { color: lighten($primary-light, 25%); }
+  &__icon { color: var(--voy-primary); }
   &__title { font-size: 20px; font-weight: 600; margin: 0 0 8px; letter-spacing: -0.01em; transform: translateZ(24px); }
   &__text { font-size: 14.5px; color: $cl-text-2; margin: 0; transform: translateZ(12px); }
 }
@@ -560,7 +557,7 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
     font-size: 17px;
     text-align: left;
 
-    .q-icon { color: lighten($primary-light, 25%); flex-shrink: 0; }
+    .q-icon { color: var(--voy-accent-ink); flex-shrink: 0; }
   }
 }
 
@@ -595,7 +592,7 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
     height: 6px;
     margin-top: -3px;
     border-radius: 999px;
-    background: radial-gradient(closest-side, #fff, rgba($accent-light, 0.6), transparent);
+    background: radial-gradient(closest-side, var(--voy-text), color-mix(in srgb, var(--voy-accent) 60%, transparent), transparent);
     filter: blur(1px);
     opacity: 0;
   }
@@ -632,7 +629,7 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
     border: 1px solid rgba($primary-light, 0.5);
     font-size: 14px;
     font-weight: 700;
-    color: lighten($primary-light, 25%);
+    color: var(--voy-accent-ink);
     margin-bottom: 20px;
 
     &::after {
@@ -696,7 +693,7 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
     right: 20px;
     font-size: 12px;
     font-weight: 600;
-    color: #fff;
+    color: var(--voy-text-inverse);
     background: $cl-gradient;
     padding: 4px 10px;
     border-radius: 999px;
@@ -1111,7 +1108,7 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
   }
 
   &__head { display: flex; gap: 14px; align-items: flex-start; }
-  &__icon { color: lighten($primary-light, 25%); padding: 10px; border-radius: 12px; background: rgba($primary-light, 0.18); }
+  &__icon { color: var(--voy-primary); padding: 10px; border-radius: 12px; background: var(--voy-primary-muted); }
   &__title { font-size: 22px; font-weight: 600; margin: 0 0 4px; }
   &__desc { margin: 0; font-size: 14px; color: $cl-text-2; }
 
@@ -1129,7 +1126,7 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
   padding: 2px 8px;
   border-radius: 999px;
 
-  &--required { color: #fff; background: $cl-accent; }
+  &--required { color: var(--voy-text-inverse); background: $cl-accent; }
   &--optional { color: $cl-text-2; border: 1px solid $cl-line; }
 }
 
@@ -1138,7 +1135,7 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
   margin: 24px 0 0;
   padding: 18px 22px;
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--voy-surface);
   border: 1px dashed $cl-line;
   display: flex;
   flex-direction: column;
@@ -1181,7 +1178,7 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
   padding: 12px 14px;
   border-radius: 12px;
   border: 1px solid $cl-line;
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--voy-control-bg, var(--voy-surface));
   color: $cl-text;
   font: inherit;
   font-size: 15px;
@@ -1197,7 +1194,7 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
   gap: 8px;
   padding: 4px;
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--voy-surface-raised);
 
   &__opt {
     display: flex;
@@ -1212,7 +1209,7 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
     transition: background 0.2s, color 0.2s;
 
     input { position: absolute; opacity: 0; pointer-events: none; }
-    &.is-on { background: $cl-accent; color: #fff; }
+    &.is-on { background: $cl-accent; color: var(--voy-text-inverse); }
     &:focus-within { outline: 2px solid $cl-accent; outline-offset: 2px; }
   }
 }
@@ -1249,7 +1246,7 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
     gap: 10px;
     padding: 10px 12px;
     border-radius: 10px;
-    background: rgba(255, 255, 255, 0.04);
+    background: var(--voy-surface-raised);
     font-size: 14px;
 
     .q-icon { color: $cl-text-2; }
@@ -1257,7 +1254,7 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
 
   &__name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   &__size { color: $cl-text-3; font-size: 12px; }
-  &__remove { background: none; border: 0; color: $cl-text-2; cursor: pointer; padding: 4px 6px; border-radius: 6px; &:hover { color: #fff; background: rgba(255, 255, 255, 0.08); } }
+  &__remove { background: none; border: 0; color: $cl-text-2; cursor: pointer; padding: 4px 6px; border-radius: 6px; &:hover { color: var(--voy-text); background: var(--voy-primary-muted); } }
   &__total { text-align: right; font-size: 12px; color: $cl-text-3; }
 }
 
@@ -1273,14 +1270,14 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
   a { color: $cl-accent; text-decoration: underline; margin-left: 4px; }
 }
 
-.cd-error { margin: 0; padding: 12px 14px; border-radius: 12px; background: rgba(255, 90, 90, 0.1); border: 1px solid rgba(255, 90, 90, 0.35); color: #ffb4b4; font-size: 14px; }
+.cd-error { margin: 0; padding: 12px 14px; border-radius: 12px; background: color-mix(in srgb, var(--voy-error) 12%, transparent); border: 1px solid color-mix(in srgb, var(--voy-error) 40%, transparent); color: var(--voy-error); font-size: 14px; }
 .cd-submit { width: 100%; padding: 15px; font-size: 17px; &:disabled { opacity: 0.6; cursor: progress; } }
 
 .cd-success {
   text-align: center;
   padding: 24px 0;
 
-  &__icon { color: #4ade80; }
+  &__icon { color: var(--voy-success); }
   h2 { font-size: 26px; margin: 12px 0 8px; }
   p { color: $cl-text-2; margin: 0 0 24px; }
 }
@@ -1392,7 +1389,7 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
     justify-content: center;
     border-radius: 10px;
     background: rgba($primary-light, 0.18);
-    color: lighten($primary-light, 20%);
+    color: var(--voy-accent-ink);
     font-weight: 700;
     font-size: 14px;
   }
@@ -1436,7 +1433,7 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
     }
 
     thead th {
-      background: rgba(255, 255, 255, 0.04);
+      background: var(--voy-surface-raised);
       color: $cl-text-2;
       font-weight: 600;
       font-size: 13px;
@@ -1585,9 +1582,9 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
     margin: 0 auto 20px;
     padding: 8px 18px;
     border-radius: 999px;
-    border: 1px solid rgba($primary-light, 0.3);
-    background: rgba($primary-light, 0.1);
-    color: lighten($primary-light, 20%);
+    border: 1px solid color-mix(in srgb, var(--voy-primary) 30%, transparent);
+    background: color-mix(in srgb, var(--voy-primary) 10%, transparent);
+    color: var(--voy-accent-ink);
     font-size: 15px;
     font-weight: 600;
     line-height: 1.5;
@@ -1640,7 +1637,7 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
     justify-content: center;
     border-radius: 10px;
     background: rgba($primary-light, 0.18);
-    color: lighten($primary-light, 20%);
+    color: var(--voy-accent-ink);
     font-weight: 700;
     font-size: 14px;
   }

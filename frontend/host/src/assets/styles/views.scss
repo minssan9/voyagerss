@@ -90,7 +90,8 @@
 }
 
 .content-section {
-    background-color: $white;
+    background-color: var(--voy-surface);
+    color: var(--voy-text);
     border-radius: $border-radius-lg;
     box-shadow: $shadow-sm;
 }

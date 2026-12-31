@@ -11,6 +11,7 @@
   --voy-primary-light: #4D6EFC;
   --voy-primary-dark: #00005A;
   --voy-primary-muted: rgba(0, 55, 235, 0.1);
+  --voy-accent-ink: var(--voy-primary);
 
   // Secondary & Accent
   --voy-secondary: #00D2BA;
@@ -45,13 +46,8 @@
   --voy-sidebar-hover-bg: rgba(255, 255, 255, 0.06);
   --voy-sidebar-section-border: rgba(255, 255, 255, 0.08);
 
-  // Header
-  --voy-header-bg: rgba(255, 255, 255, 0.85);
-  --voy-header-border: rgba(0, 0, 0, 0.05);
-  --voy-header-text: #1d1d1f;
-
   // Layout dimensions
-  --voy-header-height: 44px;
+  --voy-header-height: 60px;
   --voy-sidebar-width: 260px;
 
   // Border radius
@@ -95,14 +91,11 @@ body.body--dark {
   // #0037EB 는 어두운 표면에서 2.3:1. 글자·배경 겸용이라 양쪽 4:1 이상인 값 사용
   --voy-primary: #4d6efc;
   --voy-primary-light: #7da0ff;
+  --voy-accent-ink: var(--voy-primary-light);
   --voy-primary-muted: rgba(77, 110, 252, 0.16);
   --voy-accent: #9b7dfa;
   --voy-info: #7da0ff;
   --q-primary: var(--voy-primary);
-
-  --voy-header-bg: rgba(26, 26, 26, 0.9);
-  --voy-header-border: rgba(255, 255, 255, 0.06);
-  --voy-header-text: #f5f5f7;
 
   --voy-control-bg: #242424;
   --voy-control-bg-hover: #2c2c2c;
