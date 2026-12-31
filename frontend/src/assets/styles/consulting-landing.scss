@@ -557,7 +557,7 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
     font-size: 17px;
     text-align: left;
 
-    .q-icon { color: lighten($primary-light, 25%); flex-shrink: 0; }
+    .q-icon { color: var(--voy-accent-ink); flex-shrink: 0; }
   }
 }
 
@@ -629,7 +629,7 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
     border: 1px solid rgba($primary-light, 0.5);
     font-size: 14px;
     font-weight: 700;
-    color: lighten($primary-light, 25%);
+    color: var(--voy-accent-ink);
     margin-bottom: 20px;
 
     &::after {
@@ -1389,7 +1389,7 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
     justify-content: center;
     border-radius: 10px;
     background: rgba($primary-light, 0.18);
-    color: lighten($primary-light, 20%);
+    color: var(--voy-accent-ink);
     font-weight: 700;
     font-size: 14px;
   }
@@ -1582,9 +1582,9 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
     margin: 0 auto 20px;
     padding: 8px 18px;
     border-radius: 999px;
-    border: 1px solid rgba($primary-light, 0.3);
-    background: rgba($primary-light, 0.1);
-    color: lighten($primary-light, 20%);
+    border: 1px solid color-mix(in srgb, var(--voy-primary) 30%, transparent);
+    background: color-mix(in srgb, var(--voy-primary) 10%, transparent);
+    color: var(--voy-accent-ink);
     font-size: 15px;
     font-weight: 600;
     line-height: 1.5;
@@ -1637,7 +1637,7 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
     justify-content: center;
     border-radius: 10px;
     background: rgba($primary-light, 0.18);
-    color: lighten($primary-light, 20%);
+    color: var(--voy-accent-ink);
     font-weight: 700;
     font-size: 14px;
   }

@@ -11,6 +11,7 @@
   --voy-primary-light: #4D6EFC;
   --voy-primary-dark: #00005A;
   --voy-primary-muted: rgba(0, 55, 235, 0.1);
+  --voy-accent-ink: var(--voy-primary);
 
   // Secondary & Accent
   --voy-secondary: #00D2BA;
@@ -90,6 +91,7 @@ body.body--dark {
   // #0037EB 는 어두운 표면에서 2.3:1. 글자·배경 겸용이라 양쪽 4:1 이상인 값 사용
   --voy-primary: #4d6efc;
   --voy-primary-light: #7da0ff;
+  --voy-accent-ink: var(--voy-primary-light);
   --voy-primary-muted: rgba(77, 110, 252, 0.16);
   --voy-accent: #9b7dfa;
   --voy-info: #7da0ff;
