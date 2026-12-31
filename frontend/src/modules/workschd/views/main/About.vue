@@ -1,6 +1,5 @@
 ﻿<template>
   <div class="cl-page cd-page">
-    <ConsultingHeader scrolled />
 
     <section class="cd-hero">
       <div class="cl-container">
@@ -68,7 +67,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import { computed } from 'vue'
-import ConsultingHeader from '@/components/landing/ConsultingHeader.vue'
 import ConsultingFooter from '@/components/landing/ConsultingFooter.vue'
 
 const { t } = useI18n()

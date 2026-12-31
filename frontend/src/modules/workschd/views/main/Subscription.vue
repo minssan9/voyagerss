@@ -1,6 +1,5 @@
 <template>
   <div class="cl-page cd-page">
-    <ConsultingHeader scrolled />
 
     <section class="cd-hero">
       <div class="cl-container">
@@ -56,7 +55,6 @@
 import { ref, onMounted, computed } from 'vue'
 import { useQuasar } from 'quasar'
 import { useI18n } from 'vue-i18n'
-import ConsultingHeader from '@/components/landing/ConsultingHeader.vue'
 import ConsultingFooter from '@/components/landing/ConsultingFooter.vue'
 import apiSubscription from '@/api/account/api-subscription'
 

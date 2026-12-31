@@ -6,7 +6,6 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
-import ConsultingHeader from '@/components/landing/ConsultingHeader.vue'
 import ConsultingFooter from '@/components/landing/ConsultingFooter.vue'
 
 const SECTION_IDS = [
@@ -58,7 +57,6 @@ const howSteps = computed(() => {
 
 <template>
   <div class="cl-page cd-page">
-    <ConsultingHeader scrolled />
 
     <section class="cd-hero">
       <div class="cl-container">

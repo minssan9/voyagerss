@@ -1287,6 +1287,10 @@ html[lang='ko'] .cl-page { word-break: keep-all; overflow-wrap: break-word; }
 
 .cd-page .cl-footer { margin-top: 0; }
 
+.q-page-container .cd-hero {
+  padding-top: 48px;
+}
+
 @media (max-width: 760px) {
   .cd-guide, .cd-grid { grid-template-columns: 1fr; }
   .cd-hero { padding-top: 110px; }
