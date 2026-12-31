@@ -61,6 +61,23 @@ describe('openAirspaceStream', () => {
     expect(handlers.onCommand.mock.calls).toEqual([[{ seq: 2 }]])
   })
 
+  it('keeps the stream open when a handler throws', async () => {
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    const s = sse()
+    fetchMock.mockResolvedValue(s.response)
+    handlers.onEvent.mockImplementationOnce(() => {
+      throw new TypeError('Illegal constructor')
+    })
+    close = openAirspaceStream(handlers)
+    await settle()
+    s.write('event: event\ndata: {"seq":1}\n\nevent: event\ndata: {"seq":2}\n\n')
+    await vi.advanceTimersByTimeAsync(10_000)
+    expect(handlers.onEvent).toHaveBeenLastCalledWith({ seq: 2 })
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(logged).toHaveBeenCalledTimes(1)
+    logged.mockRestore()
+  })
+
   it('reconnects after the stream ends and after a failed connection', async () => {
     const first = sse()
     fetchMock.mockResolvedValueOnce(first.response)

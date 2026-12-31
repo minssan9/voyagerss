@@ -162,15 +162,25 @@ async function readServerEvents(
   const reader = stream.getReader()
   const decoder = new TextDecoder()
   let buffer = ''
-  for (;;) {
-    const { done, value } = await reader.read()
-    if (done) return
-    const blocks = (buffer + decoder.decode(value, { stream: true })).split('\n\n')
-    buffer = blocks.pop() ?? ''
-    for (const block of blocks) {
-      const message = /^event: (.*)\ndata: (.*)$/.exec(block)
-      if (message) onMessage(message[1], message[2])
+  try {
+    for (;;) {
+      const { done, value } = await reader.read()
+      if (done) return
+      const blocks = (buffer + decoder.decode(value, { stream: true })).split('\n\n')
+      buffer = blocks.pop() ?? ''
+      for (const block of blocks) {
+        const message = /^event: (.*)\ndata: (.*)$/.exec(block)
+        if (!message) continue
+        try {
+          onMessage(message[1], message[2])
+        } catch (error) {
+          // 메시지 하나를 처리하지 못해도 EventSource 처럼 연결은 유지한다.
+          console.error('airspace stream message failed', error)
+        }
+      }
     }
+  } finally {
+    reader.cancel().catch(() => undefined)
   }
 }
 
