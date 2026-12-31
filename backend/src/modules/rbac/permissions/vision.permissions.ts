@@ -92,6 +92,14 @@ const apis: PermissionDef[] = [
     resource: 'POST:/api/vision/scans',
     defaultRoles: ['ADMIN', 'VIEWER', 'SUPER_ADMIN'],
   },
+  {
+    code: 'vision:api:airspace:read',
+    name: '공역 감시 조회',
+    type: 'API',
+    module: 'vision',
+    resource: 'GET:/api/airspace/*',
+    defaultRoles: ['ADMIN', 'VIEWER', 'SUPER_ADMIN'],
+  },
 ];
 
 export const visionPermissions: PermissionDef[] = [...pages, ...apis];

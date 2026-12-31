@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { RbacModule } from '../rbac/rbac.module';
 import { AirspaceCamera } from './airspace-camera';
 import { AirspaceController } from './airspace.controller';
 import {
@@ -18,6 +19,7 @@ function historyRepo(): AirspaceHistoryRepo | null {
 }
 
 @Module({
+  imports: [RbacModule],
   controllers: [AirspaceController],
   providers: [
     AirspaceStore,

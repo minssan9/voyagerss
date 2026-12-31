@@ -281,9 +281,24 @@ function onSnapshot(s: AirspaceSnapshot) {
 let close: (() => void) | null = null
 let ticker: ReturnType<typeof setInterval> | null = null
 let cameraPoll: ReturnType<typeof setInterval> | null = null
+let stopped = false
+
+function stopAll() {
+  stopped = true
+  close?.()
+  if (ticker) clearInterval(ticker)
+  if (cameraPoll) clearInterval(cameraPoll)
+}
 
 async function refreshStatus() {
   const status = await getAirspaceStatus()
+  if (stopped) return
+  if (status.denied) {
+    stopAll()
+    snapshot.value = null
+    Notify.create({ type: 'negative', message: status.message })
+    return
+  }
   if (status.result !== 'SUCCESS' || !status.data) return
   if (status.data.cameraLive) cameraLiveAt.value = Date.now()
   if (status.data.pendingCommand && !pendingCommand.value) pendingCommand.value = status.data.pendingCommand
@@ -292,6 +307,7 @@ async function refreshStatus() {
 
 onMounted(async () => {
   const [status, recent] = await Promise.all([refreshStatus(), getAirspaceEvents(MAX_EVENTS)])
+  if (stopped) return
   if (status?.snapshot) {
     snapshot.value = status.snapshot
     lastSnapshotAt.value = status.online ? Date.now() : 0
@@ -311,9 +327,5 @@ onMounted(async () => {
   cameraPoll = setInterval(refreshStatus, 2000)
 })
 
-onBeforeUnmount(() => {
-  close?.()
-  if (ticker) clearInterval(ticker)
-  if (cameraPoll) clearInterval(cameraPoll)
-})
+onBeforeUnmount(stopAll)
 </script>

@@ -2,10 +2,11 @@ import http from 'node:http';
 import { AddressInfo } from 'node:net';
 import { Test } from '@nestjs/testing';
 import type { CanActivate, ExecutionContext, INestApplication } from '@nestjs/common';
-import { AirspaceModule } from './airspace.module';
-import { ingestAllowed } from './airspace.controller';
+import { AirspaceCamera } from './airspace-camera';
+import { AirspaceController, ingestAllowed } from './airspace.controller';
 import { AirspaceStore } from './airspace.store';
 import {
+  AIRSPACE_HISTORY_REPO,
   AirspaceHistoryRepo,
   AirspaceHistoryService,
   HistoryPage,
@@ -13,6 +14,7 @@ import {
   TrackSummary,
 } from './airspace-history.service';
 import { AirspaceEvent, AirspaceSnapshot, AirspaceTrack, parseCommand, parseSnapshot } from './airspace.types';
+import { RbacGuard } from '../rbac/guards/rbac.guard';
 import { JwtAuthGuard } from '../workschd/guards/jwt-auth.guard';
 
 function track(id: number, threat: AirspaceTrack['threat'] = 'LOW', status: AirspaceTrack['status'] = 'confirmed') {
@@ -175,14 +177,18 @@ class HeaderGuard implements CanActivate {
 describe('AirspaceController over HTTP', () => {
   let app: INestApplication;
   let base: string;
-  const original = { token: process.env.AIRSPACE_INGEST_TOKEN, db: process.env.DATABASE_URL };
+  const originalToken = process.env.AIRSPACE_INGEST_TOKEN;
 
   beforeAll(async () => {
     process.env.AIRSPACE_INGEST_TOKEN = 'tok';
-    delete process.env.DATABASE_URL;
-    const moduleRef = await Test.createTestingModule({ imports: [AirspaceModule] })
+    const moduleRef = await Test.createTestingModule({
+      controllers: [AirspaceController],
+      providers: [AirspaceStore, AirspaceCamera, AirspaceHistoryService, { provide: AIRSPACE_HISTORY_REPO, useValue: null }],
+    })
       .overrideGuard(JwtAuthGuard)
       .useClass(HeaderGuard)
+      .overrideGuard(RbacGuard)
+      .useValue({ canActivate: () => true })
       .compile();
     app = moduleRef.createNestApplication({ logger: false });
     app.setGlobalPrefix('api');
@@ -191,11 +197,12 @@ describe('AirspaceController over HTTP', () => {
   });
 
   afterAll(async () => {
-    process.env.AIRSPACE_INGEST_TOKEN = original.token;
-    if (original.db !== undefined) process.env.DATABASE_URL = original.db;
+    if (originalToken === undefined) delete process.env.AIRSPACE_INGEST_TOKEN;
+    else process.env.AIRSPACE_INGEST_TOKEN = originalToken;
     await app.close();
   });
 
+  const login = { headers: { Authorization: 'Bearer ok' } };
   const post = (path: string, body: unknown, headers: Record<string, string> = {}) =>
     fetch(`${base}/${path}`, {
       method: 'POST',
@@ -220,7 +227,7 @@ describe('AirspaceController over HTTP', () => {
   it('relays edge JPEG frames to MJPEG viewers', async () => {
     const jpeg = Buffer.from([0xff, 0xd8, 1, 2, 3, 0xff, 0xd9]);
     const received = new Promise<Buffer>((resolve, reject) => {
-      const req = http.get(`${base}/camera/stream`, (res) => {
+      const req = http.get(`${base}/camera/stream`, login, (res) => {
         expect(res.headers['content-type']).toContain('multipart/x-mixed-replace');
         const chunks: Buffer[] = [];
         res.on('data', (c: Buffer) => {
@@ -240,7 +247,7 @@ describe('AirspaceController over HTTP', () => {
       req.on('error', (err) => (err.message.includes('aborted') ? undefined : reject(err)));
     });
     expect((await received).toString('latin1')).toContain('Content-Type: image/jpeg');
-    const latest = await fetch(`${base}/camera/latest.jpg`);
+    const latest = await fetch(`${base}/camera/latest.jpg`, login);
     expect(Buffer.from(await latest.arrayBuffer())).toEqual(jpeg);
     const notJpeg = await fetch(`${base}/frame`, {
       method: 'POST',
@@ -253,7 +260,7 @@ describe('AirspaceController over HTTP', () => {
   it('streams snapshots and events to SSE subscribers', async () => {
     const received: string[] = [];
     await new Promise<void>((resolve, reject) => {
-      const req = http.get(`${base}/stream`, (res) => {
+      const req = http.get(`${base}/stream`, login, (res) => {
         expect(res.headers['content-type']).toContain('text/event-stream');
         res.setEncoding('utf8');
         res.on('data', (chunk: string) => {
@@ -268,13 +275,13 @@ describe('AirspaceController over HTTP', () => {
       req.on('error', (err) => (err.message.includes('aborted') ? resolve() : reject(err)));
     });
     expect(received.join('')).toContain('event: snapshot');
-    const status = await (await fetch(`${base}/status`)).json();
+    const status = await (await fetch(`${base}/status`, login)).json();
     expect(status.data).toMatchObject({ online: true, cameraLive: true, history: false });
   });
 
   it('answers history queries with an empty page when no database is configured', async () => {
-    const res = await (await fetch(`${base}/history/events?threat=HIGH&limit=5`)).json();
+    const res = await (await fetch(`${base}/history/events?threat=HIGH&limit=5`, login)).json();
     expect(res.data).toEqual({ rows: [], total: 0 });
-    expect((await fetch(`${base}/history/events?threat=PURPLE`)).status).toBe(400);
+    expect((await fetch(`${base}/history/events?threat=PURPLE`, login)).status).toBe(400);
   });
 });

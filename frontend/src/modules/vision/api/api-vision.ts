@@ -38,13 +38,17 @@ function readError(error: unknown): string {
   return i18n.global.t('vision.errors.requestFailed')
 }
 
+export function isDenied(error: unknown): boolean {
+  const status = axios.isAxiosError(error) ? error.response?.status : undefined
+  return status === 401 || status === 403
+}
+
 async function unwrap<T>(request: Promise<{ data: ApiEnvelope<T> }>): Promise<ApiEnvelope<T>> {
   try {
     const response = await request
     return response.data
   } catch (error) {
-    const status = axios.isAxiosError(error) ? error.response?.status : undefined
-    return { result: 'ERROR', message: readError(error), data: null, denied: status === 401 || status === 403 }
+    return { result: 'ERROR', message: readError(error), data: null, denied: isDenied(error) }
   }
 }
 
@@ -83,21 +87,30 @@ export async function getJudgeImage(filename: string): Promise<Blob | null> {
   }
 }
 
-/** vision_cam MJPEG 스트림. 연결할 수 없으면 null */
-export async function openCamStream(signal: AbortSignal): Promise<ReadableStream<Uint8Array> | null> {
+/** <img>·EventSource 는 토큰을 못 보내므로 스트림을 직접 연다. denied 는 401/403 이라 다시 열면 안 된다는 뜻 */
+export async function openStream(
+  path: string,
+  contentType: string,
+  signal: AbortSignal,
+): Promise<{ stream: ReadableStream<Uint8Array> | null; denied: boolean }> {
   try {
-    const { data, headers } = await service.get<ReadableStream<Uint8Array>>('/vision/cam/stream', {
+    const { data, headers } = await service.get<ReadableStream<Uint8Array>>(path, {
       adapter: 'fetch',
       responseType: 'stream',
       timeout: 0,
       signal,
     })
-    if (String(headers['content-type']).startsWith('multipart/')) return data
+    if (String(headers['content-type']).startsWith(contentType)) return { stream: data, denied: false }
     await data.cancel()
-    return null
-  } catch {
-    return null
+    return { stream: null, denied: false }
+  } catch (error) {
+    return { stream: null, denied: isDenied(error) }
   }
+}
+
+/** vision_cam MJPEG 스트림. 연결할 수 없으면 null */
+export async function openCamStream(signal: AbortSignal): Promise<ReadableStream<Uint8Array> | null> {
+  return (await openStream('/vision/cam/stream', 'multipart/', signal)).stream
 }
 
 export interface JudgeOptions {
