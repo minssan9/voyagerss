@@ -6,6 +6,8 @@ export interface ApiEnvelope<T> {
   result: 'SUCCESS' | 'ERROR'
   message: string
   data: T | null
+  /** 401/403 응답. 반복 호출하는 화면은 멈춰야 한다 */
+  denied?: boolean
 }
 
 export interface VisionEndpoints {
@@ -41,7 +43,8 @@ async function unwrap<T>(request: Promise<{ data: ApiEnvelope<T> }>): Promise<Ap
     const response = await request
     return response.data
   } catch (error) {
-    return { result: 'ERROR', message: readError(error), data: null }
+    const status = axios.isAxiosError(error) ? error.response?.status : undefined
+    return { result: 'ERROR', message: readError(error), data: null, denied: status === 401 || status === 403 }
   }
 }
 
@@ -68,6 +71,33 @@ export function getJudgeHealth(): Promise<ApiEnvelope<{ device: string; model_na
 
 export function listJudgeRecords(): Promise<ApiEnvelope<JudgeRecord[]>> {
   return unwrap(service.get('/vision/judge/records'))
+}
+
+/** <img src> 는 토큰을 못 보내므로 Blob 으로 받는다. 서버 오류는 200 + JSON 으로 온다 */
+export async function getJudgeImage(filename: string): Promise<Blob | null> {
+  try {
+    const { data } = await service.get<Blob>(`/vision/judge/images/${encodeURIComponent(filename)}`, { responseType: 'blob' })
+    return data.type.startsWith('application/json') ? null : data
+  } catch {
+    return null
+  }
+}
+
+/** vision_cam MJPEG 스트림. 연결할 수 없으면 null */
+export async function openCamStream(signal: AbortSignal): Promise<ReadableStream<Uint8Array> | null> {
+  try {
+    const { data, headers } = await service.get<ReadableStream<Uint8Array>>('/vision/cam/stream', {
+      adapter: 'fetch',
+      responseType: 'stream',
+      timeout: 0,
+      signal,
+    })
+    if (String(headers['content-type']).startsWith('multipart/')) return data
+    await data.cancel()
+    return null
+  } catch {
+    return null
+  }
 }
 
 export interface JudgeOptions {

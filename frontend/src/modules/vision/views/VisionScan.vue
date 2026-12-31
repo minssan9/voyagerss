@@ -95,6 +95,7 @@ const formatDate = (iso: string) => new Date(iso).toLocaleString()
 async function refresh() {
   const res = await listScans()
   if (res.result === 'SUCCESS' && res.data) scans.value = res.data
+  if (res.denied) clearInterval(timer)
 }
 
 async function submit() {

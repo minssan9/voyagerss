@@ -63,7 +63,7 @@ service.interceptors.response.use(
     }
   },
   error => {
-    errLogic(error)
+    errLogic(error).catch(() => {})
     return Promise.reject(error)
   }
 )

@@ -64,7 +64,7 @@
 
             <div>
               <div class="page-vision__meta">{{ t('vision.cam.overlay') }}</div>
-              <img class="page-vision__stream" :src="streamSrc" :alt="t('vision.cam.streamAlt')" />
+              <img class="page-vision__stream" :src="streamSrc || undefined" :alt="t('vision.cam.streamAlt')" />
             </div>
           </q-card-section>
         </q-card>
@@ -113,8 +113,8 @@ import {
   postCamFrame,
   postJudgeBool,
   postJudgeChoice,
-  visionAssetUrl,
 } from '@/modules/vision/api/api-vision'
+import { useCamStream } from '@/modules/vision/composables/useCamStream'
 
 type SourceMode = 'server' | 'camera' | 'photo' | 'video'
 
@@ -123,7 +123,7 @@ const FRAME_INTERVAL_MS = 150
 const router = useRouter()
 const { t } = useI18n()
 const sourceMode = ref<SourceMode>('server')
-const streamToken = ref(Date.now())
+const { src: streamSrc, start: reloadStream, stop: stopStream } = useCamStream()
 const statusPayload = ref<Record<string, unknown> | null>(null)
 const statusMessage = ref('')
 const statusOk = ref(false)
@@ -149,7 +149,6 @@ let pollTimer: ReturnType<typeof setInterval> | null = null
 let sampleTimer: ReturnType<typeof setInterval> | null = null
 let frameInFlight = false
 
-const streamSrc = computed(() => `${visionAssetUrl('/vision/cam/stream')}?t=${streamToken.value}`)
 const statusText = computed(() => statusPayload.value ? JSON.stringify(statusPayload.value, null, 2) : statusMessage.value)
 const fpsText = computed(() => {
   const fps = statusPayload.value?.fps
@@ -165,10 +164,6 @@ const judgeModeOptions = computed(() => [
   { label: t('vision.judge.modeBool'), value: 'bool' },
   { label: t('vision.judge.modeChoice'), value: 'choice' },
 ])
-
-function reloadStream() {
-  streamToken.value = Date.now()
-}
 
 function cameraErrorMessage(error: unknown): string {
   if (error instanceof DOMException && (error.name === 'NotAllowedError' || error.name === 'SecurityError')) {
@@ -281,6 +276,7 @@ async function publishFrame(blob: Blob) {
     } else {
       statusPayload.value = null
       statusMessage.value = result.message
+      if (result.denied) stopSampling()
     }
   } finally {
     frameInFlight = false
@@ -428,6 +424,10 @@ async function poll() {
   } else {
     statusPayload.value = null
     statusMessage.value = status.message
+    if (status.denied) {
+      stopPolling()
+      stopStream()
+    }
   }
 }
 
@@ -488,6 +488,7 @@ watch(videoFile, (file) => {
 })
 
 onMounted(() => {
+  void reloadStream()
   startPolling()
 })
 

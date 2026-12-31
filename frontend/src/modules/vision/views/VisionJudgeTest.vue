@@ -42,7 +42,7 @@
             <div class="page-vision__card-title">{{ t('vision.judge.recentRecords') }}</div>
             <p v-if="recordsMessage" class="page-vision__meta">{{ recordsMessage }}</p>
             <div v-for="record in records" :key="record.id" class="page-vision__record">
-              <img class="page-vision__thumb" :src="imageSrc(record.image_filename)" :alt="record.question" />
+              <JudgeImage :filename="record.image_filename" :alt="record.question" />
               <div>
                 <div class="page-vision__meta">#{{ record.id }} · {{ record.endpoint }} · {{ record.created_at }}</div>
                 <div>{{ record.question }}</div>
@@ -66,9 +66,9 @@ import {
   listJudgeRecords,
   postJudgeBool,
   postJudgeChoice,
-  visionAssetUrl,
   type JudgeRecord,
 } from '@/modules/vision/api/api-vision'
+import JudgeImage from '@/modules/vision/components/JudgeImage.vue'
 
 const router = useRouter()
 const { t } = useI18n()
@@ -89,10 +89,6 @@ const modeOptions = computed(() => [
   { label: t('vision.judge.modeBool'), value: 'bool' },
   { label: t('vision.judge.modeChoice'), value: 'choice' },
 ])
-
-function imageSrc(filename: string): string {
-  return visionAssetUrl(`/vision/judge/images/${encodeURIComponent(filename)}`)
-}
 
 function formatResult(result: Record<string, number>): string {
   return Object.entries(result)

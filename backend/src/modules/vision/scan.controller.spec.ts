@@ -4,6 +4,7 @@ import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import request from 'supertest';
+import { RbacGuard } from '../rbac/guards/rbac.guard';
 import { JwtAuthGuard } from '../workschd/guards/jwt-auth.guard';
 import { ScanController } from './scan.controller';
 import { MIN_PHOTOS, ScanService } from './scan.service';
@@ -19,6 +20,8 @@ describe('ScanController (HTTP)', () => {
     process.env.SCAN_STORAGE_DIR = root;
     const mod = await Test.createTestingModule({ controllers: [ScanController], providers: [ScanService] })
       .overrideGuard(JwtAuthGuard)
+      .useValue({ canActivate: () => true })
+      .overrideGuard(RbacGuard)
       .useValue({ canActivate: () => true })
       .compile();
     app = mod.createNestApplication();

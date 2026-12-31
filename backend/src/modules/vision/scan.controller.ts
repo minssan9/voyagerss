@@ -3,6 +3,8 @@ import { FilesInterceptor } from '@nestjs/platform-express';
 import type { Response } from 'express';
 import { mkdir } from 'node:fs/promises';
 import { diskStorage } from 'multer';
+import { RequirePermission } from '../rbac/decorators/require-permission.decorator';
+import { RbacGuard } from '../rbac/guards/rbac.guard';
 import { JwtAuthGuard } from '../workschd/guards/jwt-auth.guard';
 import { MAX_PHOTO_BYTES, MAX_PHOTOS, scanIncomingDir, ScanInputError, ScanService } from './scan.service';
 import { failure, success } from './vision.types';
@@ -28,13 +30,15 @@ export class ScanController {
   constructor(private readonly svc: ScanService) {}
 
   @Get()
-  @UseGuards(JwtAuthGuard)
+  @RequirePermission('vision:api:scan:read')
+  @UseGuards(JwtAuthGuard, RbacGuard)
   async list() {
     return success(await this.svc.list());
   }
 
   @Post()
-  @UseGuards(JwtAuthGuard)
+  @RequirePermission('vision:api:scan:write')
+  @UseGuards(JwtAuthGuard, RbacGuard)
   @UseInterceptors(upload)
   async create(@UploadedFiles() files: { path: string }[] | undefined, @Res({ passthrough: true }) res: Response) {
     try {
@@ -47,7 +51,8 @@ export class ScanController {
   }
 
   @Get(':id')
-  @UseGuards(JwtAuthGuard)
+  @RequirePermission('vision:api:scan:read')
+  @UseGuards(JwtAuthGuard, RbacGuard)
   async get(@Param('id') id: string, @Res({ passthrough: true }) res: Response) {
     const scan = await this.svc.get(id);
     if (!scan) res.status(404);
