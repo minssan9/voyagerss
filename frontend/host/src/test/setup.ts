@@ -41,6 +41,26 @@ Object.defineProperty(window, 'matchMedia', {
     })),
 });
 
+// Mock ResizeObserver / IntersectionObserver for jsdom (required by Quasar >=2.32)
+if (typeof globalThis.ResizeObserver === 'undefined') {
+    globalThis.ResizeObserver = class ResizeObserver {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+    };
+}
+if (typeof globalThis.IntersectionObserver === 'undefined') {
+    globalThis.IntersectionObserver = class IntersectionObserver {
+        readonly root = null;
+        readonly rootMargin = '';
+        readonly thresholds = [];
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+        takeRecords() { return []; }
+    } as unknown as typeof IntersectionObserver;
+}
+
 // Configure global test environment
 config.global.plugins = [[Quasar, { plugins: { Notify } }]];
 
