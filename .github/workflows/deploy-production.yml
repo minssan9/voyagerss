@@ -287,7 +287,7 @@ jobs:
               sleep 3
             done
             for i in 1 2 3 4 5 6 7 8 9 10; do
-              if curl -fsS -H "Host: api.voyagerss.com" http://127.0.0.1/health; then
+              if curl -fsS -H "Host: voyagerss.com" http://127.0.0.1/api/health; then
                 echo ""
                 break
               fi

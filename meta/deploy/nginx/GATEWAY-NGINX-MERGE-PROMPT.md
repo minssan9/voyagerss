@@ -2,7 +2,7 @@
 
 Copy everything inside the fenced block below into Cursor/Claude **after** pasting your current gateway nginx config (`nginx -T` or `sites-enabled/*`).
 
-**Single source in repo:** [`voyagerss.conf`](voyagerss.conf) — map, upstreams, `api.voyagerss.com` + `voyagerss.com` server blocks. Do not duplicate upstream definitions elsewhere.
+**Single source in repo:** [`voyagerss.conf`](voyagerss.conf) — map, `voyagerss_fe` upstream, and `voyagerss.com` server block. Do not duplicate upstream definitions elsewhere.
 
 Render for reference on droplet:
 
@@ -43,13 +43,11 @@ VOYAGERSS_UPSTREAM_HOST=host.docker.internal bash meta/deploy/scripts/install-ng
 ## 병합할 내용
 meta/deploy/nginx/voyagerss.conf 전체 또는 다음을 http {} / server 블록에 맞게 분리 삽입:
 - map $http_x_forwarded_proto $voyagerss_forwarded_proto { ... }
-- upstream voyagerss_api → __VOYAGERSS_UPSTREAM_HOST__:9002 (droplet: 127.0.0.1)
-- upstream voyagerss_fe → __VOYAGERSS_UPSTREAM_HOST__:9003
-- server api.voyagerss.com (health, /api/, /socket.io/, / → 404)
+- upstream voyagerss_fe → __VOYAGERSS_UPSTREAM_HOST__:9003 (droplet: 127.0.0.1)
 - server voyagerss.com (/api/vision/scans, /api/, /socket.io/, / → voyagerss_fe)
 
 ## 검증
-curl -fsS -H "Host: api.voyagerss.com" http://127.0.0.1/health
+curl -fsS -H "Host: voyagerss.com" http://127.0.0.1/api/health
 curl -fsS -o /dev/null -w "FE %{http_code}\n" -H "Host: voyagerss.com" http://127.0.0.1/
 
 ## 산출물

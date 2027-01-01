@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Smoke test against deployed API (default: https://api.voyagerss.com).
+# Smoke test against deployed API via same-origin /api (default: https://voyagerss.com).
 set -euo pipefail
 
-BASE_URL="${API_BASE_URL:-https://api.voyagerss.com}"
+BASE_URL="${API_BASE_URL:-https://voyagerss.com}"
 
-echo "==> GET ${BASE_URL}/health"
-if ! curl -fsS "${BASE_URL}/health" | head -c 200; then
+echo "==> GET ${BASE_URL}/api/health"
+if ! curl -fsS "${BASE_URL}/api/health" | head -c 200; then
   echo ""
-  echo "SKIP: ${BASE_URL} not reachable (configure DNS + DO LB, then re-run npm run deploy:smoke)"
+  echo "SKIP: ${BASE_URL} not reachable (configure DNS + gateway, then re-run npm run deploy:smoke)"
   exit 0
 fi
 echo ""

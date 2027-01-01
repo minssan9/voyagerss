@@ -7,8 +7,12 @@ TMP="$(mktemp -d)"; trap 'kill $MOCK 2>/dev/null || true; rm -rf "$TMP"' EXIT
 PORT=18765
 
 cat > "$TMP/mock.py" <<'PY'
-import json, sys
+import json, socketserver, sys
 from http.server import BaseHTTPRequestHandler, HTTPServer
+class MockHTTPServer(HTTPServer):
+    def server_bind(self):
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = "127.0.0.1", self.server_address[1]
 state = {"ip": "124.49.208.132", "calls": [],
          "records": [{"id": 3352896, "type": "A", "name": "local", "data": "124.49.208.132", "ttl": 3600}]}
 class H(BaseHTTPRequestHandler):
@@ -38,7 +42,7 @@ class H(BaseHTTPRequestHandler):
         b = self.body(); state["records"] = [dict(b, id=1)]
         state["calls"].append("POST %s %s" % (b["name"], b["data"]))
         self.send({"domain_record": state["records"][0]})
-HTTPServer(("127.0.0.1", int(sys.argv[1])), H).serve_forever()
+MockHTTPServer(("127.0.0.1", int(sys.argv[1])), H).serve_forever()
 PY
 python3 "$TMP/mock.py" $PORT & MOCK=$!
 sleep 1
@@ -58,7 +62,7 @@ if run 2>/dev/null >&2; then echo "FAIL: accepted private IP"; exit 1; fi    # n
 curl -s "$M/setip/124.49.208.201" >/dev/null; curl -s "$M/drop" >/dev/null
 run >/dev/null; expect '["LIST", "LIST", "PUT 3352896 local 124.49.208.200 60", "LIST", "POST local 124.49.208.201"]'
 
-printf 'SITE_DOMAIN=api.voyagerss.com\nDNS_ZONE=voyagerss.com\nDO_API_TOKEN=tok\n' > "$TMP/.env"
+printf 'SITE_DOMAIN=www.voyagerss.com\nDNS_ZONE=voyagerss.com\nDO_API_TOKEN=tok\n' > "$TMP/.env"
 curl -s "$M/setip/124.49.208.202" >/dev/null
 if run >/dev/null 2>&1; then echo "FAIL: modified protected record"; exit 1; fi
 expect '["LIST", "LIST", "PUT 3352896 local 124.49.208.200 60", "LIST", "POST local 124.49.208.201"]'
