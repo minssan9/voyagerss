@@ -1,7 +1,84 @@
 import axios, { AxiosResponse } from 'axios';
-import * as cheerio from 'cheerio';
+import { HTMLElement, parse } from 'node-html-parser';
 import { ScrapedFuneral, ScrapeResult } from '../types';
 import { configService } from '../../../../config/config-service';
+
+export interface HtmlSelection {
+  readonly length: number;
+  each(fn: (index: number, el: HTMLElement) => void): HtmlSelection;
+  find(selector: string): HtmlSelection;
+  first(): HtmlSelection;
+  get(index: number): HTMLElement | undefined;
+  toArray(): HTMLElement[];
+  text(): string;
+}
+
+function wrapImplicitTbody(root: HTMLElement): void {
+  for (const table of root.querySelectorAll('table')) {
+    const directRows = table.childNodes.filter(
+      (node): node is HTMLElement =>
+        node instanceof HTMLElement && node.rawTagName.toLowerCase() === 'tr'
+    );
+    if (directRows.length === 0) continue;
+    const tbody = parse('<tbody></tbody>').querySelector('tbody');
+    if (!tbody) continue;
+    for (const row of directRows) {
+      row.remove();
+      tbody.appendChild(row);
+    }
+    table.appendChild(tbody);
+  }
+}
+
+function createSelection(elements: HTMLElement[]): HtmlSelection {
+  const selection: HtmlSelection = {
+    get length() {
+      return elements.length;
+    },
+    each(fn) {
+      elements.forEach((el, idx) => fn(idx, el));
+      return selection;
+    },
+    find(selector: string) {
+      const found: HTMLElement[] = [];
+      const seen = new Set<HTMLElement>();
+      for (const el of elements) {
+        for (const match of el.querySelectorAll(selector)) {
+          if (!seen.has(match)) {
+            seen.add(match);
+            found.push(match);
+          }
+        }
+      }
+      return createSelection(found);
+    },
+    first() {
+      return createSelection(elements.length > 0 ? [elements[0]] : []);
+    },
+    get(index: number) {
+      return elements[index];
+    },
+    toArray() {
+      return [...elements];
+    },
+    text() {
+      return elements.map((el) => el.text).join('');
+    },
+  };
+  return selection;
+}
+
+export function loadHtml(html: string): (input: string | HTMLElement | undefined | null) => HtmlSelection {
+  const root = parse(html);
+  wrapImplicitTbody(root);
+  return (input) => {
+    if (!input) return createSelection([]);
+    if (typeof input === 'string') {
+      return createSelection(root.querySelectorAll(input));
+    }
+    return createSelection([input]);
+  };
+}
 
 export abstract class BaseScraper {
   abstract readonly funeralHomeName: string;
@@ -80,8 +157,8 @@ export abstract class BaseScraper {
     return utf8;
   }
 
-  protected load(html: string): any {
-    return cheerio.load(html);
+  protected load(html: string): ReturnType<typeof loadHtml> {
+    return loadHtml(html);
   }
 
   protected now(): string {

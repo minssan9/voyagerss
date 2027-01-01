@@ -88,10 +88,10 @@ async function handleFormSubmit() {
 
   const parsed = Schema.safeParse(form);
   if (!parsed.success) {
-    const fieldErrors = parsed.error.flatten().fieldErrors;
-    if (fieldErrors.title) errors.title = fieldErrors.title[0];
-    if (fieldErrors.body) errors.body = fieldErrors.body[0];
-    if (fieldErrors.reporterEmail) errors.reporterEmail = fieldErrors.reporterEmail[0];
+    const fieldErrors = z.flattenError(parsed.error).fieldErrors;
+    if (fieldErrors.title?.[0]) errors.title = fieldErrors.title[0];
+    if (fieldErrors.body?.[0]) errors.body = fieldErrors.body[0];
+    if (fieldErrors.reporterEmail?.[0]) errors.reporterEmail = fieldErrors.reporterEmail[0];
     return;
   }
 
