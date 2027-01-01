@@ -52,5 +52,5 @@ fi
 
 echo ""
 echo "Verify:"
-echo "  curl -fsS -H \"Host: api.voyagerss.com\" http://127.0.0.1/health"
+echo "  curl -fsS -H \"Host: voyagerss.com\" http://127.0.0.1/api/health"
 echo "  curl -fsS -o /dev/null -w \"FE %{http_code}\\n\" -H \"Host: voyagerss.com\" http://127.0.0.1/"

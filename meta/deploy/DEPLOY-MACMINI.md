@@ -63,7 +63,7 @@ Docker Desktop은 로그인 세션에서만 동작하므로 **사용자 및 그�
 
 ## 3. DNS A 레코드 + DDNS
 
-도메인은 저장소에서 이미 쓰는 **`voyagerss.com`** (`meta/deploy/nginx/*.conf`의 `server_name voyagerss.com` / `api.voyagerss.com`)입니다. 프로덕션 레코드는 그대로 두고 개발용 서브도메인만 씁니다. 기본값 **`local.voyagerss.com`** (`SITE_DOMAIN`으로 변경, 예: `dev.voyagerss.com`).
+도메인은 저장소에서 이미 쓰는 **`voyagerss.com`** (`meta/deploy/nginx/*.conf`의 `server_name voyagerss.com`)입니다. 프로덕션 레코드는 그대로 두고 개발용 서브도메인만 씁니다. 기본값 **`local.voyagerss.com`** (`SITE_DOMAIN`으로 변경, 예: `dev.voyagerss.com`).
 
 DNS 제공자는 `.env`의 `DDNS_PROVIDER` / `TLS_MODE`로 고릅니다. **zone의 NS가 가리키는 곳과 같아야** 합니다. 확인: `dig +short NS voyagerss.com` (2026-12-07 기준 `ns1-3.digitalocean.com` → DigitalOcean. Route 53으로 옮긴 뒤에만 `route53` 사용).
 

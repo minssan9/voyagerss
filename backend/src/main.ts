@@ -71,7 +71,7 @@ async function bootstrap() {
   // workschd: migrated to NestJS WorkschdModule
   // aviation: migrated to NestJS AviationModule
 
-  expressInstance.get('/health', (_: any, res: any) => {
+  expressInstance.get(['/health', '/api/health'], (_: any, res: any) => {
     res.json({ status: 'ok', timestamp: new Date().toISOString() });
   });
 

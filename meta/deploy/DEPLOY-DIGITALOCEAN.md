@@ -1,4 +1,4 @@
-# Deploy to DigitalOcean (`api.voyagerss.com` + `voyagerss.com`)
+# Deploy to DigitalOcean (`voyagerss.com`)
 
 ## Runtime layout
 
@@ -49,12 +49,11 @@ Images are built and pushed by [`.github/workflows/deploy-production.yml`](../.g
 
 ## Architecture
 
-- **DNS**: `voyagerss.com`, `api.voyagerss.com`, `en9door.com` → Droplet **A record** (no DO Load Balancer)
+- **DNS**: `voyagerss.com`, `en9door.com` → Droplet **A record** (no DO Load Balancer)
 - **Edge L7**: `en9door_gateway` at `/data/gateway` — **HTTP :80** and **HTTPS :443** on the droplet (Let's Encrypt)
 - **TLS files**: `nginx/ssl/fullchain.pem` + `privkey.pem` (unified; copy legacy with `cp -L`, not `install -L`)
 - **Voyagerss routing** ([`minssan9/en9door`](https://github.com/minssan9/en9door) `gateway/nginx/conf.d/voyagerss*.conf`):
-  - `api.voyagerss.com` → `voyagerss-backend:9002` on `en9door-net`
-  - `voyagerss.com` → `voyagerss-frontend:80` on `en9door-net`; its nginx (`frontend/nginx.prod.conf`) proxies `/api/` and `/socket.io/` to `voyagerss-backend:9002`
+  - `voyagerss.com` → `voyagerss-frontend:80` on `en9door-net`; its nginx (`frontend/nginx.prod.conf`) proxies `/api/` (including `/api/health`) and `/socket.io/` to `voyagerss-backend:9002`
   - The gateway's `voyagerss.com` server needs the `/api/`, `/api/vision/scans` and `/socket.io/` locations from [`nginx/voyagerss.conf`](nginx/voyagerss.conf). Without them uploads over 1 MB get 413 and websockets fail.
 - **App stack**: `/data/voyagerss/docker-compose.prod.yml` — containers join **`en9door-net`**
 
@@ -95,7 +94,7 @@ Use [`meta/deploy/nginx/voyagerss.conf`](nginx/voyagerss.conf) with upstream `12
 2. Cloud Firewall: **:22** (admin), **:80**, **:443** to the internet; **do not** expose app ports `9002`/`9003` publicly
 3. **Gateway TLS**: deploy [`minssan9/en9door`](https://github.com/minssan9/en9door) **`release`** → workflow **gateway-en9door CD** (`/data/gateway`)
 4. Health: HTTP `GET /health` on gateway (default_server); HTTPS smoke `https://voyagerss.com/`, `https://en9door.com/`
-5. DNS: apex + `api` (and `www` as needed) **A** → droplet IP
+5. DNS: apex (and `www` as needed) **A** → droplet IP
 
 ### Gateway TLS emergency (on droplet)
 
@@ -141,7 +140,7 @@ VOYAGERSS_UPSTREAM_HOST=host.docker.internal DATA_DIR=/data/voyagerss bash meta/
 
 - Backend env stays at `/data/voyagerss/.env` on the droplet. Template: [`.env.example`](../../.env.example)
 - `DATABASE_URL` host `db-host` is the droplet MySQL alias (`extra_hosts: db-host:host-gateway`). MySQL must accept port 3306 from the Docker bridge; `bind-address = 127.0.0.1` refuses the connection after DNS succeeds.
-- Frontend build args are set in CI (`VITE_API_BASE_URL=/api`, `VITE_API_URL` and `VITE_API_WEB` → `https://voyagerss.com`). `api.voyagerss.com` stays available for external callers and health checks.
+- Frontend build args are set in CI (`VITE_API_BASE_URL=/api`, `VITE_API_URL` and `VITE_API_WEB` → `https://voyagerss.com`). All API traffic and health checks route through `https://voyagerss.com/api/...`.
 
 Google/Kakao OAuth redirect URIs are `https://voyagerss.com/api/identity/auth/{google,kakao}/callback`, set in `docker-compose.prod.yml`.
 
@@ -157,7 +156,7 @@ On droplet (after gateway merge):
 ```bash
 curl -fsS http://127.0.0.1/health
 curl -fsS -o /dev/null -w "%{http_code}\n" https://voyagerss.com/
-curl -fsS -o /dev/null -w "%{http_code}\n" https://api.voyagerss.com/health
+curl -fsS -o /dev/null -w "%{http_code}\n" https://voyagerss.com/api/health
 ```
 
 
