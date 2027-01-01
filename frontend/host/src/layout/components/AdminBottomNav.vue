@@ -35,6 +35,7 @@ interface AdminBottomNavItem {
 const ALL_ITEMS: AdminBottomNavItem[] = [
   { name: 'AdminDashboard', matchNames: ['AdminDashboard'], icon: 'dashboard', shortLabelKey: 'admin.navShort.dashboard', adminOnly: true },
   { name: 'TeamManage', matchNames: ['TeamManage'], icon: 'groups', shortLabelKey: 'admin.navShort.team' },
+  { name: 'ShopManage', matchNames: ['ShopManage'], icon: 'store', shortLabelKey: 'admin.navShort.shops' },
   { name: 'TaskManage', matchNames: ['TaskManage', 'TaskManageMobile'], icon: 'assignment', shortLabelKey: 'admin.navShort.tasks' },
   { name: 'WorkschdSettings', matchNames: ['WorkschdSettings'], icon: 'tune', shortLabelKey: 'admin.navShort.settings', adminOnly: true },
 ]

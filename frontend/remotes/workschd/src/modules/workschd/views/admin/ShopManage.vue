@@ -26,40 +26,50 @@
       />
     </template>
 
-    <!-- Search & Team Filter Bar -->
-    <div class="workschd-crud-bar">
-      <q-input
-        v-model="searchQuery"
-        :placeholder="t('team.shop.searchPlaceholder')"
-        outlined
-        dense
-        clearable
-        class="workschd-crud-bar__search"
-      >
-        <template #prepend>
-          <q-icon name="search" />
-        </template>
-      </q-input>
+    <q-pull-to-refresh :disable="!$q.screen.lt.md" @refresh="handlePullRefresh">
+      <!-- Search & Team Filter Bar -->
+      <div class="workschd-crud-bar">
+        <q-input
+          v-model="searchQuery"
+          :placeholder="t('team.shop.searchPlaceholder')"
+          outlined
+          dense
+          clearable
+          class="workschd-crud-bar__search"
+        >
+          <template #prepend>
+            <q-icon name="search" />
+          </template>
+        </q-input>
 
-      <q-select
-        v-model="selectedTeamFilter"
-        :options="teamFilterOptions"
-        :label="t('team.shop.filterByTeam')"
-        outlined
-        dense
-        clearable
-        emit-value
-        map-options
-        style="min-width: 180px"
-      />
-    </div>
+        <q-select
+          v-model="selectedTeamFilter"
+          :options="teamFilterOptions"
+          :label="t('team.shop.filterByTeam')"
+          outlined
+          dense
+          clearable
+          emit-value
+          map-options
+          class="workschd-crud-bar__filter"
+        />
+      </div>
 
-    <!-- Empty state -->
-    <div v-if="!isLoading && filteredShops.length === 0" class="workschd-empty">
-      <q-icon name="store" size="40px" />
-      <div class="text-subtitle1 text-weight-medium">{{ t('team.shop.noShops') }}</div>
-      <div class="text-caption">{{ t('team.shop.clickAddShop') }}</div>
-    </div>
+      <!-- Mobile Skeleton Loading -->
+      <div v-if="isLoading && shops.length === 0 && $q.screen.lt.md" class="workschd-mobile-list">
+        <div v-for="idx in 3" :key="idx" class="workschd-mobile-card">
+          <q-skeleton type="text" width="55%" height="22px" />
+          <q-skeleton type="text" width="40%" />
+          <q-skeleton type="rect" height="40px" class="q-mt-sm" />
+        </div>
+      </div>
+
+      <!-- Empty state -->
+      <div v-else-if="!isLoading && filteredShops.length === 0" class="workschd-empty">
+        <q-icon name="store" size="40px" />
+        <div class="text-subtitle1 text-weight-medium">{{ t('team.shop.noShops') }}</div>
+        <div class="text-caption">{{ t('team.shop.clickAddShop') }}</div>
+      </div>
 
     <!-- Mobile Card List -->
     <div v-else-if="$q.screen.lt.md" class="workschd-mobile-list">
@@ -199,6 +209,18 @@
         </template>
       </q-table>
     </q-card>
+    </q-pull-to-refresh>
+
+    <!-- Mobile Quick Create FAB -->
+    <div v-if="$q.screen.lt.md" class="workschd-mobile-fab">
+      <q-btn
+        fab
+        color="primary"
+        icon="add_business"
+        :aria-label="t('team.shop.addShop')"
+        @click="openAddDialog"
+      />
+    </div>
 
     <ShopFormDialog
       v-model="showDialog"
@@ -330,6 +352,14 @@ async function handleSubmit(payload: Shop) {
   }
 }
 
+async function handlePullRefresh(done: () => void) {
+  try {
+    await fetchAll()
+  } finally {
+    done()
+  }
+}
+
 function confirmDelete(shop: Shop) {
   if (!shop.id) return
   $q.dialog({
@@ -344,6 +374,31 @@ function confirmDelete(shop: Shop) {
       shops.value = shops.value.filter((s) => s.id !== shop.id)
       $q.notify({ type: 'positive', message: t('team.shop.shopDeleted') })
     } catch (error: any) {
+      const status = error?.response?.status
+      if (status === 400) {
+        $q.dialog({
+          title: t('team.shop.archiveInsteadTitle'),
+          message: t('team.shop.archiveInsteadMessage'),
+          cancel: true,
+          persistent: true,
+          ok: { color: 'warning', label: t('team.shop.archiveAction') },
+        }).onOk(async () => {
+          try {
+            await apiTeamShop.deleteGlobalShop(shop.id!, { soft: true })
+            const idx = shops.value.findIndex((s) => s.id === shop.id)
+            if (idx !== -1) {
+              shops.value[idx] = { ...shops.value[idx], status: 'INACTIVE' }
+            }
+            $q.notify({ type: 'positive', message: t('team.shop.shopArchived') })
+          } catch (archiveErr: any) {
+            $q.notify({
+              type: 'negative',
+              message: archiveErr?.response?.data?.message || t('team.shop.deleteError'),
+            })
+          }
+        })
+        return
+      }
       $q.notify({
         type: 'negative',
         message: error?.response?.data?.message || t('team.shop.deleteError'),

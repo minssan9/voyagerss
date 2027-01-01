@@ -8,7 +8,7 @@ export const useAppConfigStore = defineStore('appConfig', () => {
 
   async function load() {
     try {
-      const base = import.meta.env.VITE_API_BASE_URL
+      const base = import.meta.env.VITE_API_BASE_URL || '/api'
       const res = await axios.get<{ data: Record<string, string> }>(`${base}/workschd/config/public`)
       _config.value = res.data.data ?? {}
     } catch (e) {

@@ -73,7 +73,8 @@ describe('TaskDialog.vue', () => {
       global: {
         stubs: {
           QDialog: { template: '<div class="q-dialog-stub"><slot /></div>' },
-          QMenu: { template: '<div />' },
+          QMenu: { template: '<div />', methods: { updatePosition() {} } },
+          teleport: true,
         },
       },
     })
@@ -131,5 +132,56 @@ describe('TaskDialog.vue', () => {
     const payload = emitted![0][0] as { startDateTime: string; endDateTime: string }
     expect(payload.startDateTime).toBe('2026-12-01T09:15')
     expect(payload.endDateTime).toBe('2026-12-01T18:45')
+  })
+
+  it('shows overlap warning when existingTasks conflict at the same shop and applies shift preset', async () => {
+    const wrapper = mount(TaskDialog, {
+      props: {
+        modelValue: true,
+        task: {
+          title: 'Afternoon Shift',
+          workerCount: 2,
+          startDateTime: '2026-12-29T10:00',
+          endDateTime: '2026-12-29T16:00',
+          status: 'OPEN',
+          teamId: 1,
+          shopId: 11,
+          active: true,
+        },
+        initialMode: 'add',
+        teams: [{ id: 1, name: 'Team A' }],
+        shops: [{ id: 11, name: 'Shop 1' }],
+        existingTasks: [
+          {
+            id: 50,
+            title: 'Existing Morning Shift',
+            workerCount: 2,
+            startDateTime: '2026-12-29T09:00',
+            endDateTime: '2026-12-29T18:00',
+            status: 'OPEN',
+            teamId: 1,
+            shopId: 11,
+          } as any,
+        ],
+      },
+      global: {
+        stubs: {
+          QDialog: { template: '<div class="q-dialog-stub"><slot /></div>' },
+          QMenu: { template: '<div />', methods: { updatePosition() {} } },
+          teleport: true,
+        },
+      },
+    })
+
+    await flushPromises()
+    expect(wrapper.find('.workschd-conflict-banner').exists()).toBe(true)
+    expect(wrapper.text()).toContain('task.dialog.overlapWarningTitle')
+
+    const nightBtn = wrapper.findAll('button').find((b) => b.text().includes('task.dialog.presetNight'))
+    expect(nightBtn).toBeTruthy()
+    await nightBtn!.trigger('click')
+    await flushPromises()
+
+    expect(wrapper.find('.workschd-conflict-banner').exists()).toBe(false)
   })
 })

@@ -76,6 +76,27 @@
                 rounded
               />
             </div>
+
+            <!-- Worker's own application / attendance summary -->
+            <div v-if="myTaskEmployee" class="workschd-capacity-bar">
+              <div class="workschd-dist-item__head q-mb-none">
+                <span class="workschd-dist-item__label">{{ t('task.dialog.myStatus') }}</span>
+                <q-chip
+                  :color="getRequestStatusColor(myTaskEmployee.status)"
+                  text-color="white"
+                  dense
+                  size="sm"
+                >
+                  {{ getRequestStatusLabel(myTaskEmployee.status) }}
+                </q-chip>
+              </div>
+              <div v-if="myTaskEmployee.joinedAt" class="text-caption q-mt-xs">
+                {{ t('taskList.checkedInAt', { time: formatTimeOnly(myTaskEmployee.joinedAt) }) }}
+                <span v-if="myTaskEmployee.leftAt">
+                  · {{ t('taskList.checkedOutAt', { time: formatTimeOnly(myTaskEmployee.leftAt) }) }}
+                </span>
+              </div>
+            </div>
           </div>
 
           <!-- Collapsible Map Section -->
@@ -146,7 +167,10 @@
 
         <!-- Pinned Action Bar (View Mode) -->
         <q-card-actions class="dialog-actions">
-          <q-btn v-if="showJoinBtn" unelevated no-caps color="primary" :label="t('task.joinRequest')" @click="showJoinRequestDialog" />
+          <q-btn v-if="showCheckInBtn" unelevated no-caps color="positive" icon="login" :label="t('taskList.checkIn')" :loading="isSubmitting" @click="submitCheckIn" />
+          <q-btn v-else-if="showCheckOutBtn" unelevated no-caps color="negative" icon="logout" :label="t('taskList.checkOut')" :loading="isSubmitting" @click="submitCheckOut" />
+          <q-btn v-else-if="showCancelRequestBtn" outline no-caps color="negative" :label="t('taskList.cancelRequest')" :loading="isSubmitting" @click="submitCancelMyRequest" />
+          <q-btn v-else-if="showJoinBtn" unelevated no-caps color="primary" :label="t('task.joinRequest')" @click="showJoinRequestDialog" />
           <q-btn v-if="showApprovalBtn" unelevated no-caps color="orange" icon="how_to_reg" :label="`${t('task.approveRequests')} (${requests.length})`" @click="dialogMode = 'approval'" />
           <q-btn v-if="showAssignBtn" flat no-caps class="workschd-btn-tonal" icon="person_add" :label="t('task.addEmployee')" @click="showAddEmployeeDialog = true" />
           <q-btn v-if="showEditBtn" unelevated no-caps color="primary" icon="edit" :label="t('task.edit')" @click="dialogMode = 'edit'" />
@@ -270,6 +294,20 @@
                     <span class="dialog-section__title">{{ t('events.timeAndAssignment') }}</span>
                   </div>
                   <div class="dialog-section__body">
+                    <div>
+                      <div class="text-caption q-mb-xs">{{ t('task.dialog.shiftPresets') }}</div>
+                      <div class="workschd-shift-presets" role="group" :aria-label="t('task.dialog.shiftPresets')">
+                        <button
+                          v-for="preset in shiftPresets"
+                          :key="preset.key"
+                          type="button"
+                          class="workschd-crud-chip workschd-crud-chip--subtle"
+                          @click="applyShiftPreset(preset.key)"
+                        >
+                          {{ preset.label }}
+                        </button>
+                      </div>
+                    </div>
                     <q-input
                       v-model="currentForm.startDateTime"
                       type="datetime-local"
@@ -289,6 +327,17 @@
                         () => endDateTimeRule
                       ]"
                     />
+                    <div
+                      v-if="sameShopConflicts.length > 0"
+                      class="workschd-conflict-banner"
+                      role="alert"
+                    >
+                      <q-icon name="warning_amber" size="20px" aria-hidden="true" />
+                      <div>
+                        <div class="workschd-conflict-banner__title">{{ t('task.dialog.overlapWarningTitle') }}</div>
+                        <div>{{ t('task.dialog.overlapWarningBody', { titles: conflictTitles }) }}</div>
+                      </div>
+                    </div>
                     <q-input
                       v-model.number="currentForm.workerCount"
                       type="number"
@@ -301,6 +350,10 @@
                         val => Number(val) > 0 || t('validation.min')
                       ]"
                     />
+                    <div v-if="showReopenHint" class="workschd-conflict-banner" role="status">
+                      <q-icon name="info" size="18px" aria-hidden="true" />
+                      <div>{{ t('task.dialog.reopenHint') }}</div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -416,7 +469,15 @@
             <span class="dialog-section__title">{{ t('task.dialog.selectMember') }}</span>
           </div>
           <div class="dialog-section__body">
+            <div v-if="remainingSlots > 0" class="text-caption">
+              {{ t('task.dialog.remainingSlots', { count: remainingSlots }) }}
+            </div>
+            <div v-if="memberOptions.length === 0" class="workschd-empty q-py-md">
+              <q-icon name="person_off" size="30px" />
+              <div>{{ t('task.dialog.noAvailableMembers') }}</div>
+            </div>
             <q-select
+              v-else
               v-model="selectedMemberId"
               :options="memberOptions"
               :label="t('task.dialog.selectMember')"
@@ -440,12 +501,24 @@ import { ref, computed, watch, nextTick, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useQuasar, date } from 'quasar'
 import { useUserStore } from '@/stores/common/store_user'
-import { Task, JoinRequest } from '@/types/workschd/task'
+import { Task, TaskEmployee, JoinRequest } from '@/types/workschd/task'
 import { Shop } from '@/types/workschd/shop'
-import { TaskStatus, getTaskStatusLabel, getTaskStatusColor } from '@/types/workschd/status'
+import {
+  TaskStatus,
+  RequestStatus,
+  getTaskStatusLabel,
+  getTaskStatusColor,
+  getRequestStatusLabel,
+  getRequestStatusColor,
+} from '@/types/workschd/status'
 import TaskEmployeeGrid from '@/modules/workschd/components/grid/TaskEmployeeGrid.vue'
 import { buildKakaoMapUrl, buildNaverMapUrl } from '@/modules/workschd/utils/map-links'
 import { endAfterStartRule } from '@/modules/workschd/utils/task-datetime'
+import {
+  buildShiftPresetRange,
+  findSameShopConflicts,
+  type ShiftPresetKey,
+} from '@/modules/workschd/utils/task-workflow'
 
 type DialogMode = 'view' | 'edit' | 'add' | 'approval' | 'join' | 'cancel'
 
@@ -457,6 +530,8 @@ const props = defineProps<{
   shops?: Shop[]
   requests?: JoinRequest[]
   teamMembers?: Array<{ accountId: number; username?: string }>
+  existingTasks?: Task[]
+  myTaskEmployee?: TaskEmployee | null
   isSubmitting?: boolean
 }>()
 
@@ -468,6 +543,9 @@ const emit = defineEmits<{
   (e: 'team-change', teamId: number): void
   (e: 'join-request', task: Task): void
   (e: 'cancel', task: Task): void
+  (e: 'cancel-request', task: Task): void
+  (e: 'check-in', task: Task): void
+  (e: 'check-out', task: Task): void
   (e: 'approve', request: JoinRequest): void
   (e: 'reject', request: JoinRequest): void
   (e: 'complete', task: Task): void
@@ -570,6 +648,7 @@ function onTeamChanged(teamId: number | null) {
 
 const canRequestToJoin = computed(() => {
   if (!props.task) return false
+  if (props.myTaskEmployee?.status) return false
   const filled = props.task.currentWorkerCount ?? props.task.taskEmployees?.length ?? 0
   return (
     (props.task.status === TaskStatus.SCHEDULED
@@ -579,6 +658,55 @@ const canRequestToJoin = computed(() => {
     && filled < props.task.workerCount
   )
 })
+
+const showCheckInBtn = computed(() =>
+  dialogMode.value === 'view'
+  && props.task?.status !== TaskStatus.CANCELLED
+  && Boolean(props.myTaskEmployee && props.myTaskEmployee.status === RequestStatus.APPROVED && !props.myTaskEmployee.joinedAt)
+)
+
+const showCheckOutBtn = computed(() =>
+  dialogMode.value === 'view'
+  && Boolean(props.myTaskEmployee && props.myTaskEmployee.status === RequestStatus.APPROVED && props.myTaskEmployee.joinedAt && !props.myTaskEmployee.leftAt)
+)
+
+const showCancelRequestBtn = computed(() =>
+  dialogMode.value === 'view'
+  && Boolean(props.myTaskEmployee && props.myTaskEmployee.status === RequestStatus.PENDING)
+)
+
+function formatTimeOnly(value?: string | null): string {
+  if (!value) return '-'
+  return date.formatDate(value, 'HH:mm')
+}
+
+const shiftPresets = computed<Array<{ key: ShiftPresetKey; label: string }>>(() => [
+  { key: 'day', label: t('task.dialog.presetDay') },
+  { key: 'night', label: t('task.dialog.presetNight') },
+  { key: 'morning', label: t('task.dialog.presetMorning') },
+  { key: 'afternoon', label: t('task.dialog.presetAfternoon') },
+])
+
+function applyShiftPreset(preset: ShiftPresetKey) {
+  const { startDateTime, endDateTime } = buildShiftPresetRange(currentForm.value.startDateTime, preset)
+  currentForm.value.startDateTime = startDateTime
+  currentForm.value.endDateTime = endDateTime
+}
+
+const sameShopConflicts = computed(() => {
+  if (dialogMode.value !== 'add' && dialogMode.value !== 'edit') return []
+  return findSameShopConflicts(currentForm.value, props.existingTasks || [])
+})
+
+const conflictTitles = computed(() =>
+  sameShopConflicts.value.map((item) => item.title).slice(0, 3).join(', ')
+)
+
+const showReopenHint = computed(() =>
+  dialogMode.value === 'edit'
+  && currentForm.value.status === TaskStatus.CLOSED
+  && Number(currentForm.value.workerCount || 0) > (props.task?.currentWorkerCount ?? 0)
+)
 
 const canManageTask = computed(() => {
   return Boolean(
@@ -707,11 +835,27 @@ const showAssignBtn = computed(() =>
   && (props.task?.currentWorkerCount ?? 0) < (props.task?.workerCount ?? 0)
 )
 
+const remainingSlots = computed(() =>
+  Math.max(0, (props.task?.workerCount ?? 0) - (props.task?.currentWorkerCount ?? 0))
+)
+
+const approvedAccountIds = computed(() => {
+  const ids = new Set<number>()
+  for (const emp of props.task?.taskEmployees || []) {
+    if (emp.status === RequestStatus.APPROVED && emp.accountId) {
+      ids.add(Number(emp.accountId))
+    }
+  }
+  return ids
+})
+
 const memberOptions = computed(() =>
-  (props.teamMembers || []).map((member) => ({
-    label: member.username || String(member.accountId),
-    value: member.accountId,
-  }))
+  (props.teamMembers || [])
+    .filter((member) => !approvedAccountIds.value.has(Number(member.accountId)))
+    .map((member) => ({
+      label: member.username || String(member.accountId),
+      value: member.accountId,
+    }))
 )
 
 const showAddEmployeeDialog = ref(false)
@@ -750,6 +894,18 @@ function submitCancelTask() {
     emit('cancel', props.task)
     dialogMode.value = 'view'
   }
+}
+
+function submitCancelMyRequest() {
+  if (props.task) emit('cancel-request', props.task)
+}
+
+function submitCheckIn() {
+  if (props.task) emit('check-in', props.task)
+}
+
+function submitCheckOut() {
+  if (props.task) emit('check-out', props.task)
 }
 
 function approveRequest(request: JoinRequest) {
@@ -823,7 +979,6 @@ function handleFormSubmit() {
     emit('add', normalizePayload(addForm.value))
   } else if (dialogMode.value === 'edit') {
     emit('submit', normalizePayload(form.value))
-    dialogMode.value = 'view'
   }
 }
 

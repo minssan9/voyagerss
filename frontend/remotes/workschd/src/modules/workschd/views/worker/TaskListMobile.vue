@@ -1,239 +1,381 @@
 ﻿<template>
-  <WorkschdPage :title="t('taskList.pageTitle')" :subtitle="t('taskList.pageSubtitle')">
+  <WorkschdPage :title="t('taskList.pageTitle')" :subtitle="t('taskList.pageSubtitle')" test-id="worker-task-list-page">
     <template #actions>
+      <q-btn
+        flat
+        round
+        dense
+        color="grey-7"
+        icon="refresh"
+        :aria-label="t('team.manage.refreshTeams')"
+        :loading="isLoading"
+        @click="refreshAll"
+      />
       <q-btn
         v-if="canManageTasks"
         class="workschd-btn"
         unelevated
         no-caps
+        dense
         :label="t('taskList.adminManage')"
         :to="{ name: 'TaskManage' }"
       />
     </template>
-    <template #toolbar>
-      <q-btn-toggle
-        v-model="viewMode"
-        :options="viewModeOptions"
-        color="primary"
-        dense
-        unelevated
-        no-caps
-      />
-      <q-btn-toggle
-        v-model="requestFilter"
-        :options="requestFilterOptions"
-        color="secondary"
-        dense
-        unelevated
-        no-caps
-      />
-      <q-input v-model="searchQuery" outlined dense :placeholder="t('taskList.searchPlaceholder')">
-        <template #append>
-          <q-icon name="search" size="16px" />
-        </template>
-      </q-input>
-      <q-chip
-        clickable
-        class="worker-filter-chip"
-        :class="{ 'worker-filter-chip--active': statusFilter === '' }"
-        dense
-        @click="statusFilter = ''"
-      >
-        {{ t('taskList.all') }}
-      </q-chip>
-      <q-chip
-        v-for="status in statusOptions"
-        :key="status.value"
-        clickable
-        class="worker-filter-chip"
-        :class="{ 'worker-filter-chip--active': statusFilter === status.value }"
-        dense
-        @click="statusFilter = status.value"
-      >
-        {{ status.label }}
-      </q-chip>
-    </template>
 
     <WorkAlertSetup v-if="viewMode === 'list'" class="q-mb-md" />
 
-    <div v-if="viewMode === 'calendar'" class="q-mb-md workschd-task-calendar">
-      <div class="workschd-task-calendar__list">
-        <q-card
-          v-for="day in calendarDayModels"
-          :key="day.dateKey"
-          flat
-          bordered
-          class="workschd-task-calendar__day worker-task-calendar-card"
-          :class="{ 'workschd-task-calendar__day--today': day.isToday }"
-        >
-          <div class="workschd-task-calendar__day-label">
-            {{ formatCalendarDayLabel(day.date) }}
+    <q-pull-to-refresh :disable="!$q.screen.lt.md" @refresh="handlePullRefresh">
+      <!-- Mobile-friendly Controls -->
+      <div class="workschd-worker-controls">
+        <div class="workschd-worker-controls__toggles">
+          <div class="workschd-segmented" role="group" :aria-label="t('taskList.viewList')">
+            <button
+              v-for="opt in viewModeOptions"
+              :key="opt.value"
+              type="button"
+              class="workschd-segmented__btn"
+              :class="{ 'workschd-segmented__btn--active': viewMode === opt.value }"
+              :aria-pressed="viewMode === opt.value"
+              @click="viewMode = opt.value"
+            >
+              {{ opt.label }}
+            </button>
           </div>
-          <q-chip
-            v-for="task in tasksOnDay(calendarTasks, day.date)"
-            :key="task.id"
-            color="primary"
-            text-color="white"
-            class="workschd-task-calendar__chip q-mt-xs"
-            clickable
-            @click="showTaskDetails(task)"
-          >
-            {{ task.title }}
-          </q-chip>
-        </q-card>
-      </div>
-    </div>
+          <div class="workschd-segmented" role="group" :aria-label="t('taskList.filterAllTasks')">
+            <button
+              v-for="opt in requestFilterOptions"
+              :key="opt.value"
+              type="button"
+              class="workschd-segmented__btn"
+              :class="{ 'workschd-segmented__btn--active': requestFilter === opt.value }"
+              :aria-pressed="requestFilter === opt.value"
+              @click="requestFilter = opt.value"
+            >
+              {{ opt.label }}
+            </button>
+          </div>
+        </div>
 
-    <div v-else>
-      <div class="q-mb-md">
-        <q-list class="worker-task-list" separator>
-          <q-item 
-            v-for="task in filteredTasksForView" 
-            :key="task.id" 
-            clickable 
-            v-ripple
-            @click="showTaskDetails(task)"
-            class="worker-task-list__item"
+        <template v-if="viewMode === 'list'">
+          <q-input
+            v-model="searchQuery"
+            outlined
+            dense
+            clearable
+            :placeholder="t('taskList.searchPlaceholder')"
+            class="workschd-crud-bar__search"
           >
-            <q-item-section>
-              <q-item-label class="text-subtitle1 text-weight-medium">{{ task.title }}</q-item-label>
-              <q-item-label caption lines="2" class="worker-task-list__caption">{{ task.description }}</q-item-label>
-              <div class="row items-center worker-task-list__meta">
-                <q-icon name="event" size="xs" class="q-mr-xs" />
-                <span>{{ formatDateRange(task.startDateTime, task.endDateTime) }}</span>
-              </div>
-              <div class="row items-center worker-task-list__meta">
-                <q-icon name="schedule" size="xs" class="q-mr-xs" />
-                <span>{{ formatTimeRange(task.startDateTime, task.endDateTime) }}</span>
-              </div>
-              <div class="row items-center worker-task-list__meta">
-                <q-icon name="store" size="xs" class="q-mr-xs" />
-                <span>{{ task.shopName || 'N/A' }}</span>
-              </div>
-              <div class="row items-center worker-task-list__meta">
-                <q-icon name="group" size="xs" class="q-mr-xs" />
-                <span>{{ t('taskList.teamLabel', { name: task.teamName || 'N/A' }) }}</span>
-              </div>
-              <div class="row items-center worker-task-list__meta">
-                <q-icon name="group" size="xs" class="q-mr-xs" />
-                <span>{{ t('taskList.workerCount', { current: task.currentWorkerCount ?? task.taskEmployees?.length ?? 0, total: task.workerCount }) }}</span>
-              </div>
-            </q-item-section>
-            <q-item-section side>
-              <q-chip
-                :color="getTaskStatusColor(task.status)"
-                text-color="white"
-                dense
+            <template #prepend>
+              <q-icon name="search" size="18px" />
+            </template>
+          </q-input>
+
+          <div class="workschd-crud-bar__chips" role="group" :aria-label="t('taskList.statusFilter')">
+            <button
+              type="button"
+              class="workschd-crud-chip"
+              :class="{ 'workschd-crud-chip--active': statusFilter === '' }"
+              @click="statusFilter = ''"
+            >
+              {{ t('taskList.all') }}
+            </button>
+            <button
+              v-for="status in statusOptions"
+              :key="status.value"
+              type="button"
+              class="workschd-crud-chip"
+              :class="{ 'workschd-crud-chip--active': statusFilter === status.value }"
+              @click="statusFilter = status.value"
+            >
+              {{ status.label }}
+            </button>
+          </div>
+        </template>
+      </div>
+
+      <!-- Calendar View (Week Navigation + Rich Day Cards) -->
+      <div v-if="viewMode === 'calendar'" class="q-mb-md workschd-task-calendar">
+        <div class="workschd-calendar-nav">
+          <q-btn
+            flat
+            round
+            dense
+            icon="chevron_left"
+            :aria-label="t('taskList.prevWeek')"
+            @click="shiftCalendarWeek(-1)"
+          />
+          <span class="workschd-calendar-nav__label">{{ calendarWeekLabel }}</span>
+          <q-btn
+            v-if="!isViewingCurrentCalendarWeek"
+            flat
+            dense
+            no-caps
+            color="primary"
+            :label="t('taskList.today')"
+            @click="resetCalendarWeek"
+          />
+          <q-btn
+            flat
+            round
+            dense
+            icon="chevron_right"
+            :aria-label="t('taskList.nextWeek')"
+            @click="shiftCalendarWeek(1)"
+          />
+        </div>
+
+        <div class="workschd-task-calendar__list">
+          <q-card
+            v-for="day in calendarDayModels"
+            :key="day.dateKey"
+            flat
+            bordered
+            class="workschd-task-calendar__day worker-task-calendar-card"
+            :class="{ 'workschd-task-calendar__day--today': day.isToday }"
+          >
+            <div class="workschd-task-calendar__day-label">
+              {{ formatCalendarDayLabel(day.date) }}
+            </div>
+            <div v-if="filteredCalendarTasksOnDay(day.date).length === 0" class="workschd-calendar-empty">
+              {{ t('taskList.emptyDay') }}
+            </div>
+            <div v-else class="workschd-calendar-items">
+              <button
+                v-for="task in filteredCalendarTasksOnDay(day.date)"
+                :key="task.id"
+                type="button"
+                class="workschd-calendar-item"
+                @click="showTaskDetails(task)"
               >
-                {{ getTaskStatusLabel(task.status) }}
-              </q-chip>
-              <!-- Attendance buttons for approved tasks -->
-              <div v-if="canCheckIn(task)" class="q-mt-sm">
+                <div class="workschd-calendar-item__main">
+                  <div class="workschd-calendar-item__title">{{ task.title }}</div>
+                  <div class="workschd-calendar-item__time">
+                    {{ formatTimeRange(task.startDateTime, task.endDateTime) }}
+                    <span v-if="task.shopName"> · {{ task.shopName }}</span>
+                  </div>
+                </div>
+                <div class="row items-center no-wrap q-gutter-xs">
+                  <q-chip
+                    v-if="getTaskRequestStatus(task.id)"
+                    :color="getRequestStatusColor(getTaskRequestStatus(task.id))"
+                    text-color="white"
+                    dense
+                    size="sm"
+                  >
+                    {{ getRequestStatusLabel(getTaskRequestStatus(task.id)) }}
+                  </q-chip>
+                  <q-chip
+                    :color="getTaskStatusColor(task.status)"
+                    text-color="white"
+                    dense
+                    size="sm"
+                  >
+                    {{ getTaskStatusLabel(task.status) }}
+                  </q-chip>
+                </div>
+              </button>
+            </div>
+          </q-card>
+        </div>
+      </div>
+
+      <!-- List View -->
+      <div v-else>
+        <!-- Skeleton Loading -->
+        <div v-if="isLoading && tasks.length === 0" class="workschd-mobile-list q-mb-md">
+          <div v-for="idx in 3" :key="idx" class="workschd-mobile-card">
+            <q-skeleton type="text" width="60%" height="22px" />
+            <q-skeleton type="text" width="45%" />
+            <q-skeleton type="text" width="75%" class="q-mt-xs" />
+            <q-skeleton type="rect" height="44px" class="q-mt-sm" />
+          </div>
+        </div>
+
+        <!-- Empty State -->
+        <div v-else-if="!isLoading && filteredTasksForView.length === 0" class="workschd-empty q-mb-md">
+          <q-icon name="event_busy" size="40px" />
+          <div>{{ requestFilter === 'mine' ? t('taskList.emptyMine') : t('taskList.empty') }}</div>
+        </div>
+
+        <!-- Mobile-First Task Cards -->
+        <div v-else class="workschd-mobile-list q-mb-md">
+          <div
+            v-for="task in filteredTasksForView"
+            :key="task.id"
+            class="workschd-mobile-card workschd-mobile-card--interactive workschd-worker-card"
+            @click="showTaskDetails(task)"
+          >
+            <div class="workschd-mobile-card__header q-mb-none">
+              <div class="min-width-0">
+                <h3 class="workschd-mobile-card__title">{{ task.title }}</h3>
+                <p v-if="task.description" class="workschd-mobile-card__subtitle">{{ task.description }}</p>
+              </div>
+              <div class="workschd-worker-card__badges">
+                <q-chip
+                  v-if="hasOverlapConflict(task)"
+                  color="orange"
+                  text-color="white"
+                  dense
+                  size="sm"
+                  icon="warning_amber"
+                >
+                  {{ t('taskList.conflictBadge') }}
+                </q-chip>
+                <q-chip
+                  :color="getTaskStatusColor(task.status)"
+                  text-color="white"
+                  dense
+                  size="sm"
+                >
+                  {{ getTaskStatusLabel(task.status) }}
+                </q-chip>
+              </div>
+            </div>
+
+            <div class="workschd-mobile-card__meta q-mb-none">
+              <span class="workschd-mobile-card__meta-item">
+                <q-icon name="event" size="16px" />
+                {{ formatDateRange(task.startDateTime, task.endDateTime) }}
+              </span>
+              <span class="workschd-mobile-card__meta-item">
+                <q-icon name="schedule" size="16px" />
+                {{ formatTimeRange(task.startDateTime, task.endDateTime) }}
+              </span>
+              <span class="workschd-mobile-card__meta-item">
+                <q-icon name="store" size="16px" />
+                {{ task.shopName || 'N/A' }}
+              </span>
+              <span class="workschd-mobile-card__meta-item">
+                <q-icon name="groups" size="16px" />
+                {{ t('taskList.teamLabel', { name: task.teamName || 'N/A' }) }}
+              </span>
+              <span class="workschd-mobile-card__meta-item">
+                <q-icon name="group" size="16px" />
+                {{ t('taskList.workerCount', { current: task.currentWorkerCount ?? task.taskEmployees?.length ?? 0, total: task.workerCount }) }}
+              </span>
+            </div>
+
+            <div class="workschd-worker-card__footer" @click.stop>
+              <div class="row items-center q-gutter-xs">
+                <q-chip
+                  v-if="getTaskRequestStatus(task.id)"
+                  :color="getRequestStatusColor(getTaskRequestStatus(task.id))"
+                  text-color="white"
+                  dense
+                  size="sm"
+                >
+                  {{ getRequestStatusLabel(getTaskRequestStatus(task.id)) }}
+                </q-chip>
+                <span v-if="canCheckOut(task)" class="workschd-page__meta">
+                  {{ t('taskList.checkedInAt', { time: formatDateTime(getMyTaskEmployee(task)?.joinedAt) }) }}
+                </span>
+                <span v-else-if="hasCompletedAttendance(task)" class="workschd-page__meta">
+                  {{ t('taskList.completedAttendance') }}
+                </span>
+              </div>
+
+              <div class="row items-center q-gutter-xs">
                 <q-btn
+                  v-if="canCheckIn(task)"
                   color="positive"
                   :label="t('taskList.checkIn')"
                   icon="login"
                   unelevated
-                  @click.stop="handleCheckIn(task)"
+                  no-caps
+                  @click="handleCheckIn(task)"
                 />
-              </div>
-              <div v-else-if="canCheckOut(task)" class="q-mt-sm">
                 <q-btn
+                  v-else-if="canCheckOut(task)"
                   color="negative"
                   :label="t('taskList.checkOut')"
                   icon="logout"
                   unelevated
-                  @click.stop="handleCheckOut(task)"
+                  no-caps
+                  @click="handleCheckOut(task)"
                 />
-                <div class="workschd-page__meta q-mt-sm">
-                  {{ t('taskList.checkedInAt', { time: formatDateTime(getMyTaskEmployee(task)?.joinedAt) }) }}
-                </div>
+                <q-btn
+                  v-else-if="canRequestToJoin(task)"
+                  class="worker-join-btn"
+                  :label="t('taskList.joinRequest')"
+                  unelevated
+                  no-caps
+                  @click="confirmJoinRequest(task)"
+                />
+                <q-btn
+                  v-if="getTaskRequestStatus(task.id) === RequestStatus.PENDING"
+                  flat
+                  dense
+                  no-caps
+                  color="negative"
+                  :label="t('taskList.cancelRequest')"
+                  @click="cancelPendingRequest(task.id)"
+                />
               </div>
-              <!-- Join request button -->
-              <q-btn
-                v-else-if="canRequestToJoin(task)"
-                class="worker-join-btn q-mt-sm"
-                :label="t('taskList.joinRequest')"
-                unelevated
-                no-caps
-                @click.stop="confirmJoinRequest(task)"
-              />
-              <!-- Status chip for existing requests -->
-              <q-chip
-                v-else-if="getTaskRequestStatus(task.id)"
-                :color="getRequestStatusColor(getTaskRequestStatus(task.id))"
-                text-color="white"
-                dense
-                class="q-mt-sm"
-              >
-                {{ getRequestStatusLabel(getTaskRequestStatus(task.id)) }}
-              </q-chip>
-              <q-btn
-                v-if="getTaskRequestStatus(task.id) === RequestStatus.PENDING"
-                flat
-                dense
-                no-caps
-                class="q-mt-sm"
-                :label="t('taskList.cancelRequest')"
-                @click.stop="cancelPendingRequest(task.id)"
-              />
-            </q-item-section>
-          </q-item>
-        </q-list>
-      </div>
+            </div>
+          </div>
+        </div>
 
-      <!-- Pagination controls -->
-      <div class="row justify-center q-mt-md">
-        <q-pagination
-          v-model="currentPage"
-          :max="totalPages"
-          direction-links
-          boundary-links
-          :max-pages="3"
-          color="primary"
-        />
+        <!-- Pagination controls -->
+        <div v-if="totalPages > 1" class="row justify-center q-mt-md">
+          <q-pagination
+            v-model="currentPage"
+            :max="totalPages"
+            direction-links
+            boundary-links
+            :max-pages="3"
+            color="primary"
+          />
+        </div>
       </div>
-    </div>
+    </q-pull-to-refresh>
 
     <!-- Consolidated Task Dialog -->
     <TaskDialog
       v-model="showTaskDialog"
       :task="selectedTask"
+      :my-task-employee="selectedMyTaskEmployee"
       :is-submitting="isSubmitting"
       @join-request="submitJoinRequest"
       @cancel="submitCancel"
+      @cancel-request="handleDialogCancelRequest"
+      @check-in="handleCheckIn"
+      @check-out="handleCheckOut"
     />
   </WorkschdPage>
 </template>
 
 <script setup lang="ts">
 import WorkschdPage from '@/modules/workschd/components/WorkschdPage.vue'
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useQuasar, date } from 'quasar'
 import { storeToRefs } from 'pinia'
 import { useUserStore } from '@/stores/common/store_user'
 import taskApi from '@/modules/workschd/api/api-task'
-import { JoinRequest } from '@/types/workschd/task'
 import { Task, TaskEmployee } from '@/types/workschd/task'
-import { 
-  TaskStatus, 
+import {
+  TaskStatus,
   RequestStatus,
-  getTaskStatusLabel, 
-  getTaskStatusColor, 
-  getRequestStatusLabel, 
-  getRequestStatusColor 
+  getTaskStatusLabel,
+  getTaskStatusColor,
+  getRequestStatusLabel,
+  getRequestStatusColor
 } from '@/types/workschd/status'
 import { useI18n } from 'vue-i18n'
 import TaskDialog from '@/modules/workschd/components/dialog/TaskDialog.vue'
 import WorkAlertSetup from '@/modules/workschd/components/WorkAlertSetup.vue'
 import { withPlaceNames } from '@/modules/workschd/utils/task-place-names'
 import {
+  addWeeks,
   daysOfCurrentWeek,
   endOfLocalDay,
+  isCurrentWeekMonday,
+  mondayOfWeek,
   startOfLocalDay,
+  sundayOfWeek,
   tasksOnDay,
 } from '@/modules/workschd/utils/task-calendar'
+import { findWorkerScheduleConflicts } from '@/modules/workschd/utils/task-workflow'
 
 const { t, locale } = useI18n()
 const route = useRoute()
@@ -265,15 +407,22 @@ const isLoading = ref(false)
 const searchQuery = ref('')
 const statusFilter = ref('')
 const userRequests = ref<any[]>([])
+let searchDebounceTimer: ReturnType<typeof setTimeout> | null = null
 
 // Dialog state
 const showTaskDialog = ref(false)
 const selectedTask = ref<Task | null>(null)
 const isSubmitting = ref(false)
 
-// Status options for filtering
+const selectedMyTaskEmployee = computed<TaskEmployee | null>(() =>
+  selectedTask.value ? getMyTaskEmployee(selectedTask.value) : null
+)
+
+// Status options for filtering (complete lifecycle)
 const statusOptions = computed(() => [
   { label: getTaskStatusLabel(TaskStatus.OPEN), value: TaskStatus.OPEN },
+  { label: getTaskStatusLabel(TaskStatus.SCHEDULED), value: TaskStatus.SCHEDULED },
+  { label: getTaskStatusLabel(TaskStatus.IN_PROGRESS), value: TaskStatus.IN_PROGRESS },
   { label: getTaskStatusLabel(TaskStatus.CLOSED), value: TaskStatus.CLOSED },
   { label: getTaskStatusLabel(TaskStatus.COMPLETED), value: TaskStatus.COMPLETED },
   { label: getTaskStatusLabel(TaskStatus.CANCELLED), value: TaskStatus.CANCELLED },
@@ -282,17 +431,35 @@ const statusOptions = computed(() => [
 const viewMode = ref<'list' | 'calendar'>('list')
 const requestFilter = ref<'all' | 'mine'>('all')
 const viewModeOptions = computed(() => [
-  { label: t('taskList.viewList'), value: 'list' },
-  { label: t('taskList.viewCalendar'), value: 'calendar' },
+  { label: t('taskList.viewList'), value: 'list' as const },
+  { label: t('taskList.viewCalendar'), value: 'calendar' as const },
 ])
 const requestFilterOptions = computed(() => [
-  { label: t('taskList.filterAllTasks'), value: 'all' },
-  { label: t('taskList.filterMyRequests'), value: 'mine' },
+  { label: t('taskList.filterAllTasks'), value: 'all' as const },
+  { label: t('taskList.filterMyRequests'), value: 'mine' as const },
 ])
 
-// Load tasks and user's task requests
+// Calendar week state
+const calendarWeekMonday = ref(mondayOfWeek())
 const calendarTasks = ref<Task[]>([])
-const calendarDayModels = computed(() => daysOfCurrentWeek())
+const calendarDayModels = computed(() => daysOfCurrentWeek(calendarWeekMonday.value))
+const isViewingCurrentCalendarWeek = computed(() => isCurrentWeekMonday(calendarWeekMonday.value))
+
+const calendarWeekLabel = computed(() => {
+  const start = calendarWeekMonday.value
+  const end = sundayOfWeek(start)
+  return `${date.formatDate(start, 'MM.DD')} ~ ${date.formatDate(end, 'MM.DD')}`
+})
+
+function shiftCalendarWeek(delta: number) {
+  calendarWeekMonday.value = addWeeks(calendarWeekMonday.value, delta)
+  void loadCalendarTasks()
+}
+
+function resetCalendarWeek() {
+  calendarWeekMonday.value = mondayOfWeek()
+  void loadCalendarTasks()
+}
 
 async function loadCalendarTasks() {
   const days = calendarDayModels.value
@@ -310,8 +477,47 @@ async function loadCalendarTasks() {
   }
 }
 
+function filteredCalendarTasksOnDay(d: Date): Task[] {
+  const dayTasks = tasksOnDay(calendarTasks.value, d)
+  if (requestFilter.value === 'mine') {
+    return dayTasks.filter((task) => Boolean(getTaskRequestStatus(task.id)))
+  }
+  return dayTasks
+}
+
 function formatCalendarDayLabel(d: Date) {
   return `${date.formatDate(d, 'MM.DD')} (${d.toLocaleDateString(locale.value, { weekday: 'short' })})`
+}
+
+// Worker's active (PENDING/APPROVED) tasks for schedule conflict detection
+const myActiveShiftTasks = computed(() => {
+  const activeRequestTaskIds = new Set<number>()
+  const fromRequests: Array<{ id?: number; title?: string; startDateTime?: string; endDateTime?: string; status?: string }> = []
+  for (const req of userRequests.value) {
+    if (req.status === RequestStatus.APPROVED || req.status === RequestStatus.PENDING) {
+      if (req.taskId) activeRequestTaskIds.add(Number(req.taskId))
+      if (req.task?.startDateTime && req.task?.endDateTime) {
+        fromRequests.push(req.task)
+      }
+    }
+  }
+  const knownIds = new Set(fromRequests.map((t) => Number(t.id)))
+  for (const task of [...tasks.value, ...calendarTasks.value]) {
+    if (task.id && activeRequestTaskIds.has(Number(task.id)) && !knownIds.has(Number(task.id))) {
+      fromRequests.push(task)
+      knownIds.add(Number(task.id))
+    }
+  }
+  return fromRequests
+})
+
+function conflictsForTask(task: Task) {
+  if (!canRequestToJoin(task)) return []
+  return findWorkerScheduleConflicts(task, myActiveShiftTasks.value)
+}
+
+function hasOverlapConflict(task: Task): boolean {
+  return conflictsForTask(task).length > 0
 }
 
 async function openTaskFromQuery() {
@@ -331,35 +537,71 @@ async function openTaskFromQuery() {
   showTaskDetails(task)
 }
 
-onMounted(async () => {
+async function refreshAll() {
   updateQueryParams()
-  await Promise.all([loadTasks(), loadCalendarTasks()])
-  if (user.value?.accountId) {
-    await loadUserTaskRequests()
+  await Promise.all([
+    loadTasks(),
+    loadCalendarTasks(),
+    user.value?.accountId ? loadUserTaskRequests() : Promise.resolve(),
+  ])
+}
+
+async function handlePullRefresh(done: () => void) {
+  try {
+    await refreshAll()
+  } finally {
+    done()
   }
+}
+
+onMounted(async () => {
+  await refreshAll()
   await openTaskFromQuery()
 })
 
+onBeforeUnmount(() => {
+  if (searchDebounceTimer) clearTimeout(searchDebounceTimer)
+})
+
 watch(() => route.query.taskId, () => {
-  openTaskFromQuery()
+  void openTaskFromQuery()
 })
 
 watch(viewMode, (mode) => {
-  if (mode === 'calendar') loadCalendarTasks()
+  if (mode === 'calendar') void loadCalendarTasks()
 })
 
-// Watch for filter/search changes to update tasks
-watch([currentPage, searchQuery, statusFilter], async () => {
+watch(currentPage, () => {
   updateQueryParams()
-  await loadTasks()
+  void loadTasks()
 })
 
-// Update query parameters based on current filters and pagination
+watch(statusFilter, () => {
+  if (currentPage.value !== 1) {
+    currentPage.value = 1
+    return
+  }
+  updateQueryParams()
+  void loadTasks()
+})
+
+watch(searchQuery, () => {
+  if (searchDebounceTimer) clearTimeout(searchDebounceTimer)
+  searchDebounceTimer = setTimeout(() => {
+    if (currentPage.value !== 1) {
+      currentPage.value = 1
+      return
+    }
+    updateQueryParams()
+    void loadTasks()
+  }, 300)
+})
+
 function updateQueryParams() {
   queryParams.value = {
     page: currentPage.value - 1,
     size: pageSize.value,
-    search: searchQuery.value || undefined,
+    search: searchQuery.value.trim() || undefined,
     status: statusFilter.value || undefined,
     accountId: user.value?.accountId ? Number(user.value.accountId) : undefined
   }
@@ -369,18 +611,19 @@ async function loadTasks() {
   isLoading.value = true
   try {
     const response = await taskApi.fetchTasksForWorker(queryParams.value)
-    
-    // Use type assertion for response.data
     const data = response.data as any
-    
+
     if (data?.content) {
       tasks.value = data.content.map(withPlaceNames)
       totalItems.value = data.totalElements || 0
       totalPages.value = data.totalPages || 1
     } else {
-      // Direct array response
       tasks.value = Array.isArray(data) ? data.map(withPlaceNames) : []
       totalPages.value = 1
+    }
+    if (selectedTask.value?.id) {
+      const updated = tasks.value.find((item) => item.id === selectedTask.value?.id)
+      if (updated) selectedTask.value = updated
     }
   } catch (error) {
     console.error('Error loading tasks:', error)
@@ -391,7 +634,6 @@ async function loadTasks() {
   }
 }
 
-// Load user's task requests
 async function loadUserTaskRequests() {
   if (!user.value?.accountId) return
   try {
@@ -403,19 +645,29 @@ async function loadUserTaskRequests() {
   }
 }
 
-// Show task details
 function showTaskDetails(task: Task) {
   selectedTask.value = task
   showTaskDialog.value = true
 }
 
-// Confirm join request
 function confirmJoinRequest(task: Task) {
+  const conflicts = conflictsForTask(task)
+  if (conflicts.length > 0) {
+    $q.dialog({
+      title: t('taskList.conflictConfirmTitle'),
+      message: t('taskList.conflictConfirmMessage', { title: conflicts[0].title || '' }),
+      cancel: true,
+      persistent: true,
+      ok: { color: 'primary', label: t('task.dialog.apply') },
+    }).onOk(() => {
+      void submitJoinRequest(task)
+    })
+    return
+  }
   selectedTask.value = task
   showTaskDialog.value = true
 }
 
-// Submit join request
 async function submitJoinRequest(task: Task) {
   if (!task || !task.id || !user.value?.accountId) return
 
@@ -430,48 +682,45 @@ async function submitJoinRequest(task: Task) {
     await taskApi.createTaskEmployeeRequest(requestData)
     $q.notify({ type: 'positive', message: t('taskList.notify.joinSuccess') })
     showTaskDialog.value = false
-    
-    // Reload user's task requests to update UI
-    if (user.value?.accountId) {
-      await loadUserTaskRequests()
-    }
-  } catch (error) {
+    await refreshAll()
+  } catch (error: any) {
     console.error('Error submitting join request:', error)
-    $q.notify({ type: 'negative', message: t('taskList.notify.joinFailed') })
+    $q.notify({
+      type: 'negative',
+      message: error?.response?.data?.message || t('taskList.notify.joinFailed')
+    })
   } finally {
     isSubmitting.value = false
   }
 }
 
-// Check if user can request to join a task
 function canRequestToJoin(task: Task | null): boolean {
   if (!task || !task.id || !user.value?.accountId) return false
-
-  // User can't request if task is not scheduled or in progress
-  if (task.status === TaskStatus.COMPLETED || task.status === TaskStatus.CANCELLED || task.status === 'CLOSED') return false
+  if (task.status === TaskStatus.COMPLETED || task.status === TaskStatus.CANCELLED || task.status === TaskStatus.CLOSED) return false
 
   const filled = task.currentWorkerCount ?? task.taskEmployees?.length ?? 0
   if (filled >= task.workerCount) return false
 
-  // User can't request if already has a request for this task
   return !getTaskRequestStatus(task.id)
 }
 
-// Get request status for a task if it exists
 function getTaskRequestStatus(taskId: number | undefined): string | null {
   if (!taskId) return null
-  const request = userRequests.value.find(req => req.taskId === taskId)
+  const request = userRequests.value.find(req => Number(req.taskId) === Number(taskId))
   return request ? request.status : null
 }
 
 async function cancelPendingRequest(taskId: number | undefined) {
   if (!taskId) return
-  const request = userRequests.value.find(req => req.taskId === taskId && req.status === RequestStatus.PENDING)
+  const request = userRequests.value.find(
+    req => Number(req.taskId) === Number(taskId) && req.status === RequestStatus.PENDING
+  )
   if (!request?.id) return
   try {
     await taskApi.cancelJoinRequest(request.id)
     $q.notify({ type: 'positive', message: t('taskList.notify.cancelRequestSuccess') })
-    await loadUserTaskRequests()
+    showTaskDialog.value = false
+    await refreshAll()
   } catch (error: any) {
     $q.notify({
       type: 'negative',
@@ -480,65 +729,56 @@ async function cancelPendingRequest(taskId: number | undefined) {
   }
 }
 
-// Helper function to format date range
+function handleDialogCancelRequest(task: Task) {
+  void cancelPendingRequest(task.id)
+}
+
 function formatDateRange(start?: string, end?: string): string {
   if (!start || !end) return '-'
-  
   const startDate = date.formatDate(start, 'YYYY.MM.DD')
   const endDate = date.formatDate(end, 'YYYY.MM.DD')
-  
-  if (startDate === endDate) {
-    return startDate
-  }
-  return `${startDate} - ${endDate}`
+  return startDate === endDate ? startDate : `${startDate} - ${endDate}`
 }
 
-// Helper function to format time range
 function formatTimeRange(start?: string, end?: string): string {
   if (!start || !end) return '-'
-  
-  const startTime = date.formatDate(start, 'HH:mm')
-  const endTime = date.formatDate(end, 'HH:mm')
-  
-  return `${startTime} - ${endTime}`
+  return `${date.formatDate(start, 'HH:mm')} - ${date.formatDate(end, 'HH:mm')}`
 }
 
-// Filtered tasks for current view
 const filteredTasksForView = computed(() => {
   if (requestFilter.value === 'mine') {
-    // Show only tasks the user has requested
     return tasks.value.filter(task => getTaskRequestStatus(task.id))
   }
   return tasks.value
 })
 
-// Handle task cancellation
 const submitCancel = async (task: Task) => {
   if (!task || !task.id) return
 
   isSubmitting.value = true
   try {
-    // Update task status to cancelled
     const updatedTask = { ...task, status: TaskStatus.CANCELLED }
     await taskApi.updateTask(updatedTask)
     showTaskDialog.value = false
-    await loadTasks()
+    await refreshAll()
     $q.notify({ type: 'positive', message: t('taskList.notify.cancelSuccess') })
-  } catch (error) {
+  } catch (error: any) {
     console.error('Failed to cancel task:', error)
-    $q.notify({ type: 'negative', message: t('taskList.notify.cancelFailed') })
+    $q.notify({
+      type: 'negative',
+      message: error?.response?.data?.message || t('taskList.notify.cancelFailed')
+    })
   } finally {
     isSubmitting.value = false
   }
 }
 
-// Get current user's task employee record for a task
 function getMyTaskEmployee(task: Task): TaskEmployee | null {
   if (!task?.id || !user.value?.accountId) return null
-  const fromRequest = userRequests.value.find(req => req.taskId === task.id)
+  const fromRequest = userRequests.value.find(req => Number(req.taskId) === Number(task.id))
   if (fromRequest) return fromRequest
   if (!task.taskEmployees) return null
-  return task.taskEmployees.find(te => te.accountId === Number(user.value.accountId)) || null
+  return task.taskEmployees.find(te => Number(te.accountId) === Number(user.value.accountId)) || null
 }
 
 function canCheckIn(task: Task): boolean {
@@ -557,45 +797,51 @@ function canCheckOut(task: Task): boolean {
   )
 }
 
-// Handle check in
+function hasCompletedAttendance(task: Task): boolean {
+  const myTaskEmployee = getMyTaskEmployee(task)
+  return Boolean(myTaskEmployee?.joinedAt && myTaskEmployee?.leftAt)
+}
+
 async function handleCheckIn(task: Task) {
   const myTaskEmployee = getMyTaskEmployee(task)
   if (!myTaskEmployee || !myTaskEmployee.id) return
 
+  isSubmitting.value = true
   try {
     await taskApi.checkIn(myTaskEmployee.id)
     $q.notify({ type: 'positive', message: t('taskList.notify.checkInSuccess') })
-    await loadTasks()
-    await loadUserTaskRequests()
+    await refreshAll()
   } catch (error: any) {
     console.error('Check-in failed:', error)
     $q.notify({
       type: 'negative',
       message: error.response?.data?.message || t('taskList.notify.checkInFailed')
     })
+  } finally {
+    isSubmitting.value = false
   }
 }
 
-// Handle check out
 async function handleCheckOut(task: Task) {
   const myTaskEmployee = getMyTaskEmployee(task)
   if (!myTaskEmployee || !myTaskEmployee.id) return
 
+  isSubmitting.value = true
   try {
     await taskApi.checkOut(myTaskEmployee.id)
     $q.notify({ type: 'positive', message: t('taskList.notify.checkOutSuccess') })
-    await loadTasks()
-    await loadUserTaskRequests()
+    await refreshAll()
   } catch (error: any) {
     console.error('Check-out failed:', error)
     $q.notify({
       type: 'negative',
       message: error.response?.data?.message || t('taskList.notify.checkOutFailed')
     })
+  } finally {
+    isSubmitting.value = false
   }
 }
 
-// Format date time for display
 function formatDateTime(dateTime?: string): string {
   if (!dateTime) return '-'
   return date.formatDate(dateTime, 'HH:mm')

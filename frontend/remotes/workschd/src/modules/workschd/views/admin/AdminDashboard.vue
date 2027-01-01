@@ -95,6 +95,12 @@
               </div>
               <span>{{ t('routes.teamManage') }}</span>
             </router-link>
+            <router-link :to="{ name: 'ShopManage' }" class="workschd-quick-tile">
+              <div class="workschd-kpi-icon workschd-kpi-icon--orange">
+                <q-icon name="store" size="18px" aria-hidden="true" />
+              </div>
+              <span>{{ t('routes.shopManage') }}</span>
+            </router-link>
             <router-link :to="{ name: 'TaskManage' }" class="workschd-quick-tile">
               <div class="workschd-kpi-icon workschd-kpi-icon--green">
                 <q-icon name="assignment" size="18px" aria-hidden="true" />

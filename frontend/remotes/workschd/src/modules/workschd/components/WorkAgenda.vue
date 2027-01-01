@@ -1,7 +1,8 @@
 <template>
   <section class="work-agenda lp-card q-mb-md" :aria-label="t('agenda.title')">
     <div v-if="loading" class="work-agenda__state">
-      <q-spinner color="primary" size="32px" />
+      <q-skeleton type="text" width="45%" height="22px" />
+      <q-skeleton type="rect" height="64px" class="q-mt-sm" />
     </div>
 
     <div v-else-if="error" class="work-agenda__state">
@@ -51,7 +52,12 @@
 
       <div v-if="todayTasks.length" class="work-agenda__section">
         <h3 class="work-agenda__section-title">{{ t('agenda.todayTitle') }}</h3>
-        <div v-for="task in todayTasks" :key="task.id" class="work-agenda__card">
+        <div
+          v-for="task in todayTasks"
+          :key="task.id"
+          class="work-agenda__card work-agenda__card--clickable"
+          @click="openTask(task)"
+        >
           <div class="work-agenda__job">{{ placeLabel(task) }}</div>
           <div class="work-agenda__time">{{ formatTaskRange(task) }}</div>
           <div class="work-agenda__meta">
@@ -73,6 +79,7 @@
                 v-if="emp.account?.phone"
                 class="work-agenda__phone"
                 :href="`tel:${emp.account.phone}`"
+                @click.stop
               >{{ emp.account.phone }}</a>
             </div>
             <div class="work-agenda__meta">{{ checkInSummary(task) }}</div>
@@ -87,7 +94,7 @@
             :label="ownApprovedAction(task) === 'out' ? t('taskList.checkOut') : t('taskList.checkIn')"
             :loading="busyKey === `check-${ownEmployee(task)?.id}`"
             :disable="Boolean(busyKey)"
-            @click="toggleCheck(task)"
+            @click.stop="toggleCheck(task)"
           />
         </div>
       </div>
@@ -96,8 +103,10 @@
         <h3 class="work-agenda__section-title">{{ t('agenda.upcomingTitle') }}</h3>
         <ul class="work-agenda__upcoming">
           <li v-for="task in upcomingTasks" :key="task.id">
-            <span class="work-agenda__job">{{ task.title }}</span>
-            <span class="work-agenda__time">{{ formatTaskRange(task) }} · {{ placeLabel(task) }}</span>
+            <button type="button" class="work-agenda__upcoming-btn" @click="openTask(task)">
+              <span class="work-agenda__job">{{ task.title }}</span>
+              <span class="work-agenda__time">{{ formatTaskRange(task) }} · {{ placeLabel(task) }}</span>
+            </button>
           </li>
         </ul>
       </div>
@@ -107,6 +116,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { date, useQuasar } from 'quasar'
 import taskApi, { type AgendaTask, type AgendaTaskEmployee } from '@/modules/workschd/api/api-task'
@@ -115,7 +125,16 @@ import { useUserStore } from '@/stores/common/store_user'
 
 const { t } = useI18n()
 const $q = useQuasar()
+const router = useRouter()
 const userStore = useUserStore()
+
+function openTask(task: AgendaTask) {
+  if (!router?.push || !task.id) return
+  void router.push({
+    name: task.canManage ? 'TaskManage' : 'TaskListMobile',
+    query: { taskId: String(task.id) },
+  }).catch(() => undefined)
+}
 
 const loading = ref(true)
 const error = ref(false)

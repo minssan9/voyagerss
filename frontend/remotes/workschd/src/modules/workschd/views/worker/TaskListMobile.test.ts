@@ -107,4 +107,67 @@ describe('TaskListMobile.vue', () => {
 
         expect(taskApi.cancelJoinRequest).toHaveBeenCalledWith(44);
     });
+
+    it('renders empty state when no tasks are returned and detects overlapping shifts', async () => {
+        (taskApi.fetchTasksForWorker as any).mockResolvedValueOnce({
+            data: { content: [], totalElements: 0, totalPages: 1 }
+        });
+        (taskApi.getUserTaskRequests as any).mockResolvedValueOnce({
+            data: { content: [] }
+        });
+
+        const emptyWrapper = mount(TaskListMobile, {
+            global: {
+                plugins: [[Quasar, {}]],
+                stubs: { 'router-link': true }
+            }
+        });
+        await flushPromises();
+        expect(emptyWrapper.text()).toContain('taskList.empty');
+
+        (taskApi.fetchTasksForWorker as any).mockResolvedValue({
+            data: {
+                content: [
+                    {
+                        id: 1,
+                        title: 'Approved Shift',
+                        workerCount: 2,
+                        currentWorkerCount: 1,
+                        startDateTime: '2026-12-21T09:00:00',
+                        endDateTime: '2026-12-21T18:00:00',
+                        status: 'OPEN',
+                        teamId: 1,
+                        shopId: 1,
+                    },
+                    {
+                        id: 2,
+                        title: 'Overlapping Open Shift',
+                        workerCount: 2,
+                        currentWorkerCount: 0,
+                        startDateTime: '2026-12-21T12:00:00',
+                        endDateTime: '2026-12-21T20:00:00',
+                        status: 'OPEN',
+                        teamId: 1,
+                        shopId: 2,
+                    }
+                ],
+                totalElements: 2,
+                totalPages: 1,
+            }
+        });
+        (taskApi.getUserTaskRequests as any).mockResolvedValue({
+            data: {
+                content: [{ id: 55, taskId: 1, accountId: 2, status: 'APPROVED' }]
+            }
+        });
+
+        const conflictWrapper = mount(TaskListMobile, {
+            global: {
+                plugins: [[Quasar, {}]],
+                stubs: { 'router-link': true }
+            }
+        });
+        await flushPromises();
+        expect(conflictWrapper.text()).toContain('taskList.conflictBadge');
+    });
 });

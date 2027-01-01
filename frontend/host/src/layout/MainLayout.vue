@@ -11,7 +11,7 @@
     <q-layout
       view="hHh LpR fFf"
       container
-      style="height: 100vh"
+      class="app-shell-layout"
       :class="layoutClasses"
     >
       <MainHeader />

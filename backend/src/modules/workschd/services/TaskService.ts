@@ -609,6 +609,9 @@ export class TaskService {
         if (!pending) {
             throw new I18nHttpException('workschd.task.joinNotFound', HttpStatus.NOT_FOUND);
         }
+        if (pending.status !== 'PENDING') {
+            throw new I18nHttpException('workschd.task.approvePendingOnly', HttpStatus.BAD_REQUEST);
+        }
         const taskForAccess = await prisma.task.findUnique({
             where: { id: pending.taskId },
             include: { team: { include: { teamMembers: true } } },

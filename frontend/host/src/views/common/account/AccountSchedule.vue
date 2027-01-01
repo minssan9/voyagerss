@@ -1,120 +1,119 @@
 ﻿<template>
-  <q-page padding class="q-px-sm q-px-md-lg">
-    <div class="row q-col-gutter-md">
-      <!-- Schedule Preferences -->
-      <div class="col-12 col-sm-12 col-md-6">
-        <q-card style="height: 100%" class="accountWorkHour-card">
-          <q-card-section class="bg-primary text-white q-py-sm">
-            <div class="text-subtitle1">{{ t('accountWorkHour.preferences.title') }}</div>
-          </q-card-section>
+  <q-page class="workschd-page workschd-account-schedule">
+    <div class="workschd-page__inner">
+      <div class="row q-col-gutter-md">
+        <!-- Schedule Preferences -->
+        <div class="col-12 col-md-6">
+          <q-card flat bordered>
+            <q-card-section class="bg-primary text-white q-py-sm">
+              <div class="text-subtitle1 text-weight-medium">{{ t('accountWorkHour.preferences.title') }}</div>
+            </q-card-section>
 
-          <q-card-section class="q-pa-sm-md card-content" style="height: 80%; position: relative; padding-bottom: 20px;">
-            <div class="q-gutter-y-md">
-              <div v-for="day in daysOfWeek" :key="day.value" class="q-mb-sm row">
-                <div class="col-4 items-center q-mb-xs">
-                  <q-checkbox v-model="daySchedules[day.value].enabled" :label="day.label" dense />
-                </div>
-                
-                <div class="col-8 q-col-gutter-sm"  >
-                  <div class="row">
-                    <div class="col-6">
-                      <q-select
-                        v-model="daySchedules[day.value].startTime"
-                        :label="t('accountWorkHour.preferences.startTime')"
-                        :options="timeOptions"
-                        dense
-                        outlined
-                        options-dense
-                        emit-value
-                        map-options
-                      />
-                    </div>
-                    <div class="col-6">
-                      <q-select
-                        v-model="daySchedules[day.value].endTime"
-                        :label="t('accountWorkHour.preferences.endTime')"
-                        :options="timeOptions"
-                        dense
-                        outlined
-                        options-dense
-                        emit-value
-                        map-options
-                      />
-                    </div>
+            <q-card-section>
+              <div>
+                <div v-for="day in daysOfWeek" :key="day.value" class="workschd-schedule-day-row">
+                  <div class="workschd-schedule-day-check">
+                    <q-checkbox v-model="daySchedules[day.value].enabled" :label="day.label" dense />
+                  </div>
+
+                  <div class="workschd-schedule-day-times">
+                    <q-select
+                      v-model="daySchedules[day.value].startTime"
+                      :label="t('accountWorkHour.preferences.startTime')"
+                      :options="timeOptions"
+                      :disable="!daySchedules[day.value].enabled"
+                      dense
+                      outlined
+                      options-dense
+                      emit-value
+                      map-options
+                    />
+                    <q-select
+                      v-model="daySchedules[day.value].endTime"
+                      :label="t('accountWorkHour.preferences.endTime')"
+                      :options="timeOptions"
+                      :disable="!daySchedules[day.value].enabled"
+                      dense
+                      outlined
+                      options-dense
+                      emit-value
+                      map-options
+                    />
                   </div>
                 </div>
               </div>
-            </div>
 
-            <div class="row justify-end" style="margin-top: 16px; bottom: 16px; right: 16px; width: calc(100% - 32px);">
-              <q-btn
-                :label="t('accountWorkHour.preferences.save')"
-                @click="handleScheduleUpdate"
-                color="primary"
-                :loading="isSaving"
-                size="sm"
-              />
-            </div>
-          </q-card-section>
-        </q-card>
-      </div>
-
-      <!-- Schedule Calendar and Grid -->
-      <div class="col-12 col-sm-12 col-md-6">
-        <q-card style="height: 100%" class="accountWorkHour-card">
-          <q-card-section class="bg-red text-white q-py-sm">
-            <div class="text-subtitle1">{{ t('accountWorkHour.unavailable.title') }}</div>
-          </q-card-section>
-
-          <q-card-section class="q-pa-sm-md card-content" style="height: 80%; position: relative; padding-bottom: 20px;">            
-            <q-tabs
-              v-model="activeTab"
-              dense
-              class="text-grey"
-              active-color="primary"
-              indicator-color="primary"
-              align="justify"
-              narrow-indicator
-            >
-              <q-tab name="calendar" :label="t('accountWorkHour.view.calendar')" />
-              <q-tab name="grid" :label="t('accountWorkHour.view.grid')" />
-            </q-tabs>
-
-            <q-separator />
-
-            <q-tab-panels v-model="activeTab" animated >
-              <q-tab-panel name="calendar"  >
-                <q-date
-                  v-model="selectedDates"
-                  multiple
-                  minimal
-                  color="red"
-                  today-btn
-                  mask="YYYY-MM-DD"                  
-                  class="full-width"
+              <div class="row justify-end q-mt-md">
+                <q-btn
+                  :label="t('accountWorkHour.preferences.save')"
+                  color="primary"
+                  unelevated
+                  no-caps
+                  :loading="isSaving"
+                  @click="handleScheduleUpdate"
                 />
-              </q-tab-panel>
+              </div>
+            </q-card-section>
+          </q-card>
+        </div>
 
-              <q-tab-panel name="grid" class="q-pa-none" >
-                <GridDefault 
-                  :columnDefs="columnDefs"
-                  :rowData="gridData"
-                  @onCellClicked="onGridCellClicked"
+        <!-- Schedule Calendar and Grid -->
+        <div class="col-12 col-md-6">
+          <q-card flat bordered>
+            <q-card-section class="bg-negative text-white q-py-sm">
+              <div class="text-subtitle1 text-weight-medium">{{ t('accountWorkHour.unavailable.title') }}</div>
+            </q-card-section>
+
+            <q-card-section>
+              <q-tabs
+                v-model="activeTab"
+                dense
+                active-color="primary"
+                indicator-color="primary"
+                align="justify"
+                narrow-indicator
+              >
+                <q-tab name="calendar" :label="t('accountWorkHour.view.calendar')" />
+                <q-tab name="grid" :label="t('accountWorkHour.view.grid')" />
+              </q-tabs>
+
+              <q-separator />
+
+              <q-tab-panels v-model="activeTab" animated class="bg-transparent">
+                <q-tab-panel name="calendar" class="q-px-none">
+                  <q-date
+                    v-model="selectedDates"
+                    multiple
+                    minimal
+                    color="negative"
+                    today-btn
+                    mask="YYYY-MM-DD"
+                    class="full-width"
+                  />
+                </q-tab-panel>
+
+                <q-tab-panel name="grid" class="q-px-none">
+                  <GridDefault
+                    :columnDefs="columnDefs"
+                    :rowData="gridData"
+                    @onCellClicked="onGridCellClicked"
+                  />
+                </q-tab-panel>
+              </q-tab-panels>
+
+              <div class="row justify-end q-mt-md">
+                <q-btn
+                  :label="t('accountWorkHour.unavailable.save')"
+                  color="primary"
+                  unelevated
+                  no-caps
+                  :loading="isSavingDates"
+                  @click="handleUnavailableDatesUpdate"
                 />
-              </q-tab-panel>
-            </q-tab-panels>
-
-            <div class="row justify-end" style="margin-top: 16px; bottom: 16px; right: 16px; width: calc(100% - 32px);">
-              <q-btn
-                :label="t('accountWorkHour.unavailable.save')"
-                color="primary"
-                :loading="isSavingDates"
-                @click="handleUnavailableDatesUpdate"
-                size="sm"
-              />
-            </div>
-          </q-card-section>
-        </q-card>
+              </div>
+            </q-card-section>
+          </q-card>
+        </div>
       </div>
     </div>
   </q-page>
@@ -136,11 +135,6 @@ const $q = useQuasar()
 const userStore = useUserStore()
 const accountId = computed(() => userStore.accountId || '')
 
-interface SchedulePreferences {
-  preferredDays: string[]
-  preferredShifts: string[]
-}
-
 interface DayScheduleDto {
   day: string
   enabled: boolean
@@ -153,12 +147,6 @@ interface DateItem {
   reason?: string
 }
 
-const schedulePreferences = ref<SchedulePreferences>({
-  preferredDays: [],
-  preferredShifts: []
-})
-
-// Initialize day schedules
 const daySchedules = ref<Record<string, DayScheduleDto>>({
   MONDAY: { day: 'MONDAY', enabled: false, startTime: '09:00', endTime: '18:00' },
   TUESDAY: { day: 'TUESDAY', enabled: false, startTime: '09:00', endTime: '18:00' },
@@ -169,7 +157,6 @@ const daySchedules = ref<Record<string, DayScheduleDto>>({
   SUNDAY: { day: 'SUNDAY', enabled: false, startTime: '09:00', endTime: '18:00' }
 })
 
-// Generate time options for select (24-hour format)
 const timeOptions = (() => {
   const options = []
   for (let hour = 0; hour < 24; hour++) {
@@ -185,7 +172,7 @@ const timeOptions = (() => {
 
 const isSaving = ref(false)
 
-const daysOfWeek = [
+const daysOfWeek = computed(() => [
   { label: t('days.monday'), value: 'MONDAY' },
   { label: t('days.tuesday'), value: 'TUESDAY' },
   { label: t('days.wednesday'), value: 'WEDNESDAY' },
@@ -193,41 +180,43 @@ const daysOfWeek = [
   { label: t('days.friday'), value: 'FRIDAY' },
   { label: t('days.saturday'), value: 'SATURDAY' },
   { label: t('days.sunday'), value: 'SUNDAY' }
-]
+])
 
 const activeTab = ref('calendar')
-const selectedDates = ref<string[]>([])
+const selectedDates = ref<string[] | null>([])
 const isSavingDates = ref(false)
 
-const columnDefs = ref<ColDef[]>([
+const columnDefs = computed<ColDef[]>(() => [
   { headerName: t('accountWorkHour.grid.date'), field: 'date', sortable: true, filter: true, editable: false },
   { headerName: t('accountWorkHour.grid.dayOfWeek'), field: 'dayOfWeek', sortable: true, filter: true, editable: false },
   { headerName: t('accountWorkHour.grid.reason'), field: 'reason', sortable: true, filter: true, editable: true }
 ])
 
-// Transform selected dates for grid display
 const gridData = computed(() => {
-  return selectedDates.value.map(date => ({
-    date: format(new Date(date), 'yyyy-MM-dd'),
-    dayOfWeek: format(new Date(date), 'EEEE', { locale: ko }),
-    reason: ''
-  }))
+  const list = Array.isArray(selectedDates.value) ? selectedDates.value : []
+  return list
+    .filter((d) => !Number.isNaN(new Date(d).getTime()))
+    .map((dateStr) => ({
+      date: format(new Date(dateStr), 'yyyy-MM-dd'),
+      dayOfWeek: format(new Date(dateStr), 'EEEE', { locale: ko }),
+      reason: ''
+    }))
 })
 
-function onGridCellClicked(params: any) {
-  console.log('Grid cell clicked:', params)
+function onGridCellClicked(_params: any) {
+  // Handled inline by AG Grid editable cells
 }
 
 async function handleUnavailableDatesUpdate() {
+  if (!accountId.value) return
   try {
     isSavingDates.value = true
     const unavailableDates = gridData.value.map(row => ({
       date: row.date,
       reason: row.reason
     }))
-    
+
     await apiAccountSchedule.saveUnavailableDates(accountId.value, unavailableDates)
-    
     $q.notify({ type: 'positive', message: t('accountWorkHour.unavailable.saveSuccess') })
   } catch (error) {
     console.error('Failed to update unavailable dates:', error)
@@ -238,11 +227,11 @@ async function handleUnavailableDatesUpdate() {
 }
 
 async function loadUnavailableDates() {
+  if (!accountId.value) return
   try {
     const response = await apiAccountSchedule.getUnavailableDates(accountId.value)
-    if (response?.data?.dates) {
-      const dates = response.data.dates.map((item: DateItem) => item.date)
-      selectedDates.value = dates
+    if (Array.isArray(response?.data?.dates)) {
+      selectedDates.value = response.data.dates.map((item: DateItem) => item.date)
     }
   } catch (error) {
     console.error('Failed to load unavailable dates:', error)
@@ -250,28 +239,21 @@ async function loadUnavailableDates() {
   }
 }
 
-// Convert daySchedules to format for API
-const formatSchedulePreferencesForApi = () => {
-  const result = {
-    daySchedules: Object.values(daySchedules.value)
-      .filter((accountWorkHour: DayScheduleDto) => accountWorkHour.enabled)
-      .map((accountWorkHour: DayScheduleDto) => ({
-        day: accountWorkHour.day,
-        startTime: accountWorkHour.startTime,
-        endTime: accountWorkHour.endTime
-      }))
-  }
-  return result
-}
+const formatSchedulePreferencesForApi = () => ({
+  daySchedules: Object.values(daySchedules.value)
+    .filter((accountWorkHour: DayScheduleDto) => accountWorkHour.enabled)
+    .map((accountWorkHour: DayScheduleDto) => ({
+      day: accountWorkHour.day,
+      startTime: accountWorkHour.startTime,
+      endTime: accountWorkHour.endTime
+    }))
+})
 
-// Convert API response to daySchedules format
 const parseDaySchedulesFromApi = (data: any) => {
-  // Reset all days to disabled first
   Object.keys(daySchedules.value).forEach(day => {
     daySchedules.value[day].enabled = false
   })
-  
-  // Enable and set times for days from API
+
   if (data?.daySchedules && Array.isArray(data.daySchedules)) {
     data.daySchedules.forEach((accountWorkHour: DayScheduleDto) => {
       const day = accountWorkHour.day
@@ -285,21 +267,21 @@ const parseDaySchedulesFromApi = (data: any) => {
 }
 
 const handleScheduleUpdate = async () => {
+  if (!accountId.value) return
   try {
     isSaving.value = true
     const formattedPreferences = formatSchedulePreferencesForApi()
     await apiAccountSchedule.saveSchedulePreferences(accountId.value, formattedPreferences)
-    
     $q.notify({ type: 'positive', message: t('accountWorkHour.preferences.saveSuccess') })
-  } catch (error) {
+  } catch {
     $q.notify({ type: 'negative', message: t('accountWorkHour.preferences.saveError') })
   } finally {
     isSaving.value = false
   }
 }
 
-// Load accountWorkHour preferences on mount
 const loadSchedulePreferences = async () => {
+  if (!accountId.value) return
   try {
     const response = await apiAccountSchedule.getSchedulePreferences(accountId.value)
     if (response?.data) {
@@ -311,64 +293,7 @@ const loadSchedulePreferences = async () => {
 }
 
 onMounted(() => {
-  loadSchedulePreferences()
-  loadUnavailableDates()
+  void loadSchedulePreferences()
+  void loadUnavailableDates()
 })
 </script>
-
-<style lang="scss" scoped>
-// Add responsive padding
-@media (max-width: 599px) {
-  .q-card-section {
-    padding: 8px !important;
-  }
-  
-  .q-gutter-y-md > * {
-    margin-top: 8px !important;
-    margin-bottom: 8px !important;
-  }
-}
-
-// Set fixed height for cards on larger screens
-@media (min-width: 992px) {
-  .accountWorkHour-card {
-    height: 700px !important;
-  }
-  
-  .card-content {
-    height: 620px !important;
-  }
-}
-
-// Make chips smaller on mobile
-:deep(.q-chip) {
-  font-size: 12px;
-  padding: 0 6px;
-  height: 24px;
-}
-
-// Add styles for calendar
-:deep(.q-date) {
-  box-shadow: none;
-  border: 1px solid rgba(0, 0, 0, 0.12);
-  border-radius: 4px;
-}
-
-// Adjust grid panel padding
-:deep(.q-tab-panel--grid) {
-  padding: 0;
-}
-
-// Make grid more compact on mobile
-@media (max-width: 599px) {
-  :deep(.ag-header-cell-label) {
-    font-size: 12px;
-  }
-  
-  :deep(.ag-cell) {
-    font-size: 12px;
-    padding: 4px;
-  }
-}
-</style> 
-

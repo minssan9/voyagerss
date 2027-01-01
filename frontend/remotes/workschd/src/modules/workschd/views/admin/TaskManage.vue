@@ -83,6 +83,30 @@
             {{ opt.label }}
           </button>
         </div>
+
+        <!-- Urgent / Dispatch Quick Filter Chips -->
+        <div class="workschd-crud-bar__chips" role="group" :aria-label="t('admin.needsAttention')">
+          <button
+            type="button"
+            class="workschd-crud-chip workschd-crud-chip--warn"
+            :class="{ 'workschd-crud-chip--active': onlyPending }"
+            :aria-pressed="onlyPending"
+            @click="toggleOnlyPending"
+          >
+            <q-icon name="how_to_reg" size="16px" aria-hidden="true" />
+            <span>{{ t('task.manage.quickFilterPending', { count: pendingTaskCount }) }}</span>
+          </button>
+          <button
+            type="button"
+            class="workschd-crud-chip workschd-crud-chip--warn"
+            :class="{ 'workschd-crud-chip--active': onlyUnderstaffed }"
+            :aria-pressed="onlyUnderstaffed"
+            @click="toggleOnlyUnderstaffed"
+          >
+            <q-icon name="group_add" size="16px" aria-hidden="true" />
+            <span>{{ t('task.manage.quickFilterUnderstaffed', { count: understaffedTaskCount }) }}</span>
+          </button>
+        </div>
       </div>
 
       <!-- Skeleton Loading (Mobile) -->
@@ -99,6 +123,16 @@
       <div v-else-if="!isLoading && sortedFilteredTasks.length === 0" class="workschd-empty q-mb-md">
         <q-icon name="event_busy" size="40px" />
         <div>{{ t('task.manage.empty') }}</div>
+        <q-btn
+          v-if="hasActiveFilters"
+          flat
+          no-caps
+          color="primary"
+          class="workschd-btn-tonal q-mt-xs"
+          icon="restart_alt"
+          :label="t('task.manage.clearFilters')"
+          @click="resetAllFilters"
+        />
       </div>
 
       <!-- Mobile Card List -->
@@ -212,7 +246,7 @@
                 color="positive"
                 icon="check_circle"
                 :aria-label="t('task.complete')"
-                @click="handleCompleteTask(task)"
+                @click="confirmCompleteTask(task)"
               />
               <q-btn
                 flat
@@ -295,6 +329,18 @@
                 @click.stop="openTaskDialog(props.row, 'view')"
               />
               <q-btn
+                v-if="canQuickComplete(props.row)"
+                flat
+                dense
+                round
+                icon="check_circle"
+                color="positive"
+                :aria-label="t('task.complete')"
+                @click.stop="confirmCompleteTask(props.row)"
+              >
+                <q-tooltip>{{ t('task.complete') }}</q-tooltip>
+              </q-btn>
+              <q-btn
                 flat
                 dense
                 round
@@ -358,6 +404,7 @@
       :shops="activeShops"
       :requests="selectedTaskRequests"
       :teamMembers="teamMembers"
+      :existing-tasks="tasks"
       :isSubmitting="isSubmitting"
       @submit="handleTaskUpdate"
       @add="handleTaskSubmit"
@@ -374,7 +421,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, computed, watch } from 'vue'
+import { ref, onMounted, onBeforeUnmount, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useQuasar, date } from 'quasar'
 import { useI18n } from 'vue-i18n'
@@ -409,8 +456,11 @@ const searchQuery = ref('')
 const statusFilter = ref<string>('')
 const dateRangeFilter = ref<DateRangeKey>('all')
 const sortOrder = ref<SortKey>('created_desc')
+const onlyPending = ref(false)
+const onlyUnderstaffed = ref(false)
 const pageRequest = ref<PageDTO>({ page: 0, size: 20 })
 const expandedPendingTaskId = ref<number | null>(null)
+let searchDebounceTimer: ReturnType<typeof setTimeout> | null = null
 
 const shops = computed(() => teamStore.shops)
 const teams = ref<TeamDTO[]>([])
@@ -510,11 +560,46 @@ function matchesDateRange(task: Task): boolean {
   return true
 }
 
+function isUnderstaffedTask(task: Task): boolean {
+  if (task.status === TaskStatus.COMPLETED || task.status === TaskStatus.CANCELLED || task.status === TaskStatus.CLOSED) {
+    return false
+  }
+  return (task.currentWorkerCount ?? 0) < (task.workerCount ?? 0)
+}
+
+const pendingTaskCount = computed(() => tasks.value.filter((task) => pendingRequestsFor(task).length > 0).length)
+const understaffedTaskCount = computed(() => tasks.value.filter(isUnderstaffedTask).length)
+const hasActiveFilters = computed(() =>
+  Boolean(searchQuery.value.trim() || statusFilter.value || dateRangeFilter.value !== 'all' || onlyPending.value || onlyUnderstaffed.value)
+)
+
+function getDateRangeBounds(range: DateRangeKey): { startDate?: string; endDate?: string } {
+  if (range === 'all') return {}
+  const now = new Date()
+  const dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  const dayEnd = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59, 999)
+
+  if (range === 'today') {
+    return { startDate: dayStart.toISOString(), endDate: dayEnd(dayStart).toISOString() }
+  }
+  if (range === 'tomorrow') {
+    const tomorrow = new Date(dayStart.getTime() + 86400000)
+    return { startDate: tomorrow.toISOString(), endDate: dayEnd(tomorrow).toISOString() }
+  }
+  if (range === 'week') {
+    const weekEnd = new Date(dayStart.getTime() + 6 * 86400000)
+    return { startDate: dayStart.toISOString(), endDate: dayEnd(weekEnd).toISOString() }
+  }
+  return {}
+}
+
 const sortedFilteredTasks = computed(() => {
   const q = searchQuery.value.trim().toLowerCase()
   const list = tasks.value.filter((task) => {
     if (statusFilter.value && task.status !== statusFilter.value) return false
     if (!matchesDateRange(task)) return false
+    if (onlyPending.value && pendingRequestsFor(task).length === 0) return false
+    if (onlyUnderstaffed.value && !isUnderstaffedTask(task)) return false
     if (!q) return true
     return (task.title || '').toLowerCase().includes(q)
       || (task.description || '').toLowerCase().includes(q)
@@ -575,7 +660,28 @@ function selectStatusFilter(status: string) {
 
 function selectDateRange(range: DateRangeKey) {
   dateRangeFilter.value = range
+  pageRequest.value.page = 0
   syncQueryToUrl()
+  void loadGridData()
+}
+
+function toggleOnlyPending() {
+  onlyPending.value = !onlyPending.value
+}
+
+function toggleOnlyUnderstaffed() {
+  onlyUnderstaffed.value = !onlyUnderstaffed.value
+}
+
+function resetAllFilters() {
+  searchQuery.value = ''
+  statusFilter.value = ''
+  dateRangeFilter.value = 'all'
+  onlyPending.value = false
+  onlyUnderstaffed.value = false
+  pageRequest.value.page = 0
+  syncQueryToUrl()
+  void loadGridData()
 }
 
 function onSortChange() {
@@ -713,6 +819,9 @@ async function loadPendingRequests(taskId?: number) {
     const response = await apiTask.getTaskEmployees(taskId)
     const payload = response.data as any
     const employees = Array.isArray(payload) ? payload : (payload?.content ?? [])
+    if (selectedTask.value?.id === taskId) {
+      selectedTask.value = { ...selectedTask.value, taskEmployees: employees }
+    }
     selectedTaskRequests.value = employees
       .filter((employee: any) => employee.status === RequestStatus.PENDING)
       .map((employee: any) => ({
@@ -731,10 +840,14 @@ async function loadPendingRequests(taskId?: number) {
 async function loadGridData() {
   isLoading.value = true
   try {
+    const dateBounds = getDateRangeBounds(dateRangeFilter.value)
     const response = await apiTask.fetchTasks({
       page: pageRequest.value.page,
       size: pageRequest.value.size,
       status: statusFilter.value || undefined,
+      search: searchQuery.value.trim() || undefined,
+      startDate: dateBounds.startDate,
+      endDate: dateBounds.endDate,
       sort: sortOrder.value === 'start_asc' ? 'start_asc' : undefined,
     })
     const payload = response.data as any
@@ -825,8 +938,8 @@ async function handleApproveRequest(request: JoinRequest) {
     $q.notify({ type: 'positive', message: t('task.manage.notify.approveSuccess') })
     selectedTaskRequests.value = selectedTaskRequests.value.filter((r) => r.id !== request.id)
     await loadGridData()
-  } catch {
-    $q.notify({ type: 'negative', message: t('task.manage.notify.approveFailed') })
+  } catch (error: any) {
+    $q.notify({ type: 'negative', message: error?.response?.data?.message || t('task.manage.notify.approveFailed') })
   }
 }
 
@@ -842,8 +955,8 @@ async function handleRejectRequest(request: JoinRequest) {
     $q.notify({ type: 'positive', message: t('task.manage.notify.rejectSuccess') })
     selectedTaskRequests.value = selectedTaskRequests.value.filter((r) => r.id !== request.id)
     await loadGridData()
-  } catch {
-    $q.notify({ type: 'negative', message: t('task.manage.notify.rejectFailed') })
+  } catch (error: any) {
+    $q.notify({ type: 'negative', message: error?.response?.data?.message || t('task.manage.notify.rejectFailed') })
   }
 }
 
@@ -853,9 +966,22 @@ async function handleAssignEmployee(accountId: number) {
     await apiTask.assignEmployee(selectedTask.value.id, accountId)
     await loadGridData()
     $q.notify({ type: 'positive', message: t('task.manage.notify.assignSuccess') })
-  } catch {
-    $q.notify({ type: 'negative', message: t('task.manage.notify.assignFailed') })
+  } catch (error: any) {
+    $q.notify({ type: 'negative', message: error?.response?.data?.message || t('task.manage.notify.assignFailed') })
   }
+}
+
+function confirmCompleteTask(task: Task) {
+  if (!task?.id) return
+  $q.dialog({
+    title: t('task.manage.completeConfirmTitle'),
+    message: t('task.manage.completeConfirmMessage', { title: task.title }),
+    cancel: true,
+    persistent: true,
+    ok: { color: 'positive', label: t('task.complete') }
+  }).onOk(() => {
+    void handleCompleteTask(task)
+  })
 }
 
 async function handleCompleteTask(task: Task) {
@@ -865,8 +991,8 @@ async function handleCompleteTask(task: Task) {
     await loadGridData()
     showTaskDialog.value = false
     $q.notify({ type: 'positive', message: t('task.manage.notify.completeSuccess') })
-  } catch {
-    $q.notify({ type: 'negative', message: t('task.manage.notify.completeFailed') })
+  } catch (error: any) {
+    $q.notify({ type: 'negative', message: error?.response?.data?.message || t('task.manage.notify.completeFailed') })
   }
 }
 
@@ -880,8 +1006,8 @@ async function confirmJoinRequest(task: Task) {
     }
     await apiTask.createTaskEmployeeRequest(requestData)
     $q.notify({ type: 'positive', message: t('task.manage.notify.joinSuccess') })
-  } catch {
-    $q.notify({ type: 'negative', message: t('task.manage.notify.joinFailed') })
+  } catch (error: any) {
+    $q.notify({ type: 'negative', message: error?.response?.data?.message || t('task.manage.notify.joinFailed') })
   }
 }
 
@@ -891,12 +1017,13 @@ async function confirmCancel(task: Task) {
     const updatedTask = { ...task, status: TaskStatus.CANCELLED }
     await apiTask.updateTask(updatedTask)
     await loadGridData()
+    showTaskDialog.value = false
     if (selectedTask.value && selectedTask.value.id === task.id) {
       selectedTask.value = updatedTask
     }
     $q.notify({ type: 'positive', message: t('task.manage.notify.cancelSuccess') })
-  } catch {
-    $q.notify({ type: 'negative', message: t('task.manage.notify.cancelFailed') })
+  } catch (error: any) {
+    $q.notify({ type: 'negative', message: error?.response?.data?.message || t('task.manage.notify.cancelFailed') })
   }
 }
 
@@ -920,6 +1047,15 @@ watch(() => userStore.user?.teamId, (newTeamId) => {
 
 watch(searchQuery, () => {
   syncQueryToUrl()
+  if (searchDebounceTimer) clearTimeout(searchDebounceTimer)
+  searchDebounceTimer = setTimeout(() => {
+    pageRequest.value.page = 0
+    void loadGridData()
+  }, 300)
+})
+
+onBeforeUnmount(() => {
+  if (searchDebounceTimer) clearTimeout(searchDebounceTimer)
 })
 
 function restoreQueryState() {
