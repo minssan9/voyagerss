@@ -61,7 +61,6 @@ vi.mock('quasar', async (importOriginal) => {
   }
 })
 
-
 function sampleRow(overrides: Record<string, unknown> = {}) {
   return {
     taskEmployeeId: 1,
@@ -76,10 +75,17 @@ function sampleRow(overrides: Record<string, unknown> = {}) {
     startDateTime: '2025-12-22T09:00:00',
     endDateTime: '2025-12-22T18:00:00',
     joinedAt: '2025-12-22T09:00:00',
-    leftAt: '2025-12-22T18:00:00',
-    minutes: 540,
-    hourlyRate: 10000,
-    amount: 90000,
+    leftAt: '2025-12-22T18:45:00',
+    minutes: 585,
+    overtimeMinutes: 45,
+    billableOvertimeMinutes: 30,
+    dailyRate: 150000,
+    overtimeHourlyRate: 20000,
+    overtimeRoundingMode: 'FLOOR_30',
+    baseAmount: 150000,
+    overtimeAmount: 10000,
+    hourlyRate: 20000,
+    amount: 160000,
     canEditTime: false,
     ...overrides,
   }
@@ -89,10 +95,11 @@ describe('Settlement', () => {
   beforeEach(() => {
     vi.mocked(settlementApi.fetchSettlement).mockReset()
     vi.mocked(settlementApi.updateSettlementPay).mockReset()
+    vi.mocked(settlementApi.updateSettlementTime).mockReset()
     userStoreMock.user.teamId = null
   })
 
-  it('helper sees no edit, pay or copy buttons', async () => {
+  it('helper sees no edit, pay or copy buttons and sees daily + overtime pay breakdown', async () => {
     vi.mocked(settlementApi.fetchSettlement).mockResolvedValue({
       data: {
         weekStart: '2025-12-22',
@@ -108,6 +115,10 @@ describe('Settlement', () => {
     expect(wrapper.find('[data-testid=settlement-pay-toolbar]').exists()).toBe(false)
     expect(wrapper.find('[data-testid=settlement-edit-time]').exists()).toBe(false)
     expect(wrapper.find('[data-testid=settlement-copy-proof]').exists()).toBe(false)
+    expect(wrapper.text()).toContain('150,000')
+    expect(wrapper.text()).toContain('10,000')
+    expect(wrapper.text()).toContain('160,000')
+    expect(wrapper.text()).toContain('settlement.overtimeBreakdown')
   })
 
   it('manager sees time edit and copy but not pay', async () => {
@@ -128,7 +139,7 @@ describe('Settlement', () => {
     expect(wrapper.find('[data-testid=settlement-copy-proof]').exists()).toBe(true)
   })
 
-  it('admin applying a rate sends all visible ids', async () => {
+  it('admin applying bulk daily rate, overtime rate, and CEIL_30 rounding sends all visible ids', async () => {
     vi.mocked(settlementApi.fetchSettlement).mockResolvedValue({
       data: {
         weekStart: '2025-12-22',
@@ -147,15 +158,46 @@ describe('Settlement', () => {
     })
     await flushPromises()
 
-    const rateInput = wrapper.find('.settlement-pay-toolbar__rate input')
-    await rateInput.setValue('15000')
+    const dailyInput = wrapper.find('[data-testid=settlement-bulk-daily-rate]')
+    const overtimeInput = wrapper.find('[data-testid=settlement-bulk-overtime-rate]')
+    await dailyInput.setValue('150000')
+    await overtimeInput.setValue('20000')
+    await wrapper.find('[data-testid=settlement-bulk-rounding-CEIL_30]').trigger('click')
     await wrapper.find('[data-testid=settlement-apply-all]').trigger('click')
     await flushPromises()
 
     expect(settlementApi.updateSettlementPay).toHaveBeenCalledWith({
       taskEmployeeIds: [1, 2],
-      hourlyRate: 15000,
+      dailyRate: 150000,
+      overtimeHourlyRate: 20000,
+      overtimeRoundingMode: 'CEIL_30',
     })
+  })
+
+  it('shows pending chip when check-in exists but check-out is missing', async () => {
+    vi.mocked(settlementApi.fetchSettlement).mockResolvedValue({
+      data: {
+        weekStart: '2025-12-22',
+        weekEnd: '2025-12-28',
+        canEditPay: false,
+        rows: [
+          sampleRow({
+            leftAt: null,
+            minutes: null,
+            overtimeMinutes: null,
+            billableOvertimeMinutes: null,
+            baseAmount: null,
+            overtimeAmount: null,
+            amount: null,
+          }),
+        ],
+      },
+    } as any)
+
+    const wrapper = mount(Settlement, { global: { plugins: [Quasar] } })
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('settlement.checkedInOnly')
   })
 
   it('week switch requests the correct Monday', async () => {

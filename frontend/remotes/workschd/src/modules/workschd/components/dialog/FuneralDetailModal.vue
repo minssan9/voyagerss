@@ -80,6 +80,46 @@
               <button class="btn-secondary" @click="openAdminModal">{{ t('funeral.detail.manage') }}</button>
             </div>
 
+            <div v-if="funeral.taskId && myApplication && myApplication.status === 'APPROVED'" class="application-status q-mt-sm">
+              <div class="status-indicator approved"></div>
+              <div class="status-text">
+                <div class="status-title">{{ statusLabel(myApplication.status) }}</div>
+                <div v-if="myApplication.joinedAt" class="status-sub">
+                  {{ t('taskList.checkedInAt', { time: formatTime(myApplication.joinedAt) }) }}
+                  <span v-if="myApplication.leftAt">
+                    · {{ t('taskList.checkedOutAt', { time: formatTime(myApplication.leftAt) }) }}
+                  </span>
+                </div>
+                <div v-else class="status-sub">{{ t('agenda.beforeCheckIn') }}</div>
+              </div>
+              <q-btn
+                v-if="!myApplication.joinedAt"
+                unelevated
+                no-caps
+                color="positive"
+                icon="login"
+                class="workschd-attendance-btn"
+                :label="t('taskList.checkIn')"
+                :loading="attendanceBusy"
+                :disable="attendanceBusy"
+                data-testid="funeral-check-in-btn"
+                @click="handleAttendance('in')"
+              />
+              <q-btn
+                v-else-if="!myApplication.leftAt"
+                unelevated
+                no-caps
+                color="negative"
+                icon="logout"
+                class="workschd-attendance-btn"
+                :label="t('taskList.checkOut')"
+                :loading="attendanceBusy"
+                :disable="attendanceBusy"
+                data-testid="funeral-check-out-btn"
+                @click="handleAttendance('out')"
+              />
+            </div>
+
             <div v-else class="create-task-block">
               <p class="create-description">
                 {{ t('funeral.detail.createDescription') }}
@@ -143,6 +183,12 @@
                 <div class="status-text">
                   <div class="status-title">{{ statusLabel(myApplication.status) }}</div>
                   <div class="status-sub">{{ t('funeral.detail.appliedAt', { date: formatDate(myApplication.appliedAt) }) }}</div>
+                  <div v-if="myApplication.status === 'APPROVED' && myApplication.joinedAt" class="status-sub">
+                    {{ t('taskList.checkedInAt', { time: formatTime(myApplication.joinedAt) }) }}
+                    <span v-if="myApplication.leftAt">
+                      · {{ t('taskList.checkedOutAt', { time: formatTime(myApplication.leftAt) }) }}
+                    </span>
+                  </div>
                 </div>
                 <button
                   v-if="myApplication.status === 'PENDING'"
@@ -151,6 +197,32 @@
                 >
                   {{ t('common.cancel') }}
                 </button>
+                <q-btn
+                  v-else-if="myApplication.status === 'APPROVED' && !myApplication.joinedAt"
+                  unelevated
+                  no-caps
+                  color="positive"
+                  icon="login"
+                  class="workschd-attendance-btn"
+                  :label="t('taskList.checkIn')"
+                  :loading="attendanceBusy"
+                  :disable="attendanceBusy"
+                  data-testid="funeral-check-in-btn"
+                  @click="handleAttendance('in')"
+                />
+                <q-btn
+                  v-else-if="myApplication.status === 'APPROVED' && !myApplication.leftAt"
+                  unelevated
+                  no-caps
+                  color="negative"
+                  icon="logout"
+                  class="workschd-attendance-btn"
+                  :label="t('taskList.checkOut')"
+                  :loading="attendanceBusy"
+                  :disable="attendanceBusy"
+                  data-testid="funeral-check-out-btn"
+                  @click="handleAttendance('out')"
+                />
               </div>
 
               <button
@@ -179,7 +251,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useQuasar } from 'quasar';
+import { useQuasar, date } from 'quasar';
 import { useUserStore } from '@/stores/common/store_user';
 import { ScrapedFuneral } from '@/modules/workschd/api/api-scraper';
 import scraperApi from '@/modules/workschd/api/api-scraper';
@@ -214,6 +286,7 @@ const taskEndDateTime = ref(defaultLocalDateTime(17, 0));
 const taskTimeError = ref('');
 const creatingTask = ref(false);
 const applying = ref(false);
+const attendanceBusy = ref(false);
 const myApplication = ref<any | null>(null);
 
 watch(deceasedName, () => {
@@ -236,7 +309,7 @@ onMounted(async () => {
   window.addEventListener('keydown', onKeydown);
   taskTitle.value = defaultTaskTitle.value;
 
-  if (!props.isTeamLeader && props.funeral.taskId && userStore.accountId) {
+  if (props.funeral.taskId && userStore.accountId) {
     try {
       const res = await taskApi.getTaskEmployees(props.funeral.taskId);
       const apps = extractEmployeeList(res.data);
@@ -364,8 +437,45 @@ async function cancelApplication() {
   }
 }
 
+async function handleAttendance(action: 'in' | 'out') {
+  if (!myApplication.value?.id || attendanceBusy.value) return;
+  attendanceBusy.value = true;
+  try {
+    const res = action === 'in'
+      ? await taskApi.checkIn(myApplication.value.id)
+      : await taskApi.checkOut(myApplication.value.id);
+    if (action === 'in') {
+      myApplication.value = {
+        ...myApplication.value,
+        joinedAt: (res?.data as any)?.joinedAt || new Date().toISOString(),
+      };
+      $q.notify({ type: 'positive', message: t('taskList.notify.checkInSuccess') });
+    } else {
+      myApplication.value = {
+        ...myApplication.value,
+        leftAt: (res?.data as any)?.leftAt || new Date().toISOString(),
+      };
+      $q.notify({ type: 'positive', message: t('taskList.notify.checkOutSuccess') });
+    }
+  } catch (e: any) {
+    console.error('Attendance action failed:', e);
+    $q.notify({
+      type: 'negative',
+      message: e?.response?.data?.message
+        || (action === 'in' ? t('taskList.notify.checkInFailed') : t('taskList.notify.checkOutFailed')),
+    });
+  } finally {
+    attendanceBusy.value = false;
+  }
+}
+
 function openAdminModal() {
   showAdminModal.value = true;
+}
+
+function formatTime(iso?: string | null): string {
+  if (!iso) return '-';
+  return date.formatDate(iso, 'HH:mm');
 }
 
 function regionLabel(region: string): string {

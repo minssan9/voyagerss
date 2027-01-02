@@ -270,7 +270,8 @@
                   {{ t('taskList.checkedInAt', { time: formatDateTime(getMyTaskEmployee(task)?.joinedAt) }) }}
                 </span>
                 <span v-else-if="hasCompletedAttendance(task)" class="workschd-page__meta">
-                  {{ t('taskList.completedAttendance') }}
+                  {{ t('taskList.checkedInAt', { time: formatDateTime(getMyTaskEmployee(task)?.joinedAt) }) }}
+                  · {{ t('taskList.checkedOutAt', { time: formatDateTime(getMyTaskEmployee(task)?.leftAt) }) }}
                 </span>
               </div>
 
@@ -278,19 +279,27 @@
                 <q-btn
                   v-if="canCheckIn(task)"
                   color="positive"
+                  class="workschd-attendance-btn"
                   :label="t('taskList.checkIn')"
                   icon="login"
                   unelevated
                   no-caps
+                  :loading="attendanceBusyId === getMyTaskEmployee(task)?.id"
+                  :disable="attendanceBusyId !== null"
+                  data-testid="worker-check-in-btn"
                   @click="handleCheckIn(task)"
                 />
                 <q-btn
                   v-else-if="canCheckOut(task)"
                   color="negative"
+                  class="workschd-attendance-btn"
                   :label="t('taskList.checkOut')"
                   icon="logout"
                   unelevated
                   no-caps
+                  :loading="attendanceBusyId === getMyTaskEmployee(task)?.id"
+                  :disable="attendanceBusyId !== null"
+                  data-testid="worker-check-out-btn"
                   @click="handleCheckOut(task)"
                 />
                 <q-btn
@@ -413,6 +422,7 @@ let searchDebounceTimer: ReturnType<typeof setTimeout> | null = null
 const showTaskDialog = ref(false)
 const selectedTask = ref<Task | null>(null)
 const isSubmitting = ref(false)
+const attendanceBusyId = ref<number | null>(null)
 
 const selectedMyTaskEmployee = computed<TaskEmployee | null>(() =>
   selectedTask.value ? getMyTaskEmployee(selectedTask.value) : null
@@ -802,13 +812,31 @@ function hasCompletedAttendance(task: Task): boolean {
   return Boolean(myTaskEmployee?.joinedAt && myTaskEmployee?.leftAt)
 }
 
+function patchLocalAttendance(taskEmployeeId: number, patch: Partial<TaskEmployee>) {
+  userRequests.value = userRequests.value.map((req) =>
+    Number(req.id) === Number(taskEmployeeId) ? { ...req, ...patch } : req
+  )
+  tasks.value = tasks.value.map((task) => {
+    if (!task.taskEmployees) return task
+    return {
+      ...task,
+      taskEmployees: task.taskEmployees.map((te) =>
+        Number(te.id) === Number(taskEmployeeId) ? { ...te, ...patch } : te
+      ),
+    }
+  })
+}
+
 async function handleCheckIn(task: Task) {
   const myTaskEmployee = getMyTaskEmployee(task)
-  if (!myTaskEmployee || !myTaskEmployee.id) return
+  if (!myTaskEmployee || !myTaskEmployee.id || attendanceBusyId.value !== null) return
 
+  attendanceBusyId.value = myTaskEmployee.id
   isSubmitting.value = true
   try {
-    await taskApi.checkIn(myTaskEmployee.id)
+    const res = await taskApi.checkIn(myTaskEmployee.id)
+    const joinedAt = (res?.data as any)?.joinedAt || new Date().toISOString()
+    patchLocalAttendance(myTaskEmployee.id, { joinedAt })
     $q.notify({ type: 'positive', message: t('taskList.notify.checkInSuccess') })
     await refreshAll()
   } catch (error: any) {
@@ -818,17 +846,21 @@ async function handleCheckIn(task: Task) {
       message: error.response?.data?.message || t('taskList.notify.checkInFailed')
     })
   } finally {
+    attendanceBusyId.value = null
     isSubmitting.value = false
   }
 }
 
 async function handleCheckOut(task: Task) {
   const myTaskEmployee = getMyTaskEmployee(task)
-  if (!myTaskEmployee || !myTaskEmployee.id) return
+  if (!myTaskEmployee || !myTaskEmployee.id || attendanceBusyId.value !== null) return
 
+  attendanceBusyId.value = myTaskEmployee.id
   isSubmitting.value = true
   try {
-    await taskApi.checkOut(myTaskEmployee.id)
+    const res = await taskApi.checkOut(myTaskEmployee.id)
+    const leftAt = (res?.data as any)?.leftAt || new Date().toISOString()
+    patchLocalAttendance(myTaskEmployee.id, { leftAt })
     $q.notify({ type: 'positive', message: t('taskList.notify.checkOutSuccess') })
     await refreshAll()
   } catch (error: any) {
@@ -838,6 +870,7 @@ async function handleCheckOut(task: Task) {
       message: error.response?.data?.message || t('taskList.notify.checkOutFailed')
     })
   } finally {
+    attendanceBusyId.value = null
     isSubmitting.value = false
   }
 }

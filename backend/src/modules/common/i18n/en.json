@@ -60,7 +60,7 @@
       "leftBeforeJoin": "Check-out must be after check-in",
       "rowNotFound": "Settlement row not found",
       "notEditable": "This participation cannot be settled",
-      "invalidPay": "Invalid hourly rate or task employee list"
+      "invalidPay": "Invalid daily rate, overtime rate, or task employee list"
     },
     "feedback": {
       "pageUrl": "pageUrl must start with http:// or https://",

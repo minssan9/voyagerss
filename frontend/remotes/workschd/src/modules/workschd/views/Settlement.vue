@@ -30,16 +30,48 @@
       </div>
       <div v-if="canEditPay" class="settlement-pay-toolbar" data-testid="settlement-pay-toolbar">
         <q-input
-          v-model.number="bulkHourlyRate"
+          v-model.number="bulkDailyRate"
           type="number"
           outlined
           dense
-          :label="t('settlement.hourlyRate')"
+          :label="t('settlement.dailyRate')"
+          class="settlement-pay-toolbar__rate"
+          min="0"
+          max="10000000"
+          step="1000"
+          data-testid="settlement-bulk-daily-rate"
+        />
+        <q-input
+          v-model.number="bulkOvertimeHourlyRate"
+          type="number"
+          outlined
+          dense
+          :label="t('settlement.overtimeHourlyRate')"
           class="settlement-pay-toolbar__rate"
           min="0"
           max="1000000"
-          step="100"
+          step="1000"
+          data-testid="settlement-bulk-overtime-rate"
         />
+        <div
+          class="workschd-segmented settlement-rounding-toggle"
+          role="group"
+          :aria-label="t('settlement.overtimeRounding')"
+          data-testid="settlement-bulk-rounding"
+        >
+          <button
+            v-for="opt in roundingOptions"
+            :key="opt.value"
+            type="button"
+            class="workschd-segmented__btn"
+            :class="{ 'workschd-segmented__btn--active': bulkRoundingMode === opt.value }"
+            :aria-pressed="bulkRoundingMode === opt.value"
+            :data-testid="`settlement-bulk-rounding-${opt.value}`"
+            @click="bulkRoundingMode = opt.value"
+          >
+            {{ opt.label }}
+          </button>
+        </div>
         <q-btn
           unelevated
           no-caps
@@ -101,120 +133,182 @@
       </div>
 
       <div v-else class="settlement-groups">
-      <section
-        v-for="group in teamGroups"
-        :key="group.teamId"
-        class="settlement-team"
-        :data-testid="`settlement-team-${group.teamId}`"
-      >
-        <div class="settlement-team__header">
-          <h2 class="settlement-team__name">{{ group.teamName }}</h2>
-          <q-btn
-            v-if="group.showCopyProof"
-            flat
-            no-caps
-            color="primary"
-            icon="content_copy"
-            class="settlement-team__copy workschd-settlement-btn"
-            :label="t('settlement.copyProof')"
-            data-testid="settlement-copy-proof"
-            @click="copyProof(group)"
-          />
-        </div>
-
-        <q-card
-          v-for="person in group.people"
-          :key="person.accountId"
-          flat
-          bordered
-          class="settlement-person"
+        <section
+          v-for="group in teamGroups"
+          :key="group.teamId"
+          class="settlement-team"
+          :data-testid="`settlement-team-${group.teamId}`"
         >
-          <div class="settlement-person__head">
-            <div class="settlement-person__title-row">
-              <span class="settlement-person__name">{{ person.total.name }}</span>
-              <q-chip
-                v-if="person.total.isLeader"
-                dense
-                color="primary"
-                text-color="white"
-                class="settlement-person__badge"
-              >
-                {{ t('settlement.teamLeader') }}
-              </q-chip>
-            </div>
-            <div class="settlement-person__summary">
-              <span>{{ formatHoursLabel(person.total.totalMinutes) }}</span>
-              <span v-if="person.total.missingTimeCount > 0" class="settlement-person__missing">
-                {{ t('settlement.missingCount', { count: person.total.missingTimeCount }) }}
-              </span>
-              <span v-if="person.total.hasMissingRate" class="settlement-person__rate-pending">
-                {{ t('settlement.ratePending') }}
-              </span>
-              <span
-                v-else-if="person.total.totalAmount != null"
-                class="settlement-person__amount"
-              >
-                {{ formatCurrency(person.total.totalAmount) }}
-              </span>
-            </div>
+          <div class="settlement-team__header">
+            <h2 class="settlement-team__name">{{ group.teamName }}</h2>
             <q-btn
-              v-if="canEditPay"
+              v-if="group.showCopyProof"
               flat
-              dense
               no-caps
               color="primary"
-              class="settlement-person__pay-btn workschd-settlement-btn"
-              :label="t('settlement.changeRate')"
-              data-testid="settlement-change-rate"
-              @click="promptPersonRate(person)"
+              icon="content_copy"
+              class="settlement-team__copy workschd-settlement-btn"
+              :label="t('settlement.copyProof')"
+              data-testid="settlement-copy-proof"
+              @click="copyProof(group)"
             />
           </div>
 
-          <ul class="settlement-jobs">
-            <li
-              v-for="row in person.rows"
-              :key="row.taskEmployeeId"
-              class="settlement-job"
-            >
-              <div class="settlement-job__meta">
-                <span class="settlement-job__date">{{ formatJobDate(row) }}</span>
-                <span class="settlement-job__place">{{ row.shopName }} · {{ row.taskTitle }}</span>
+          <q-card
+            v-for="person in group.people"
+            :key="person.accountId"
+            flat
+            bordered
+            class="settlement-person"
+          >
+            <div class="settlement-person__head">
+              <div class="settlement-person__head-top">
+                <div class="settlement-person__title-row">
+                  <span class="settlement-person__name">{{ person.total.name }}</span>
+                  <q-chip
+                    v-if="person.total.isLeader"
+                    dense
+                    color="primary"
+                    text-color="white"
+                    class="settlement-person__badge"
+                  >
+                    {{ t('settlement.teamLeader') }}
+                  </q-chip>
+                </div>
+                <q-btn
+                  v-if="canEditPay"
+                  flat
+                  dense
+                  no-caps
+                  color="primary"
+                  class="settlement-person__pay-btn workschd-settlement-btn"
+                  :label="t('settlement.changeRate')"
+                  data-testid="settlement-change-rate"
+                  @click="openPersonPayDialog(person)"
+                />
               </div>
-              <div class="settlement-job__detail">
-                <span v-if="isSettlementTimeMissing(row)" class="settlement-job__time">
-                  <q-chip dense class="settlement-job__chip-missing">{{ t('settlement.missingTime') }}</q-chip>
+
+              <div class="settlement-person__summary">
+                <span>{{ t('settlement.shiftCount', { count: person.total.completedShiftCount }) }} · {{ formatHoursLabel(person.total.totalMinutes) }}</span>
+                <span v-if="person.total.totalBillableOvertimeMinutes > 0" class="settlement-person__overtime">
+                  {{ t('settlement.overtimeShort', { billable: formatHoursLabel(person.total.totalBillableOvertimeMinutes) }) }}
                 </span>
-                <span v-else class="settlement-job__time">{{ formatJobTimeRange(row) }}</span>
-                <span v-if="!isSettlementTimeMissing(row)" class="settlement-job__hours">
-                  {{ formatHoursLabel(row.minutes ?? 0) }}
+                <span v-if="person.total.missingTimeCount > 0" class="settlement-person__missing">
+                  {{ t('settlement.missingCount', { count: person.total.missingTimeCount }) }}
                 </span>
-                <span v-if="isSettlementTimeMissing(row)" />
-                <span
-                  v-else-if="row.hourlyRate == null || row.amount == null"
-                  class="settlement-job__rate-pending"
-                >
+                <span v-if="person.total.hasMissingRate" class="settlement-person__rate-pending">
                   {{ t('settlement.ratePending') }}
                 </span>
-                <span v-else class="settlement-job__amount">{{ formatCurrency(row.amount) }}</span>
+                <div
+                  v-else-if="person.total.totalAmount != null"
+                  class="settlement-person__pay-breakdown"
+                >
+                  <span class="settlement-person__pay-part">
+                    {{ t('settlement.basePay') }} {{ formatCurrency(person.total.totalBaseAmount ?? 0) }}
+                  </span>
+                  <span class="settlement-person__pay-part">
+                    {{ t('settlement.overtimePay') }} {{ formatCurrency(person.total.totalOvertimeAmount ?? 0) }}
+                  </span>
+                  <span class="settlement-person__amount">
+                    {{ t('settlement.totalPay') }} {{ formatCurrency(person.total.totalAmount) }}
+                  </span>
+                </div>
               </div>
-              <q-btn
-                v-if="row.canEditTime"
-                flat
-                dense
-                no-caps
-                color="secondary"
-                class="settlement-job__edit workschd-settlement-btn"
-                :label="t('settlement.editTime')"
-                data-testid="settlement-edit-time"
-                @click="openTimeDialog(row)"
-              />
-            </li>
-          </ul>
-        </q-card>
-      </section>
+            </div>
+
+            <ul class="settlement-jobs">
+              <li
+                v-for="row in person.rows"
+                :key="row.taskEmployeeId"
+                class="settlement-job"
+              >
+                <div class="settlement-job__top">
+                  <div class="settlement-job__meta">
+                    <span class="settlement-job__date">
+                      {{ formatJobDate(row) }} · {{ t('settlement.scheduledEnd', { time: formatHm(row.endDateTime) }) }}
+                    </span>
+                    <span class="settlement-job__place">{{ row.shopName }} · {{ row.taskTitle }}</span>
+                  </div>
+                  <q-btn
+                    v-if="row.canEditTime"
+                    flat
+                    dense
+                    no-caps
+                    color="secondary"
+                    class="settlement-job__edit workschd-settlement-btn"
+                    :label="t('settlement.editTime')"
+                    data-testid="settlement-edit-time"
+                    @click="openTimeDialog(row)"
+                  />
+                </div>
+
+                <div class="settlement-job__detail">
+                  <span v-if="isSettlementTimeMissing(row)" class="settlement-job__time">
+                    <q-chip dense class="settlement-job__chip-missing">
+                      {{
+                        row.joinedAt && !row.leftAt
+                          ? t('settlement.checkedInOnly', { start: formatHm(row.joinedAt) })
+                          : t('settlement.missingTime')
+                      }}
+                    </q-chip>
+                  </span>
+                  <template v-else>
+                    <span class="settlement-job__time">{{ formatJobTimeRange(row) }}</span>
+                    <span class="settlement-job__hours">{{ formatHoursLabel(row.minutes ?? 0) }}</span>
+                  </template>
+                </div>
+
+                <div v-if="!isSettlementTimeMissing(row)" class="settlement-job__breakdown">
+                  <div class="settlement-job__metric">
+                    <span class="settlement-job__metric-label">{{ t('settlement.basePay') }}</span>
+                    <span v-if="row.baseAmount != null" class="settlement-job__metric-value">
+                      {{ formatCurrency(row.baseAmount) }}
+                    </span>
+                    <span v-else class="settlement-job__rate-pending">{{ t('settlement.ratePending') }}</span>
+                  </div>
+
+                  <div class="settlement-job__metric">
+                    <span class="settlement-job__metric-label">
+                      {{ t('settlement.overtimeTime') }}
+                      <span v-if="(row.overtimeMinutes ?? 0) > 0" class="settlement-job__rounding-tag">
+                        ({{ roundingModeLabel(row.overtimeRoundingMode) }})
+                      </span>
+                    </span>
+                    <span v-if="(row.overtimeMinutes ?? 0) > 0" class="settlement-job__metric-value">
+                      {{
+                        t('settlement.overtimeBreakdown', {
+                          raw: formatHoursLabel(row.overtimeMinutes ?? 0),
+                          billable: formatHoursLabel(row.billableOvertimeMinutes ?? 0),
+                        })
+                      }}
+                    </span>
+                    <span v-else class="settlement-job__metric-muted">{{ t('settlement.noOvertime') }}</span>
+                  </div>
+
+                  <div class="settlement-job__metric">
+                    <span class="settlement-job__metric-label">{{ t('settlement.overtimePay') }}</span>
+                    <span v-if="row.overtimeAmount != null" class="settlement-job__metric-value">
+                      {{ formatCurrency(row.overtimeAmount) }}
+                    </span>
+                    <span v-else class="settlement-job__rate-pending">-</span>
+                  </div>
+
+                  <div class="settlement-job__metric settlement-job__metric--total">
+                    <span class="settlement-job__metric-label">{{ t('settlement.totalPay') }}</span>
+                    <span v-if="row.amount != null" class="settlement-job__amount">
+                      {{ formatCurrency(row.amount) }}
+                    </span>
+                    <span v-else class="settlement-job__rate-pending">{{ t('settlement.ratePending') }}</span>
+                  </div>
+                </div>
+              </li>
+            </ul>
+          </q-card>
+        </section>
       </div>
     </div>
 
+    <!-- Edit Check-in / Check-out Time Dialog -->
     <q-dialog v-model="timeDialogOpen" :maximized="Boolean($q.screen?.lt?.sm)" persistent>
       <q-card class="dialog-card small">
         <q-card-section class="dialog-title">
@@ -222,6 +316,10 @@
           <q-btn icon="close" flat round dense :aria-label="t('common.close')" @click="timeDialogOpen = false" />
         </q-card-section>
         <q-card-section class="dialog-content settlement-dialog__body">
+          <p v-if="editingRow" class="settlement-dialog__hint">
+            {{ t('settlement.scheduledEnd', { time: formatFullDateTime(editingRow.endDateTime) }) }}
+            · {{ roundingModeLabel(editingRow.overtimeRoundingMode) }}
+          </p>
           <q-input
             v-model="timeForm.joinedAt"
             type="datetime-local"
@@ -239,6 +337,29 @@
             class="settlement-dialog__field"
             clearable
           />
+          <div v-if="timeEditPreview" class="settlement-dialog__preview" data-testid="settlement-time-preview">
+            <div class="settlement-dialog__preview-title">{{ t('settlement.editTimePreview') }}</div>
+            <div class="settlement-dialog__preview-row">
+              <span>{{ t('settlement.overtimeTime') }}</span>
+              <span>
+                {{
+                  timeEditPreview.overtimeMinutes > 0
+                    ? t('settlement.overtimeBreakdown', {
+                        raw: formatHoursLabel(timeEditPreview.overtimeMinutes),
+                        billable: formatHoursLabel(timeEditPreview.billableOvertimeMinutes),
+                      })
+                    : t('settlement.noOvertime')
+                }}
+              </span>
+            </div>
+            <div v-if="timeEditPreview.amount != null" class="settlement-dialog__preview-row settlement-dialog__preview-row--total">
+              <span>
+                {{ t('settlement.basePay') }} {{ formatCurrency(timeEditPreview.baseAmount ?? 0) }}
+                + {{ t('settlement.overtimePay') }} {{ formatCurrency(timeEditPreview.overtimeAmount ?? 0) }}
+              </span>
+              <strong>{{ formatCurrency(timeEditPreview.amount) }}</strong>
+            </div>
+          </div>
           <p v-if="timeFormError" class="settlement-dialog__error">{{ timeFormError }}</p>
         </q-card-section>
         <q-card-actions class="dialog-actions">
@@ -256,6 +377,79 @@
         </q-card-actions>
       </q-card>
     </q-dialog>
+
+    <!-- Per-Worker Daily & Overtime Pay Dialog -->
+    <q-dialog v-model="payDialogOpen" :maximized="Boolean($q.screen?.lt?.sm)" persistent>
+      <q-card class="dialog-card small" data-testid="settlement-pay-dialog">
+        <q-card-section class="dialog-title">
+          <h3 class="settlement-dialog__title">
+            {{ editingPayPerson ? t('settlement.changeRateFor', { name: editingPayPerson.total.name }) : '' }}
+          </h3>
+          <q-btn icon="close" flat round dense :aria-label="t('common.close')" @click="payDialogOpen = false" />
+        </q-card-section>
+        <q-card-section class="dialog-content settlement-dialog__body">
+          <q-input
+            v-model.number="payForm.dailyRate"
+            type="number"
+            outlined
+            stack-label
+            :label="t('settlement.dailyRate')"
+            min="0"
+            max="10000000"
+            step="1000"
+            class="settlement-dialog__field"
+            data-testid="settlement-person-daily-rate"
+          />
+          <q-input
+            v-model.number="payForm.overtimeHourlyRate"
+            type="number"
+            outlined
+            stack-label
+            :label="t('settlement.overtimeHourlyRate')"
+            min="0"
+            max="1000000"
+            step="1000"
+            class="settlement-dialog__field"
+            data-testid="settlement-person-overtime-rate"
+          />
+          <div class="settlement-dialog__field">
+            <div class="settlement-dialog__label">{{ t('settlement.overtimeRounding') }}</div>
+            <div
+              class="workschd-segmented settlement-rounding-toggle settlement-rounding-toggle--full"
+              role="group"
+              :aria-label="t('settlement.overtimeRounding')"
+            >
+              <button
+                v-for="opt in roundingOptions"
+                :key="opt.value"
+                type="button"
+                class="workschd-segmented__btn"
+                :class="{ 'workschd-segmented__btn--active': payForm.overtimeRoundingMode === opt.value }"
+                :aria-pressed="payForm.overtimeRoundingMode === opt.value"
+                :data-testid="`settlement-person-rounding-${opt.value}`"
+                @click="payForm.overtimeRoundingMode = opt.value"
+              >
+                {{ opt.label }}
+              </button>
+            </div>
+          </div>
+          <p v-if="payFormError" class="settlement-dialog__error">{{ payFormError }}</p>
+        </q-card-section>
+        <q-card-actions class="dialog-actions">
+          <q-btn flat no-caps :label="t('settlement.cancel')" @click="payDialogOpen = false" />
+          <q-btn
+            unelevated
+            no-caps
+            color="primary"
+            class="workschd-settlement-btn"
+            :label="t('settlement.save')"
+            :loading="paySaving"
+            data-testid="settlement-save-person-pay"
+            @click="savePersonPay"
+          />
+        </q-card-actions>
+      </q-card>
+    </q-dialog>
   </WorkschdPage>
 </template>
 
@@ -264,7 +458,10 @@ import { computed, ref, watch } from 'vue'
 import { date, useQuasar, copyToClipboard } from 'quasar'
 import { useI18n } from 'vue-i18n'
 import WorkschdPage from '@/modules/workschd/components/WorkschdPage.vue'
-import settlementApi, { type SettlementRow } from '@/modules/workschd/api/api-settlement'
+import settlementApi, {
+  type OvertimeRoundingMode,
+  type SettlementRow,
+} from '@/modules/workschd/api/api-settlement'
 import { toApiDateTime } from '@/modules/workschd/api/api-task'
 import {
   addWeeks,
@@ -278,6 +475,7 @@ import {
   buildProofText,
   formatHoursLabel,
   isSettlementTimeMissing,
+  previewDailyOvertimePay,
   sumPersonTotals,
 } from '@/modules/workschd/utils/settlement-text'
 
@@ -290,8 +488,19 @@ const canEditPay = ref(false)
 const rows = ref<SettlementRow[]>([])
 const onlyMissing = ref(false)
 const weekMonday = ref(mondayOfWeek())
-const bulkHourlyRate = ref<number | null>(null)
+const bulkDailyRate = ref<number | null>(null)
+const bulkOvertimeHourlyRate = ref<number | null>(0)
+const bulkRoundingMode = ref<OvertimeRoundingMode>('FLOOR_30')
 const fetchGeneration = ref(0)
+
+const roundingOptions = computed<Array<{ value: OvertimeRoundingMode; label: string }>>(() => [
+  { value: 'FLOOR_30', label: t('settlement.roundingFloor30') },
+  { value: 'CEIL_30', label: t('settlement.roundingCeil30') },
+])
+
+function roundingModeLabel(mode: OvertimeRoundingMode): string {
+  return mode === 'CEIL_30' ? t('settlement.roundingCeil30') : t('settlement.roundingFloor30')
+}
 
 const totalMissingCount = computed(() => rows.value.filter(isSettlementTimeMissing).length)
 const visibleRows = computed(() =>
@@ -303,6 +512,20 @@ const timeSaving = ref(false)
 const timeFormError = ref('')
 const editingRow = ref<SettlementRow | null>(null)
 const timeForm = ref({ joinedAt: '', leftAt: '' as string | null })
+
+const payDialogOpen = ref(false)
+const paySaving = ref(false)
+const payFormError = ref('')
+const editingPayPerson = ref<PersonGroup | null>(null)
+const payForm = ref<{
+  dailyRate: number | null
+  overtimeHourlyRate: number | null
+  overtimeRoundingMode: OvertimeRoundingMode
+}>({
+  dailyRate: null,
+  overtimeHourlyRate: 0,
+  overtimeRoundingMode: 'FLOOR_30',
+})
 
 const isViewingCurrentWeek = computed(() => isCurrentWeekMonday(weekMonday.value))
 
@@ -380,17 +603,47 @@ const teamGroups = computed((): TeamGroup[] => {
   })
 })
 
-function isValidRate(rate: number): boolean {
-  return Number.isInteger(rate) && rate >= 0 && rate <= 1_000_000
+function isValidDailyRate(rate: unknown): rate is number {
+  return typeof rate === 'number' && Number.isInteger(rate) && rate >= 0 && rate <= 10_000_000
+}
+
+function isValidOvertimeRate(rate: unknown): rate is number {
+  return typeof rate === 'number' && Number.isInteger(rate) && rate >= 0 && rate <= 1_000_000
+}
+
+function normalizedOvertimeRate(value: unknown): number {
+  if (value === '' || value === null || value === undefined) return 0
+  return Number(value)
 }
 
 const canApplyBulkRate = computed(() => {
-  const rate = bulkHourlyRate.value
-  return typeof rate === 'number' && isValidRate(rate) && rows.value.length > 0
+  const daily = bulkDailyRate.value
+  const overtime = normalizedOvertimeRate(bulkOvertimeHourlyRate.value)
+  return isValidDailyRate(daily) && isValidOvertimeRate(overtime) && rows.value.length > 0
+})
+
+const timeEditPreview = computed(() => {
+  if (!editingRow.value || !timeForm.value.joinedAt || !timeForm.value.leftAt) return null
+  return previewDailyOvertimePay({
+    joinedAt: timeForm.value.joinedAt,
+    leftAt: timeForm.value.leftAt,
+    endDateTime: editingRow.value.endDateTime,
+    dailyRate: editingRow.value.dailyRate,
+    overtimeHourlyRate: editingRow.value.overtimeHourlyRate,
+    overtimeRoundingMode: editingRow.value.overtimeRoundingMode,
+  })
 })
 
 function formatCurrency(amount: number): string {
   return t('settlement.amountWon', { amount: amount.toLocaleString() })
+}
+
+function formatHm(iso: string): string {
+  return date.formatDate(iso, 'HH:mm')
+}
+
+function formatFullDateTime(iso: string): string {
+  return date.formatDate(iso, 'YYYY-MM-DD HH:mm')
 }
 
 function toLocalInputValue(iso: string): string {
@@ -499,41 +752,78 @@ async function saveTime() {
 }
 
 function confirmApplyAllRates() {
-  const rate = bulkHourlyRate.value
-  if (rate == null) return
+  const dailyRate = bulkDailyRate.value
+  const overtimeHourlyRate = normalizedOvertimeRate(bulkOvertimeHourlyRate.value)
+  if (!isValidDailyRate(dailyRate) || !isValidOvertimeRate(overtimeHourlyRate)) return
   const ids = rows.value.map((r) => r.taskEmployeeId)
   $q.dialog({
     title: t('settlement.applyAllTitle'),
-    message: t('settlement.applyAllConfirm', { rate, count: ids.length }),
+    message: t('settlement.applyAllConfirm', {
+      dailyRate: dailyRate.toLocaleString(),
+      overtimeRate: overtimeHourlyRate.toLocaleString(),
+      rounding: roundingModeLabel(bulkRoundingMode.value),
+      count: ids.length,
+    }),
     cancel: true,
     persistent: true,
   }).onOk(() => {
-    void applyRates(ids, rate)
+    void applyPayRates({
+      taskEmployeeIds: ids,
+      dailyRate,
+      overtimeHourlyRate,
+      overtimeRoundingMode: bulkRoundingMode.value,
+    })
   })
 }
 
-function promptPersonRate(person: PersonGroup) {
-  $q.dialog({
-    title: t('settlement.changeRateFor', { name: person.total.name }),
-    prompt: {
-      model: String(person.rows.find((r) => r.hourlyRate != null)?.hourlyRate ?? ''),
-      type: 'number',
-      label: t('settlement.hourlyRate'),
-      isValid: (value) => value !== '' && isValidRate(Number(value)),
-    },
-    ok: t('settlement.save'),
-    cancel: t('settlement.cancel'),
-    persistent: true,
-  }).onOk((value: string) => {
-    void applyRates(person.rows.map((r) => r.taskEmployeeId), Number(value))
-  })
+function openPersonPayDialog(person: PersonGroup) {
+  editingPayPerson.value = person
+  const sample = person.rows.find((r) => r.dailyRate != null) ?? person.rows[0]
+  payFormError.value = ''
+  payForm.value = {
+    dailyRate: sample?.dailyRate ?? null,
+    overtimeHourlyRate: sample?.overtimeHourlyRate ?? 0,
+    overtimeRoundingMode: sample?.overtimeRoundingMode ?? 'FLOOR_30',
+  }
+  payDialogOpen.value = true
 }
 
-async function applyRates(taskEmployeeIds: number[], hourlyRate: number) {
+async function savePersonPay() {
+  if (!editingPayPerson.value) return
+  const dailyRate = payForm.value.dailyRate
+  const overtimeHourlyRate = normalizedOvertimeRate(payForm.value.overtimeHourlyRate)
+  if (!isValidDailyRate(dailyRate) || !isValidOvertimeRate(overtimeHourlyRate)) {
+    payFormError.value = t('settlement.invalidPayInput')
+    return
+  }
+  paySaving.value = true
+  payFormError.value = ''
   try {
-    await settlementApi.updateSettlementPay({ taskEmployeeIds, hourlyRate })
+    const ok = await applyPayRates({
+      taskEmployeeIds: editingPayPerson.value.rows.map((r) => r.taskEmployeeId),
+      dailyRate,
+      overtimeHourlyRate,
+      overtimeRoundingMode: payForm.value.overtimeRoundingMode,
+    })
+    if (ok) {
+      payDialogOpen.value = false
+    }
+  } finally {
+    paySaving.value = false
+  }
+}
+
+async function applyPayRates(payload: {
+  taskEmployeeIds: number[]
+  dailyRate: number
+  overtimeHourlyRate: number
+  overtimeRoundingMode: OvertimeRoundingMode
+}): Promise<boolean> {
+  try {
+    await settlementApi.updateSettlementPay(payload)
     $q.notify({ type: 'positive', message: t('settlement.paySaveSuccess') })
     await loadSettlement()
+    return true
   } catch (err: unknown) {
     const message =
       (err as { response?: { data?: { message?: string } } })?.response?.data?.message
@@ -541,6 +831,7 @@ async function applyRates(taskEmployeeIds: number[], hourlyRate: number) {
       type: 'negative',
       message: message || t('settlement.paySaveFailed'),
     })
+    return false
   }
 }
 

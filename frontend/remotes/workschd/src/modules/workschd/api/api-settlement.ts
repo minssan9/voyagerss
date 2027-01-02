@@ -1,6 +1,8 @@
 import { AxiosResponse } from 'axios'
 import service from '@/api/common/axios-voyagerss'
 
+export type OvertimeRoundingMode = 'FLOOR_30' | 'CEIL_30'
+
 export interface SettlementRow {
   taskEmployeeId: number
   accountId: number
@@ -16,6 +18,13 @@ export interface SettlementRow {
   joinedAt: string | null
   leftAt: string | null
   minutes: number | null
+  overtimeMinutes: number | null
+  billableOvertimeMinutes: number | null
+  dailyRate: number | null
+  overtimeHourlyRate: number | null
+  overtimeRoundingMode: OvertimeRoundingMode
+  baseAmount: number | null
+  overtimeAmount: number | null
   hourlyRate: number | null
   amount: number | null
   canEditTime: boolean
@@ -26,6 +35,13 @@ export interface SettlementResponse {
   weekEnd: string
   canEditPay: boolean
   rows: SettlementRow[]
+}
+
+export interface UpdateSettlementPayPayload {
+  taskEmployeeIds: number[]
+  dailyRate: number
+  overtimeHourlyRate: number
+  overtimeRoundingMode: OvertimeRoundingMode
 }
 
 const fetchSettlement = (week: string): Promise<AxiosResponse<SettlementResponse>> => {
@@ -39,10 +55,7 @@ const updateSettlementTime = (
   return service.put(`/workschd/settlement/${taskEmployeeId}/time`, body)
 }
 
-const updateSettlementPay = (body: {
-  taskEmployeeIds: number[]
-  hourlyRate: number
-}): Promise<AxiosResponse<unknown>> => {
+const updateSettlementPay = (body: UpdateSettlementPayPayload): Promise<AxiosResponse<unknown>> => {
   return service.put('/workschd/settlement/pay', body)
 }
 

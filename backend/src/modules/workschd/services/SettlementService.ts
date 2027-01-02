@@ -3,6 +3,15 @@ import { I18nHttpException } from '../../common/i18n-http.exception';
 import { workschdPrisma as prisma } from '../../../config/prisma';
 import { AuthUser, WorkschdAuthUser } from '../decorators/user.decorator';
 import { formatKstYmd, kstWeekWindow, parseKstWeekParam } from '../utils/kst-agenda-window';
+import {
+  calculateDailyOvertimePay,
+  DEFAULT_OVERTIME_ROUNDING_MODE,
+  isOvertimeRoundingMode,
+  normalizeOvertimeRoundingMode,
+  type OvertimeRoundingMode,
+} from '../utils/settlement-pay';
+
+export type { OvertimeRoundingMode };
 
 export type SettlementRow = {
   taskEmployeeId: number;
@@ -19,10 +28,31 @@ export type SettlementRow = {
   joinedAt: string | null;
   leftAt: string | null;
   minutes: number | null;
+  overtimeMinutes: number | null;
+  billableOvertimeMinutes: number | null;
+  dailyRate: number | null;
+  overtimeHourlyRate: number | null;
+  overtimeRoundingMode: OvertimeRoundingMode;
+  baseAmount: number | null;
+  overtimeAmount: number | null;
   hourlyRate: number | null;
   amount: number | null;
   canEditTime: boolean;
 };
+
+type PayConfig = {
+  dailyRate: number | null;
+  overtimeHourlyRate: number | null;
+  overtimeRoundingMode: OvertimeRoundingMode;
+  hourlyRate: number | null;
+};
+
+export interface UpdatePayRatesBody {
+  taskEmployeeIds: number[];
+  dailyRate: number;
+  overtimeHourlyRate?: number;
+  overtimeRoundingMode?: OvertimeRoundingMode;
+}
 
 @Injectable()
 export class SettlementService {
@@ -39,7 +69,7 @@ export class SettlementService {
     const isAdmin = user.roles.includes('ADMIN') || user.roles.includes('SUPER_ADMIN');
     const canEditPay = isAdmin;
 
-    let visibleTeamIds: number[] = [];
+    const visibleTeamIds: number[] = [];
     const managerTeamIds = new Set<number>();
 
     if (!isAdmin) {
@@ -115,16 +145,26 @@ export class SettlementService {
     const leaderKey = new Set(leaderPairs.map((p) => `${p.teamId}:${p.accountId}`));
 
     const ids = rows.map((r) => r.id);
-    const rateById = await this.loadHourlyRates(ids);
+    const payById = await this.loadPayConfigs(ids);
 
     const settlementRows: SettlementRow[] = rows.map((row) => {
       const joined = row.joinedAt;
       const left = row.leftAt;
-      const minutes =
-        joined && left ? Math.floor((left.getTime() - joined.getTime()) / 60_000) : null;
-      const hourlyRate = rateById.get(row.id) ?? null;
-      const amount =
-        minutes != null && hourlyRate != null ? Math.round((minutes * hourlyRate) / 60) : null;
+      const pay = payById.get(row.id);
+      const dailyRate = pay?.dailyRate ?? null;
+      const overtimeHourlyRate = pay?.overtimeHourlyRate ?? null;
+      const overtimeRoundingMode = pay?.overtimeRoundingMode ?? DEFAULT_OVERTIME_ROUNDING_MODE;
+      const hourlyRate = pay?.overtimeHourlyRate ?? pay?.hourlyRate ?? null;
+
+      const calc = calculateDailyOvertimePay({
+        joinedAt: joined,
+        leftAt: left,
+        scheduledEndAt: row.task.endDateTime,
+        dailyRate,
+        overtimeHourlyRate,
+        overtimeRoundingMode,
+      });
+
       const isLeader = leaderKey.has(`${row.task.teamId}:${row.accountId}`);
       const canEditTime = isAdmin || managerTeamIds.has(row.task.teamId);
 
@@ -142,9 +182,16 @@ export class SettlementService {
         endDateTime: row.task.endDateTime.toISOString(),
         joinedAt: joined ? joined.toISOString() : null,
         leftAt: left ? left.toISOString() : null,
-        minutes,
+        minutes: calc.minutes,
+        overtimeMinutes: calc.overtimeMinutes,
+        billableOvertimeMinutes: calc.billableOvertimeMinutes,
+        dailyRate,
+        overtimeHourlyRate,
+        overtimeRoundingMode,
+        baseAmount: calc.baseAmount,
+        overtimeAmount: calc.overtimeAmount,
         hourlyRate,
-        amount,
+        amount: calc.amount,
         canEditTime,
       };
     });
@@ -166,19 +213,32 @@ export class SettlementService {
     };
   }
 
-  private async loadHourlyRates(taskEmployeeIds: number[]): Promise<Map<number, number>> {
-    const map = new Map<number, number>();
+  private async loadPayConfigs(taskEmployeeIds: number[]): Promise<Map<number, PayConfig>> {
+    const map = new Map<number, PayConfig>();
     if (taskEmployeeIds.length === 0) return map;
     try {
       const pays = await prisma.taskEmployeePay.findMany({
         where: { taskEmployeeId: { in: taskEmployeeIds } },
-        select: { taskEmployeeId: true, hourlyRate: true },
+        select: {
+          taskEmployeeId: true,
+          hourlyRate: true,
+          dailyRate: true,
+          overtimeHourlyRate: true,
+          overtimeRoundingMode: true,
+        },
       });
-      for (const p of pays) map.set(p.taskEmployeeId, p.hourlyRate);
+      for (const p of pays) {
+        map.set(p.taskEmployeeId, {
+          dailyRate: p.dailyRate ?? null,
+          overtimeHourlyRate: p.overtimeHourlyRate ?? null,
+          overtimeRoundingMode: normalizeOvertimeRoundingMode(p.overtimeRoundingMode),
+          hourlyRate: p.hourlyRate ?? null,
+        });
+      }
     } catch (err: unknown) {
       const code = (err as { code?: string })?.code;
-      if (code === 'P2021') {
-        // local stack may not have V16 applied yet
+      if (code === 'P2021' || code === 'P2022') {
+        // local stack may not have V18/V21 applied yet
         return map;
       }
       throw err;
@@ -195,7 +255,11 @@ export class SettlementService {
     const leftAt = body.leftAt != null ? new Date(body.leftAt) : null;
     const now = new Date();
 
-    if (!body.joinedAt || Number.isNaN(joinedAt.getTime()) || (body.leftAt != null && leftAt && Number.isNaN(leftAt.getTime()))) {
+    if (
+      !body.joinedAt ||
+      Number.isNaN(joinedAt.getTime()) ||
+      (body.leftAt != null && leftAt && Number.isNaN(leftAt.getTime()))
+    ) {
       throw new I18nHttpException('workschd.settlement.invalidTime', HttpStatus.BAD_REQUEST);
     }
     if (joinedAt.getTime() > now.getTime() || (leftAt && leftAt.getTime() > now.getTime())) {
@@ -207,7 +271,7 @@ export class SettlementService {
 
     const row = await prisma.taskEmployee.findUnique({
       where: { id: taskEmployeeId },
-      include: { task: { select: { status: true, teamId: true } } },
+      include: { task: { select: { status: true, teamId: true, endDateTime: true } } },
     });
     if (!row) {
       throw new I18nHttpException('workschd.settlement.rowNotFound', HttpStatus.NOT_FOUND);
@@ -224,23 +288,39 @@ export class SettlementService {
       select: { id: true, joinedAt: true, leftAt: true },
     });
 
+    const payMap = await this.loadPayConfigs([taskEmployeeId]);
+    const pay = payMap.get(taskEmployeeId);
+    const calc = calculateDailyOvertimePay({
+      joinedAt: updated.joinedAt,
+      leftAt: updated.leftAt,
+      scheduledEndAt: row.task.endDateTime,
+      dailyRate: pay?.dailyRate ?? null,
+      overtimeHourlyRate: pay?.overtimeHourlyRate ?? null,
+      overtimeRoundingMode: pay?.overtimeRoundingMode ?? DEFAULT_OVERTIME_ROUNDING_MODE,
+    });
+
     return {
       taskEmployeeId: updated.id,
       joinedAt: updated.joinedAt!.toISOString(),
       leftAt: updated.leftAt ? updated.leftAt.toISOString() : null,
+      ...calc,
     };
   }
 
-  async updateHourlyRates(
-    user: WorkschdAuthUser,
-    body: { taskEmployeeIds: number[]; hourlyRate: number },
-  ) {
-    const { hourlyRate } = body;
+  async updatePayRates(user: WorkschdAuthUser, body: UpdatePayRatesBody) {
+    const { dailyRate } = body;
+    const overtimeHourlyRate = body.overtimeHourlyRate ?? 0;
+    const overtimeRoundingMode = body.overtimeRoundingMode ?? DEFAULT_OVERTIME_ROUNDING_MODE;
     const ids = Array.isArray(body.taskEmployeeIds) ? [...new Set(body.taskEmployeeIds)] : [];
+
     if (
-      !Number.isInteger(hourlyRate) ||
-      hourlyRate < 0 ||
-      hourlyRate > 1_000_000 ||
+      !Number.isInteger(dailyRate) ||
+      dailyRate < 0 ||
+      dailyRate > 10_000_000 ||
+      !Number.isInteger(overtimeHourlyRate) ||
+      overtimeHourlyRate < 0 ||
+      overtimeHourlyRate > 1_000_000 ||
+      !isOvertimeRoundingMode(overtimeRoundingMode) ||
       ids.length < 1 ||
       ids.length > 500 ||
       ids.some((id) => !Number.isInteger(id) || id <= 0)
@@ -261,8 +341,23 @@ export class SettlementService {
       ids.map((taskEmployeeId) =>
         prisma.taskEmployeePay.upsert({
           where: { taskEmployeeId },
-          create: { taskEmployeeId, hourlyRate, updatedBy: user.accountId, updatedAt: now },
-          update: { hourlyRate, updatedBy: user.accountId, updatedAt: now },
+          create: {
+            taskEmployeeId,
+            hourlyRate: overtimeHourlyRate,
+            dailyRate,
+            overtimeHourlyRate,
+            overtimeRoundingMode,
+            updatedBy: user.accountId,
+            updatedAt: now,
+          },
+          update: {
+            hourlyRate: overtimeHourlyRate,
+            dailyRate,
+            overtimeHourlyRate,
+            overtimeRoundingMode,
+            updatedBy: user.accountId,
+            updatedAt: now,
+          },
         }),
       ),
     );

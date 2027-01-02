@@ -23,11 +23,11 @@
       "forbidden": "권한이 없습니다",
       "cancelPendingOnly": "대기 중인 신청만 취소할 수 있습니다",
       "participationNotFound": "참여 정보를 찾을 수 없습니다",
-      "checkInApprovedOnly": "승인된 참여만 체크인할 수 있습니다",
-      "alreadyCheckedIn": "이미 체크인 되었습니다",
-      "checkOutApprovedOnly": "승인된 참여만 체크아웃할 수 있습니다",
-      "checkInFirst": "체크인을 먼저 해야 합니다",
-      "alreadyCheckedOut": "이미 체크아웃 되었습니다",
+      "checkInApprovedOnly": "승인된 참여만 입실할 수 있습니다",
+      "alreadyCheckedIn": "이미 입실 처리되었습니다",
+      "checkOutApprovedOnly": "승인된 참여만 퇴실할 수 있습니다",
+      "checkInFirst": "입실을 먼저 처리해야 합니다",
+      "alreadyCheckedOut": "이미 퇴실 처리되었습니다",
       "completeLeadersOnly": "팀장 또는 관리자만 완료 처리할 수 있습니다",
       "invalidPeriod": "종료 시간은 시작 시간보다 늦어야 합니다"
     },
@@ -55,12 +55,12 @@
     },
     "settlement": {
       "invalidWeek": "주간 정산 주(week) 형식이 올바르지 않습니다",
-      "invalidTime": "출퇴근 시간이 올바르지 않습니다",
+      "invalidTime": "입실·퇴실 시간이 올바르지 않습니다",
       "futureTime": "미래 시각은 입력할 수 없습니다",
-      "leftBeforeJoin": "퇴근 시간은 출근 시간보다 늦어야 합니다",
+      "leftBeforeJoin": "퇴실 시간은 입실 시간보다 늦어야 합니다",
       "rowNotFound": "정산 대상 참여 기록을 찾을 수 없습니다",
       "notEditable": "정산할 수 없는 참여 상태입니다",
-      "invalidPay": "시급 또는 대상 목록이 올바르지 않습니다"
+      "invalidPay": "일당·연장 단가 또는 대상 목록이 올바르지 않습니다"
     },
     "feedback": {
       "pageUrl": "pageUrl은 http:// 또는 https://로 시작해야 합니다",

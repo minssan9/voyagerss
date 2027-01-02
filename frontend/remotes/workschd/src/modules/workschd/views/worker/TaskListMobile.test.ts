@@ -170,4 +170,52 @@ describe('TaskListMobile.vue', () => {
         await flushPromises();
         expect(conflictWrapper.text()).toContain('taskList.conflictBadge');
     });
+
+    it('records check-in and check-out immediately via one-tap buttons', async () => {
+        (taskApi.fetchTasksForWorker as any).mockResolvedValue({
+            data: {
+                content: [{
+                    id: 1,
+                    title: 'Assigned Shift',
+                    workerCount: 2,
+                    currentWorkerCount: 1,
+                    startDateTime: '2026-12-21T09:00:00',
+                    endDateTime: '2026-12-21T18:00:00',
+                    status: 'OPEN',
+                    teamId: 1,
+                    shopId: 1,
+                }],
+                totalElements: 1,
+                totalPages: 1,
+            }
+        });
+        (taskApi.getUserTaskRequests as any)
+            .mockResolvedValueOnce({
+                data: { content: [{ id: 88, taskId: 1, accountId: 2, status: 'APPROVED', joinedAt: null, leftAt: null }] }
+            })
+            .mockResolvedValueOnce({
+                data: { content: [{ id: 88, taskId: 1, accountId: 2, status: 'APPROVED', joinedAt: '2026-12-21T09:05:00Z', leftAt: null }] }
+            })
+            .mockResolvedValueOnce({
+                data: { content: [{ id: 88, taskId: 1, accountId: 2, status: 'APPROVED', joinedAt: '2026-12-21T09:05:00Z', leftAt: '2026-12-21T18:40:00Z' }] }
+            });
+        (taskApi.checkIn as any).mockResolvedValue({ data: { id: 88, joinedAt: '2026-12-21T09:05:00Z' } });
+        (taskApi.checkOut as any).mockResolvedValue({ data: { id: 88, joinedAt: '2026-12-21T09:05:00Z', leftAt: '2026-12-21T18:40:00Z' } });
+
+        const wrapper = mount(TaskListMobile, {
+            global: {
+                plugins: [[Quasar, {}]],
+                stubs: { 'router-link': true }
+            }
+        });
+        await flushPromises();
+
+        await wrapper.find('[data-testid=worker-check-in-btn]').trigger('click');
+        await flushPromises();
+        expect(taskApi.checkIn).toHaveBeenCalledWith(88);
+
+        await wrapper.find('[data-testid=worker-check-out-btn]').trigger('click');
+        await flushPromises();
+        expect(taskApi.checkOut).toHaveBeenCalledWith(88);
+    });
 });
