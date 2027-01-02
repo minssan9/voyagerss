@@ -4,6 +4,21 @@
 
 관련 문서: [setup.md](setup.md), [multi_schema_guide.md](guides/multi_schema_guide.md), 모듈 PRD는 [prd/](prd/).
 
+## 현재 런타임 그림
+
+origin/main 기준입니다. 기존 경로 `meta/docs/architecture.md`에 그림을 붙였습니다.
+
+![Voyagerss 런타임 아키텍처](architecture.png)
+
+- 사용자: 방문자·컨설팅 고객, 로그인 사용자, 관리자, 위젯 방문자, iPhone 스캔 사용자, 현장 운영자
+- 입구: Mac mini Caddy, DigitalOcean nginx 게이트웨이, 로컬 Vite
+- 앱: Vue SPA, NestJS+Express API, vision_cam, vision_judge, scan_worker, airspace_edge
+- 현장 장치: ESP32 팬/틸트, USB/CSI/RTSP 카메라, Pi 공역 마운트
+- 저장소: MySQL, Redis, 스크래퍼 SQLite, vision_judge SQLite, 차트 파일, 스캔 폴더, AIPR 작업 클론
+- 외부: Google/Kakao OAuth, Paddle, SMTP, Solapi, Slack, Linear, Let's Encrypt, FAA, 기상청, OpenStreetMap, 장례식장 사이트, GitHub, GitLab, Anthropic, S3 호환 스토리지, OpenDART, FRED, TWSE, 관세청 API, DNS 제공자
+
+주요 화살표: 사용자는 입구에 HTTPS(로컬은 HTTP)로 붙고, 입구는 SPA와 API에 HTTP로 넘깁니다. SPA는 API에 HTTPS `/api`와 Socket.IO로 붙고, API는 MySQL에 SQL, Redis에 BullMQ, 파일 저장소에 파일을 씁니다. API는 vision 프로세스에 HTTP 프록시, 외부 서비스에는 HTTPS·SMTP·cron으로 붙습니다.
+
 ## 전체 구성
 
 ```mermaid
