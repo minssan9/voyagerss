@@ -295,18 +295,18 @@
   .workschd-page__header .q-btn:not(.q-btn--round),
   .workschd-page__header .workschd-btn,
   .workschd-page__header .q-btn.bg-primary:not(.q-btn--outline):not(.q-btn--flat) {
-    min-height: 40px !important;
+    min-height: 44px !important;
     height: auto !important;
     line-height: 1.2 !important;
-    padding: 8px 13px !important;
+    padding: 8px 14px !important;
     border-radius: 10px !important;
   }
 
   .workschd-page__header .q-btn--round {
-    min-width: 40px;
-    min-height: 40px !important;
-    width: 40px;
-    height: 40px;
+    min-width: 44px;
+    min-height: 44px !important;
+    width: 44px;
+    height: 44px;
   }
 }
 
@@ -408,13 +408,16 @@
 
 .workschd-crud-chip {
   flex: none;
-  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 38px;
   padding: 0 13px;
   border-radius: 999px;
   border: 1px solid var(--voy-border-strong);
   background: var(--voy-surface);
   color: var(--voy-text-secondary);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
@@ -427,8 +430,20 @@
     box-shadow: 0 2px 6px rgba(0, 55, 235, 0.2);
   }
 
-  @media (pointer: coarse) {
-    min-height: 40px;
+  &--warn {
+    border-color: rgba(245, 158, 11, 0.5);
+    color: #b45309;
+    background: rgba(245, 158, 11, 0.08);
+  }
+
+  &--warn.workschd-crud-chip--active {
+    background: #d97706;
+    color: #fff;
+    border-color: #d97706;
+  }
+
+  @media (pointer: coarse), (max-width: 700px) {
+    min-height: 44px;
   }
 }
 
@@ -518,24 +533,24 @@
   border-top: 1px solid var(--voy-border);
 
   .q-btn:not(.q-btn--round) {
-    min-height: 38px !important;
+    min-height: 40px !important;
     padding: 0 12px !important;
     border-radius: 10px;
     font-size: 13px !important;
     font-weight: 600;
 
-    @media (pointer: coarse) {
-      min-height: 40px !important;
+    @media (pointer: coarse), (max-width: 700px) {
+      min-height: 44px !important;
     }
   }
 
   .q-btn--round {
-    min-width: 38px !important;
-    min-height: 38px !important;
+    min-width: 40px !important;
+    min-height: 40px !important;
 
-    @media (pointer: coarse) {
-      min-width: 40px !important;
-      min-height: 40px !important;
+    @media (pointer: coarse), (max-width: 700px) {
+      min-width: 44px !important;
+      min-height: 44px !important;
     }
   }
 }
@@ -981,7 +996,7 @@ body.body--dark {
   border-radius: 16px;
   padding: 20px;
   cursor: pointer;
-  border: 1px solid rgba(0, 0, 0, 0.06);
+  border: 1px solid var(--voy-border);
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
   transition: transform 0.15s, box-shadow 0.15s;
 }
@@ -1004,7 +1019,7 @@ body.body--dark {
 }
 
 .funeral-card__footer {
-  border-top: 1px solid #f2f2f7;
+  border-top: 1px solid var(--voy-border);
   padding-top: 12px;
   margin-top: 16px;
 }
@@ -1051,29 +1066,33 @@ body.body--dark {
 }
 
 .region-badge {
-  font-size: 14px;
+  font-size: 12.5px;
   font-weight: 600;
   border-radius: 6px;
   padding: 3px 8px;
+  flex-shrink: 0;
 }
 
 .region-badge.incheon {
-  background: rgba(0, 113, 227, 0.1);
+  background: var(--voy-primary-muted);
   color: var(--voy-primary);
 }
 
 .region-badge.bucheon {
-  background: #fce8e6;
-  color: #d93025;
+  background: rgba(239, 68, 68, 0.12);
+  color: #b91c1c;
 }
 
 .linked-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
   font-size: 11px;
-  font-weight: 500;
-  background: #e6f4ea;
-  color: #137333;
+  font-weight: 600;
+  background: rgba(16, 185, 129, 0.14);
+  color: #047857;
   border-radius: 6px;
-  padding: 3px 8px;
+  padding: 2px 7px;
 }
 
 .funeral-catalog__row {
@@ -1997,4 +2016,308 @@ body.body--dark {
 
 .q-btn.workschd-settlement-btn:not(.q-btn--round) {
   min-height: 48px !important;
+}
+
+/* Enhanced Mobile UX & Workflow Additions */
+.workschd-shift-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.workschd-conflict-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  color: #92400e;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.workschd-conflict-banner__title {
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+
+.workschd-calendar-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 8px 10px;
+  background: var(--voy-surface);
+  border: 1px solid var(--voy-border);
+  border-radius: 12px;
+}
+
+.workschd-calendar-nav__label {
+  flex: 1;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--voy-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.workschd-calendar-items {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.workschd-calendar-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--voy-border-strong);
+  background: var(--voy-bg);
+  color: var(--voy-text);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+
+  &:hover {
+    border-color: var(--voy-primary);
+    background: var(--voy-primary-muted);
+  }
+}
+
+.workschd-calendar-item__main {
+  min-width: 0;
+  flex: 1;
+}
+
+.workschd-calendar-item__title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--voy-text);
+  overflow-wrap: break-word;
+}
+
+.workschd-calendar-item__time {
+  font-size: 12.5px;
+  color: var(--voy-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.workschd-calendar-empty {
+  font-size: 13px;
+  color: var(--voy-text-muted);
+  padding: 4px 0;
+}
+
+.workschd-worker-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.workschd-worker-controls__toggles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+
+  @media (max-width: 420px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.workschd-worker-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.workschd-worker-card__badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.workschd-worker-card__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--voy-border);
+}
+
+.workschd-segmented {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--voy-surface);
+  border: 1px solid var(--voy-border-strong);
+  gap: 3px;
+  width: 100%;
+}
+
+.workschd-segmented__btn {
+  flex: 1 1 0;
+  min-height: 40px;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--voy-text-secondary);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
+
+  &--active {
+    background: var(--voy-primary);
+    color: #fff;
+  }
+
+  @media (pointer: coarse), (max-width: 700px) {
+    min-height: 44px;
+  }
+}
+
+.funeral-room__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.work-agenda__card--clickable {
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+
+  &:hover {
+    border-color: var(--voy-primary);
+  }
+}
+
+.work-agenda__upcoming-btn {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 8px 4px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  min-height: 44px;
+}
+
+.workschd-settlement-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  background: var(--voy-surface);
+  border: 1px solid var(--voy-border);
+  border-radius: 14px;
+}
+
+.workschd-settlement-summary__stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--voy-text);
+}
+
+.workschd-account-schedule {
+  .workschd-schedule-day-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--voy-border);
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+
+  .workschd-schedule-day-check {
+    flex: 0 0 92px;
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+  }
+
+  .workschd-schedule-day-times {
+    flex: 1 1 200px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .q-date {
+    box-shadow: none;
+    border: 1px solid var(--voy-border-strong);
+    border-radius: 10px;
+  }
+}
+
+@media (max-width: 360px) {
+  .workschd-info-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+body.body--dark {
+  .region-badge.bucheon {
+    background: rgba(248, 113, 113, 0.18);
+    color: #fca5a5;
+  }
+
+  .linked-badge {
+    background: rgba(52, 211, 153, 0.18);
+    color: #34d399;
+  }
+
+  .workschd-crud-chip--warn:not(.workschd-crud-chip--active) {
+    background: rgba(251, 191, 36, 0.14);
+    border-color: rgba(251, 191, 36, 0.45);
+    color: #fbbf24;
+  }
+
+  .workschd-conflict-banner {
+    background: rgba(251, 191, 36, 0.14);
+    border-color: rgba(251, 191, 36, 0.4);
+    color: #fde68a;
+  }
+
+  .workschd-calendar-nav,
+  .workschd-settlement-summary,
+  .workschd-segmented {
+    background: var(--voy-surface);
+    border-color: var(--voy-border-strong);
+  }
+
+  .workschd-calendar-item {
+    background: var(--voy-surface-raised);
+    border-color: var(--voy-border-strong);
+  }
 }

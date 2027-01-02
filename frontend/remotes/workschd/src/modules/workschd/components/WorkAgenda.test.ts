@@ -18,6 +18,10 @@ vi.mock('vue-i18n', () => ({
   useI18n: () => ({ t: (key: string) => key }),
 }))
 
+vi.mock('vue-router', () => ({
+  useRouter: () => ({ push: vi.fn().mockResolvedValue(undefined) }),
+}))
+
 vi.mock('@/stores/common/store_user', () => ({
   useUserStore: () => ({ accountId: 42 }),
 }))

@@ -118,7 +118,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useQuasar } from 'quasar'
 import taskApi from '@/modules/workschd/api/api-task'
@@ -128,7 +128,7 @@ interface Props {
 }
 
 const props = defineProps<Props>()
-defineEmits<{ close: [] }>()
+const emit = defineEmits<{ close: [] }>()
 
 const { t } = useI18n()
 const $q = useQuasar()
@@ -151,8 +151,17 @@ const filteredEmployees = computed(() => {
   return employees.value.filter((e) => e.status === activeFilter.value)
 })
 
+function onKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape') emit('close')
+}
+
 onMounted(() => {
+  window.addEventListener('keydown', onKeydown)
   void loadData()
+})
+
+onUnmounted(() => {
+  window.removeEventListener('keydown', onKeydown)
 })
 
 async function loadData() {

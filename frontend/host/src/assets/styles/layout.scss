@@ -11,6 +11,16 @@ body {
   background-color: var(--voy-bg, $background-color);
 }
 
+.app-shell-layout {
+  height: 100vh;
+  height: 100dvh;
+}
+
+.layout-worker,
+.layout-admin-tabbar {
+  scroll-padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+}
+
 .q-layout-container > div {
   overflow-x: clip !important;
 }

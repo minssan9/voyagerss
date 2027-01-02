@@ -23,14 +23,14 @@ export class GlobalShopNestController {
 
   @Post()
   @UseGuards(RolesGuard)
-  @Roles('ADMIN', 'TEAM_LEADER')
+  @Roles('ADMIN', 'SUPER_ADMIN', 'TEAM_LEADER')
   createShop(@Body() body: any) {
     return this.shopService.createShop(body);
   }
 
   @Put(':id')
   @UseGuards(RolesGuard)
-  @Roles('ADMIN', 'TEAM_LEADER')
+  @Roles('ADMIN', 'SUPER_ADMIN', 'TEAM_LEADER')
   @HttpCode(200)
   updateShop(@Param('id') id: string, @Body() body: any) {
     return this.shopService.updateShop(parseInt(id, 10), body);
@@ -96,7 +96,7 @@ export class ShopNestController {
 
   @Post(':shopId/link')
   @UseGuards(RolesGuard)
-  @Roles('ADMIN', 'TEAM_LEADER')
+  @Roles('ADMIN', 'SUPER_ADMIN', 'TEAM_LEADER')
   @HttpCode(200)
   linkShopToTeam(@Param('teamId') teamId: string, @Param('shopId') shopId: string) {
     return this.shopService.linkTeam(parseInt(shopId, 10), parseInt(teamId, 10));
@@ -104,7 +104,7 @@ export class ShopNestController {
 
   @Delete(':shopId/link')
   @UseGuards(RolesGuard)
-  @Roles('ADMIN', 'TEAM_LEADER')
+  @Roles('ADMIN', 'SUPER_ADMIN', 'TEAM_LEADER')
   unlinkShopFromTeam(@Param('teamId') teamId: string, @Param('shopId') shopId: string) {
     return this.shopService.unlinkTeam(parseInt(shopId, 10), parseInt(teamId, 10));
   }

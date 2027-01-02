@@ -319,7 +319,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { useQuasar, date } from 'quasar'
+import { useQuasar, date, copyToClipboard } from 'quasar'
 import { useI18n } from 'vue-i18n'
 import { useUserStore } from '@/stores/common/store_user'
 import TeamApproveDialog from '@/modules/workschd/components/dialog/TeamApproveDialog.vue'
@@ -627,7 +627,7 @@ async function generateAndCopyInviteLink(team: TeamDTO) {
     const hash = response.data.invitationHash ?? team.invitationHash
     const inviteLink = `${window.location.origin}/workschd/team/join/${hash}`
 
-    await navigator.clipboard.writeText(inviteLink)
+    await copyToClipboard(inviteLink)
     $q.notify({
       type: 'positive',
       message: t('team.manage.inviteLinkCopied'),

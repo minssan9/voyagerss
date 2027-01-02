@@ -177,7 +177,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, watch } from 'vue';
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useQuasar } from 'quasar';
 import { useUserStore } from '@/stores/common/store_user';
@@ -220,18 +220,35 @@ watch(deceasedName, () => {
   taskTitle.value = defaultTaskTitle.value;
 });
 
+function extractEmployeeList(payload: any): any[] {
+  if (Array.isArray(payload)) return payload;
+  if (Array.isArray(payload?.content)) return payload.content;
+  return [];
+}
+
+function onKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape' && !showAdminModal.value) {
+    emit('close');
+  }
+}
+
 onMounted(async () => {
+  window.addEventListener('keydown', onKeydown);
   taskTitle.value = defaultTaskTitle.value;
 
   if (!props.isTeamLeader && props.funeral.taskId && userStore.accountId) {
     try {
       const res = await taskApi.getTaskEmployees(props.funeral.taskId);
-      const apps = res.data;
-      myApplication.value = apps.find((e: any) => e.accountId === userStore.accountId) || null;
+      const apps = extractEmployeeList(res.data);
+      myApplication.value = apps.find((e: any) => Number(e.accountId) === Number(userStore.accountId)) || null;
     } catch {
       myApplication.value = null;
     }
   }
+});
+
+onUnmounted(() => {
+  window.removeEventListener('keydown', onKeydown);
 });
 
 async function createTask() {
@@ -310,18 +327,23 @@ async function createTask() {
 }
 
 async function applyForWork() {
-  if (applying.value || !props.funeral.taskId) return;
+  if (applying.value || !props.funeral.taskId || !userStore.accountId) return;
   applying.value = true;
   try {
     await taskApi.createTaskEmployeeRequest({
       taskId: props.funeral.taskId,
-      accountId: userStore.accountId
+      accountId: Number(userStore.accountId),
     });
-    // Reload application status
     const res = await taskApi.getTaskEmployees(props.funeral.taskId);
-    myApplication.value = res.data.find((e: any) => e.accountId === userStore.accountId) || null;
-  } catch (e) {
+    const apps = extractEmployeeList(res.data);
+    myApplication.value = apps.find((e: any) => Number(e.accountId) === Number(userStore.accountId)) || null;
+    $q.notify({ type: 'positive', message: t('funeral.detail.applySuccess') });
+  } catch (e: any) {
     console.error('Apply failed:', e);
+    $q.notify({
+      type: 'negative',
+      message: e?.response?.data?.message || t('funeral.detail.applyFailed'),
+    });
   } finally {
     applying.value = false;
   }
@@ -330,14 +352,15 @@ async function applyForWork() {
 async function cancelApplication() {
   if (!myApplication.value?.id) return;
   try {
-    // DELETE /task/request/:requestId
-    await fetch(`${import.meta.env.VITE_API_BASE_URL}/workschd/task/request/${myApplication.value.id}`, {
-      method: 'DELETE',
-      headers: { 'Authorization': `Bearer ${userStore.accessToken}` }
-    });
+    await taskApi.cancelJoinRequest(myApplication.value.id);
     myApplication.value = null;
-  } catch (e) {
+    $q.notify({ type: 'positive', message: t('funeral.detail.cancelSuccess') });
+  } catch (e: any) {
     console.error('Cancel failed:', e);
+    $q.notify({
+      type: 'negative',
+      message: e?.response?.data?.message || t('funeral.detail.cancelFailed'),
+    });
   }
 }
 

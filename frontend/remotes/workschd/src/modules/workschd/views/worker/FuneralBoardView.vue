@@ -21,21 +21,24 @@
       />
     </template>
     <template #toolbar>
-      <q-btn-toggle
-        v-model="selectedRegion"
-        :options="regions"
-        dense
-        no-caps
-        unelevated
-        toggle-color="dark"
-        color="white"
-        text-color="grey-8"
-        @update:model-value="onRegionChange"
-      />
+      <div class="workschd-segmented" role="group" :aria-label="t('funeral.title')" style="max-width: 320px">
+        <button
+          v-for="reg in regions"
+          :key="reg.value"
+          type="button"
+          class="workschd-segmented__btn"
+          :class="{ 'workschd-segmented__btn--active': selectedRegion === reg.value }"
+          :aria-pressed="selectedRegion === reg.value"
+          @click="selectRegion(reg.value)"
+        >
+          {{ reg.label }}
+        </button>
+      </div>
       <q-input
         v-model="searchQuery"
         dense
         outlined
+        clearable
         :placeholder="t('funeral.searchPlaceholder')"
       >
         <template #prepend>
@@ -64,7 +67,7 @@
           @click="selectHome(home)"
         >
           <span class="funeral-home-item__name">{{ home.name }}</span>
-          <span v-if="home.district" class="region-badge incheon">{{ home.district }}</span>
+          <span v-if="home.district" class="region-badge" :class="(home.region || '').toLowerCase()">{{ home.district }}</span>
         </button>
       </aside>
 
@@ -87,7 +90,10 @@
               :class="{ 'funeral-room--busy': Boolean(room.funeral), 'funeral-room--empty': !room.funeral }"
               @click="openRoom(room)"
             >
-              <div class="funeral-room__label">{{ room.label }}</div>
+              <div class="funeral-room__head">
+                <div class="funeral-room__label">{{ room.label }}</div>
+                <span v-if="room.funeral?.taskId" class="linked-badge">{{ t('funeral.linked') }}</span>
+              </div>
               <div v-if="room.funeral" class="funeral-room__name">{{ t('funeral.detail.deceasedPrefix', { name: room.funeral.deceasedName }) }}</div>
               <div v-else class="funeral-room__empty">{{ t('funeral.roomEmpty') }}</div>
               <div v-if="isTeamLeader && !room.funeral" class="funeral-room__action">{{ t('funeral.registerEvent') }}</div>
@@ -110,12 +116,15 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useQuasar } from 'quasar';
 import { useUserStore } from '@/stores/common/store_user';
 import scraperApi, { FuneralHome, ScrapedFuneral, ScrapeReport } from '@/modules/workschd/api/api-scraper';
 import FuneralDetailModal from '@/modules/workschd/components/dialog/FuneralDetailModal.vue';
 import WorkschdPage from '@/modules/workschd/components/WorkschdPage.vue';
+import { matchesRoomNumber } from '@/modules/workschd/utils/task-workflow';
 
 const { t } = useI18n();
+const $q = useQuasar();
 const userStore = useUserStore();
 
 const funerals = ref<ScrapedFuneral[]>([]);
@@ -130,16 +139,21 @@ const searchQuery = ref('');
 const lastScrapedAt = ref<string | null>(null);
 
 const regions = computed(() => [
-  { label: t('funeral.region.all'), value: 'ALL' },
-  { label: t('funeral.region.incheon'), value: 'INCHEON' },
-  { label: t('funeral.region.bucheon'), value: 'BUCHEON' }
+  { label: t('funeral.region.all'), value: 'ALL' as const },
+  { label: t('funeral.region.incheon'), value: 'INCHEON' as const },
+  { label: t('funeral.region.bucheon'), value: 'BUCHEON' as const }
 ]);
 
 const isTeamLeader = computed(() => userStore.isTeamLeader);
 
 const filteredHomes = computed(() => {
-  const q = searchQuery.value.trim();
-  return homes.value.filter((home) => !q || home.name.includes(q));
+  const q = searchQuery.value.trim().toLowerCase();
+  if (!q) return homes.value;
+  return homes.value.filter((home) =>
+    (home.name || '').toLowerCase().includes(q)
+    || (home.district || '').toLowerCase().includes(q)
+    || (home.address || '').toLowerCase().includes(q)
+  );
 });
 
 const roomsForSelectedHome = computed(() => {
@@ -164,7 +178,7 @@ const roomsForSelectedHome = computed(() => {
     key: label,
     rawRoom: label,
     label: t('funeral.roomNumberLabel', { num: label }),
-    funeral: homeFunerals.find((funeral) => String(funeral.roomNumber || '') === label || String(funeral.roomNumber || '').includes(label)) ?? null,
+    funeral: homeFunerals.find((funeral) => matchesRoomNumber(funeral.roomNumber, label)) ?? null,
   }));
 });
 
@@ -214,11 +228,21 @@ async function handleScrape() {
     scrapeReport.value = res.data.report;
     await fetchFunerals();
     setTimeout(() => { scrapeReport.value = null; }, 6000);
-  } catch (e) {
+  } catch (e: any) {
     console.error('Scrape failed:', e);
+    $q.notify({
+      type: 'negative',
+      message: e?.response?.data?.message || t('funeral.detail.scrapeFailed'),
+    });
   } finally {
     scraping.value = false;
   }
+}
+
+function selectRegion(region: 'ALL' | 'INCHEON' | 'BUCHEON') {
+  if (selectedRegion.value === region) return;
+  selectedRegion.value = region;
+  onRegionChange();
 }
 
 function onRegionChange() {

@@ -12,7 +12,7 @@ function apiErrorMessage(err, fallbackKey) {
 
 // create an axios instance
 const service = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL,
+  baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
   timeout: 10000,
   headers: {
     'Access-Control-Allow-Credentials': true,

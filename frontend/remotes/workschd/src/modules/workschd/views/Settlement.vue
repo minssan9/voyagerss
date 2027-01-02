@@ -74,7 +74,33 @@
       <p>{{ t('settlement.emptyWeek') }}</p>
     </div>
 
-    <div v-else class="settlement-groups">
+    <div v-else>
+      <!-- Summary & Missing Time Filter Bar -->
+      <div class="workschd-settlement-summary">
+        <div class="workschd-settlement-summary__stats">
+          <span>{{ t('settlement.totalShifts', { count: rows.length }) }}</span>
+          <span v-if="totalMissingCount > 0" class="settlement-person__missing">
+            {{ t('settlement.missingCount', { count: totalMissingCount }) }}
+          </span>
+        </div>
+        <button
+          v-if="totalMissingCount > 0"
+          type="button"
+          class="workschd-crud-chip workschd-crud-chip--warn"
+          :class="{ 'workschd-crud-chip--active': onlyMissing }"
+          :aria-pressed="onlyMissing"
+          @click="onlyMissing = !onlyMissing"
+        >
+          <q-icon name="schedule" size="16px" aria-hidden="true" />
+          <span>{{ t('settlement.filterMissingOnly', { count: totalMissingCount }) }}</span>
+        </button>
+      </div>
+
+      <div v-if="teamGroups.length === 0" class="settlement-state">
+        <p>{{ t('settlement.noMissingRows') }}</p>
+      </div>
+
+      <div v-else class="settlement-groups">
       <section
         v-for="group in teamGroups"
         :key="group.teamId"
@@ -186,18 +212,21 @@
           </ul>
         </q-card>
       </section>
+      </div>
     </div>
 
-    <q-dialog v-model="timeDialogOpen" persistent>
-      <q-card class="settlement-dialog">
-        <q-card-section>
+    <q-dialog v-model="timeDialogOpen" :maximized="Boolean($q.screen?.lt?.sm)" persistent>
+      <q-card class="dialog-card small">
+        <q-card-section class="dialog-title">
           <h3 class="settlement-dialog__title">{{ t('settlement.editTimeTitle') }}</h3>
+          <q-btn icon="close" flat round dense :aria-label="t('common.close')" @click="timeDialogOpen = false" />
         </q-card-section>
-        <q-card-section class="settlement-dialog__body">
+        <q-card-section class="dialog-content settlement-dialog__body">
           <q-input
             v-model="timeForm.joinedAt"
             type="datetime-local"
             outlined
+            stack-label
             :label="t('settlement.checkIn')"
             class="settlement-dialog__field"
           />
@@ -205,13 +234,14 @@
             v-model="timeForm.leftAt"
             type="datetime-local"
             outlined
+            stack-label
             :label="t('settlement.checkOut')"
             class="settlement-dialog__field"
             clearable
           />
           <p v-if="timeFormError" class="settlement-dialog__error">{{ timeFormError }}</p>
         </q-card-section>
-        <q-card-actions align="right">
+        <q-card-actions class="dialog-actions">
           <q-btn flat no-caps :label="t('settlement.cancel')" @click="timeDialogOpen = false" />
           <q-btn
             unelevated
@@ -258,9 +288,15 @@ const loading = ref(false)
 const errorMessage = ref('')
 const canEditPay = ref(false)
 const rows = ref<SettlementRow[]>([])
+const onlyMissing = ref(false)
 const weekMonday = ref(mondayOfWeek())
 const bulkHourlyRate = ref<number | null>(null)
 const fetchGeneration = ref(0)
+
+const totalMissingCount = computed(() => rows.value.filter(isSettlementTimeMissing).length)
+const visibleRows = computed(() =>
+  onlyMissing.value ? rows.value.filter(isSettlementTimeMissing) : rows.value
+)
 
 const timeDialogOpen = ref(false)
 const timeSaving = ref(false)
@@ -307,7 +343,7 @@ interface TeamGroup {
 
 const teamGroups = computed((): TeamGroup[] => {
   const byTeam = new Map<number, SettlementRow[]>()
-  for (const row of rows.value) {
+  for (const row of visibleRows.value) {
     const list = byTeam.get(row.teamId) ?? []
     list.push(row)
     byTeam.set(row.teamId, list)
@@ -406,6 +442,7 @@ async function loadSettlement() {
 }
 
 function shiftWeek(delta: number) {
+  onlyMissing.value = false
   weekMonday.value = addWeeks(weekMonday.value, delta)
 }
 
