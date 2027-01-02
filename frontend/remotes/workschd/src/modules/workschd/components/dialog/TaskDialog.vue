@@ -167,8 +167,8 @@
 
         <!-- Pinned Action Bar (View Mode) -->
         <q-card-actions class="dialog-actions">
-          <q-btn v-if="showCheckInBtn" unelevated no-caps color="positive" icon="login" :label="t('taskList.checkIn')" :loading="isSubmitting" @click="submitCheckIn" />
-          <q-btn v-else-if="showCheckOutBtn" unelevated no-caps color="negative" icon="logout" :label="t('taskList.checkOut')" :loading="isSubmitting" @click="submitCheckOut" />
+          <q-btn v-if="showCheckInBtn" unelevated no-caps color="positive" class="workschd-attendance-btn" icon="login" :label="t('taskList.checkIn')" :loading="isSubmitting" :disable="isSubmitting" data-testid="task-dialog-check-in-btn" @click="submitCheckIn" />
+          <q-btn v-else-if="showCheckOutBtn" unelevated no-caps color="negative" class="workschd-attendance-btn" icon="logout" :label="t('taskList.checkOut')" :loading="isSubmitting" :disable="isSubmitting" data-testid="task-dialog-check-out-btn" @click="submitCheckOut" />
           <q-btn v-else-if="showCancelRequestBtn" outline no-caps color="negative" :label="t('taskList.cancelRequest')" :loading="isSubmitting" @click="submitCancelMyRequest" />
           <q-btn v-else-if="showJoinBtn" unelevated no-caps color="primary" :label="t('task.joinRequest')" @click="showJoinRequestDialog" />
           <q-btn v-if="showApprovalBtn" unelevated no-caps color="orange" icon="how_to_reg" :label="`${t('task.approveRequests')} (${requests.length})`" @click="dialogMode = 'approval'" />

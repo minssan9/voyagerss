@@ -476,10 +476,10 @@ export class NotificationService {
         return `"${task.title}" 근무가 취소되었습니다.`;
 
       case NotificationType.CHECKED_IN:
-        return `${metadata?.workerName}님이 "${task.title}" 근무에 출근했습니다.`;
+        return `${metadata?.workerName}님이 "${task.title}" 근무에 입실했습니다.`;
 
       case NotificationType.CHECKED_OUT:
-        return `${metadata?.workerName}님이 "${task.title}" 근무에서 퇴근했습니다.`;
+        return `${metadata?.workerName}님이 "${task.title}" 근무에서 퇴실했습니다.`;
 
       default:
         return '알림이 있습니다.';

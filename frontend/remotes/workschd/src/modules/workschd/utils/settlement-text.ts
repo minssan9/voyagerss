@@ -1,4 +1,4 @@
-import type { SettlementRow } from '@/modules/workschd/api/api-settlement'
+import type { OvertimeRoundingMode, SettlementRow } from '@/modules/workschd/api/api-settlement'
 
 export function formatHoursLabel(totalMinutes: number): string {
   if (totalMinutes <= 0) return '0시간'
@@ -13,11 +13,107 @@ export function isSettlementTimeMissing(row: SettlementRow): boolean {
   return !row.joinedAt || !row.leftAt
 }
 
+export function roundOvertimeMinutes(
+  overtimeMinutes: number,
+  mode: OvertimeRoundingMode = 'FLOOR_30',
+): number {
+  if (overtimeMinutes <= 0) return 0
+  if (mode === 'CEIL_30') {
+    return Math.ceil(overtimeMinutes / 30) * 30
+  }
+  return Math.floor(overtimeMinutes / 30) * 30
+}
+
+export interface DailyOvertimePreview {
+  minutes: number
+  overtimeMinutes: number
+  billableOvertimeMinutes: number
+  baseAmount: number | null
+  overtimeAmount: number | null
+  amount: number | null
+}
+
+export function previewDailyOvertimePay(params: {
+  joinedAt: string | null
+  leftAt: string | null
+  endDateTime: string
+  dailyRate: number | null
+  overtimeHourlyRate: number | null
+  overtimeRoundingMode: OvertimeRoundingMode
+}): DailyOvertimePreview | null {
+  if (!params.joinedAt || !params.leftAt) return null
+  const joined = new Date(params.joinedAt)
+  const left = new Date(params.leftAt)
+  const scheduledEnd = new Date(params.endDateTime)
+  if (
+    Number.isNaN(joined.getTime()) ||
+    Number.isNaN(left.getTime()) ||
+    Number.isNaN(scheduledEnd.getTime()) ||
+    left.getTime() <= joined.getTime()
+  ) {
+    return null
+  }
+
+  const minutes = Math.max(0, Math.floor((left.getTime() - joined.getTime()) / 60_000))
+  const rawDiffMs = left.getTime() - scheduledEnd.getTime()
+  const overtimeMinutes = rawDiffMs > 0 ? Math.floor(rawDiffMs / 60_000) : 0
+  const billableOvertimeMinutes = roundOvertimeMinutes(overtimeMinutes, params.overtimeRoundingMode)
+
+  if (params.dailyRate == null) {
+    return {
+      minutes,
+      overtimeMinutes,
+      billableOvertimeMinutes,
+      baseAmount: null,
+      overtimeAmount: null,
+      amount: null,
+    }
+  }
+
+  const baseAmount = params.dailyRate
+  if (billableOvertimeMinutes === 0) {
+    return {
+      minutes,
+      overtimeMinutes,
+      billableOvertimeMinutes,
+      baseAmount,
+      overtimeAmount: 0,
+      amount: baseAmount,
+    }
+  }
+
+  if (params.overtimeHourlyRate == null) {
+    return {
+      minutes,
+      overtimeMinutes,
+      billableOvertimeMinutes,
+      baseAmount,
+      overtimeAmount: null,
+      amount: null,
+    }
+  }
+
+  const overtimeAmount = Math.round((billableOvertimeMinutes / 60) * params.overtimeHourlyRate)
+  return {
+    minutes,
+    overtimeMinutes,
+    billableOvertimeMinutes,
+    baseAmount,
+    overtimeAmount,
+    amount: baseAmount + overtimeAmount,
+  }
+}
+
 export interface PersonSettlementTotal {
   accountId: number
   name: string
   isLeader: boolean
+  completedShiftCount: number
   totalMinutes: number
+  totalOvertimeMinutes: number
+  totalBillableOvertimeMinutes: number
+  totalBaseAmount: number | null
+  totalOvertimeAmount: number | null
   totalAmount: number | null
   missingTimeCount: number
   hasMissingRate: boolean
@@ -25,6 +121,10 @@ export interface PersonSettlementTotal {
 
 export function sumPersonTotals(rows: SettlementRow[]): PersonSettlementTotal {
   let totalMinutes = 0
+  let totalOvertimeMinutes = 0
+  let totalBillableOvertimeMinutes = 0
+  let totalBaseAmount = 0
+  let totalOvertimeAmount = 0
   let totalAmount = 0
   let missingTimeCount = 0
   let hasMissingRate = false
@@ -37,20 +137,37 @@ export function sumPersonTotals(rows: SettlementRow[]): PersonSettlementTotal {
     }
     const mins = row.minutes ?? 0
     totalMinutes += mins
+    totalOvertimeMinutes += row.overtimeMinutes ?? 0
+    totalBillableOvertimeMinutes += row.billableOvertimeMinutes ?? 0
     countedRows++
-    if (row.hourlyRate == null || row.amount == null) {
+
+    if (
+      row.dailyRate == null ||
+      row.baseAmount == null ||
+      row.overtimeAmount == null ||
+      row.amount == null
+    ) {
       hasMissingRate = true
     } else {
+      totalBaseAmount += row.baseAmount
+      totalOvertimeAmount += row.overtimeAmount
       totalAmount += row.amount
     }
   }
+
+  const hasValidTotals = !hasMissingRate && countedRows > 0
 
   return {
     accountId: rows[0]?.accountId ?? 0,
     name: rows[0]?.name ?? '',
     isLeader: rows[0]?.isLeader ?? false,
+    completedShiftCount: countedRows,
     totalMinutes,
-    totalAmount: hasMissingRate || countedRows === 0 ? null : totalAmount,
+    totalOvertimeMinutes,
+    totalBillableOvertimeMinutes,
+    totalBaseAmount: hasValidTotals ? totalBaseAmount : null,
+    totalOvertimeAmount: hasValidTotals ? totalOvertimeAmount : null,
+    totalAmount: hasValidTotals ? totalAmount : null,
     missingTimeCount,
     hasMissingRate,
   }
@@ -132,7 +249,13 @@ export function buildProofText(
         lines.push(`${prefix} 미입력`)
       } else {
         const mins = row.minutes ?? 0
-        lines.push(`${prefix} ${formatProofTimeRange(row)} ${formatHoursLabel(mins)}`)
+        const rawOt = row.overtimeMinutes ?? 0
+        const billedOt = row.billableOvertimeMinutes ?? 0
+        const otSuffix =
+          rawOt > 0
+            ? ` (연장 ${formatHoursLabel(rawOt)}→적용 ${formatHoursLabel(billedOt)})`
+            : ''
+        lines.push(`${prefix} ${formatProofTimeRange(row)} ${formatHoursLabel(mins)}${otSuffix}`)
       }
     }
     lines.push('')
@@ -152,7 +275,16 @@ export function buildProofText(
 
   for (const person of peopleTotals) {
     let line = `${person.name} ${formatHoursLabel(person.totalMinutes)}`
-    if (person.totalAmount != null) line += ` ${formatAmountWon(person.totalAmount)}`
+    if (person.totalBillableOvertimeMinutes > 0) {
+      line += ` (연장 ${formatHoursLabel(person.totalBillableOvertimeMinutes)})`
+    }
+    if (person.totalAmount != null) {
+      if ((person.totalOvertimeAmount ?? 0) > 0) {
+        line += ` [일당 ${formatAmountWon(person.totalBaseAmount ?? 0)} + 연장 ${formatAmountWon(person.totalOvertimeAmount ?? 0)}] ${formatAmountWon(person.totalAmount)}`
+      } else {
+        line += ` ${formatAmountWon(person.totalAmount)}`
+      }
+    }
     if (person.missingTimeCount > 0) line += ` (미입력 ${person.missingTimeCount}건 제외)`
     lines.push(line)
   }

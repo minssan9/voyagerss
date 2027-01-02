@@ -1,5 +1,5 @@
 import { Controller, Get, Put, Param, Body, Query, UseGuards, HttpCode, HttpStatus } from '@nestjs/common';
-import { SettlementService } from '../services/SettlementService';
+import { SettlementService, type UpdatePayRatesBody } from '../services/SettlementService';
 import { JwtAuthGuard } from '../guards/jwt-auth.guard';
 import { WorkschdSubscriptionGuard } from '../guards/workschd-subscription.guard';
 import { RolesGuard } from '../guards/roles.guard';
@@ -21,10 +21,10 @@ export class SettlementNestController {
   @Roles('ADMIN', 'SUPER_ADMIN')
   @HttpCode(HttpStatus.OK)
   updatePay(
-    @Body() body: { taskEmployeeIds: number[]; hourlyRate: number },
+    @Body() body: UpdatePayRatesBody,
     @CurrentWorkschdUser() user: WorkschdAuthUser,
   ) {
-    return this.settlementService.updateHourlyRates(user, body);
+    return this.settlementService.updatePayRates(user, body);
   }
 
   @Put(':taskEmployeeId/time')

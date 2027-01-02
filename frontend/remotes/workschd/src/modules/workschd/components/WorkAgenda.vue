@@ -85,10 +85,18 @@
             <div class="work-agenda__meta">{{ checkInSummary(task) }}</div>
           </template>
 
+          <div v-if="ownEmployee(task)?.joinedAt" class="work-agenda__meta">
+            {{ t('taskList.checkedInAt', { time: formatShortTime(ownEmployee(task)?.joinedAt) }) }}
+            <span v-if="ownEmployee(task)?.leftAt">
+              · {{ t('taskList.checkedOutAt', { time: formatShortTime(ownEmployee(task)?.leftAt) }) }}
+            </span>
+          </div>
+
           <q-btn
             v-if="ownApprovedAction(task)"
-            class="work-agenda__btn work-agenda__btn--full"
+            class="work-agenda__btn work-agenda__btn--full workschd-attendance-btn"
             :color="ownApprovedAction(task) === 'out' ? 'negative' : 'positive'"
+            :icon="ownApprovedAction(task) === 'out' ? 'logout' : 'login'"
             unelevated
             no-caps
             :label="ownApprovedAction(task) === 'out' ? t('taskList.checkOut') : t('taskList.checkIn')"
@@ -229,6 +237,11 @@ function checkInSummary(task: AgendaTask) {
   return t('agenda.checkInCount', { checkedIn, total: approved.length })
 }
 
+function formatShortTime(iso?: string | null) {
+  if (!iso) return '-'
+  return date.formatDate(iso, 'HH:mm')
+}
+
 async function load() {
   loading.value = true
   error.value = false
@@ -265,8 +278,20 @@ function reject(row: PendingRow) {
 
 function toggleCheck(task: AgendaTask) {
   const emp = ownEmployee(task)
-  if (!emp) return
-  return run(`check-${emp.id}`, () => (emp.joinedAt ? taskApi.checkOut(emp.id) : taskApi.checkIn(emp.id)))
+  if (!emp || busyKey.value) return
+  const isOut = Boolean(emp.joinedAt)
+  return run(`check-${emp.id}`, async () => {
+    const res = isOut ? await taskApi.checkOut(emp.id) : await taskApi.checkIn(emp.id)
+    if (isOut) {
+      emp.leftAt = (res?.data as any)?.leftAt || new Date().toISOString()
+    } else {
+      emp.joinedAt = (res?.data as any)?.joinedAt || new Date().toISOString()
+    }
+    $q.notify({
+      type: 'positive',
+      message: isOut ? t('taskList.notify.checkOutSuccess') : t('taskList.notify.checkInSuccess'),
+    })
+  })
 }
 
 onMounted(() => {

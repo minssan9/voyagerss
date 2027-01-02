@@ -25,39 +25,124 @@ describe('SettlementService', () => {
     expect(kstWeekWindow(sun).weekStart.toISOString()).not.toBe(kstWeekWindow(mon).weekStart.toISOString());
   });
 
-  it('computes 600 minutes and amount 120000 for 11:00-21:00 at 12000', async () => {
-    const joined = new Date('2026-01-05T11:00:00+09:00');
-    const left = new Date('2026-01-05T21:00:00+09:00');
+  it('pays fixed dailyRate regardless of check-in time and computes FLOOR_30 / CEIL_30 overtime past scheduled end', async () => {
+    const start = new Date('2026-01-05T09:00:00+09:00');
+    const end = new Date('2026-01-05T18:00:00+09:00');
     prisma.taskEmployee.findMany.mockResolvedValue([
       {
         id: 1,
         accountId: 2,
-        joinedAt: joined,
-        leftAt: left,
+        joinedAt: new Date('2026-01-05T08:00:00+09:00'), // early check-in
+        leftAt: new Date('2026-01-05T18:00:00+09:00'), // on-time checkout
         task: {
           id: 10,
-          title: 'T',
-          startDateTime: joined,
-          endDateTime: left,
+          title: 'Early',
+          startDateTime: start,
+          endDateTime: end,
           teamId: 1,
           team: { id: 1, name: 'Team' },
           shop: { name: 'Shop' },
         },
-        account: { accountId: 2, username: 'Worker' },
+        account: { accountId: 2, username: 'WorkerA' },
+      },
+      {
+        id: 2,
+        accountId: 3,
+        joinedAt: new Date('2026-01-05T11:30:00+09:00'), // late check-in
+        leftAt: new Date('2026-01-05T18:45:00+09:00'), // 45m overtime
+        task: {
+          id: 10,
+          title: 'Late+OT',
+          startDateTime: start,
+          endDateTime: end,
+          teamId: 1,
+          team: { id: 1, name: 'Team' },
+          shop: { name: 'Shop' },
+        },
+        account: { accountId: 3, username: 'WorkerB' },
+      },
+      {
+        id: 3,
+        accountId: 4,
+        joinedAt: new Date('2026-01-05T09:00:00+09:00'),
+        leftAt: new Date('2026-01-05T18:45:00+09:00'), // 45m overtime with CEIL_30
+        task: {
+          id: 10,
+          title: 'CeilOT',
+          startDateTime: start,
+          endDateTime: end,
+          teamId: 1,
+          team: { id: 1, name: 'Team' },
+          shop: { name: 'Shop' },
+        },
+        account: { accountId: 4, username: 'WorkerC' },
       },
     ]);
-    prisma.teamMember.findMany.mockResolvedValue([{ teamId: 1, accountId: 2, role: 'MEMBER' }]);
-    prisma.taskEmployeePay.findMany.mockResolvedValue([{ taskEmployeeId: 1, hourlyRate: 12000 }]);
+    prisma.teamMember.findMany.mockResolvedValue([]);
+    prisma.taskEmployeePay.findMany.mockResolvedValue([
+      {
+        taskEmployeeId: 1,
+        hourlyRate: 20000,
+        dailyRate: 150000,
+        overtimeHourlyRate: 20000,
+        overtimeRoundingMode: 'FLOOR_30',
+      },
+      {
+        taskEmployeeId: 2,
+        hourlyRate: 20000,
+        dailyRate: 150000,
+        overtimeHourlyRate: 20000,
+        overtimeRoundingMode: 'FLOOR_30',
+      },
+      {
+        taskEmployeeId: 3,
+        hourlyRate: 20000,
+        dailyRate: 150000,
+        overtimeHourlyRate: 20000,
+        overtimeRoundingMode: 'CEIL_30',
+      },
+    ]);
 
     const result = await service.getWeeklySettlement(
       { accountId: 1, email: 'a@x.com', roles: ['ADMIN'] },
       '2026-01-05',
     );
-    expect(result.rows[0].minutes).toBe(600);
-    expect(result.rows[0].amount).toBe(120000);
+    const byId = new Map(result.rows.map((r) => [r.taskEmployeeId, r]));
+
+    // Worker 1: early check-in, no overtime -> exact dailyRate
+    expect(byId.get(1)).toMatchObject({
+      minutes: 600,
+      overtimeMinutes: 0,
+      billableOvertimeMinutes: 0,
+      dailyRate: 150000,
+      baseAmount: 150000,
+      overtimeAmount: 0,
+      amount: 150000,
+    });
+
+    // Worker 2: late check-in, 45m overtime -> FLOOR_30 => 30m => +10,000
+    expect(byId.get(2)).toMatchObject({
+      minutes: 435,
+      overtimeMinutes: 45,
+      billableOvertimeMinutes: 30,
+      baseAmount: 150000,
+      overtimeAmount: 10000,
+      amount: 160000,
+    });
+
+    // Worker 3: on-time check-in, 45m overtime -> CEIL_30 => 60m => +20,000
+    expect(byId.get(3)).toMatchObject({
+      minutes: 585,
+      overtimeMinutes: 45,
+      billableOvertimeMinutes: 60,
+      overtimeRoundingMode: 'CEIL_30',
+      baseAmount: 150000,
+      overtimeAmount: 20000,
+      amount: 170000,
+    });
   });
 
-  it('returns null minutes when checkout is missing', async () => {
+  it('keeps row pending (null amounts) when checkout is missing even if dailyRate is configured', async () => {
     prisma.teamMember.findMany.mockResolvedValue([]);
     prisma.taskEmployee.findMany.mockResolvedValue([
       {
@@ -69,7 +154,7 @@ describe('SettlementService', () => {
           id: 10,
           title: 'T',
           startDateTime: new Date('2026-01-05T09:00:00+09:00'),
-          endDateTime: new Date('2026-01-05T22:00:00+09:00'),
+          endDateTime: new Date('2026-01-05T18:00:00+09:00'),
           teamId: 1,
           team: { id: 1, name: 'Team' },
           shop: { name: 'Shop' },
@@ -77,13 +162,68 @@ describe('SettlementService', () => {
         account: { accountId: 2, username: 'Worker' },
       },
     ]);
-    prisma.taskEmployeePay.findMany.mockResolvedValue([]);
+    prisma.taskEmployeePay.findMany.mockResolvedValue([
+      {
+        taskEmployeeId: 2,
+        hourlyRate: 20000,
+        dailyRate: 150000,
+        overtimeHourlyRate: 20000,
+        overtimeRoundingMode: 'FLOOR_30',
+      },
+    ]);
     const result = await service.getWeeklySettlement(
       { accountId: 2, email: 'w@x.com', roles: ['HELPER'] },
       '2026-01-05',
     );
     expect(result.rows[0].minutes).toBeNull();
+    expect(result.rows[0].overtimeMinutes).toBeNull();
+    expect(result.rows[0].billableOvertimeMinutes).toBeNull();
+    expect(result.rows[0].baseAmount).toBeNull();
+    expect(result.rows[0].overtimeAmount).toBeNull();
     expect(result.rows[0].amount).toBeNull();
+  });
+
+  it('recalculates daily and overtime pay immediately on admin time adjustment', async () => {
+    const scheduledEnd = new Date('2026-01-05T18:00:00+09:00');
+    const joinedAt = new Date('2026-01-05T10:30:00+09:00');
+    const leftAt = new Date('2026-01-05T19:15:00+09:00'); // 75m overtime
+
+    prisma.taskEmployee.findUnique.mockResolvedValue({
+      id: 5,
+      status: 'APPROVED',
+      task: { status: 'OPEN', teamId: 1, endDateTime: scheduledEnd },
+    });
+    prisma.taskEmployee.update.mockResolvedValue({
+      id: 5,
+      joinedAt,
+      leftAt,
+    });
+    prisma.taskEmployeePay.findMany.mockResolvedValue([
+      {
+        taskEmployeeId: 5,
+        hourlyRate: 18000,
+        dailyRate: 140000,
+        overtimeHourlyRate: 18000,
+        overtimeRoundingMode: 'CEIL_30',
+      },
+    ]);
+
+    const updated = await service.updateAttendanceTime(
+      5,
+      { accountId: 1, email: 'a@x.com', roles: ['ADMIN'] },
+      { joinedAt: joinedAt.toISOString(), leftAt: leftAt.toISOString() },
+    );
+
+    // 75m CEIL_30 -> 90m -> 1.5h * 18000 = 27000; 140000 + 27000 = 167000
+    expect(updated).toMatchObject({
+      taskEmployeeId: 5,
+      minutes: 525,
+      overtimeMinutes: 75,
+      billableOvertimeMinutes: 90,
+      baseAmount: 140000,
+      overtimeAmount: 27000,
+      amount: 167000,
+    });
   });
 
   it('scopes helper to own rows only', async () => {
@@ -131,7 +271,7 @@ describe('SettlementService', () => {
     prisma.taskEmployee.findUnique.mockResolvedValue({
       id: 5,
       status: 'APPROVED',
-      task: { status: 'OPEN', teamId: 9 },
+      task: { status: 'OPEN', teamId: 9, endDateTime: new Date('2026-01-05T18:00:00.000Z') },
     });
     prisma.teamMember.findFirst.mockResolvedValue(null);
     await expect(
@@ -147,7 +287,7 @@ describe('SettlementService', () => {
     prisma.taskEmployee.findUnique.mockResolvedValue({
       id: 5,
       status: 'APPROVED',
-      task: { status: 'OPEN', teamId: 9 },
+      task: { status: 'OPEN', teamId: 9, endDateTime: new Date('2026-01-05T18:00:00.000Z') },
     });
     await expect(
       service.updateAttendanceTime(
@@ -158,24 +298,84 @@ describe('SettlementService', () => {
     ).rejects.toMatchObject({ code: 'workschd.settlement.leftBeforeJoin' });
   });
 
-  it('rejects invalid pay rate and unknown ids without writing', async () => {
+  it('saves dailyRate, overtimeHourlyRate, and overtimeRoundingMode via updatePayRates', async () => {
+    prisma.taskEmployee.findMany.mockResolvedValue([
+      { id: 1, status: 'APPROVED' },
+      { id: 2, status: 'APPROVED' },
+    ]);
+    prisma.taskEmployeePay.upsert.mockReturnValue('upsert-op');
+    prisma.$transaction.mockResolvedValue([]);
+
+    const res = await service.updatePayRates(
+      { accountId: 1, email: 'a@x.com', roles: ['ADMIN'] },
+      {
+        taskEmployeeIds: [1, 2, 1],
+        dailyRate: 150000,
+        overtimeHourlyRate: 20000,
+        overtimeRoundingMode: 'CEIL_30',
+      },
+    );
+
+    expect(res).toEqual({ updated: 2 });
+    expect(prisma.taskEmployeePay.upsert).toHaveBeenCalledTimes(2);
+    expect(prisma.taskEmployeePay.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { taskEmployeeId: 1 },
+        create: expect.objectContaining({
+          dailyRate: 150000,
+          overtimeHourlyRate: 20000,
+          overtimeRoundingMode: 'CEIL_30',
+          hourlyRate: 20000,
+        }),
+        update: expect.objectContaining({
+          dailyRate: 150000,
+          overtimeHourlyRate: 20000,
+          overtimeRoundingMode: 'CEIL_30',
+          hourlyRate: 20000,
+        }),
+      }),
+    );
+  });
+
+  it('rejects invalid daily/overtime pay rates, invalid rounding mode, and unknown ids without writing', async () => {
     await expect(
-      service.updateHourlyRates(
+      service.updatePayRates(
         { accountId: 1, email: 'a@x.com', roles: ['ADMIN'] },
-        { taskEmployeeIds: [1], hourlyRate: 2_000_000 },
+        { taskEmployeeIds: [1], dailyRate: -1, overtimeHourlyRate: 10000 },
       ),
     ).rejects.toBeInstanceOf(I18nHttpException);
+
+    await expect(
+      service.updatePayRates(
+        { accountId: 1, email: 'a@x.com', roles: ['ADMIN'] },
+        { taskEmployeeIds: [1], dailyRate: 150000, overtimeHourlyRate: 2_000_000 },
+      ),
+    ).rejects.toBeInstanceOf(I18nHttpException);
+
+    await expect(
+      service.updatePayRates(
+        { accountId: 1, email: 'a@x.com', roles: ['ADMIN'] },
+        {
+          taskEmployeeIds: [1],
+          dailyRate: 150000,
+          overtimeHourlyRate: 15000,
+          overtimeRoundingMode: 'INVALID' as any,
+        },
+      ),
+    ).rejects.toBeInstanceOf(I18nHttpException);
+
     prisma.taskEmployee.findMany.mockResolvedValue([]);
     await expect(
-      service.updateHourlyRates(
+      service.updatePayRates(
         { accountId: 1, email: 'a@x.com', roles: ['ADMIN'] },
-        { taskEmployeeIds: [99], hourlyRate: 10000 },
+        { taskEmployeeIds: [99], dailyRate: 150000, overtimeHourlyRate: 15000 },
       ),
     ).rejects.toBeInstanceOf(I18nHttpException);
+
     expect(prisma.$transaction).not.toHaveBeenCalled();
   });
 
-  it('treats missing pay table as null rates', async () => {
+  it.each(['P2021', 'P2022'])('treats unmigrated pay schema (%s) as null rates', async (code) => {
     prisma.teamMember.findMany.mockResolvedValue([]);
     prisma.taskEmployee.findMany.mockResolvedValue([
       {
@@ -195,10 +395,13 @@ describe('SettlementService', () => {
         account: { accountId: 2, username: 'Worker' },
       },
     ]);
-    prisma.taskEmployeePay.findMany.mockRejectedValue({ code: 'P2021' });
+    prisma.taskEmployeePay.findMany.mockRejectedValue({ code });
     const result = await service.getWeeklySettlement(
       { accountId: 1, email: 'a@x.com', roles: ['ADMIN'] },
     );
-    expect(result.rows[0].hourlyRate).toBeNull();
+    expect(result.rows[0].dailyRate).toBeNull();
+    expect(result.rows[0].overtimeHourlyRate).toBeNull();
+    expect(result.rows[0].overtimeRoundingMode).toBe('FLOOR_30');
+    expect(result.rows[0].amount).toBeNull();
   });
 });

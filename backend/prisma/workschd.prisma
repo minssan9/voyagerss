@@ -192,8 +192,8 @@ model TaskEmployee {
   status     String    @default("PENDING") // PENDING, APPROVED, REJECTED, CANCELLED
   appliedAt  DateTime  @default(now()) @map("applied_at")
   approvedAt DateTime? @map("approved_at")
-  joinedAt   DateTime? @map("joined_at") // 출근 시간 (체크인)
-  leftAt     DateTime? @map("left_at")   // 퇴근 시간 (체크아웃)
+  joinedAt   DateTime? @map("joined_at") // 입실 시간 (체크인)
+  leftAt     DateTime? @map("left_at")   // 퇴실 시간 (체크아웃)
 
   task       Task    @relation(fields: [taskId], references: [id])
   account    Account @relation(fields: [accountId], references: [accountId])
@@ -203,11 +203,14 @@ model TaskEmployee {
 }
 
 model TaskEmployeePay {
-  taskEmployeeId Int      @id @map("task_employee_id")
-  hourlyRate     Int      @map("hourly_rate")
-  updatedBy      Int      @map("updated_by")
-  createdAt      DateTime @default(now()) @map("created_at")
-  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at")
+  taskEmployeeId       Int      @id @map("task_employee_id")
+  hourlyRate           Int      @default(0) @map("hourly_rate")
+  dailyRate            Int?     @map("daily_rate")
+  overtimeHourlyRate   Int?     @map("overtime_hourly_rate")
+  overtimeRoundingMode String   @default("FLOOR_30") @map("overtime_rounding_mode") @db.VarChar(16)
+  updatedBy            Int      @map("updated_by")
+  createdAt            DateTime @default(now()) @map("created_at")
+  updatedAt            DateTime @default(now()) @updatedAt @map("updated_at")
 
   @@map("task_employee_pay")
 }
