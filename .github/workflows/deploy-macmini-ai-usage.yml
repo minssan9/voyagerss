@@ -1,0 +1,44 @@
+# Installs/updates the ai-usage container on the Mac mini (ai_usage/README.md). Manual only.
+name: Deploy AI Usage (Mac mini)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-macmini-ai-usage
+  cancel-in-progress: false
+
+jobs:
+  install:
+    if: github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, macOS, ARM64, macmini]
+    timeout-minutes: 20
+    env:
+      # The live checkout: its meta/deploy/macmini/.env and running stack are used, not a runner workspace.
+      REPO_DIR: /Users/min/repository/voyagerss
+    steps:
+      - name: Update checkout to main
+        run: |
+          set -euo pipefail
+          cd "$REPO_DIR"
+          echo "branch: $(git branch --show-current) @ $(git rev-parse --short HEAD)"
+          if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
+            echo "::error::uncommitted changes in $REPO_DIR; nothing was changed"
+            git status --short --untracked-files=no
+            exit 1
+          fi
+          git fetch origin main
+          git switch main
+          git merge --ff-only origin/main
+
+      - name: Install
+        run: |
+          export PATH="/opt/homebrew/bin:/usr/local/bin:/Applications/Docker.app/Contents/Resources/bin:/Applications/OrbStack.app/Contents/MacOS/xbin:$PATH"
+          # Same as deploy-production.yml: the LaunchAgent runner cannot use the keychain credential store.
+          mkdir -p "$RUNNER_TEMP/docker"
+          printf '{"cliPluginsExtraDirs":["%s/.docker/cli-plugins"],"credHelpers":{"ghcr.io":""}}\n' "$HOME" > "$RUNNER_TEMP/docker/config.json"
+          export DOCKER_CONFIG="$RUNNER_TEMP/docker"
+          "$REPO_DIR/meta/deploy/macmini/scripts/install-ai-usage.sh"
